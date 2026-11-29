@@ -1,3 +1,22 @@
+## Session status — 2026-11-29 — E13 selected scope closed
+
+- Completed selected E13 candidates O1 (links/triangles frequency keys) and O2
+  (Connect pair traversal). O1 reduced the measured draw median by 11% at 500
+  particles with triangles and 6% at 1,000 particles with triangles; edge and
+  RNG counts match, and the all bundle grew by 218 minified bytes.
+- O2 replaces per-candidate `query.slice(i + 1)` arrays with indexed traversal,
+  preserving pair order. At 437 Connect candidates it avoids 437 arrays and
+  95,266 temporary references per interaction tick. Matched browser timings were
+  neutral within noise (31.8 ms baseline vs 32.1 ms candidate median at 1,000
+  particles / 250 px radius); no frame-time improvement is claimed.
+- The Connect package and all-bundle builds pass (157 Nx tasks); the focused
+  `InteractionGeometry.ts` test target and 18 matched browser samples pass with
+  zero page errors. Raw samples, environment and limitations are in
+  `handovers/evidence/e13/README.md`.
+- E13 selected scope O1–O2 is complete; O3–O8 remain deferred. Existing E0–E12
+  status and separate pre-release verification are unchanged. No commit, version
+  bump, release, publication, or deployment.
+
 ## Session status — 2026-11-29 — E12 accepted for progression
 
 - The boundary checker passes; 326 independent extension packages have no

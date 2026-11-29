@@ -34,11 +34,10 @@ Capture these rows in E0 and close them with their owning stage. Existing tests
 and optimizations cited in the review remain regression requirements.
 
 E0–E12 are the numbered execution gates; E13 is the final optional,
-measurement-led plugin improvement backlog. E0–E11 are accepted for progression.
-E11 (complete) and E12 (in progress) are the follow-up gates and must remain
-visible in the roadmap. Physical HDR and translation
-reviews are queued for final plan validation. Additional pre-release verification
-still needs its own agreed scope. No gate or backlog item implies release
+measurement-led plugin improvement backlog. E0–E12 are accepted for progression.
+E11 and E12 are complete follow-up gates. Physical HDR and translation reviews
+are queued for final plan validation. Additional pre-release verification still
+needs its own agreed scope. No gate or backlog item implies release
 authorization.
 
 ## Stages and exit gates
@@ -47,22 +46,22 @@ Follow E0–E12 in order; E13 is optional. Within each stage, use the subdivisio
 below. A gate is complete only with its evidence and the shared checks in the
 [index](README.md).
 
-| Stage | Deliverable                                                 | Difficulty  | Impact                                     | Technical handovers                         | Exit gate                                                                                                                                 |
-| ----- | ----------------------------------------------------------- | ----------- | ------------------------------------------ | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| E0    | Baseline, inventories, supported-consumer scope             | Medium      | Workspace-wide planning                    | 01, 03, 08, 09; IMP-01                      | Reproducible baseline, numeric budgets, owner matrices, retirement list and browser policy recorded                                       |
-| E1    | Explicit engines and migration of supported consumers       | High        | Workspace-wide API and distribution        | 01; early 08/09                             | No implicit engine; working package/CDN consumers; independent registries and resource ownership                                          |
-| E2    | Engine-owned services and mutable-state isolation           | High        | Utilities, plugins, async paths            | 02; ongoing 08                              | Independent RNG/loggers; scheduler/cache disposition and deterministic multi-engine checks                                                |
-| E3    | Shared contracts and domain boundaries                      | High        | Public types, options, extensions, imports | 03; ARCH-01–04; C0                          | Recorded decisions, representative typed consumers, acyclic boundaries and color contract                                                 |
-| E4    | Container lifecycle and extension integration               | High        | Init, refresh, events, cleanup             | 04; ARCH-03/04; lifecycle part of IMP-06    | Stable hook order, cancellation, ownership and refresh/reset behavior                                                                     |
-| E5    | Particle/options model and complete OKLCH migration         | Very high   | Particle, all color consumers, canvas/HDR  | 07 + color portions of 05/08; C1–C4; IMP-05 | One canonical color model; all affected consumers migrated; numerical, animation and browser evidence                                     |
-| E6    | Collections, pooling, update phases and spatial index       | High        | Simulation and interaction families        | 06; IMP-03/04                               | Preserved order/reset/query semantics and measured improvements on the final particle model                                               |
-| E7    | Rendering and remaining canvas optimizations                | High        | Draw pipeline, layers, capabilities        | Remaining 05; rendering part of IMP-06      | Complete canvas review; verified visual parity, resource cleanup and measured runtime/size effects                                        |
-| E8    | Complete ecosystem compatibility audit                      | Medium–high | Every extension and integration            | 08                                          | Per-package outcomes; external custom consumers and multi-engine integration verified                                                     |
-| E9    | Final package composition, distribution and support cleanup | High        | Package exports, bundles, CDN, tooling     | 09; ARCH-02; IMP-02; C5 distribution        | Built/installed consumers, bundler matrix, total payloads and retirement closure verified                                                 |
-| E10   | Final currently scoped verification and migration gate      | Medium–high | Current v5 candidate                       | 10; IMP-01; C5 closure                      | All E0–E10 checks closed; E11/E12 follow-ups and additional pre-release scope remain; no release authorization                            |
-| E11   | Engine-owned utilities and configuration                    | High        | Runtime services, color managers, plugins  | Follow-up to 02; service ownership          | Engine owns random/logger/color-manager configuration and lookup; no ambient service fallbacks or legacy color-manager adapter            |
+| Stage | Deliverable                                                 | Difficulty  | Impact                                     | Technical handovers                         | Exit gate                                                                                                                                                               |
+| ----- | ----------------------------------------------------------- | ----------- | ------------------------------------------ | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| E0    | Baseline, inventories, supported-consumer scope             | Medium      | Workspace-wide planning                    | 01, 03, 08, 09; IMP-01                      | Reproducible baseline, numeric budgets, owner matrices, retirement list and browser policy recorded                                                                     |
+| E1    | Explicit engines and migration of supported consumers       | High        | Workspace-wide API and distribution        | 01; early 08/09                             | No implicit engine; working package/CDN consumers; independent registries and resource ownership                                                                        |
+| E2    | Engine-owned services and mutable-state isolation           | High        | Utilities, plugins, async paths            | 02; ongoing 08                              | Independent RNG/loggers; scheduler/cache disposition and deterministic multi-engine checks                                                                              |
+| E3    | Shared contracts and domain boundaries                      | High        | Public types, options, extensions, imports | 03; ARCH-01–04; C0                          | Recorded decisions, representative typed consumers, acyclic boundaries and color contract                                                                               |
+| E4    | Container lifecycle and extension integration               | High        | Init, refresh, events, cleanup             | 04; ARCH-03/04; lifecycle part of IMP-06    | Stable hook order, cancellation, ownership and refresh/reset behavior                                                                                                   |
+| E5    | Particle/options model and complete OKLCH migration         | Very high   | Particle, all color consumers, canvas/HDR  | 07 + color portions of 05/08; C1–C4; IMP-05 | One canonical color model; all affected consumers migrated; numerical, animation and browser evidence                                                                   |
+| E6    | Collections, pooling, update phases and spatial index       | High        | Simulation and interaction families        | 06; IMP-03/04                               | Preserved order/reset/query semantics and measured improvements on the final particle model                                                                             |
+| E7    | Rendering and remaining canvas optimizations                | High        | Draw pipeline, layers, capabilities        | Remaining 05; rendering part of IMP-06      | Complete canvas review; verified visual parity, resource cleanup and measured runtime/size effects                                                                      |
+| E8    | Complete ecosystem compatibility audit                      | Medium–high | Every extension and integration            | 08                                          | Per-package outcomes; external custom consumers and multi-engine integration verified                                                                                   |
+| E9    | Final package composition, distribution and support cleanup | High        | Package exports, bundles, CDN, tooling     | 09; ARCH-02; IMP-02; C5 distribution        | Built/installed consumers, bundler matrix, total payloads and retirement closure verified                                                                               |
+| E10   | Final currently scoped verification and migration gate      | Medium–high | Current v5 candidate                       | 10; IMP-01; C5 closure                      | All E0–E10 checks closed; E11/E12 follow-ups and additional pre-release scope remain; no release authorization                                                          |
+| E11   | Engine-owned utilities and configuration                    | High        | Runtime services, color managers, plugins  | Follow-up to 02; service ownership          | Engine owns random/logger/color-manager configuration and lookup; no ambient service fallbacks or legacy color-manager adapter                                          |
 | E12   | Engine-independent extension boundary                       | Very high   | All extension packages and Nx graph        | Follow-up to 03/08; shared contracts        | `@tsparticles/core` owns extension contracts/utilities; independent extensions have no direct engine dependency; composers are classified; affected builds are measured |
-| E13   | Optional plugin improvements                                | Optional    | Existing plugin performance candidates     | Optional follow-up after E10 baseline       | Implement only measured wins; retain the backlog as unselected until separately scheduled                                                 |
+| E13   | Optional plugin improvements                                | Optional    | Existing plugin performance candidates     | Optional follow-up after E10 baseline       | Selected O1–O2 scope complete; O3–O8 remain deferred in the optional backlog                                                                                            |
 
 ### E0 — Prepare evidence without changing the runtime
 
@@ -214,12 +213,11 @@ keep direct engine dependencies for bundles, wrappers, and their demos. See the
 
 ### E13 — Optional plugin improvement backlog
 
-Status: **optional**. Select candidates from the [E13 backlog](V5-13-OPTIONAL-PLUGINS.md)
-using the verified E10 baseline. Initial priorities are links/triangles,
-external interaction allocations, and movement/absorber/emitter calculations,
-followed by profiling noise, masks, fluid, assets, and remaining extensions.
-Implement only measured wins; new capability packages need a demonstrated
-consumer benefit. Coordinate timing with separately planned pre-release checks.
+Status: **selected optional scope complete**. O1 links/triangles and O2 Connect
+traversal were profiled, implemented, and verified; the [E13 report](evidence/e13/README.md)
+records the measured benefits and timing limits. O3–O8 remain deferred in the
+[E13 backlog](V5-13-OPTIONAL-PLUGINS.md). This optional scope does not replace
+mandatory verification or separately planned pre-release checks.
 
 ## Rules shared by every stage
 
@@ -248,14 +246,13 @@ consumer benefit. Coordinate timing with separately planned pre-release checks.
 - [x] E7 — Rendering optimization and review closure — accepted 2026-11-24; final absolute-budget checks retained in E10 ([evidence](evidence/e7/closure/README.md))
 - [x] E8 — Ecosystem audit closure — 349 package manifests reconciled; owner-isolation regressions and 959-test primary suite pass; see [E8 closure](V5-PLUGIN-AUDIT.md#e8-closure--2026-11-24)
 - [x] E9 — Distribution and support closure — built/installed consumers, local HTTP browser candidates, bundler matrix and retirement evidence; the pre-existing public 4.6.0 CDN artifact is recorded as context ([E9 evidence](evidence/e9/README.md))
-- [ ] E10 — Final currently scoped verification and migration gate
+- [x] E10 — Final currently scoped verification and migration gate — accepted 2026-11-27
 - [x] E11 — Engine-owned utilities and configuration — 2026-11-27
-- [ ] E12 — Engine-independent extensions through `@tsparticles/core` (in progress; static boundary passes, build/affected-set acceptance open)
-- [ ] E13 — Optional plugin improvements, only if selected
+- [x] E12 — Engine-independent extensions through `@tsparticles/core` — accepted 2026-11-29; [evidence](evidence/e12/final-validation-2026-11-29.md)
+- [x] E13 — Optional plugin improvements — selected O1–O2 scope complete; O3–O8 deferred in the optional backlog
 
-Next action: **continue E12 acceptance checks**. Physical HDR and
-translation sign-off remain queued for final plan validation; additional
-pre-release verification must be scoped separately. E13 remains optional.
+Physical HDR and translation sign-off remain queued for final plan validation;
+additional pre-release verification must be scoped separately.
 E8 closed its package/family audit
 with the G1–G7 findings, build outcomes, test-defined custom extension scenario
 and final primary suite recorded in [V5-PLUGIN-AUDIT.md](V5-PLUGIN-AUDIT.md).

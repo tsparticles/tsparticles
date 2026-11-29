@@ -1,0 +1,23 @@
+E12 export-plugin boundary migration — 2026-11-27
+
+Migrated packages:
+- plugins/exports/image
+- plugins/exports/json
+- plugins/exports/video
+
+The plugins now use core `IEngine` for registration and keep only the
+container capabilities they consume in package-local structural interfaces.
+The package-local export result contract covers the supported flag and blob.
+Video retains its logger and FPS-limit access through its local container
+contract.
+
+Static checks:
+- `node scripts/check-e12-boundary.cjs` passes with all three packages included.
+- `git diff --check` passes.
+- All six workspace/distribution package manifests parse as JSON and have no
+  direct engine dependency.
+- `pnpm-lock.yaml` parses and each importer links core without an engine entry.
+- Source scans report no `@tsparticles/engine` imports in the migrated packages.
+
+No Nx build or tests are claimed. The workspace Nx executable and pnpm virtual
+store are unavailable in this checkout.

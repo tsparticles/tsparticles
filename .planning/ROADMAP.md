@@ -22,7 +22,7 @@ Status on 2026-11-29: E0–E12 accepted for progression. Physical HDR and transl
 M4/500 runtime exception with final E10 verification, alongside the earlier
 bundle-growth exception. See [E5 acceptance](handovers/evidence/e5/closure/README.md).
 
-**Status.** E0–E11 accepted on branch `v5`, with package version `4.6.0`.
+**Status.** E0–E12 accepted on branch `v5`, with package version `4.6.0`.
 The size review is complete under the user's updated
 criterion. Runtime verification retains priority. See the
 [E10 acceptance update](handovers/V5-10-SIZE-MIGRATION-RELEASE.md#e10-acceptance-criteria-update--2026-11-24).
@@ -83,10 +83,10 @@ scheduled. E11 and E12 are complete, and E13 remains optional.
    sandbox. See
    [E12 plan](handovers/V5-12-ENGINE-INDEPENDENT-EXTENSIONS.md) and its
    [current manifest inventory](handovers/evidence/e12/current-direct-engine-composers.txt).
-3. **E13 — Optional plugin improvements** — optional, measurement-led backlog;
-   it does not replace mandatory fixes or block E10. Coordinate its timing with
-   the separately scoped pre-release verification. See
-   [E13 plan](handovers/V5-13-OPTIONAL-PLUGINS.md).
+3. **E13 — Optional plugin improvements** — selected O1–O2 scope complete;
+   O3–O8 remain optional backlog items. E13 does not replace mandatory fixes or
+   block E10. Coordinate further work with separately scoped pre-release
+   verification. See [E13 plan](handovers/V5-13-OPTIONAL-PLUGINS.md).
 
 Separately, additional pre-release verification must be scoped and agreed after
 E10. Completing E10, E11, E12, or optional E13 alone does not authorize a release.

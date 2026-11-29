@@ -10,7 +10,7 @@ import {
 } from "@tsparticles/core";
 import type { ILink, IParticlesFrequencies, ITwinkle } from "./Interfaces.js";
 import type { LinkContainer, LinkParticle, ParticlesLinkOptions } from "./Types.js";
-import { setLinkFrequency } from "./Utils.js";
+import { setLinkFrequency, setTriangleFrequency } from "./Utils.js";
 
 const minOpacity = 0,
   minWidth = 0,
@@ -340,10 +340,10 @@ export class LinkInstance {
   }
 
   #getLinkFrequency(p1: LinkParticle, p2: LinkParticle): number {
-    return setLinkFrequency([p1, p2], this.#freqs.links, this.#container.engine.getRandomFn());
+    return setLinkFrequency(p1, p2, this.#freqs.links, this.#container.engine.getRandomFn());
   }
 
   #getTriangleFrequency(p1: LinkParticle, p2: LinkParticle, p3: LinkParticle): number {
-    return setLinkFrequency([p1, p2, p3], this.#freqs.triangles, this.#container.engine.getRandomFn());
+    return setTriangleFrequency(p1, p2, p3, this.#freqs.triangles, this.#container.engine.getRandomFn());
   }
 }

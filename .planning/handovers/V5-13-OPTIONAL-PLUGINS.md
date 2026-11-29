@@ -1,8 +1,9 @@
 # E13 — Optional plugin performance and coverage backlog
 
-Status: optional, pending profiling and scheduling. Timing is not set; the
-additional v5 verification plan required after E10 must be agreed first. This
-is an extension to the [execution sequence](V5-EXECUTION.md), not permission to implement it now. It covers existing plugins omitted from the
+Status: selected optional scope complete on 2026-11-29. O1 and O2 were profiled,
+implemented, and verified using the existing measurement protocol; see the
+[experiment report](evidence/e13/README.md). O3–O8 remain deferred backlog items.
+This is an extension to the [execution sequence](V5-EXECUTION.md). It covers existing plugins omitted from the
 previous detailed performance plans; new packages are only conditional extraction
 candidates. Do not move mandatory fixes, migration, isolation, color fidelity or
 [G1–G7](V5-CODE-REVIEW.md) into this optional backlog.
@@ -178,3 +179,12 @@ Create an E13 experiment report only when this optional phase is selected. Recor
 candidate decisions, baseline revision, workloads, measured benefits/regressions,
 consumer verification and migration impact. A smaller selected subset is valid;
 there is no obligation to implement all eight candidates or create new plugins.
+
+## Selected candidate status
+
+| Candidate                         | Status   | Decision                                                                                                            |
+| --------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| O1 — Links and triangles          | Verified | Direct frequency keys reduce repeated allocation and sampled key-path CPU; triangle drawing remains dominant.       |
+| O2 — External interactions        | Verified | Indexed Connect pair traversal removes suffix-array allocations; end-to-end timing is neutral within run variation. |
+| O3 — Move, absorbers and emitters | Deferred | Not profiled in this selected pass.                                                                                 |
+| O4–O8                             | Deferred | Not profiled in this selected pass.                                                                                 |

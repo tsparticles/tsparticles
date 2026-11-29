@@ -1,0 +1,41 @@
+E12 current direct-engine manifest inventory — 2026-11-29
+
+A workspace-wide manifest scan (package.json and package.dist.json, excluding
+node_modules, dist and generated build output) finds 193 package roots with a
+direct @tsparticles/engine dependency. All belong to intended engine consumers:
+
+| Consumer family | Package roots |
+| --- | ---: |
+| Bundles | 9 |
+| Wrappers and wrapper subprojects | 23 |
+| Demo applications | 23 |
+| Integrated preset composers | 22 |
+| Website and reusable website templates | 111 |
+| Websites | 3 |
+| CLI empty-project application scaffold | 1 |
+| Engine test utility | 1 |
+| **Total** | **193** |
+
+The 349 engine-independent extension packages under palettes, plugins, shapes,
+paths, effects, interactions, updaters, utilities, and presets are inventoried
+separately in remaining-engine-dependents.txt: 326 have no direct engine edge;
+the 22 integrated preset composers retain direct edges by design. `utils/tests`
+is excluded from the extension count and directly tests the engine.
+
+The static boundary checker now scans every workspace package manifest and
+rejects direct engine dependencies outside the composer/application/test roots
+above. It also scans engine-independent source families and validates preset
+bundle imports. If a package source imports core, the checker requires a core
+dependency in workspace/distribution metadata and in the corresponding pnpm
+lock importer. This check caught and fixed a missing core dependency in
+`utils/noiseField/package.dist.json` and its importer, as well as four importers
+that had incorrectly recorded core as a runtime dependency when the package
+manifest declared it only as peer/dev. It also checks the static create-plugin
+scaffold and verifies integrated preset imports. `node
+scripts/check-e12-boundary.cjs` passes with 193 classified direct-engine
+package roots.
+
+This is a manifest inventory, not an Nx project graph. The Nx graph command
+could not run because Nx is missing locally and dependency downloads failed with
+DNS resolution errors; see after-migration-graph.txt. No affected-set counts or
+hash measurements are inferred from this manifest scan.

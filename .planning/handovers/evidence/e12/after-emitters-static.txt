@@ -1,0 +1,15 @@
+E12 emitters migration — static checkpoint (2026-11-28)
+
+`plugins/emitters` now uses core contracts and helpers plus
+`@tsparticles/plugin-interactivity`. It defines package-local structural views
+for the emitter shape registry, particle, container, and lifecycle. Workspace
+and distribution manifests replace engine with core; the pnpm importer links
+core and plugin-interactivity.
+
+Static checks:
+- `node scripts/check-e12-boundary.cjs` — passed.
+- Source, manifests, and pnpm importer checked for `plugins/emitters` — passed.
+- Broad scan across 349 extension packages — 25 direct engine dependents
+  remain, down from 28 at the prior checkpoint.
+
+No build or test was run or is claimed for this checkpoint.

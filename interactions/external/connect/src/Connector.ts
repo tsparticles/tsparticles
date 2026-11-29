@@ -68,11 +68,22 @@ export class Connector extends ExternalInteractorBase<ConnectContainer> {
       const distance = Math.abs(connectModeRadius),
         query = container.particles.grid.queryCircle(mousePos, distance, p => this.isEnabled(interactivityData, p));
 
-      query.forEach((p1, i) => {
-        const pos1 = p1.getPosition(),
-          indexOffset = 1;
+      for (let i = 0; i < query.length; i++) {
+        const p1 = query[i];
 
-        for (const p2 of query.slice(i + indexOffset)) {
+        if (!p1) {
+          continue;
+        }
+
+        const pos1 = p1.getPosition();
+
+        for (let j = i + 1; j < query.length; j++) {
+          const p2 = query[j];
+
+          if (!p2) {
+            continue;
+          }
+
           const pos2 = p2.getPosition(),
             distMax = Math.abs(connectModeDistance),
             xDiff = Math.abs(pos1.x - pos2.x),
@@ -82,7 +93,7 @@ export class Connector extends ExternalInteractorBase<ConnectContainer> {
             drawConnection(container, p1, p2);
           }
         }
-      });
+      }
     }
   }
 

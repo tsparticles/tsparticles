@@ -1,0 +1,487 @@
+{
+  "purpose": "E13 O1 baseline profile; measurements precede runtime modifications",
+  "workingTree": true,
+  "bundle": {
+    "bundlePath": "bundles/all/dist/tsparticles.all.bundle.min.js",
+    "bundleSha256": "814292dfdc6b32d0ebcd02676b495aea60363988baa73c9e2c689845a49342ea"
+  },
+  "measuredAt": "2026-11-29T14:41:18.118Z",
+  "revision": "525b0f45ae34db8e80043627c02337efe1e31d45",
+  "browser": "Chrome/158.0.8127.38",
+  "viewport": {
+    "width": 800,
+    "height": 600,
+    "devicePixelRatio": 1
+  },
+  "seed": 123456789,
+  "warmupTicks": 10,
+  "measuredTicks": 30,
+  "repetitions": 3,
+  "previousAttempt": "9 repetitions with 30 warm-up and 60 measured ticks exceeded Puppeteer's default 180 s protocol timeout before results were returned; rerun uses a 600 s protocol timeout and reduced sampling.",
+  "errors": [],
+  "limitations": [
+    "Fixed-position headless Chrome profile; no GPU completion, heap allocation profile, or visual diff",
+    "Triangle draw cost is combined in drawMs; edgeCount is counted from the live link graph after warm-up",
+    "Churn measures remove/push latency only; long-duration emitter ID reuse and retained maps need a separate pass"
+  ],
+  "samples": [
+    {
+      "count": 100,
+      "triangles": false,
+      "repetition": 0,
+      "initializationMs": 21.300000071525574,
+      "updateMs": {
+        "samples": 30,
+        "median": 0.20000004768371582,
+        "p95": 0.3999999761581421,
+        "min": 0.09999990463256836,
+        "max": 0.3999999761581421
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 0.20000004768371582,
+        "p95": 0.30000007152557373,
+        "min": 0.10000002384185791,
+        "max": 0.5
+      },
+      "edgeCount": 183,
+      "churnMs": 1.1999999284744263,
+      "teardownMs": 0.8000000715255737,
+      "randomCalls": 1080,
+      "remainingContainers": 0
+    },
+    {
+      "count": 100,
+      "triangles": false,
+      "repetition": 1,
+      "initializationMs": 6.199999928474426,
+      "updateMs": {
+        "samples": 30,
+        "median": 0.20000004768371582,
+        "p95": 0.30000007152557373,
+        "min": 0.10000002384185791,
+        "max": 0.5
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 0.20000004768371582,
+        "p95": 0.30000007152557373,
+        "min": 0.19999992847442627,
+        "max": 0.3999999761581421
+      },
+      "edgeCount": 183,
+      "churnMs": 1,
+      "teardownMs": 0.3999999761581421,
+      "randomCalls": 1080,
+      "remainingContainers": 0
+    },
+    {
+      "count": 100,
+      "triangles": false,
+      "repetition": 2,
+      "initializationMs": 5.5,
+      "updateMs": {
+        "samples": 30,
+        "median": 0.20000004768371582,
+        "p95": 0.30000007152557373,
+        "min": 0.10000002384185791,
+        "max": 0.30000007152557373
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 0.19999992847442627,
+        "p95": 0.30000007152557373,
+        "min": 0.10000002384185791,
+        "max": 0.5
+      },
+      "edgeCount": 183,
+      "churnMs": 0.8999999761581421,
+      "teardownMs": 0.30000007152557373,
+      "randomCalls": 1080,
+      "remainingContainers": 0
+    },
+    {
+      "count": 100,
+      "triangles": true,
+      "repetition": 0,
+      "initializationMs": 5.100000023841858,
+      "updateMs": {
+        "samples": 30,
+        "median": 0.19999992847442627,
+        "p95": 0.20000004768371582,
+        "min": 0.09999990463256836,
+        "max": 0.2999999523162842
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 0.3999999761581421,
+        "p95": 0.5999999046325684,
+        "min": 0.30000007152557373,
+        "max": 0.6000000238418579
+      },
+      "edgeCount": 183,
+      "churnMs": 0.6000000238418579,
+      "teardownMs": 0.2999999523162842,
+      "randomCalls": 1342,
+      "remainingContainers": 0
+    },
+    {
+      "count": 100,
+      "triangles": true,
+      "repetition": 1,
+      "initializationMs": 7.899999976158142,
+      "updateMs": {
+        "samples": 30,
+        "median": 0.19999992847442627,
+        "p95": 0.20000004768371582,
+        "min": 0.09999990463256836,
+        "max": 0.40000009536743164
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 0.3999999761581421,
+        "p95": 0.6000000238418579,
+        "min": 0.2999999523162842,
+        "max": 0.6000000238418579
+      },
+      "edgeCount": 183,
+      "churnMs": 0.5999999046325684,
+      "teardownMs": 0.30000007152557373,
+      "randomCalls": 1342,
+      "remainingContainers": 0
+    },
+    {
+      "count": 100,
+      "triangles": true,
+      "repetition": 2,
+      "initializationMs": 3.799999952316284,
+      "updateMs": {
+        "samples": 30,
+        "median": 0.19999992847442627,
+        "p95": 0.20000004768371582,
+        "min": 0.09999990463256836,
+        "max": 0.7000000476837158
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 0.3999999761581421,
+        "p95": 0.5,
+        "min": 0.2999999523162842,
+        "max": 0.8999999761581421
+      },
+      "edgeCount": 183,
+      "churnMs": 0.3999999761581421,
+      "teardownMs": 0.2999999523162842,
+      "randomCalls": 1342,
+      "remainingContainers": 0
+    },
+    {
+      "count": 500,
+      "triangles": false,
+      "repetition": 0,
+      "initializationMs": 12.700000047683716,
+      "updateMs": {
+        "samples": 30,
+        "median": 2.6999999284744263,
+        "p95": 3.0999999046325684,
+        "min": 2.200000047683716,
+        "max": 3.200000047683716
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 2.299999952316284,
+        "p95": 2.600000023841858,
+        "min": 1.899999976158142,
+        "max": 2.700000047683716
+      },
+      "edgeCount": 4625,
+      "churnMs": 1.8000000715255737,
+      "teardownMs": 0.5,
+      "randomCalls": 5400,
+      "remainingContainers": 0
+    },
+    {
+      "count": 500,
+      "triangles": false,
+      "repetition": 1,
+      "initializationMs": 16.899999976158142,
+      "updateMs": {
+        "samples": 30,
+        "median": 2.5,
+        "p95": 3,
+        "min": 2.1999999284744263,
+        "max": 3.100000023841858
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 2.1999999284744263,
+        "p95": 2.399999976158142,
+        "min": 2.0999999046325684,
+        "max": 2.5999999046325684
+      },
+      "edgeCount": 4625,
+      "churnMs": 1.6999999284744263,
+      "teardownMs": 0.40000009536743164,
+      "randomCalls": 5400,
+      "remainingContainers": 0
+    },
+    {
+      "count": 500,
+      "triangles": false,
+      "repetition": 2,
+      "initializationMs": 12.900000095367432,
+      "updateMs": {
+        "samples": 30,
+        "median": 2.600000023841858,
+        "p95": 3,
+        "min": 2.1999999284744263,
+        "max": 3.1999999284744263
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 2.200000047683716,
+        "p95": 2.399999976158142,
+        "min": 1.9000000953674316,
+        "max": 2.600000023841858
+      },
+      "edgeCount": 4625,
+      "churnMs": 1.7000000476837158,
+      "teardownMs": 0.6999999284744263,
+      "randomCalls": 5400,
+      "remainingContainers": 0
+    },
+    {
+      "count": 500,
+      "triangles": true,
+      "repetition": 0,
+      "initializationMs": 13.5,
+      "updateMs": {
+        "samples": 30,
+        "median": 2.700000047683716,
+        "p95": 2.9000000953674316,
+        "min": 2.399999976158142,
+        "max": 3.100000023841858
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 23.59999990463257,
+        "p95": 26.100000023841858,
+        "min": 22.199999928474426,
+        "max": 26.399999976158142
+      },
+      "edgeCount": 4625,
+      "churnMs": 1.8000000715255737,
+      "teardownMs": 1.1999999284744263,
+      "randomCalls": 27169,
+      "remainingContainers": 0
+    },
+    {
+      "count": 500,
+      "triangles": true,
+      "repetition": 1,
+      "initializationMs": 12.800000071525574,
+      "updateMs": {
+        "samples": 30,
+        "median": 2.5,
+        "p95": 2.799999952316284,
+        "min": 2.299999952316284,
+        "max": 4.699999928474426
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 22.700000047683716,
+        "p95": 25.59999990463257,
+        "min": 22,
+        "max": 26.399999976158142
+      },
+      "edgeCount": 4625,
+      "churnMs": 4,
+      "teardownMs": 1.5,
+      "randomCalls": 27169,
+      "remainingContainers": 0
+    },
+    {
+      "count": 500,
+      "triangles": true,
+      "repetition": 2,
+      "initializationMs": 12.600000023841858,
+      "updateMs": {
+        "samples": 30,
+        "median": 2.600000023841858,
+        "p95": 2.9000000953674316,
+        "min": 2.399999976158142,
+        "max": 4.899999976158142
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 22.800000071525574,
+        "p95": 25.600000023841858,
+        "min": 22.299999952316284,
+        "max": 26.5
+      },
+      "edgeCount": 4625,
+      "churnMs": 1.8000000715255737,
+      "teardownMs": 1.5,
+      "randomCalls": 27169,
+      "remainingContainers": 0
+    },
+    {
+      "count": 1000,
+      "triangles": false,
+      "repetition": 0,
+      "initializationMs": 19.799999952316284,
+      "updateMs": {
+        "samples": 30,
+        "median": 9.799999952316284,
+        "p95": 10.600000023841858,
+        "min": 9.100000023841858,
+        "max": 10.699999928474426
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 7.599999904632568,
+        "p95": 8.00000011920929,
+        "min": 7.100000023841858,
+        "max": 8.100000023841858
+      },
+      "edgeCount": 18763,
+      "churnMs": 3.299999952316284,
+      "teardownMs": 0.8000000715255737,
+      "randomCalls": 10800,
+      "remainingContainers": 0
+    },
+    {
+      "count": 1000,
+      "triangles": false,
+      "repetition": 1,
+      "initializationMs": 19.59999990463257,
+      "updateMs": {
+        "samples": 30,
+        "median": 9.5,
+        "p95": 10.599999904632568,
+        "min": 8.800000071525574,
+        "max": 11.5
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 7.799999952316284,
+        "p95": 8.399999856948853,
+        "min": 7.199999928474426,
+        "max": 8.800000071525574
+      },
+      "edgeCount": 18763,
+      "churnMs": 3.100000023841858,
+      "teardownMs": 0.6999999284744263,
+      "randomCalls": 10800,
+      "remainingContainers": 0
+    },
+    {
+      "count": 1000,
+      "triangles": false,
+      "repetition": 2,
+      "initializationMs": 19.899999976158142,
+      "updateMs": {
+        "samples": 30,
+        "median": 9.299999952316284,
+        "p95": 9.799999952316284,
+        "min": 8.800000071525574,
+        "max": 9.800000071525574
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 7.300000071525574,
+        "p95": 8,
+        "min": 6.900000095367432,
+        "max": 8.399999976158142
+      },
+      "edgeCount": 18763,
+      "churnMs": 2.899999976158142,
+      "teardownMs": 0.6000000238418579,
+      "randomCalls": 10800,
+      "remainingContainers": 0
+    },
+    {
+      "count": 1000,
+      "triangles": true,
+      "repetition": 0,
+      "initializationMs": 18.700000047683716,
+      "updateMs": {
+        "samples": 30,
+        "median": 10.100000023841858,
+        "p95": 11.399999976158142,
+        "min": 9.5,
+        "max": 11.800000071525574
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 266.89999997615814,
+        "p95": 281.8000000715256,
+        "min": 217.09999990463257,
+        "max": 303.5
+      },
+      "edgeCount": 18763,
+      "churnMs": 3.399999976158142,
+      "teardownMs": 2.899999976158142,
+      "randomCalls": 173346,
+      "remainingContainers": 0
+    },
+    {
+      "count": 1000,
+      "triangles": true,
+      "repetition": 1,
+      "initializationMs": 19,
+      "updateMs": {
+        "samples": 30,
+        "median": 9.800000071525574,
+        "p95": 10.5,
+        "min": 9.399999976158142,
+        "max": 10.699999928474426
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 259.09999990463257,
+        "p95": 275.3000000715256,
+        "min": 202.30000007152557,
+        "max": 279.7999999523163
+      },
+      "edgeCount": 18763,
+      "churnMs": 3.200000047683716,
+      "teardownMs": 2.899999976158142,
+      "randomCalls": 173346,
+      "remainingContainers": 0
+    },
+    {
+      "count": 1000,
+      "triangles": true,
+      "repetition": 2,
+      "initializationMs": 19,
+      "updateMs": {
+        "samples": 30,
+        "median": 10,
+        "p95": 12.5,
+        "min": 9.699999928474426,
+        "max": 13.099999904632568
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 262.10000014305115,
+        "p95": 294.5,
+        "min": 228.30000007152557,
+        "max": 307.6999999284744
+      },
+      "edgeCount": 18763,
+      "churnMs": 3.1999999284744263,
+      "teardownMs": 2.899999976158142,
+      "randomCalls": 173346,
+      "remainingContainers": 0
+    }
+  ],
+  "environment": {
+    "node": "v26.13.0",
+    "pnpm": "12.23.0",
+    "system": "Darwin 27.2.0 arm64",
+    "architecture": "arm64",
+    "bundler": "Rollup",
+    "minifier": "Terser"
+  }
+}

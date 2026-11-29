@@ -1,0 +1,23 @@
+E12 color updater contracts — static checkpoint (2026-11-28)
+
+Core now owns the reusable color animation interfaces, classes, and frame
+helpers used by gradient and paint: IColorAnimation, IOklchAnimation,
+IAnimatableColor, particle color animation state, AnimatableColor,
+ColorAnimation, OklchAnimation, getOklchAnimationFromOklch, updateColorValue,
+and updateColor. Engine compatibility modules re-export the same contracts and
+runtime classes/functions from their existing paths.
+
+`updaters/gradient` and `updaters/paint` now import core, use package-local
+structural updater/container/particle views, and have no direct engine source or
+manifest edge. `updaters/destroy` has also moved independent options/color/range
+imports to core, but it remains engine-dependent on particle option loading and
+lifecycle APIs.
+
+Static checks:
+- E12 boundary checker — passed.
+- Source/manifests for gradient and paint — no direct engine references.
+- pnpm importers for gradient and paint — core linked; animation-utils retained
+  for gradient.
+- Static diff check reported clean in both updater packages.
+
+No build or test was run or is claimed for this checkpoint.

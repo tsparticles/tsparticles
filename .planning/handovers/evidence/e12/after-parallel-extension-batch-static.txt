@@ -1,0 +1,32 @@
+E12 parallel extension batch — 2026-11-28
+
+Migrated packages (31):
+- `plugins/colors/{hex,hsl,hsv,hwb,lab,lch,named,oklab,oklch,rgb}`
+- `interactions/external/{drag,parallax,push,slow}`
+- `interactions/particles/{attract,repulse}`
+- `updaters/{life,opacity,rotate,size,tilt,wobble}`
+- `plugins/{poisson,responsive}`
+- `plugins/{manualParticles,motion}`
+- `plugins/{canvasMask,blend,sounds,themes}`
+- `interactions/external/particle`
+
+Core APIs added or extended for these packages:
+- Color type contracts, `IColorManager`, HSL/alpha helpers, color limits, and
+  OKLCH conversion utilities.
+- Animation and ranged-animation contracts/options, value-with-random classes,
+  `setRangeValue`, and `loadProperty`.
+- Rotate direction values, `IPluginManager.addParticleUpdater`, and the
+  minimal `addPlugin` registration capability.
+- `safeMatchMedia` in the core environment utilities.
+
+Static validation:
+- `node scripts/check-e12-boundary.cjs` passes and includes all 31 packages.
+- `git diff --check` passes.
+- Workspace and distribution manifests parse and contain no direct engine
+  dependency for all 31 packages.
+- `pnpm-lock.yaml` parses; all 31 importers link core and contain no engine
+  dependency.
+- Source scans for all 31 packages contain no `@tsparticles/engine` import.
+
+No Nx build or tests are claimed. Nx and the pnpm virtual store are unavailable
+in this checkout.
