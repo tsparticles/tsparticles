@@ -116,7 +116,7 @@ Set `replaceColor: true` for SVG images to tint them with the particle `color`.
 ### Custom registered shape
 
 ```javascript
-await engine.pluginManager.register(engine => {
+await engine.pluginManager.register((engine) => {
   engine.pluginManager.addShape(["myShape"], () => Promise.resolve(drawer));
 });
 ```

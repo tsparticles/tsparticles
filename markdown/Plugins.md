@@ -28,7 +28,7 @@ const engine = createEngine();
 Queue custom plugins through `engine.pluginManager.register` before loading the first scene. The engine executes the registered loaders during initialization.
 
 ```ts
-await engine.pluginManager.register(engine => {
+await engine.pluginManager.register((engine) => {
   engine.pluginManager.addPlugin(myPlugin);
 });
 
@@ -44,7 +44,7 @@ Register a shape with `engine.pluginManager.addShape(names, drawer)` in a plugin
 ### Function example
 
 ```ts
-await engine.pluginManager.register(engine => {
+await engine.pluginManager.register((engine) => {
   engine.pluginManager.addShape(["spiral"], () =>
     Promise.resolve({
       draw(context, particle, radius) {
@@ -80,7 +80,7 @@ class SpiralDrawer {
   }
 }
 
-await engine.pluginManager.register(engine => {
+await engine.pluginManager.register((engine) => {
   engine.pluginManager.addShape(["spiral"], () => Promise.resolve(new SpiralDrawer()));
 });
 ```

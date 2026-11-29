@@ -65,7 +65,7 @@ import { loadSlim } from "@tsparticles/slim";
 const engine = createEngine();
 await loadSlim(engine);
 
-engine.loadJSON("tsparticles", "assets/particles.json").then(container => {
+engine.loadJSON("tsparticles", "assets/particles.json").then((container) => {
   console.log("callback - tsParticles config loaded", container);
 });
 ```
