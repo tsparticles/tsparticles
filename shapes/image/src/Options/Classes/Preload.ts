@@ -1,4 +1,9 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { IPreload } from "../Interfaces/IPreload.js";
 
 export class Preload implements IPreload, IOptionLoader<IPreload> {

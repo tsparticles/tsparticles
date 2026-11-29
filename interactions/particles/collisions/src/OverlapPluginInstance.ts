@@ -12,11 +12,19 @@ export class OverlapPluginInstance {
     this.#container = container;
   }
 
-  checkParticlePosition(particle: CollisionParticle, position: ICoordinates, tryCount: number): boolean {
+  checkParticlePosition(
+    particle: CollisionParticle,
+    position: ICoordinates,
+    tryCount: number,
+  ): boolean {
     return !this.#hasOverlaps(particle, position, tryCount);
   }
 
-  #hasOverlaps(particle: CollisionParticle, pos: ICoordinates, tryCount: number): boolean {
+  #hasOverlaps(
+    particle: CollisionParticle,
+    pos: ICoordinates,
+    tryCount: number,
+  ): boolean {
     const collisionsOptions = particle.options.collisions;
 
     if (!collisionsOptions?.enable) {
@@ -35,7 +43,7 @@ export class OverlapPluginInstance {
       throw new Error(getErrorMessage(ErrorCodes.overlapNotPlaced));
     }
 
-    return !!this.#container.particles.array.find(p => {
+    return !!this.#container.particles.array.find((p) => {
       const radius = particle.getRadius() + p.getRadius();
 
       return radius > 0 && getDistanceSq(pos, p.position) < radius * radius;

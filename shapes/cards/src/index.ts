@@ -10,8 +10,5 @@ declare const __VERSION__: string;
 export async function loadCardsShape(engine: Engine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await Promise.all([
-    loadFullCardsShape(engine),
-    loadCardSuitsShape(engine),
-  ]);
+  await Promise.all([loadFullCardsShape(engine), loadCardSuitsShape(engine)]);
 }

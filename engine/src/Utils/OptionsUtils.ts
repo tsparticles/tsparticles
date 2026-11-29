@@ -10,7 +10,11 @@ export { loadOptionProperty, loadRangeProperty } from "@tsparticles/core";
  * @param key - The key
  * @param value - The value
  */
-export function loadProperty<T extends object, K extends keyof T>(obj: T, key: K, value: T[K] | undefined): void {
+export function loadProperty<T extends object, K extends keyof T>(
+  obj: T,
+  key: K,
+  value: T[K] | undefined,
+): void {
   if (value !== undefined) {
     obj[key] = value;
   }
@@ -21,9 +25,15 @@ export function loadProperty<T extends object, K extends keyof T>(obj: T, key: K
  * @param key - The key
  * @param value - The value
  */
-export function loadNestedProperty(obj: object, key: string, value: unknown): void {
+export function loadNestedProperty(
+  obj: object,
+  key: string,
+  value: unknown,
+): void {
   if (value !== undefined) {
-    ((obj as Record<string, unknown>)[key] as IOptionLoader<unknown>).load(value as Record<string, unknown>);
+    ((obj as Record<string, unknown>)[key] as IOptionLoader<unknown>).load(
+      value as Record<string, unknown>,
+    );
   }
 }
 
@@ -44,7 +54,9 @@ export function loadLazyProperty(
     const objRecord = obj as Record<string, unknown>;
 
     objRecord[key] ??= factory() as unknown;
-    (objRecord[key] as IOptionLoader<unknown>).load(value as Record<string, unknown>);
+    (objRecord[key] as IOptionLoader<unknown>).load(
+      value as Record<string, unknown>,
+    );
   }
 }
 
@@ -54,11 +66,19 @@ export function loadLazyProperty(
  * @param key - The key
  * @param value - The value
  */
-export function loadExtendProperty<T extends object, K extends keyof T>(obj: T, key: K, value: T[K] | undefined): void {
+export function loadExtendProperty<T extends object, K extends keyof T>(
+  obj: T,
+  key: K,
+  value: T[K] | undefined,
+): void {
   if (value !== undefined) {
     const keyStr = key as string;
 
-    if (keyStr === "__proto__" || keyStr === "constructor" || keyStr === "prototype") {
+    if (
+      keyStr === "__proto__" ||
+      keyStr === "constructor" ||
+      keyStr === "prototype"
+    ) {
       return;
     }
 

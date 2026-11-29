@@ -1,4 +1,8 @@
-import type { IOptionsColor, RangeValue, SingleOrMultiple } from "@tsparticles/core";
+import type {
+  IOptionsColor,
+  RangeValue,
+  SingleOrMultiple,
+} from "@tsparticles/core";
 import type { IRollLight } from "./IRollLight.js";
 import type { RollMode } from "../../RollMode.js";
 

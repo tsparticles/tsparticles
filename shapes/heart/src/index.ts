@@ -9,7 +9,9 @@ declare const __VERSION__: string;
 export async function loadHeartShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
-    e.pluginManager.addShape(["heart"], () => Promise.resolve(new HeartDrawer()));
+  await engine.pluginManager.register((e) => {
+    e.pluginManager.addShape(["heart"], () =>
+      Promise.resolve(new HeartDrawer()),
+    );
   });
 }

@@ -6,5 +6,6 @@ import { ErrorCodes } from "./ErrorCodes.js";
  * These messages are resolved locally instead of using the engine error catalog.
  */
 export const ErrorMessages: Record<string, string> = {
-  [ErrorCodes.emittersPluginNotLoaded]: "tsParticles Emitters Plugin is not loaded",
+  [ErrorCodes.emittersPluginNotLoaded]:
+    "tsParticles Emitters Plugin is not loaded",
 };

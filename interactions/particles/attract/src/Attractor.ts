@@ -1,5 +1,15 @@
-import type { AttractContainer, AttractParticle, IParticlesAttractOptions, ParticlesAttractOptions } from "./Types.js";
-import { type RecursivePartial, getRangeValue, isNull, loadOptionProperty } from "@tsparticles/core";
+import type {
+  AttractContainer,
+  AttractParticle,
+  IParticlesAttractOptions,
+  ParticlesAttractOptions,
+} from "./Types.js";
+import {
+  type RecursivePartial,
+  getRangeValue,
+  isNull,
+  loadOptionProperty,
+} from "@tsparticles/core";
 import { Attract } from "./Options/Classes/Attract.js";
 import { ParticlesInteractorBase } from "@tsparticles/plugin-interactivity";
 
@@ -7,7 +17,10 @@ const attractFactor = 1000,
   identity = 1;
 
 /** Particle attract interactor */
-export class Attractor extends ParticlesInteractorBase<AttractContainer, AttractParticle> {
+export class Attractor extends ParticlesInteractorBase<
+  AttractContainer,
+  AttractParticle
+> {
   #maxDistance;
 
   constructor(container: AttractContainer) {
@@ -36,7 +49,10 @@ export class Attractor extends ParticlesInteractorBase<AttractContainer, Attract
     const container = this.container;
 
     if (isNull(p1.attractDistance)) {
-      const attractDistance = getRangeValue(p1.options.attract.distance, container.engine.getRandomFn());
+      const attractDistance = getRangeValue(
+        p1.options.attract.distance,
+        container.engine.getRandomFn(),
+      );
 
       if (attractDistance > this.#maxDistance) {
         this.#maxDistance = attractDistance;
@@ -47,10 +63,18 @@ export class Attractor extends ParticlesInteractorBase<AttractContainer, Attract
 
     const distance = p1.attractDistance,
       pos1 = p1.getPosition(),
-      query = container.particles.grid.queryCircle(pos1, distance) as AttractParticle[];
+      query = container.particles.grid.queryCircle(
+        pos1,
+        distance,
+      ) as AttractParticle[];
 
     for (const p2 of query) {
-      if (p1 === p2 || !p2.options.attract?.enable || p2.destroyed || p2.spawning) {
+      if (
+        p1 === p2 ||
+        !p2.options.attract?.enable ||
+        p2.destroyed ||
+        p2.spawning
+      ) {
         continue;
       }
 

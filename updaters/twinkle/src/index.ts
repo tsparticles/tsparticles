@@ -10,9 +10,14 @@ declare const __VERSION__: string;
 export async function loadTwinkleUpdater(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
-    e.pluginManager.addParticleUpdater("twinkle", container => {
-      return Promise.resolve(new TwinkleUpdater(e as unknown as IColorProvider, container as TwinkleContainer));
+  await engine.pluginManager.register((e) => {
+    e.pluginManager.addParticleUpdater("twinkle", (container) => {
+      return Promise.resolve(
+        new TwinkleUpdater(
+          e as unknown as IColorProvider,
+          container as TwinkleContainer,
+        ),
+      );
     });
   });
 }

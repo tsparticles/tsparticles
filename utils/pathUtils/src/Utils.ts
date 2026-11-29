@@ -12,7 +12,11 @@ const firstIndex = 0,
  * @param radius - The radius
  * @param path - The path
  */
-export function drawPath(ctx: OffscreenCanvasRenderingContext2D, radius: number, path: IPathData): void {
+export function drawPath(
+  ctx: OffscreenCanvasRenderingContext2D,
+  radius: number,
+  path: IPathData,
+): void {
   const firstSegment = path.segments[firstIndex];
 
   if (!firstSegment) {
@@ -84,7 +88,13 @@ export function drawPath(ctx: OffscreenCanvasRenderingContext2D, radius: number,
           continue;
         }
 
-        ctx.arc(value.x * radius, value.y * radius, segmentValue2.x * radius, segmentValue3.x, segmentValue3.y);
+        ctx.arc(
+          value.x * radius,
+          value.y * radius,
+          segmentValue2.x * radius,
+          segmentValue3.x,
+          segmentValue3.y,
+        );
 
         break;
 

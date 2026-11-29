@@ -1,4 +1,8 @@
-import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+} from "@tsparticles/core";
 import type { IPoisson } from "../Interfaces/IPoisson.js";
 
 /**

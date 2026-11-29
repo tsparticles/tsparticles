@@ -1,4 +1,11 @@
-import type { HdrMode, IColorProvider, ICoordinates, IDimension, IEngine, RecursivePartial } from "@tsparticles/core";
+import type {
+  HdrMode,
+  IColorProvider,
+  ICoordinates,
+  IDimension,
+  IEngine,
+  RecursivePartial,
+} from "@tsparticles/core";
 import type { AbsorberInstance } from "./AbsorberInstance.js";
 import type { AbsorberOptions } from "./types.js";
 import type { IAbsorber } from "./Options/Interfaces/IAbsorber.js";
@@ -16,7 +23,10 @@ export interface AbsorberContainer extends InteractivityContainer {
     position?: ICoordinates,
   ) => Promise<AbsorberInstance | undefined>;
   addAbsorbers?: (
-    absorbers: { options: RecursivePartial<IAbsorber>; position?: ICoordinates }[],
+    absorbers: {
+      options: RecursivePartial<IAbsorber>;
+      position?: ICoordinates;
+    }[],
   ) => Promise<AbsorberInstance[]>;
   canvas: InteractivityContainer["canvas"] & { size: IDimension };
   engine: AbsorberEngine;
@@ -25,7 +35,10 @@ export interface AbsorberContainer extends InteractivityContainer {
   hdrMode: HdrMode;
   outputColorSpace: PredefinedColorSpace;
   particles: InteractivityContainer["particles"] & {
-    addParticle: (position: ICoordinates, options: { size: { value: number } }) => unknown;
+    addParticle: (
+      position: ICoordinates,
+      options: { size: { value: number } },
+    ) => unknown;
   };
   peakNits: number;
   retina: { pixelRatio: number; reduceFactor: number };

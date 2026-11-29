@@ -7,13 +7,7 @@ export const options: IPalette = {
   colors: [
     {
       stroke: {
-        value: [
-          "#FFFFFF",
-          "#FFEECC",
-          "#FFCC44",
-          "#FFAA00",
-          "#FF6600",
-        ],
+        value: ["#FFFFFF", "#FFEECC", "#FFCC44", "#FFAA00", "#FF6600"],
         width: {
           min: 0.6,
           max: 1.8,

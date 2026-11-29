@@ -9,18 +9,19 @@ declare const __VERSION__: string;
 export async function loadLightInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async engine => {
+  await engine.pluginManager.register(async (engine) => {
     const e = engine as InteractivityEngine,
-      { ensureInteractivityPluginLoaded } = await import("@tsparticles/plugin-interactivity/lazy");
+      { ensureInteractivityPluginLoaded } =
+        await import("@tsparticles/plugin-interactivity/lazy");
 
     ensureInteractivityPluginLoaded(e);
 
-    e.pluginManager.addInteractor?.("externalLight", async container => {
+    e.pluginManager.addInteractor?.("externalLight", async (container) => {
       const { ExternalLighter } = await import("./ExternalLighter.js");
 
       return new ExternalLighter(container.engine, container);
     });
-    e.pluginManager.addInteractor?.("particlesLight", async container => {
+    e.pluginManager.addInteractor?.("particlesLight", async (container) => {
       const { ParticlesLighter } = await import("./ParticlesLighter.js");
 
       return new ParticlesLighter(container.engine, container);

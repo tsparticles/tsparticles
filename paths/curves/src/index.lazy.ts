@@ -11,16 +11,20 @@ export const curvesPathName = "curvesPathGenerator";
 export async function loadCurvesPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const moveEngine = e as MoveEngine,
       { ensureBaseMoverLoaded } = await import("@tsparticles/plugin-move/lazy");
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(curvesPathName, async container => {
-      const { CurvesPathGenerator } = await import("./CurvesPathGenerator.js");
+    moveEngine.pluginManager.addPathGenerator?.(
+      curvesPathName,
+      async (container) => {
+        const { CurvesPathGenerator } =
+          await import("./CurvesPathGenerator.js");
 
-      return new CurvesPathGenerator(container);
-    });
+        return new CurvesPathGenerator(container);
+      },
+    );
   });
 }

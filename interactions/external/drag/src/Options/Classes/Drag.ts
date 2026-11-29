@@ -1,4 +1,8 @@
-import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+} from "@tsparticles/core";
 import type { IDrag } from "../Interfaces/IDrag.js";
 
 const defaultMomentumFactor = 0.03,

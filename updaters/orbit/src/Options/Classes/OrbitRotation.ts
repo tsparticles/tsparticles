@@ -1,4 +1,9 @@
-import { type IValueWithRandom, type RecursivePartial, ValueWithRandom, isNull } from "@tsparticles/core";
+import {
+  type IValueWithRandom,
+  type RecursivePartial,
+  ValueWithRandom,
+  isNull,
+} from "@tsparticles/core";
 
 /** Orbit rotation options class */
 export class OrbitRotation extends ValueWithRandom {

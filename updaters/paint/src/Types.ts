@@ -35,7 +35,10 @@ export interface PaintParticle {
   fillEnabled: boolean;
   fillOpacity: number;
   id: number;
-  options: { paint: SingleOrMultiple<IPaintOptions>; reduceDuplicates: boolean };
+  options: {
+    paint: SingleOrMultiple<IPaintOptions>;
+    reduceDuplicates: boolean;
+  };
   spawning: boolean;
   strokeAnimation?: IOklchAnimation;
   strokeColor?: IParticleOklchAnimation;

@@ -1,4 +1,8 @@
-import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+} from "@tsparticles/core";
 import type { IParallax } from "../Interfaces/IParallax.js";
 
 /** Parallax effect options */

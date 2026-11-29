@@ -20,7 +20,14 @@ const options: ISourceOptions = {
       },
       stroke: {
         color: {
-          value: ["#60a5fa", "#22d3ee", "#22c55e", "#fde047", "#f97316", "#ef4444"],
+          value: [
+            "#60a5fa",
+            "#22d3ee",
+            "#22c55e",
+            "#fde047",
+            "#f97316",
+            "#ef4444",
+          ],
         },
         width: 2,
       },

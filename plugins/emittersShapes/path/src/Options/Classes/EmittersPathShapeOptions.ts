@@ -1,4 +1,9 @@
-import { type ICoordinates, type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
+import {
+  type ICoordinates,
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+} from "@tsparticles/core";
 import type { IEmittersPathShapeOptions } from "../Interfaces/IEmittersPathShapeOptions.js";
 
 const defaultPosition: ICoordinates = { x: 50, y: 50 };
@@ -6,7 +11,9 @@ const defaultPosition: ICoordinates = { x: 50, y: 50 };
 /**
  * Path shape options for the emitter
  */
-export class EmittersPathShapeOptions implements IEmittersPathShapeOptions, IOptionLoader<IEmittersPathShapeOptions> {
+export class EmittersPathShapeOptions
+  implements IEmittersPathShapeOptions, IOptionLoader<IEmittersPathShapeOptions>
+{
   /**
    * The points defining the path
    */
@@ -22,7 +29,10 @@ export class EmittersPathShapeOptions implements IEmittersPathShapeOptions, IOpt
     }
 
     if (data.points !== undefined) {
-      this.points = data.points.map(t => ({ x: t.x ?? defaultPosition.x, y: t.y ?? defaultPosition.y }));
+      this.points = data.points.map((t) => ({
+        x: t.x ?? defaultPosition.x,
+        y: t.y ?? defaultPosition.y,
+      }));
     }
   }
 }

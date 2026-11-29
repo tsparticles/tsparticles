@@ -11,7 +11,9 @@ declare const __VERSION__: string;
 export async function loadGifShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
-    e.pluginManager.addShape(["gif", "gifs"], container => Promise.resolve(new GifDrawer(container as GifContainer)));
+  await engine.pluginManager.register((e) => {
+    e.pluginManager.addShape(["gif", "gifs"], (container) =>
+      Promise.resolve(new GifDrawer(container as GifContainer)),
+    );
   });
 }

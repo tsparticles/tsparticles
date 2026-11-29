@@ -10,7 +10,9 @@ import { GradientColorOpacity } from "./GradientColorOpacity.js";
 import type { IAnimatableGradientColor } from "../Interfaces/IOptionsGradient.js";
 
 /** Animatable gradient color options class */
-export class AnimatableGradientColor implements IAnimatableGradientColor, IOptionLoader<IAnimatableGradientColor> {
+export class AnimatableGradientColor
+  implements IAnimatableGradientColor, IOptionLoader<IAnimatableGradientColor>
+{
   /** Color opacity */
   opacity?: GradientColorOpacity;
   /** Color stop position */

@@ -1,4 +1,9 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { ISounds } from "../Interfaces/ISounds.js";
 import { SoundsEvent } from "./SoundsEvent.js";
 import { SoundsIcons } from "./SoundsIcons.js";
@@ -37,7 +42,7 @@ export class Sounds implements ISounds, IOptionLoader<ISounds> {
     }
 
     if (data.events !== undefined) {
-      this.events = data.events.map(t => {
+      this.events = data.events.map((t) => {
         const event = new SoundsEvent();
 
         event.load(t);

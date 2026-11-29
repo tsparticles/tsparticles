@@ -1,4 +1,7 @@
-import { type MoveEngine, ensureBaseMoverLoaded } from "@tsparticles/plugin-move";
+import {
+  type MoveEngine,
+  ensureBaseMoverLoaded,
+} from "@tsparticles/plugin-move";
 import { BranchesPathGenerator } from "./BranchesPathGenerator.js";
 import type { IEngine } from "@tsparticles/core";
 
@@ -12,13 +15,16 @@ export const branchingPathName = "branchesPathGenerator";
 export async function loadBranchesPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
+  await engine.pluginManager.register((e) => {
     const moveEngine = e as MoveEngine;
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(branchingPathName, container => {
-      return Promise.resolve(new BranchesPathGenerator(container));
-    });
+    moveEngine.pluginManager.addPathGenerator?.(
+      branchingPathName,
+      (container) => {
+        return Promise.resolve(new BranchesPathGenerator(container));
+      },
+    );
   });
 }

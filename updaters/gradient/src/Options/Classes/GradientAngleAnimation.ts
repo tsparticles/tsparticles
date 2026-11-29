@@ -9,7 +9,9 @@ import {
 } from "@tsparticles/core";
 
 /** Gradient angle animation options class */
-export class GradientAngleAnimation implements IAnimation, IOptionLoader<IAnimation> {
+export class GradientAngleAnimation
+  implements IAnimation, IOptionLoader<IAnimation>
+{
   /** Animation repeat count */
   count: RangeValue = 0;
   /** Animation decay */

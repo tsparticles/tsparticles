@@ -1,4 +1,8 @@
-import { type IShapeDrawData, type IShapeDrawer, getRangeValue } from "@tsparticles/core";
+import {
+  type IShapeDrawData,
+  type IShapeDrawer,
+  getRangeValue,
+} from "@tsparticles/core";
 import type { SpiralContainer, SpiralParticle } from "./SpiralParticle.js";
 import { drawSpiral } from "./Utils.js";
 
@@ -26,9 +30,15 @@ export class SpiralDrawer implements IShapeDrawer<SpiralParticle> {
       shapeData = particle.shapeData;
 
     particle.spiralInnerRadius =
-      getRangeValue(shapeData?.innerRadius ?? defaultInnerRadius, container.engine.getRandomFn()) * pixelRatio;
+      getRangeValue(
+        shapeData?.innerRadius ?? defaultInnerRadius,
+        container.engine.getRandomFn(),
+      ) * pixelRatio;
     particle.spiralLineSpacing =
-      getRangeValue(shapeData?.lineSpacing ?? defaultLineSpacing, container.engine.getRandomFn()) * pixelRatio;
+      getRangeValue(
+        shapeData?.lineSpacing ?? defaultLineSpacing,
+        container.engine.getRandomFn(),
+      ) * pixelRatio;
     particle.spiralWidthFactor = getRangeValue(
       shapeData?.widthFactor ?? defaultWidthFactor,
       container.engine.getRandomFn(),

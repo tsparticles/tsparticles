@@ -14,7 +14,11 @@ export class ZoomPlugin {
     return new ZoomPluginInstance(container);
   }
 
-  loadOptions(_container: ZoomContainer, options: ZoomOptions, source?: RecursivePartial<IZoomOptions>): void {
+  loadOptions(
+    _container: ZoomContainer,
+    options: ZoomOptions,
+    source?: RecursivePartial<IZoomOptions>,
+  ): void {
     if (!this.needsPlugin()) {
       return;
     }

@@ -13,9 +13,18 @@ describe("BackgroundMask integration", () => {
   it("warns when initialization receives an invalid cover selector", async () => {
     const warning = vi.fn(),
       engine = { getLogger: () => ({ warning }) },
-      colorProvider: IColorProvider = { getColorManagers: () => [], getRandomFn: () => () => 0.5 },
-      container = { actualOptions: { backgroundMask: { cover: { element: "[" } } }, engine },
-      plugin = new BackgroundMaskPluginInstance(colorProvider, container as unknown as BackgroundMaskContainer);
+      colorProvider: IColorProvider = {
+        getColorManagers: () => [],
+        getRandomFn: () => () => 0.5,
+      },
+      container = {
+        actualOptions: { backgroundMask: { cover: { element: "[" } } },
+        engine,
+      },
+      plugin = new BackgroundMaskPluginInstance(
+        colorProvider,
+        container as unknown as BackgroundMaskContainer,
+      );
 
     await plugin.init();
     expect(warning).toHaveBeenCalledExactlyOnceWith(

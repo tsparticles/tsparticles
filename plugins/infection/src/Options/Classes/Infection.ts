@@ -1,4 +1,9 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { IInfection } from "../Interfaces/IInfection.js";
 import { InfectionStage } from "./InfectionStage.js";
 
@@ -39,7 +44,7 @@ export class Infection implements IInfection, IOptionLoader<IInfection> {
       return;
     }
 
-    this.stages = data.stages.map(t => {
+    this.stages = data.stages.map((t) => {
       const s = new InfectionStage();
 
       s.load(t);

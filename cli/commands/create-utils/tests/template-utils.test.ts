@@ -70,23 +70,32 @@ it("generates a path extension using core contracts and dependencies", async () 
       repositoryUrl: "",
     });
 
-    const [entry, lazyEntry, manifestText, distributionManifestText] = await Promise.all([
-      readFile(join(directory, "src/index.ts"), "utf8"),
-      readFile(join(directory, "src/index.lazy.ts"), "utf8"),
-      readFile(join(directory, "package.json"), "utf8"),
-      readFile(join(directory, "package.dist.json"), "utf8"),
-    ]);
-    const manifest = JSON.parse(manifestText),
+    const [entry, lazyEntry, manifestText, distributionManifestText] =
+        await Promise.all([
+          readFile(join(directory, "src/index.ts"), "utf8"),
+          readFile(join(directory, "src/index.lazy.ts"), "utf8"),
+          readFile(join(directory, "package.json"), "utf8"),
+          readFile(join(directory, "package.dist.json"), "utf8"),
+        ]),
+      manifest = JSON.parse(manifestText),
       distributionManifest = JSON.parse(distributionManifestText);
 
     expect(entry).toContain(
       'import { type IDelta, type IEngine, type IParticle, Vector } from "@tsparticles/core";',
     );
-    expect(lazyEntry).toContain('import type { IEngine } from "@tsparticles/core";');
-    expect(manifest.dependencies["@tsparticles/core"]).toEqual(expect.any(String));
+    expect(lazyEntry).toContain(
+      'import type { IEngine } from "@tsparticles/core";',
+    );
+    expect(manifest.dependencies["@tsparticles/core"]).toEqual(
+      expect.any(String),
+    );
     expect(manifest.dependencies).not.toHaveProperty("@tsparticles/engine");
-    expect(distributionManifest.dependencies["@tsparticles/core"]).toEqual(expect.any(String));
-    expect(distributionManifest.dependencies).not.toHaveProperty("@tsparticles/engine");
+    expect(distributionManifest.dependencies["@tsparticles/core"]).toEqual(
+      expect.any(String),
+    );
+    expect(distributionManifest.dependencies).not.toHaveProperty(
+      "@tsparticles/engine",
+    );
   } finally {
     await rm(directory, { force: true, recursive: true });
   }
@@ -106,16 +115,17 @@ it("generates a color manager scaffold with direct OKLCH extension points", asyn
     });
 
     const manager = await readFile(
-      join(directory, "src/ColorManager.ts"),
-      "utf8",
-    );
-    const [entry, lazyEntry, manifestText, distributionManifestText] = await Promise.all([
-      readFile(join(directory, "src/index.ts"), "utf8"),
-      readFile(join(directory, "src/index.lazy.ts"), "utf8"),
-      readFile(join(directory, "package.json"), "utf8"),
-      readFile(join(directory, "package.dist.json"), "utf8"),
-    ]);
-    const manifest = JSON.parse(manifestText),
+        join(directory, "src/ColorManager.ts"),
+        "utf8",
+      ),
+      [entry, lazyEntry, manifestText, distributionManifestText] =
+        await Promise.all([
+          readFile(join(directory, "src/index.ts"), "utf8"),
+          readFile(join(directory, "src/index.lazy.ts"), "utf8"),
+          readFile(join(directory, "package.json"), "utf8"),
+          readFile(join(directory, "package.dist.json"), "utf8"),
+        ]),
+      manifest = JSON.parse(manifestText),
       distributionManifest = JSON.parse(distributionManifestText);
 
     expect(manager).toContain('from "@tsparticles/core"');
@@ -123,12 +133,22 @@ it("generates a color manager scaffold with direct OKLCH extension points", asyn
     expect(manager).toContain("handleColorOklch(_color: IColor)");
     expect(manager).toContain("handleRangeColorOklch(_color: IRangeColor)");
     expect(manager).toContain("parseStringOklch(_input: string)");
-    expect(entry).toContain('IColorManagerRegistrar, IEngine } from "@tsparticles/core"');
-    expect(lazyEntry).toContain('import type { IEngine } from "@tsparticles/core";');
-    expect(manifest.dependencies["@tsparticles/core"]).toEqual(expect.any(String));
+    expect(entry).toContain(
+      'IColorManagerRegistrar, IEngine } from "@tsparticles/core"',
+    );
+    expect(lazyEntry).toContain(
+      'import type { IEngine } from "@tsparticles/core";',
+    );
+    expect(manifest.dependencies["@tsparticles/core"]).toEqual(
+      expect.any(String),
+    );
     expect(manifest.dependencies).not.toHaveProperty("@tsparticles/engine");
-    expect(distributionManifest.dependencies["@tsparticles/core"]).toEqual(expect.any(String));
-    expect(distributionManifest.dependencies).not.toHaveProperty("@tsparticles/engine");
+    expect(distributionManifest.dependencies["@tsparticles/core"]).toEqual(
+      expect.any(String),
+    );
+    expect(distributionManifest.dependencies).not.toHaveProperty(
+      "@tsparticles/engine",
+    );
   } finally {
     await rm(directory, { force: true, recursive: true });
   }
@@ -137,40 +157,61 @@ it("generates a color manager scaffold with direct OKLCH extension points", asyn
 it.each([
   ["generic", "Plugin.ts"],
   ["export", "ExportPlugin.ts"],
-] as const)("generates an engine-independent %s plugin scaffold", async (type, sourceFile) => {
-  const directory = await mkdtemp(join(tmpdir(), `tsparticles-${type}-plugin-`));
+] as const)(
+  "generates an engine-independent %s plugin scaffold",
+  async (type, sourceFile) => {
+    const directory = await mkdtemp(
+      join(tmpdir(), `tsparticles-${type}-plugin-`),
+    );
 
-  try {
-    await createProjectTemplate({
-      description: `Example ${type} plugin`,
-      destination: directory,
-      kind: "plugin",
-      name: "example",
-      repositoryUrl: "",
-      type,
-    });
+    try {
+      await createProjectTemplate({
+        description: `Example ${type} plugin`,
+        destination: directory,
+        kind: "plugin",
+        name: "example",
+        repositoryUrl: "",
+        type,
+      });
 
-    const [entry, lazyEntry, pluginSource, manifestText, distributionManifestText] = await Promise.all([
-      readFile(join(directory, "src/index.ts"), "utf8"),
-      readFile(join(directory, "src/index.lazy.ts"), "utf8"),
-      readFile(join(directory, `src/${sourceFile}`), "utf8"),
-      readFile(join(directory, "package.json"), "utf8"),
-      readFile(join(directory, "package.dist.json"), "utf8"),
-    ]);
-    const manifest = JSON.parse(manifestText),
-      distributionManifest = JSON.parse(distributionManifestText);
+      const [
+          entry,
+          lazyEntry,
+          pluginSource,
+          manifestText,
+          distributionManifestText,
+        ] = await Promise.all([
+          readFile(join(directory, "src/index.ts"), "utf8"),
+          readFile(join(directory, "src/index.lazy.ts"), "utf8"),
+          readFile(join(directory, `src/${sourceFile}`), "utf8"),
+          readFile(join(directory, "package.json"), "utf8"),
+          readFile(join(directory, "package.dist.json"), "utf8"),
+        ]),
+        manifest = JSON.parse(manifestText),
+        distributionManifest = JSON.parse(distributionManifestText);
 
-    expect(entry).toContain('import type { IEngine } from "@tsparticles/core";');
-    expect(lazyEntry).toContain('import type { IEngine } from "@tsparticles/core";');
-    expect(pluginSource).toContain('from "@tsparticles/core"');
-    expect(manifest.dependencies["@tsparticles/core"]).toEqual(expect.any(String));
-    expect(manifest.dependencies).not.toHaveProperty("@tsparticles/engine");
-    expect(distributionManifest.dependencies["@tsparticles/core"]).toEqual(expect.any(String));
-    expect(distributionManifest.dependencies).not.toHaveProperty("@tsparticles/engine");
-  } finally {
-    await rm(directory, { force: true, recursive: true });
-  }
-});
+      expect(entry).toContain(
+        'import type { IEngine } from "@tsparticles/core";',
+      );
+      expect(lazyEntry).toContain(
+        'import type { IEngine } from "@tsparticles/core";',
+      );
+      expect(pluginSource).toContain('from "@tsparticles/core"');
+      expect(manifest.dependencies["@tsparticles/core"]).toEqual(
+        expect.any(String),
+      );
+      expect(manifest.dependencies).not.toHaveProperty("@tsparticles/engine");
+      expect(distributionManifest.dependencies["@tsparticles/core"]).toEqual(
+        expect.any(String),
+      );
+      expect(distributionManifest.dependencies).not.toHaveProperty(
+        "@tsparticles/engine",
+      );
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  },
+);
 
 it.each([
   { kind: "effect" },
@@ -182,44 +223,64 @@ it.each([
   { kind: "plugin", type: "emitters-shape" },
   { kind: "shape" },
   { kind: "updater" },
-] as const)("keeps generated %s extensions on the core boundary", async options => {
-  const directory = await mkdtemp(join(tmpdir(), "tsparticles-core-extension-"));
+] as const)(
+  "keeps generated %s extensions on the core boundary",
+  async (options) => {
+    const directory = await mkdtemp(
+      join(tmpdir(), "tsparticles-core-extension-"),
+    );
 
-  try {
-    await createProjectTemplate({
-      description: "Example extension",
-      destination: directory,
-      kind: options.kind,
-      name: "example",
-      repositoryUrl: "",
-      ...(options.type ? { type: options.type } : {}),
-    });
+    try {
+      await createProjectTemplate({
+        description: "Example extension",
+        destination: directory,
+        kind: options.kind,
+        name: "example",
+        repositoryUrl: "",
+        ...(options.type ? { type: options.type } : {}),
+      });
 
-    const manifest = JSON.parse(await readFile(join(directory, "package.json"), "utf8")),
-      distributionManifest = JSON.parse(await readFile(join(directory, "package.dist.json"), "utf8"));
+      const manifest = JSON.parse(
+          await readFile(join(directory, "package.json"), "utf8"),
+        ),
+        distributionManifest = JSON.parse(
+          await readFile(join(directory, "package.dist.json"), "utf8"),
+        );
 
-    expect(manifest.dependencies["@tsparticles/core"]).toEqual(expect.any(String));
-    expect(manifest.dependencies).not.toHaveProperty("@tsparticles/engine");
-    expect(distributionManifest.dependencies["@tsparticles/core"]).toEqual(expect.any(String));
-    expect(distributionManifest.dependencies).not.toHaveProperty("@tsparticles/engine");
-
-    const scanSource = async (sourceDirectory: string): Promise<string[]> => {
-      const entries = await readdir(sourceDirectory, { withFileTypes: true });
-      const nested = await Promise.all(
-        entries.map(async entry => {
-          const entryPath = join(sourceDirectory, entry.name);
-
-          return entry.isDirectory() ? scanSource(entryPath) : [await readFile(entryPath, "utf8")];
-        }),
+      expect(manifest.dependencies["@tsparticles/core"]).toEqual(
+        expect.any(String),
+      );
+      expect(manifest.dependencies).not.toHaveProperty("@tsparticles/engine");
+      expect(distributionManifest.dependencies["@tsparticles/core"]).toEqual(
+        expect.any(String),
+      );
+      expect(distributionManifest.dependencies).not.toHaveProperty(
+        "@tsparticles/engine",
       );
 
-      return nested.flat();
-    };
+      const scanSource = async (sourceDirectory: string): Promise<string[]> => {
+          const entries = await readdir(sourceDirectory, {
+              withFileTypes: true,
+            }),
+            nested = await Promise.all(
+              entries.map(async (entry) => {
+                const entryPath = join(sourceDirectory, entry.name);
 
-    const sourceFiles = await scanSource(join(directory, "src"));
+                return entry.isDirectory()
+                  ? scanSource(entryPath)
+                  : [await readFile(entryPath, "utf8")];
+              }),
+            );
 
-    expect(sourceFiles.some(source => source.includes("@tsparticles/engine"))).toBe(false);
-  } finally {
-    await rm(directory, { force: true, recursive: true });
-  }
-});
+          return nested.flat();
+        },
+        sourceFiles = await scanSource(join(directory, "src"));
+
+      expect(
+        sourceFiles.some((source) => source.includes("@tsparticles/engine")),
+      ).toBe(false);
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  },
+);

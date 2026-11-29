@@ -24,14 +24,18 @@ interface BlendEmitter {
 export interface IBlendOptions {
   blend?: IBlend;
   emitters?: IBlendEmitter | IBlendEmitter[];
-  particles?: IBlendParticlesOptions & { groups?: Record<string, IBlendParticleGroup> };
+  particles?: IBlendParticlesOptions & {
+    groups?: Record<string, IBlendParticleGroup>;
+  };
 }
 
 /** Blend plugin options class shape. */
 export interface BlendOptions {
   blend?: Blend;
   emitters?: BlendEmitter | BlendEmitter[];
-  particles: BlendParticlesOptions & { groups?: Record<string, BlendParticleGroup> };
+  particles: BlendParticlesOptions & {
+    groups?: Record<string, BlendParticleGroup>;
+  };
 }
 
 /** Container data used by the blend plugin. */
@@ -48,8 +52,14 @@ export interface BlendParticle {
 /** The drawing hooks implemented by the blend plugin instance. */
 export interface BlendContainerPlugin {
   readonly layer: number;
-  drawParticleCleanup(context: OffscreenCanvasRenderingContext2D, particle: BlendParticle): void;
-  drawParticleSetup(context: OffscreenCanvasRenderingContext2D, particle: BlendParticle): void;
+  drawParticleCleanup(
+    context: OffscreenCanvasRenderingContext2D,
+    particle: BlendParticle,
+  ): void;
+  drawParticleSetup(
+    context: OffscreenCanvasRenderingContext2D,
+    particle: BlendParticle,
+  ): void;
   drawSettingsCleanup(context: OffscreenCanvasRenderingContext2D): void;
   drawSettingsSetup(context: OffscreenCanvasRenderingContext2D): void;
 }
