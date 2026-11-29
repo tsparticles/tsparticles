@@ -1,4 +1,8 @@
-import { type IShapeDrawData, type IShapeDrawer, half } from "@tsparticles/core";
+import {
+  type IShapeDrawData,
+  type IShapeDrawer,
+  half,
+} from "@tsparticles/core";
 import type { CircleParticle } from "./CircleParticle.js";
 import { drawCircle } from "./Utils.js";
 

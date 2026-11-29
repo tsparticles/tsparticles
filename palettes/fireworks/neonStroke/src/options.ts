@@ -25,13 +25,7 @@ export const options: IPalette = {
     },
     {
       stroke: {
-        value: [
-          "#FF0088",
-          "#FFFF00",
-          "#00FFFF",
-          "#0088FF",
-          "#FF00FF",
-        ],
+        value: ["#FF0088", "#FFFF00", "#00FFFF", "#0088FF", "#FF00FF"],
         width: {
           min: 1.4,
           max: 3.5,

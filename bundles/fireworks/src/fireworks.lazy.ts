@@ -1,4 +1,8 @@
-import { type Engine, type RecursivePartial, isString } from "@tsparticles/engine/lazy";
+import {
+  type Engine,
+  type RecursivePartial,
+  isString,
+} from "@tsparticles/engine/lazy";
 import type { FireworksApi } from "./types.js";
 import type { FireworksInstance } from "./FireworksInstance.js";
 import type { IFireworkOptions } from "./IFireworkOptions.js";
@@ -22,7 +26,7 @@ export function createFireworks(tsParticles: Engine): FireworksApi {
   async function doInitPlugins(engine: Engine): Promise<void> {
     engine.checkVersion(__VERSION__);
 
-    await engine.pluginManager.register(async e => {
+    await engine.pluginManager.register(async (e) => {
       // The callback uses this live Engine instance, though register types it as IEngine.
       const [
           { loadBasic },
@@ -48,7 +52,9 @@ export function createFireworks(tsParticles: Engine): FireworksApi {
           import("@tsparticles/updater-paint/lazy"),
         ]),
         loadEmittersForFireworks = async (e: Engine): Promise<void> => {
-          await loadEmittersPluginSimple(e as unknown as Parameters<typeof loadEmittersPluginSimple>[0]);
+          await loadEmittersPluginSimple(
+            e as unknown as Parameters<typeof loadEmittersPluginSimple>[0],
+          );
 
           await loadEmittersShapeSquare(e);
         };
@@ -123,7 +129,12 @@ export function createFireworks(tsParticles: Engine): FireworksApi {
 
     const id = canvas?.id ?? "fireworks";
 
-    return getFireworksInstance(tsParticles, id, options ?? {}, canvas ?? undefined);
+    return getFireworksInstance(
+      tsParticles,
+      id,
+      options ?? {},
+      canvas ?? undefined,
+    );
   };
 
   /** Initializes the fireworks plugins without creating an animation */

@@ -10,25 +10,28 @@ declare const __VERSION__: string;
 export async function loadInfectionPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const interactivityEngine = e as InteractivityEngine,
-      [
-        { ensureInteractivityPluginLoaded },
-        { InfectionPlugin },
-      ] = await Promise.all([
-        import("@tsparticles/plugin-interactivity/lazy"),
-        import("./InfectionPlugin.js"),
-      ]);
+      [{ ensureInteractivityPluginLoaded }, { InfectionPlugin }] =
+        await Promise.all([
+          import("@tsparticles/plugin-interactivity/lazy"),
+          import("./InfectionPlugin.js"),
+        ]);
 
     ensureInteractivityPluginLoaded(interactivityEngine);
 
     interactivityEngine.pluginManager.addPlugin(new InfectionPlugin());
 
-    interactivityEngine.pluginManager.addInteractor?.("particlesInfection", async container => {
-      const { ParticlesInfecter } = await import("./ParticlesInfecter.js");
+    interactivityEngine.pluginManager.addInteractor?.(
+      "particlesInfection",
+      async (container) => {
+        const { ParticlesInfecter } = await import("./ParticlesInfecter.js");
 
-      return new ParticlesInfecter(container as unknown as InfectableContainer);
-    });
+        return new ParticlesInfecter(
+          container as unknown as InfectableContainer,
+        );
+      },
+    );
   });
 }
 

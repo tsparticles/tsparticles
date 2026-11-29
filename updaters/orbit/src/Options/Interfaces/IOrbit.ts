@@ -1,4 +1,9 @@
-import type { IAnimation, IOptionsColor, IValueWithRandom, RangeValue } from "@tsparticles/core";
+import type {
+  IAnimation,
+  IOptionsColor,
+  IValueWithRandom,
+  RangeValue,
+} from "@tsparticles/core";
 
 interface IAnimatable<T> {
   animation: T;

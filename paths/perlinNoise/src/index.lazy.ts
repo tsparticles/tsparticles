@@ -12,16 +12,22 @@ export const perlinNoisePathName = "perlinNoise";
 export async function loadPerlinNoisePath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const moveEngine = e as MoveEngine,
       { ensureBaseMoverLoaded } = await import("@tsparticles/plugin-move/lazy");
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(perlinNoisePathName, async container => {
-      const { PerlinNoiseGenerator } = await import("./PerlinNoiseGenerator.js");
+    moveEngine.pluginManager.addPathGenerator?.(
+      perlinNoisePathName,
+      async (container) => {
+        const { PerlinNoiseGenerator } =
+          await import("./PerlinNoiseGenerator.js");
 
-      return new PerlinNoiseGenerator(container as INoiseFieldContainer & typeof container);
-    });
+        return new PerlinNoiseGenerator(
+          container as INoiseFieldContainer & typeof container,
+        );
+      },
+    );
   });
 }

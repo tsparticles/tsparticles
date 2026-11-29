@@ -15,7 +15,7 @@ const presetNames = ["confettiFalling", "confetti-falling"];
  * @param engine - The engine to load the shape in
  */
 export async function loadConfettiFallingPreset(engine: Engine): Promise<void> {
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     await Promise.all([
       loadBasic(e as Engine),
       loadConfettiPalette(e as Engine),
@@ -27,7 +27,7 @@ export async function loadConfettiFallingPreset(engine: Engine): Promise<void> {
       loadTiltUpdater(e as Engine),
     ]);
 
-    presetNames.forEach(name => {
+    presetNames.forEach((name) => {
       e.pluginManager.addPreset(name, options, false);
     });
   });

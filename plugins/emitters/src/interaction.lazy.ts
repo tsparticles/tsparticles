@@ -6,10 +6,12 @@ declare const __VERSION__: string;
 /**
  * @param engine - The [[EmittersEngine]] instance to load the plugin into
  */
-export async function loadEmittersInteraction(engine: EmittersEngine): Promise<void> {
+export async function loadEmittersInteraction(
+  engine: EmittersEngine,
+): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const emittersEngine = e as EmittersEngine,
       [
         { ensureInteractivityPluginLoaded },
@@ -26,11 +28,17 @@ export async function loadEmittersInteraction(engine: EmittersEngine): Promise<v
 
     await addEmittersShapesManager(emittersEngine);
 
-    emittersEngine.pluginManager.addInteractor?.("externalEmitters", async container => {
-      const { EmittersInteractor } = await import("./EmittersInteractor.js");
+    emittersEngine.pluginManager.addInteractor?.(
+      "externalEmitters",
+      async (container) => {
+        const { EmittersInteractor } = await import("./EmittersInteractor.js");
 
-      return new EmittersInteractor(instancesManager, container as unknown as EmitterContainer);
-    });
+        return new EmittersInteractor(
+          instancesManager,
+          container as unknown as EmitterContainer,
+        );
+      },
+    );
   });
 }
 

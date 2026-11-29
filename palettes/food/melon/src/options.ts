@@ -7,13 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#FFDDA0",
-        "#FFC473",
-        "#FFB74D",
-        "#A5D6A7",
-        "#7CB342",
-      ],
+      value: ["#FFDDA0", "#FFC473", "#FFB74D", "#A5D6A7", "#7CB342"],
     },
   },
 };

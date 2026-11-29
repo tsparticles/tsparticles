@@ -8,23 +8,12 @@ export const options: IPalette = {
     {
       fill: {
         enable: true,
-        value: [
-          "#AACCEE",
-          "#88AACE",
-          "#6688AA",
-          "#4F6A89",
-          "#354F6D",
-        ],
+        value: ["#AACCEE", "#88AACE", "#6688AA", "#4F6A89", "#354F6D"],
       },
     },
     {
       stroke: {
-        value: [
-          "#CCDDF0",
-          "#D8E3EF",
-          "#B8CCDF",
-          "#AACCEE",
-        ],
+        value: ["#CCDDF0", "#D8E3EF", "#B8CCDF", "#AACCEE"],
         width: {
           min: 0.5,
           max: 1.3,
@@ -34,20 +23,10 @@ export const options: IPalette = {
     {
       fill: {
         enable: true,
-        value: [
-          "#AACCEE",
-          "#88AACE",
-          "#6688AA",
-          "#4F6A89",
-          "#354F6D",
-        ],
+        value: ["#AACCEE", "#88AACE", "#6688AA", "#4F6A89", "#354F6D"],
       },
       stroke: {
-        value: [
-          "#6688AA",
-          "#4F6A89",
-          "#445566",
-        ],
+        value: ["#6688AA", "#4F6A89", "#445566"],
         width: {
           min: 1.6,
           max: 2.8,

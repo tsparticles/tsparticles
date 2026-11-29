@@ -13,7 +13,12 @@ export interface TrailOptions {
 
 export interface TrailContainer {
   actualOptions: TrailOptions;
-  canvas: { render: { paintBase(style: string): void; paintImage(image: HTMLImageElement, opacity: number): void } };
+  canvas: {
+    render: {
+      paintBase(style: string): void;
+      paintImage(image: HTMLImageElement, opacity: number): void;
+    };
+  };
   engine: { getLogger(): { error(error: unknown): void } };
   hdr: boolean;
   hdrMode?: HdrMode;

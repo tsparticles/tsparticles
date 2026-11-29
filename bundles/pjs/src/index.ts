@@ -15,22 +15,25 @@ declare const __VERSION__: string;
  * @returns the particles.js compatibility object
  */
 export async function initPjs(engine: Engine): Promise<{
-  Particles: { init: (options: Parameters<typeof MBParticles.init>[1]) => MBParticles };
+  Particles: {
+    init: (options: Parameters<typeof MBParticles.init>[1]) => MBParticles;
+  };
   particlesJS: IParticlesJS;
   pJSDom: Container[];
 }> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     // The registered callback receives the concrete Engine but is typed as IEngine.
-    await Promise.all([
-      loadFull(e as Engine),
-      loadResponsivePlugin(e),
-    ]);
+    await Promise.all([loadFull(e as Engine), loadResponsivePlugin(e)]);
   });
 
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   const { particlesJS, pJSDom } = initParticlesJS(engine);
 
-  return { particlesJS, pJSDom, Particles: { init: options => MBParticles.init(engine, options) } };
+  return {
+    particlesJS,
+    pJSDom,
+    Particles: { init: (options) => MBParticles.init(engine, options) },
+  };
 }

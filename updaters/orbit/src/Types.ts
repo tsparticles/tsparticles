@@ -23,7 +23,13 @@ export interface OrbitRetina {
 
 /** Orbit container extension type */
 export interface OrbitContainer {
-  canvas: { render: { draw(callback: (context: OffscreenCanvasRenderingContext2D) => void): void } };
+  canvas: {
+    render: {
+      draw(
+        callback: (context: OffscreenCanvasRenderingContext2D) => void,
+      ): void;
+    };
+  };
   engine: { getRandomFn(): () => number };
   hdr: boolean;
   hdrMode?: HdrMode;

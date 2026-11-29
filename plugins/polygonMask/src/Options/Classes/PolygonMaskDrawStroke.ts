@@ -11,7 +11,9 @@ import type { IPolygonMaskDrawStroke } from "../Interfaces/IPolygonMaskDrawStrok
 import type { PolygonMaskPluginManager } from "../../types.js";
 
 /** The polygon mask draw stroke options */
-export class PolygonMaskDrawStroke implements IPolygonMaskDrawStroke, IOptionLoader<IPolygonMaskDrawStroke> {
+export class PolygonMaskDrawStroke
+  implements IPolygonMaskDrawStroke, IOptionLoader<IPolygonMaskDrawStroke>
+{
   /** The polygon mask draw stroke color */
   color = new OptionsColor();
   /** The polygon mask draw stroke opacity */
@@ -34,7 +36,9 @@ export class PolygonMaskDrawStroke implements IPolygonMaskDrawStroke, IOptionLoa
     this.color = OptionsColor.create(this.color, data.color);
 
     if (isString(this.color.value)) {
-      this.opacity = rangeColorToOklch(this.#pluginManager, this.color.value)?.a ?? this.opacity;
+      this.opacity =
+        rangeColorToOklch(this.#pluginManager, this.color.value)?.a ??
+        this.opacity;
     }
 
     loadProperty(this, "opacity", data.opacity);

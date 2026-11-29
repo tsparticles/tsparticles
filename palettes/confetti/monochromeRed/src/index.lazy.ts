@@ -5,8 +5,10 @@ const paletteName = "confetti-monochrome-red";
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadConfettiMonochromeRedPalette(engine: IEngine): Promise<void> {
-  await engine.pluginManager.register(async e => {
+export async function loadConfettiMonochromeRedPalette(
+  engine: IEngine,
+): Promise<void> {
+  await engine.pluginManager.register(async (e) => {
     const { options } = await import("./options.js");
 
     e.pluginManager.addPalette(paletteName, options);

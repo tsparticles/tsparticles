@@ -8,9 +8,11 @@ declare const __VERSION__: string;
 export async function loadRoundedPolygonShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const { RoundedPolygonDrawer } = await import("./RoundedPolygonDrawer.js");
 
-    e.pluginManager.addShape(["rounded-polygon"], () => Promise.resolve(new RoundedPolygonDrawer()));
+    e.pluginManager.addShape(["rounded-polygon"], () =>
+      Promise.resolve(new RoundedPolygonDrawer()),
+    );
   });
 }

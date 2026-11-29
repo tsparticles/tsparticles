@@ -16,7 +16,9 @@ export class GradientColorOpacity
   implements
     IGradientColorOpacity,
     IAnimatable<GradientColorOpacityAnimation>,
-    IOptionLoader<IGradientColorOpacity & IAnimatable<IGradientColorOpacityAnimation>>
+    IOptionLoader<
+      IGradientColorOpacity & IAnimatable<IGradientColorOpacityAnimation>
+    >
 {
   /** Color opacity animation */
   readonly animation = new GradientColorOpacityAnimation();
@@ -28,7 +30,9 @@ export class GradientColorOpacity
    * Loads the gradient color opacity from data
    * @param data - The data to handle
    */
-  load(data?: RecursivePartial<IGradientColorOpacity & IAnimatable<IAnimation>>): void {
+  load(
+    data?: RecursivePartial<IGradientColorOpacity & IAnimatable<IAnimation>>,
+  ): void {
     if (isNull(data)) {
       return;
     }

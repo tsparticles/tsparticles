@@ -25,7 +25,10 @@ export interface ThemesOptions {
 /** Theme event listeners handlers */
 export interface ThemeEventListenersHandlers {
   /** Handler for the old-style theme change event */
-  readonly oldThemeChange: (this: MediaQueryList, ev: MediaQueryListEvent) => unknown;
+  readonly oldThemeChange: (
+    this: MediaQueryList,
+    ev: MediaQueryListEvent,
+  ) => unknown;
   /** Handler for the theme change event */
   readonly themeChange: EventListenerOrEventListenerObject;
 }

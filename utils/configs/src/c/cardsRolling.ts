@@ -1,9 +1,23 @@
 import type { ISourceOptions } from "@tsparticles/core";
 
 const cardSuits = ["spades", "hearts", "diamonds", "clubs"] as const,
-  cardValues = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"] as const,
-  allCards = cardSuits.flatMap(suit =>
-    cardValues.map(value => ({
+  cardValues = [
+    "A",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "J",
+    "Q",
+    "K",
+  ] as const,
+  allCards = cardSuits.flatMap((suit) =>
+    cardValues.map((value) => ({
       suit,
       value,
     })),

@@ -78,9 +78,10 @@ export interface InteractivityParticleModifier {
 }
 
 /** Particle options consumed by registered interactors. */
-export type IInteractivityParticlesOptions = RecursivePartial<IParticlesOptions> & {
-  interactivity?: RecursivePartial<IInteractivity>;
-};
+export type IInteractivityParticlesOptions =
+  RecursivePartial<IParticlesOptions> & {
+    interactivity?: RecursivePartial<IInteractivity>;
+  };
 
 /** Loaded particle options consumed by registered interactors. */
 export interface InteractivityParticlesOptions extends IParticlesOptions {
@@ -95,7 +96,9 @@ export interface InteractivityContainerPlugin {
 /** Plugin lifecycle contract installed in the engine's plugin registry. */
 export interface InteractivityPluginContract {
   readonly id: string;
-  getPlugin(container: InteractivityContainer): Promise<InteractivityContainerPluginInstance>;
+  getPlugin(
+    container: InteractivityContainer,
+  ): Promise<InteractivityContainerPluginInstance>;
   loadOptions(
     container: InteractivityContainer,
     options: InteractivityOptions,
@@ -125,7 +128,9 @@ export interface InteractivityContainerPluginInstance {
 /** Runtime container capabilities used by the interaction manager. */
 export interface InteractivityContainer {
   actualOptions: InteractivityOptions;
-  addClickHandler?: (callback: (evt: Event, particles?: InteractivityParticle[]) => void) => void;
+  addClickHandler?: (
+    callback: (evt: Event, particles?: InteractivityParticle[]) => void,
+  ) => void;
   canvas: {
     domElement?: HTMLCanvasElement;
     setPointerEvents(value: string): void;
@@ -135,7 +140,10 @@ export interface InteractivityContainer {
   particles: {
     grid: {
       cellSize: number;
-      queryCircle(position: ICoordinates, radius: number): InteractivityParticle[];
+      queryCircle(
+        position: ICoordinates,
+        radius: number,
+      ): InteractivityParticle[];
     };
   };
   plugins: readonly InteractivityContainerPlugin[];
@@ -149,7 +157,9 @@ export interface InteractivityRuntimeContainer extends InteractivityContainer {
   animationStatus: boolean;
   canvas: InteractivityContainer["canvas"] & {
     render: {
-      draw(callback: (context: OffscreenCanvasRenderingContext2D) => void): void;
+      draw(
+        callback: (context: OffscreenCanvasRenderingContext2D) => void,
+      ): void;
     };
     size: IDimension;
   };
@@ -160,7 +170,10 @@ export interface InteractivityRuntimeContainer extends InteractivityContainer {
   particles: Omit<InteractivityContainer["particles"], "grid"> & {
     array: InteractivityRuntimeParticle[];
     count: number;
-    grid: Omit<InteractivityContainer["particles"]["grid"], "query" | "queryCircle"> & {
+    grid: Omit<
+      InteractivityContainer["particles"]["grid"],
+      "query" | "queryCircle"
+    > & {
       query(
         range: BaseRange,
         check?: (particle: InteractivityRuntimeParticle) => boolean,
@@ -177,7 +190,9 @@ export interface InteractivityRuntimeContainer extends InteractivityContainer {
       position: ICoordinates,
       options: RecursivePartial<InteractivityParticlesOptions>,
     ): InteractivityRuntimeParticle | undefined;
-    filter(predicate: (particle: InteractivityRuntimeParticle) => boolean): InteractivityRuntimeParticle[];
+    filter(
+      predicate: (particle: InteractivityRuntimeParticle) => boolean,
+    ): InteractivityRuntimeParticle[];
     get(index: number): InteractivityRuntimeParticle | undefined;
     push(
       quantity: number,
@@ -203,14 +218,21 @@ export interface InteractivityRuntimeContainer extends InteractivityContainer {
 }
 
 /** Interactor initializer used by the engine's shared initializer registry. */
-export type InteractorInitializer = (container: InteractivityRuntimeContainer) => Promise<IInteractor>;
+export type InteractorInitializer = (
+  container: InteractivityRuntimeContainer,
+) => Promise<IInteractor>;
 
 /** Plugin-manager extensions installed by this package. */
 export interface InteractivityPluginManager extends IPluginManager {
-  addInteractor?: (name: string, interactorInitializer: InteractorInitializer) => void;
+  addInteractor?: (
+    name: string,
+    interactorInitializer: InteractorInitializer,
+  ) => void;
   initialized?: boolean;
   initializers: { interactors?: Map<string, InteractorInitializer> };
-  setOnClickHandler?: (callback: (e: Event, particles?: InteractivityParticle[]) => void) => void;
+  setOnClickHandler?: (
+    callback: (e: Event, particles?: InteractivityParticle[]) => void,
+  ) => void;
 }
 
 /** Engine capabilities used by the interactivity loader. */

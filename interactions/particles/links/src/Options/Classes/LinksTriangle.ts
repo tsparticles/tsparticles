@@ -1,8 +1,16 @@
-import { type IOptionLoader, OptionsColor, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  OptionsColor,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { ILinksTriangle } from "../Interfaces/ILinksTriangle.js";
 
 /** Links triangle options class */
-export class LinksTriangle implements ILinksTriangle, IOptionLoader<ILinksTriangle> {
+export class LinksTriangle
+  implements ILinksTriangle, IOptionLoader<ILinksTriangle>
+{
   /** Triangle fill color */
   color?: OptionsColor;
   /** Enables link triangles */

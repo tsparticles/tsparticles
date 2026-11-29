@@ -65,9 +65,13 @@ export class TiltUpdater {
 
     particle.tilt = {
       enable: tiltOptions.enable,
-      value: degToRad(getRangeValue(tiltOptions.value, this.#container.engine.getRandomFn())),
-      sinDirection: this.#container.engine.getRandom() >= half ? identity : -identity,
-      cosDirection: this.#container.engine.getRandom() >= half ? identity : -identity,
+      value: degToRad(
+        getRangeValue(tiltOptions.value, this.#container.engine.getRandomFn()),
+      ),
+      sinDirection:
+        this.#container.engine.getRandom() >= half ? identity : -identity,
+      cosDirection:
+        this.#container.engine.getRandom() >= half ? identity : -identity,
       min: 0,
       max: doublePI,
     };
@@ -77,7 +81,10 @@ export class TiltUpdater {
     if (tiltDirection === TiltDirection.random) {
       const index = Math.floor(this.#container.engine.getRandom() * double);
 
-      tiltDirection = index > minIndex ? TiltDirection.counterClockwise : TiltDirection.clockwise;
+      tiltDirection =
+        index > minIndex
+          ? TiltDirection.counterClockwise
+          : TiltDirection.clockwise;
     }
 
     switch (tiltDirection) {
@@ -96,9 +103,18 @@ export class TiltUpdater {
     const tiltAnimation = particle.options.tilt?.animation;
 
     if (tiltAnimation?.enable) {
-      particle.tilt.decay = identity - getRangeValue(tiltAnimation.decay, this.#container.engine.getRandomFn());
+      particle.tilt.decay =
+        identity -
+        getRangeValue(
+          tiltAnimation.decay,
+          this.#container.engine.getRandomFn(),
+        );
       particle.tilt.velocity =
-        (getRangeValue(tiltAnimation.speed, this.#container.engine.getRandomFn()) / maxAngle) *
+        (getRangeValue(
+          tiltAnimation.speed,
+          this.#container.engine.getRandomFn(),
+        ) /
+          maxAngle) *
         this.#container.retina.reduceFactor;
 
       if (!tiltAnimation.sync) {

@@ -1,4 +1,8 @@
-import { type Container, type IPlugin, createEngine } from "@tsparticles/engine";
+import {
+  type Container,
+  type IPlugin,
+  createEngine,
+} from "@tsparticles/engine";
 import { describe, expect, it } from "vitest";
 import { Engine } from "../../../../engine/src/Core/Engine/Engine.js";
 import { TestWindow } from "../Fixture/Window.js";
@@ -19,7 +23,10 @@ let containerId = 0;
 function loadContainer(id: string): Promise<Container | undefined> {
   return tsParticles.load({
     id,
-    element: createCustomCanvas(canvasWidth, canvasHeight) as unknown as HTMLCanvasElement,
+    element: createCustomCanvas(
+      canvasWidth,
+      canvasHeight,
+    ) as unknown as HTMLCanvasElement,
     options: { autoPlay: false, particles: { number: { value: noParticles } } },
   });
 }
@@ -29,7 +36,7 @@ describe("container load ordering", () => {
     const engine = new Engine();
     let release!: () => void,
       calls = 0;
-    const barrier = new Promise<void>(resolve => {
+    const barrier = new Promise<void>((resolve) => {
         release = resolve;
       }),
       loader = async (): Promise<void> => {
@@ -52,9 +59,10 @@ describe("container load ordering", () => {
   it("keeps registration open when a loader starts another initialization", async () => {
     const engine = new Engine(),
       manager = engine.pluginManager;
-    let nestedInitialization: Promise<void> | undefined, initializedInsideLoader: boolean | undefined;
+    let nestedInitialization: Promise<void> | undefined,
+      initializedInsideLoader: boolean | undefined;
 
-    await manager.register(e => {
+    await manager.register((e) => {
       nestedInitialization = (e as Engine).init();
       initializedInsideLoader = manager.initialized;
     });
@@ -71,12 +79,12 @@ describe("container load ordering", () => {
     let loaderContinued = false,
       firstLoaderEngine: Engine | undefined;
 
-    await engine.pluginManager.register(async e => {
+    await engine.pluginManager.register(async (e) => {
       firstLoaderEngine = e as Engine;
       await (e as Engine).init();
       loaderContinued = true;
     });
-    await engine.pluginManager.register(e => {
+    await engine.pluginManager.register((e) => {
       expect(e).to.equal(firstLoaderEngine);
       // This compares method identity; neither reference is called without its owning Engine.
       // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -89,8 +97,14 @@ describe("container load ordering", () => {
     expect(engine.pluginManager.initialized).toBe(true);
 
     const container = await engine.load({
-      element: createCustomCanvas(canvasWidth, canvasHeight) as unknown as HTMLCanvasElement,
-      options: { autoPlay: false, particles: { number: { value: noParticles } } },
+      element: createCustomCanvas(
+        canvasWidth,
+        canvasHeight,
+      ) as unknown as HTMLCanvasElement,
+      options: {
+        autoPlay: false,
+        particles: { number: { value: noParticles } },
+      },
     });
 
     try {
@@ -106,16 +120,16 @@ describe("container load ordering", () => {
       releaseLate!: () => void,
       markInitialFinished!: () => void,
       markLateStarted!: () => void;
-    const initialGate = new Promise<void>(resolve => {
+    const initialGate = new Promise<void>((resolve) => {
         releaseInitial = resolve;
       }),
-      lateGate = new Promise<void>(resolve => {
+      lateGate = new Promise<void>((resolve) => {
         releaseLate = resolve;
       }),
-      initialFinished = new Promise<void>(resolve => {
+      initialFinished = new Promise<void>((resolve) => {
         markInitialFinished = resolve;
       }),
-      lateStarted = new Promise<void>(resolve => {
+      lateStarted = new Promise<void>((resolve) => {
         markLateStarted = resolve;
       });
 
@@ -136,7 +150,7 @@ describe("container load ordering", () => {
     await lateStarted;
     releaseInitial();
     await initialFinished;
-    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
 
     expect(engine.pluginManager.initialized).toBe(false);
 
@@ -152,10 +166,10 @@ describe("container load ordering", () => {
       markChildStarted!: () => void,
       parentFinished = false,
       childFinished = false;
-    const childGate = new Promise<void>(resolve => {
+    const childGate = new Promise<void>((resolve) => {
         releaseChild = resolve;
       }),
-      childStarted = new Promise<void>(resolve => {
+      childStarted = new Promise<void>((resolve) => {
         markChildStarted = resolve;
       });
 
@@ -195,7 +209,10 @@ describe("container load ordering", () => {
       }
     });
 
-    const [first, second] = await Promise.allSettled([engine.init(), engine.init()]);
+    const [first, second] = await Promise.allSettled([
+      engine.init(),
+      engine.init(),
+    ]);
 
     expect(first.status).to.equal("rejected");
     expect(second.status).to.equal("rejected");
@@ -216,7 +233,7 @@ describe("container load ordering", () => {
     let attempts = 0,
       retainedEngine: Engine | undefined;
 
-    await engine.pluginManager.register(e => {
+    await engine.pluginManager.register((e) => {
       retainedEngine = e;
       attempts++;
 
@@ -248,13 +265,14 @@ describe("container load ordering", () => {
         },
         needsPlugin: () => true,
       },
-      registrationError = /TSP-1003|Registration APIs must be called before engine initialization/;
+      registrationError =
+        /TSP-1003|Registration APIs must be called before engine initialization/;
 
     expect(() => {
       manager.addPlugin(plugin);
     }).toThrow(registrationError);
 
-    await manager.register(async e => {
+    await manager.register(async (e) => {
       await Promise.resolve();
       e.pluginManager.addPlugin(plugin);
     });
@@ -271,11 +289,13 @@ describe("container load ordering", () => {
       manager.addConfig({ name: "late-config" });
     }).toThrow(registrationError);
     await expect(
-      manager.register(e => {
+      manager.register((e) => {
         e.pluginManager.addPlugin(plugin);
       }),
     ).rejects.toThrow(registrationError);
-    expect(() => Object.defineProperty(manager.plugins, "1", { value: plugin })).toThrow(TypeError);
+    expect(() =>
+      Object.defineProperty(manager.plugins, "1", { value: plugin }),
+    ).toThrow(TypeError);
     expect(manager.plugins).toEqual([plugin]);
   });
 
@@ -295,7 +315,9 @@ describe("container load ordering", () => {
         container.particleDestroyedPlugins,
         container.particlePositionPlugins,
       ]) {
-        expect(() => Object.defineProperty(plugins, "0", { value: {} })).toThrow(TypeError);
+        expect(() =>
+          Object.defineProperty(plugins, "0", { value: {} }),
+        ).toThrow(TypeError);
       }
     } finally {
       container?.destroy();
@@ -310,14 +332,23 @@ describe("container load ordering", () => {
     try {
       const firstElement = document.createElement("div"),
         secondElement = document.createElement("div"),
-        options = { autoPlay: false, particles: { number: { value: noParticles } } },
-        firstContainer = await tsParticles.load({ element: firstElement, options });
+        options = {
+          autoPlay: false,
+          particles: { number: { value: noParticles } },
+        },
+        firstContainer = await tsParticles.load({
+          element: firstElement,
+          options,
+        });
 
       if (firstContainer) {
         containers.push(firstContainer);
       }
 
-      const secondContainer = await tsParticles.load({ element: secondElement, options });
+      const secondContainer = await tsParticles.load({
+        element: secondElement,
+        options,
+      });
 
       if (secondContainer) {
         containers.push(secondContainer);
@@ -329,7 +360,10 @@ describe("container load ordering", () => {
       expect(firstElement.id).toBe("");
       expect(secondElement.id).toBe("");
 
-      const reloaded = await tsParticles.load({ element: firstElement, options });
+      const reloaded = await tsParticles.load({
+        element: firstElement,
+        options,
+      });
 
       if (reloaded) {
         containers.push(reloaded);
@@ -357,12 +391,17 @@ describe("container load ordering", () => {
       newer = loadContainer(id);
 
     try {
-      const [olderContainer, newerContainer] = await Promise.all([older, newer]);
+      const [olderContainer, newerContainer] = await Promise.all([
+        older,
+        newer,
+      ]);
 
       expect(olderContainer).toBeUndefined();
       expect(newerContainer).toBeDefined();
 
-      const items = tsParticles.items.filter(item => item.id.description === id);
+      const items = tsParticles.items.filter(
+        (item) => item.id.description === id,
+      );
 
       expect(items).toHaveLength(one);
       expect(items[firstIndex]).toBe(newerContainer);
@@ -371,7 +410,9 @@ describe("container load ordering", () => {
       /* both loads must settle, so a rejected one cannot install a container after the cleanup */
       await Promise.allSettled([older, newer]);
 
-      for (const item of tsParticles.items.filter(item => item.id.description === id)) {
+      for (const item of tsParticles.items.filter(
+        (item) => item.id.description === id,
+      )) {
         item.destroy();
       }
     }
@@ -391,7 +432,9 @@ describe("container load ordering", () => {
 
     try {
       expect(secondContainer).toBeDefined();
-      expect(tsParticles.items.filter(item => item.id.description === id)).toEqual([secondContainer]);
+      expect(
+        tsParticles.items.filter((item) => item.id.description === id),
+      ).toEqual([secondContainer]);
     } finally {
       secondContainer?.destroy();
     }

@@ -1,5 +1,13 @@
-import type { IDelta, RecursivePartial, SingleOrMultiple } from "@tsparticles/core";
-import type { IInteractivityOptions, InteractivityOptions, Modes } from "@tsparticles/plugin-interactivity";
+import type {
+  IDelta,
+  RecursivePartial,
+  SingleOrMultiple,
+} from "@tsparticles/core";
+import type {
+  IInteractivityOptions,
+  InteractivityOptions,
+  Modes,
+} from "@tsparticles/plugin-interactivity";
 import type { Emitter } from "./Options/Classes/Emitter.js";
 import type { IEmitter } from "./Options/Interfaces/IEmitter.js";
 
@@ -53,7 +61,9 @@ export interface IEmitterOptions {
   emitters?: SingleOrMultiple<IEmitter>;
   /** Interactivity modes */
   interactivity?: RecursivePartial<
-    NonNullable<IInteractivityOptions["interactivity"]> & { modes: IEmitterModeOptions }
+    NonNullable<IInteractivityOptions["interactivity"]> & {
+      modes: IEmitterModeOptions;
+    }
   >;
 }
 
@@ -62,7 +72,9 @@ export interface EmitterOptions {
   /** The emitters */
   emitters: SingleOrMultiple<Emitter>;
   /** Interactivity modes */
-  interactivity: NonNullable<InteractivityOptions["interactivity"]> & { modes: Modes & EmitterModeOptions };
+  interactivity: NonNullable<InteractivityOptions["interactivity"]> & {
+    modes: Modes & EmitterModeOptions;
+  };
   particles: { number: { value: number } };
 }
 

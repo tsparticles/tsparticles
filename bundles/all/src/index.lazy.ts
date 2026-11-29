@@ -13,7 +13,7 @@ declare const __VERSION__: string;
 export async function loadAll(engine: Engine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const [
         { loadFull },
 
@@ -256,7 +256,9 @@ export async function loadAll(engine: Engine): Promise<void> {
       loadManualParticlesPlugin(e),
       loadMotionPlugin(e),
       loadPoissonDiscPlugin(e),
-      loadPolygonMaskPlugin(e as unknown as Parameters<typeof loadPolygonMaskPlugin>[0]),
+      loadPolygonMaskPlugin(
+        e as unknown as Parameters<typeof loadPolygonMaskPlugin>[0],
+      ),
       loadResponsivePlugin(e),
       loadSoundsPlugin(e),
       loadThemesPlugin(e),

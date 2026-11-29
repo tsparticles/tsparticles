@@ -9,11 +9,14 @@ declare const __VERSION__: string;
 export async function loadPaintUpdater(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
-    e.pluginManager.addParticleUpdater("paint", async container => {
+  await engine.pluginManager.register((e) => {
+    e.pluginManager.addParticleUpdater("paint", async (container) => {
       const { PaintUpdater } = await import("./PaintUpdater.js");
 
-      return new PaintUpdater(e as unknown as IColorProvider, container as PaintContainer);
+      return new PaintUpdater(
+        e as unknown as IColorProvider,
+        container as PaintContainer,
+      );
     });
   });
 }

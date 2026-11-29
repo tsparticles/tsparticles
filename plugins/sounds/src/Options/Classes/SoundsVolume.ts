@@ -1,7 +1,14 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { ISoundsVolume } from "../Interfaces/ISoundsVolume.js";
 
-export class SoundsVolume implements ISoundsVolume, IOptionLoader<ISoundsVolume> {
+export class SoundsVolume
+  implements ISoundsVolume, IOptionLoader<ISoundsVolume>
+{
   /** The maximum volume */
   max = 100;
   /** The minimum volume */

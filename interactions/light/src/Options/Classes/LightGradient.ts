@@ -1,9 +1,16 @@
-import { type IOptionLoader, type IRangeColor, type RecursivePartial, isNull } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type IRangeColor,
+  type RecursivePartial,
+  isNull,
+} from "@tsparticles/core";
 import type { ILightGradient } from "../Interfaces/ILightGradient.js";
 import { loadColorOption } from "../ColorOption.js";
 
 /** Light gradient options class */
-export class LightGradient implements ILightGradient, IOptionLoader<ILightGradient> {
+export class LightGradient
+  implements ILightGradient, IOptionLoader<ILightGradient>
+{
   /** The start color of the gradient */
   start: ILightGradient["start"] = { value: "#ffffff" };
 

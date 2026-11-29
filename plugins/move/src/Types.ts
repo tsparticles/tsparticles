@@ -15,7 +15,11 @@ import type { IParticleSpin } from "./IParticleSpin.js";
 export interface IMoveOptions {
   decay: number | { max: number; min: number };
   enable: boolean;
-  gravity: { acceleration: number | { max: number; min: number }; enable: boolean; inverse: boolean };
+  gravity: {
+    acceleration: number | { max: number; min: number };
+    enable: boolean;
+    inverse: boolean;
+  };
   path: {
     clamp: boolean;
     delay: { value: number | { max: number; min: number } };
@@ -24,7 +28,11 @@ export interface IMoveOptions {
     options: Record<string, unknown>;
   };
   size: boolean;
-  spin: { acceleration: number | { max: number; min: number }; enable: boolean; position?: ICoordinates };
+  spin: {
+    acceleration: number | { max: number; min: number };
+    enable: boolean;
+    position?: ICoordinates;
+  };
   vibrate: boolean;
   warp: boolean;
 }
@@ -62,7 +70,9 @@ export interface MoveParticle {
   spin?: IParticleSpin;
   velocity: Vector;
   zIndexFactor: number;
-  getModifier(name: string): { enabled: boolean; speedFactor?: number } | undefined;
+  getModifier(
+    name: string,
+  ): { enabled: boolean; speedFactor?: number } | undefined;
   getPosition(): ICoordinates3d;
   getRadius(): number;
 }
@@ -75,11 +85,16 @@ export interface MoveContainer extends IPathGeneratorContainer {
 }
 
 /** Path generator initializer type. */
-export type PathGeneratorInitializer = (container: MoveContainer) => Promise<IMovePathGenerator>;
+export type PathGeneratorInitializer = (
+  container: MoveContainer,
+) => Promise<IMovePathGenerator>;
 
 /** Plugin manager capabilities used by the move plugin. */
 export type MovePluginManager = IPluginManager & {
-  addPathGenerator?: (name: string, generator: PathGeneratorInitializer) => void;
+  addPathGenerator?: (
+    name: string,
+    generator: PathGeneratorInitializer,
+  ) => void;
   initialized: boolean;
   initializers: {
     pathGenerators?: Map<string, PathGeneratorInitializer>;

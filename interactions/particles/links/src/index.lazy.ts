@@ -7,24 +7,24 @@ declare const __VERSION__: string;
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadParticlesLinksInteraction(engine: IEngine): Promise<void> {
+export async function loadParticlesLinksInteraction(
+  engine: IEngine,
+): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async engine => {
+  await engine.pluginManager.register(async (engine) => {
     const e = engine as InteractivityEngine & LinkEngine,
-      [
-        { ensureInteractivityPluginLoaded },
-        { LinksPlugin },
-      ] = await Promise.all([
-        import("@tsparticles/plugin-interactivity/lazy"),
-        import("./LinksPlugin.js"),
-      ]);
+      [{ ensureInteractivityPluginLoaded }, { LinksPlugin }] =
+        await Promise.all([
+          import("@tsparticles/plugin-interactivity/lazy"),
+          import("./LinksPlugin.js"),
+        ]);
 
     ensureInteractivityPluginLoaded(e);
 
     e.pluginManager.addPlugin(new LinksPlugin(e));
 
-    e.pluginManager.addInteractor?.("particlesLinks", async container => {
+    e.pluginManager.addInteractor?.("particlesLinks", async (container) => {
       const { Linker } = await import("./Linker.js");
 
       return new Linker(e, container as LinkContainer);

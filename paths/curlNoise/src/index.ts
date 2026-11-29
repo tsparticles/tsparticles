@@ -1,4 +1,7 @@
-import { type MoveEngine, ensureBaseMoverLoaded } from "@tsparticles/plugin-move";
+import {
+  type MoveEngine,
+  ensureBaseMoverLoaded,
+} from "@tsparticles/plugin-move";
 import { CurlNoiseGenerator } from "./CurlNoiseGenerator.js";
 import type { IEngine } from "@tsparticles/core";
 
@@ -12,13 +15,16 @@ export const curlNoisePathName = "curlNoise";
 export async function loadCurlNoisePath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
+  await engine.pluginManager.register((e) => {
     const moveEngine = e as MoveEngine;
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(curlNoisePathName, container => {
-      return Promise.resolve(new CurlNoiseGenerator(container));
-    });
+    moveEngine.pluginManager.addPathGenerator?.(
+      curlNoisePathName,
+      (container) => {
+        return Promise.resolve(new CurlNoiseGenerator(container));
+      },
+    );
   });
 }
