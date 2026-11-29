@@ -1,7 +1,10 @@
 import type { ICoordinates } from "../Interfaces/ICoordinates.js";
 
 /** Gets the signed deltas and Euclidean distance between two coordinates. */
-export function getDistances(pointA: ICoordinates, pointB: ICoordinates): { distance: number; dx: number; dy: number } {
+export function getDistances(
+  pointA: ICoordinates,
+  pointB: ICoordinates,
+): { distance: number; dx: number; dy: number } {
   const dx = pointA.x - pointB.x,
     dy = pointA.y - pointB.y;
 
@@ -9,7 +12,10 @@ export function getDistances(pointA: ICoordinates, pointB: ICoordinates): { dist
 }
 
 /** Gets the squared distance between two coordinates. */
-export function getDistanceSq(pointA: ICoordinates, pointB: ICoordinates): number {
+export function getDistanceSq(
+  pointA: ICoordinates,
+  pointB: ICoordinates,
+): number {
   const dx = pointA.x - pointB.x,
     dy = pointA.y - pointB.y;
 
@@ -17,11 +23,18 @@ export function getDistanceSq(pointA: ICoordinates, pointB: ICoordinates): numbe
 }
 
 /** Gets the distance between two coordinates. */
-export function getDistance(pointA: ICoordinates, pointB: ICoordinates): number {
+export function getDistance(
+  pointA: ICoordinates,
+  pointB: ICoordinates,
+): number {
   return Math.sqrt(getDistanceSq(pointA, pointB));
 }
 
 /** Checks whether two coordinates are within the given distance. */
-export function checkDistance(pointA: ICoordinates, pointB: ICoordinates, distance: number): boolean {
+export function checkDistance(
+  pointA: ICoordinates,
+  pointB: ICoordinates,
+  distance: number,
+): boolean {
   return getDistanceSq(pointA, pointB) <= distance * distance;
 }
