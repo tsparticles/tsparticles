@@ -1,18 +1,14 @@
+import type { CustomEventArgs, ImageMargins, InitImageData, SoundsContainer, SoundsEngine } from "./types.js";
+import { ImageDisplay, SoundsEventType } from "./enums.js";
 import {
-  type CustomEventArgs,
-  type Engine,
-  type IContainerPlugin,
   clamp,
   executeOnSingleOrMultiple,
-  isArray,
   isNumber,
   itemFromArray,
   itemFromSingleOrMultiple,
   percentDenominator,
   safeDocument,
-} from "@tsparticles/engine";
-import { ImageDisplay, SoundsEventType } from "./enums.js";
-import type { ImageMargins, InitImageData, SoundsContainer } from "./types.js";
+} from "@tsparticles/core";
 import { getNoteFrequency, isWindowMuted, unmuteWindow } from "./utils.js";
 import { mouseDownEvent, touchStartEvent } from "./constants.js";
 import type { SoundsAudio } from "./Options/Classes/SoundsAudio.js";
@@ -104,7 +100,7 @@ function setIconStyle(
   icon.style.cssText += style;
 }
 
-export class SoundsPluginInstance implements IContainerPlugin {
+export class SoundsPluginInstance {
   /** Map of audio source URLs to decoded audio buffers */
   #audioMap: Map<string, AudioBuffer>;
   /** Array of active audio source nodes */
@@ -112,7 +108,7 @@ export class SoundsPluginInstance implements IContainerPlugin {
   /** The particles container */
   readonly #container;
   /** The particles engine */
-  readonly #engine;
+  readonly #engine: SoundsEngine;
   /** The registered sound event listeners */
   readonly #eventListeners: { callback: (args?: CustomEventArgs) => void; eventName: string }[];
   /** The pending first-click handler */
@@ -135,7 +131,7 @@ export class SoundsPluginInstance implements IContainerPlugin {
    * @param container - the container using this plugin
    * @param engine - the engine instance
    */
-  constructor(container: SoundsContainer, engine: Engine) {
+  constructor(container: SoundsContainer, engine: SoundsEngine) {
     this.#container = container;
     this.#engine = engine;
     this.#volume = 0;
@@ -203,7 +199,7 @@ export class SoundsPluginInstance implements IContainerPlugin {
         }
       });
 
-      await Promise.allSettled(isArray(promises) ? promises : [promises]);
+      await Promise.allSettled(Array.isArray(promises) ? promises : [promises]);
     }
   }
 
@@ -636,7 +632,7 @@ export class SoundsPluginInstance implements IContainerPlugin {
           return this.#playNoteValue(notes, currentNoteIdx, idx);
         });
 
-      await (isArray(promises) ? Promise.allSettled(promises) : promises);
+      await (Array.isArray(promises) ? Promise.allSettled(promises) : promises);
 
       currentNoteIdx++;
     }

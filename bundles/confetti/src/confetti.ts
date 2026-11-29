@@ -1,6 +1,7 @@
 import type { ConfettiApi, ConfettiFirstParam, ConfettiFunc } from "./types.js";
 
 import { type Container, type Engine, type RecursivePartial, isString } from "@tsparticles/engine";
+import type { EmittersEngine } from "@tsparticles/plugin-emitters";
 import type { IConfettiOptions } from "./IConfettiOptions.js";
 import { loadBasic } from "@tsparticles/basic";
 import { loadCardSuitsShape } from "@tsparticles/shape-cards/suits";
@@ -39,22 +40,22 @@ export function createConfetti(tsParticles: Engine): ConfettiApi {
 
     await engine.pluginManager.register(async e => {
       await Promise.all([
-        loadBasic(e),
-        loadMotionPlugin(e),
-        loadEmittersPluginSimple(e),
-        loadCardSuitsShape(e),
-        loadHeartShape(e),
-        loadImageShape(e),
-        loadPolygonShape(e),
-        loadSquareShape(e),
-        loadStarShape(e),
-        loadEmojiShape(e),
+        loadBasic(e as Engine),
+        loadMotionPlugin(e as Engine),
+        loadEmittersPluginSimple(e as EmittersEngine),
+        loadCardSuitsShape(e as Engine),
+        loadHeartShape(e as Engine),
+        loadImageShape(e as Parameters<typeof loadImageShape>[0]),
+        loadPolygonShape(e as Engine),
+        loadSquareShape(e as Engine),
+        loadStarShape(e as Engine),
+        loadEmojiShape(e as Engine),
 
-        loadRotateUpdater(e),
-        loadLifeUpdater(e),
-        loadRollUpdater(e),
-        loadTiltUpdater(e),
-        loadWobbleUpdater(e),
+        loadRotateUpdater(e as Engine),
+        loadLifeUpdater(e as Engine),
+        loadRollUpdater(e as Engine),
+        loadTiltUpdater(e as Engine),
+        loadWobbleUpdater(e as Engine),
       ]);
     });
   }

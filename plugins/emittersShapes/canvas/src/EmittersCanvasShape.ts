@@ -1,5 +1,5 @@
+import { EmitterShapeBase, type IEmitterShapeGenerator, type IRandomPositionData } from "@tsparticles/plugin-emitters";
 import {
-  type Container,
   type ICoordinates,
   type IDimension,
   type IRgba,
@@ -8,11 +8,12 @@ import {
   isNull,
   isString,
   safeDocument,
-} from "@tsparticles/engine";
-import { EmitterShapeBase, type IRandomPositionData } from "@tsparticles/plugin-emitters";
+} from "@tsparticles/core";
 import { getCanvasImageData, getImageData, getTextData } from "@tsparticles/canvas-utils";
 import type { CanvasPixelData } from "./types.js";
 import type { EmittersCanvasShapeOptions } from "./Options/Classes/EmittersCanvasShapeOptions.js";
+
+type EmitterContainer = Parameters<IEmitterShapeGenerator["generate"]>[0];
 
 const maxRetries = 100;
 
@@ -24,7 +25,7 @@ export class EmittersCanvasShape extends EmitterShapeBase<EmittersCanvasShapeOpt
   readonly #container;
 
   constructor(
-    container: Container,
+    container: EmitterContainer,
     position: ICoordinates,
     size: IDimension,
     fill: boolean,

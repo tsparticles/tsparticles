@@ -1,4 +1,4 @@
-import type { IRgba } from "@tsparticles/engine";
+import type { IRgba } from "@tsparticles/core";
 
 /** The canvas mask pixels options */
 export interface ICanvasMaskPixels {

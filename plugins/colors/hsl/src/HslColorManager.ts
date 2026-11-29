@@ -19,7 +19,7 @@ import {
   parseAlpha,
   percentDenominator,
   rgbToOklch,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 
 /** Indexes for HSL regex capture groups */
 enum HslIndexes {

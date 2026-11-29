@@ -23,6 +23,7 @@ export function createRibbons(tsParticles: Engine): RibbonsApi {
     engine.checkVersion(__VERSION__);
 
     await engine.pluginManager.register(async e => {
+      // The callback uses this live Engine instance, though register types it as IEngine.
       const [
           { loadBasic },
           { loadEmittersPluginSimple },
@@ -39,17 +40,17 @@ export function createRibbons(tsParticles: Engine): RibbonsApi {
           import("@tsparticles/updater-life/lazy"),
         ]),
         emittersRegister = async (engine: Engine): Promise<void> => {
-          await loadEmittersPluginSimple(engine);
+          await loadEmittersPluginSimple(engine as unknown as Parameters<typeof loadEmittersPluginSimple>[0]);
 
           await loadEmittersShapeSquare(engine);
         };
 
       await Promise.all([
-        loadBasic(e),
-        loadMotionPlugin(e),
-        emittersRegister(e),
-        loadRibbonShape(e),
-        loadLifeUpdater(e),
+        loadBasic(e as Engine),
+        loadMotionPlugin(e as Engine),
+        emittersRegister(e as Engine),
+        loadRibbonShape(e as Engine),
+        loadLifeUpdater(e as Engine),
       ]);
     });
   }

@@ -34,7 +34,6 @@
   },
   "dependencies": {
     "@tsparticles/depcruise-config": "workspace:*",
-    "@tsparticles/engine": "workspace:*",
     "@tsparticles/eslint-config": "workspace:*",
     "@tsparticles/prettier-config": "workspace:*",
     "@tsparticles/tsconfig": "workspace:*",

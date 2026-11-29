@@ -1,4 +1,4 @@
-import type { IShapeValues } from "@tsparticles/engine";
+import type { IShapeValues } from "@tsparticles/core";
 
 export interface IImageShape extends IShapeValues {
   height: number;

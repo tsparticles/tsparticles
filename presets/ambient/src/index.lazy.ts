@@ -12,7 +12,7 @@ export async function loadAmbientPreset(engine: Engine): Promise<void> {
       import("./options.js"),
     ]);
 
-    await loadBasic(e);
+    await loadBasic(e as Engine);
 
     e.pluginManager.addPreset(presetName, options);
   });

@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { IRepulseBase, IRepulseRestore } from "../Interfaces/IRepulseBase.js";
 
 /**

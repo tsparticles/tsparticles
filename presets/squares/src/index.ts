@@ -1,3 +1,4 @@
+import type { EmittersEngine } from "@tsparticles/plugin-emitters";
 import type { Engine } from "@tsparticles/engine";
 import { loadEmittersPluginSimple } from "@tsparticles/plugin-emitters/plugin";
 import { loadHexColorPlugin } from "@tsparticles/plugin-hex-color";
@@ -15,12 +16,12 @@ const presetName = "squares";
 export async function loadSquaresPreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
     await Promise.all([
-      loadHexColorPlugin(e),
-      loadEmittersPluginSimple(e),
-      loadSquareShape(e),
-      loadRotateUpdater(e),
-      loadSizeUpdater(e),
-      loadPaintUpdater(e),
+      loadHexColorPlugin(e as Engine),
+      loadEmittersPluginSimple(e as EmittersEngine),
+      loadSquareShape(e as Engine),
+      loadRotateUpdater(e as Engine),
+      loadSizeUpdater(e as Engine),
+      loadPaintUpdater(e as Engine),
     ]);
 
     e.pluginManager.addPreset(presetName, options);

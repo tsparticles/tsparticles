@@ -46,11 +46,11 @@
     "dist/**/pathseg.js"
   ],
   "peerDependencies": {
-    "@tsparticles/engine": "workspace:*"
+    "@tsparticles/core": "workspace:*"
   },
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*"
+    "@tsparticles/core": "workspace:*"
   },
   "exports": {
     ".": {

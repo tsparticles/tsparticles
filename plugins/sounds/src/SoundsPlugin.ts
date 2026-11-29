@@ -1,7 +1,8 @@
-import type { Container, Engine, IContainerPlugin, IPlugin, RecursivePartial } from "@tsparticles/engine";
-import type { ISoundsOptions, SoundsOptions } from "./types.js";
+import type { ISoundsOptions, SoundsContainer, SoundsEngine, SoundsOptions } from "./types.js";
 import { mouseDownEvent, touchStartEvent } from "./constants.js";
+import type { RecursivePartial } from "@tsparticles/core";
 import { Sounds } from "./Options/Classes/Sounds.js";
+import type { SoundsPluginInstance } from "./SoundsPluginInstance.js";
 import { unmuteWindow } from "./utils.js";
 
 const generalFirstClickHandler = (): void => {
@@ -13,12 +14,12 @@ const generalFirstClickHandler = (): void => {
 
 /**
  */
-export class SoundsPlugin implements IPlugin {
+export class SoundsPlugin {
   readonly id = "sounds";
 
   readonly #engine;
 
-  constructor(engine: Engine) {
+  constructor(engine: SoundsEngine) {
     this.#engine = engine;
 
     const listenerOptions = {
@@ -30,13 +31,13 @@ export class SoundsPlugin implements IPlugin {
     addEventListener(touchStartEvent, generalFirstClickHandler, listenerOptions);
   }
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: SoundsContainer): Promise<SoundsPluginInstance> {
     const { SoundsPluginInstance } = await import("./SoundsPluginInstance.js");
 
     return new SoundsPluginInstance(container, this.#engine);
   }
 
-  loadOptions(_container: Container, options: SoundsOptions, source?: RecursivePartial<ISoundsOptions>): void {
+  loadOptions(_container: SoundsContainer, options: SoundsOptions, source?: RecursivePartial<ISoundsOptions>): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }

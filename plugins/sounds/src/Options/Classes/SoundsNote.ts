@@ -4,7 +4,7 @@ import {
   type SingleOrMultiple,
   isNull,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { ISoundsNote } from "../Interfaces/ISoundsNote.js";
 
 export class SoundsNote implements ISoundsNote, IOptionLoader<ISoundsNote> {

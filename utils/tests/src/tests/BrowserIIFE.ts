@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 const currentDir = path.dirname(fileURLToPath(import.meta.url)),
   repoRoot = path.resolve(currentDir, "..", "..", "..", ".."),
   readDist = (relativePath: string): string => readFileSync(path.join(repoRoot, relativePath), "utf8"),
+  coreBundle = readDist("core/dist/tsparticles.core.js"),
   engineBundle = readDist("engine/dist/tsparticles.engine.js"),
   slimBundle = readDist("bundles/slim/dist/tsparticles.slim.js"),
   emojiBundle = readDist("shapes/emoji/dist/tsparticles.shape.emoji.js"),
@@ -37,13 +38,16 @@ describe("Browser IIFE bundles", () => {
   });
 
   it("loads the engine bundle in a classic script", () => {
+    evalInWindow(window, coreBundle);
     evalInWindow(window, engineBundle);
 
     expect(window.tsParticles).toBeDefined();
     expect(window.tsParticles?.createEngine).toBeTypeOf("function");
+    expect((window.__tsParticlesInternals?.core as { double?: unknown } | undefined)?.double).toBeTypeOf("number");
   });
 
-  it("merges slim into the shared __tsParticlesInternals namespace and exposes loadSlim on window", () => {
+  it("loads core before engine, merges slim into the shared namespace, and exposes loadSlim on window", () => {
+    evalInWindow(window, coreBundle);
     evalInWindow(window, engineBundle);
     evalInWindow(window, slimBundle);
 
@@ -58,6 +62,7 @@ describe("Browser IIFE bundles", () => {
   });
 
   it("loads a shape plugin resolving @tsparticles/engine and @tsparticles/utils globals", async () => {
+    evalInWindow(window, coreBundle);
     evalInWindow(window, engineBundle);
     evalInWindow(window, slimBundle);
     evalInWindow(window, emojiBundle);

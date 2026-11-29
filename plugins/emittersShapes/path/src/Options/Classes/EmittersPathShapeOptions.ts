@@ -1,4 +1,4 @@
-import { type ICoordinates, type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/engine";
+import { type ICoordinates, type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
 import type { IEmittersPathShapeOptions } from "../Interfaces/IEmittersPathShapeOptions.js";
 
 const defaultPosition: ICoordinates = { x: 50, y: 50 };

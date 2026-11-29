@@ -1,11 +1,11 @@
-import { type Container, type IShapeDrawData, type IShapeDrawer, degToRad, isObject } from "@tsparticles/engine";
+import { type IShapeDrawData, type IShapeDrawer, half } from "@tsparticles/core";
 import type { CircleParticle } from "./CircleParticle.js";
-import type { ICircleShapeData } from "./ICircleShapeData.js";
 import { drawCircle } from "./Utils.js";
 
 const sides = 12,
   maxAngle = 360,
-  minAngle = 0;
+  minAngle = 0,
+  degreesToRadians = Math.PI / (maxAngle * half);
 
 /** Circle shape drawer plugin */
 export class CircleDrawer implements IShapeDrawer<CircleParticle> {
@@ -30,18 +30,22 @@ export class CircleDrawer implements IShapeDrawer<CircleParticle> {
    * @param _container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(_container: Container, particle: CircleParticle): void {
-    const shapeData = particle.shapeData as ICircleShapeData | undefined,
+  particleInit(_container: unknown, particle: CircleParticle): void {
+    const shapeData = particle.shapeData,
       angle = shapeData?.angle ?? {
         max: maxAngle,
         min: minAngle,
       };
 
-    particle.circleRange = isObject(angle)
-      ? { min: degToRad(angle.min), max: degToRad(angle.max) }
-      : {
-          min: minAngle,
-          max: degToRad(angle),
-        };
+    particle.circleRange =
+      typeof angle === "number"
+        ? {
+            min: minAngle,
+            max: angle * degreesToRadians,
+          }
+        : {
+            min: angle.min * degreesToRadians,
+            max: angle.max * degreesToRadians,
+          };
   }
 }

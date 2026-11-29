@@ -1,17 +1,18 @@
-import { type Container, type IShapeDrawData, type IShapeDrawer, double, getRangeValue } from "@tsparticles/engine";
-import type { RoundedParticle } from "./RoundedParticle.js";
+import { type IShapeDrawData, type IShapeDrawer, double, getRangeValue } from "@tsparticles/core";
+import type { RoundedParticle, RoundedRectContainer } from "./RoundedParticle.js";
 import { drawRoundedRect } from "./Utils.js";
 
 const defaultRadius = 5;
 
 /** Rounded rectangle shape drawer plugin */
-export class RoundedRectDrawer implements IShapeDrawer<RoundedParticle> {
+export class RoundedRectDrawer implements IShapeDrawer {
   /**
    * Draws the rounded rectangle shape
    * @param data - The data to handle
    */
-  draw(data: IShapeDrawData<RoundedParticle>): void {
-    const { context, particle, radius } = data,
+  draw(data: IShapeDrawData): void {
+    const { context, radius } = data,
+      particle = data.particle as RoundedParticle,
       fixedRadius = radius * Math.SQRT1_2,
       fixedDiameter = fixedRadius * double,
       borderRadius = particle.borderRadius ?? defaultRadius;
@@ -28,7 +29,7 @@ export class RoundedRectDrawer implements IShapeDrawer<RoundedParticle> {
    * @param container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(container: Container, particle: RoundedParticle): void {
+  particleInit(container: RoundedRectContainer, particle: RoundedParticle): void {
     const shapeData = particle.shapeData;
 
     particle.borderRadius =

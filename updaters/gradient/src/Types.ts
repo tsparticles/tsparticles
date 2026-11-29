@@ -1,13 +1,14 @@
 import type {
-  GradientType,
+  HdrMode,
+  IAnimationParticle,
+  IColorProvider,
+  IDelta,
   IParticleNumericValueAnimation,
   IParticleOklchAnimation,
-  IParticlesOptions,
-  Particle,
-  ParticlesOptions,
   SingleOrMultiple,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { AnimatableGradient } from "./Options/Classes/AnimatableGradient.js";
+import type { GradientType } from "./Enums/GradientType.js";
 import type { IAnimatableGradient } from "./Options/Interfaces/IAnimatableGradient.js";
 
 /** Particle gradient color animation interface */
@@ -31,23 +32,38 @@ export interface IParticleGradientAnimation {
 }
 
 /** Gradient particle extension type */
-export type GradientParticle = Particle & {
+export interface GradientParticle extends IAnimationParticle {
+  container: GradientContainer;
+  destroyed: boolean;
   /**
    * Gets the particle gradient options
    */
   gradient?: IParticleGradientAnimation;
-  /** Gradient particles options */
+  id: number;
   options: GradientParticlesOptions;
-};
+  spawning: boolean;
+}
 
-/** Gradient particles options interface */
-export type IGradientParticlesOptions = IParticlesOptions & {
-  /** Gradient options */
+export interface GradientContainer {
+  engine: IColorProvider & { getRandom(): number };
+  hdr: boolean;
+  hdrMode: HdrMode;
+  outputColorSpace: "srgb" | "display-p3";
+  peakNits: number;
+  retina: { reduceFactor: number };
+}
+
+export interface IGradientParticlesOptions {
   gradient?: SingleOrMultiple<IAnimatableGradient>;
-};
+}
 
-/** Gradient particles options */
-export type GradientParticlesOptions = ParticlesOptions & {
-  /** Gradient options */
+export interface GradientParticlesOptions {
   gradient?: SingleOrMultiple<AnimatableGradient>;
-};
+  reduceDuplicates: boolean;
+}
+
+export interface IGradientUpdater {
+  init(particle: GradientParticle): void;
+  isEnabled(particle: GradientParticle): boolean;
+  update(particle: GradientParticle, delta: IDelta): void;
+}

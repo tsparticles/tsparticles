@@ -1,7 +1,15 @@
 import type { IRoundedRectData } from "./IRoundedRectData.js";
-import type { Particle } from "@tsparticles/engine";
 
-export type RoundedParticle = Particle & {
+export interface RoundedParticle {
   borderRadius?: number;
   shapeData?: IRoundedRectData;
-};
+}
+
+export interface RoundedRectContainer {
+  engine: {
+    getRandomFn(): () => number;
+  };
+  retina: {
+    pixelRatio: number;
+  };
+}

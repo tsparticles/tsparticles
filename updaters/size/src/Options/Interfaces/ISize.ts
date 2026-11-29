@@ -1,5 +1,5 @@
 import type { ISizeAnimation } from "./ISizeAnimation.js";
-import type { IValueWithRandom } from "@tsparticles/engine";
+import type { IValueWithRandom } from "@tsparticles/core";
 
 /**
  * [[include:Options/Particles/Size.md]]

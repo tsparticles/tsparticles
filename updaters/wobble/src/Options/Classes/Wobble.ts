@@ -7,7 +7,7 @@ import {
   isNumber,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IWobble } from "../Interfaces/IWobble.js";
 import type { IWobbleSpeed } from "../Interfaces/IWobbleSpeed.js";
 import { WobbleSpeed } from "./WobbleSpeed.js";

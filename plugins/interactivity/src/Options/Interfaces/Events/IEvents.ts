@@ -1,7 +1,7 @@
 import type { IClickEvent } from "./IClickEvent.js";
 import type { IDivEvent } from "./IDivEvent.js";
 import type { IHoverEvent } from "./IHoverEvent.js";
-import type { SingleOrMultiple } from "@tsparticles/engine";
+import type { SingleOrMultiple } from "@tsparticles/core";
 
 /**
  * [[include:Options/Interactivity/Events.md]]

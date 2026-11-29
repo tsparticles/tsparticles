@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadRangeProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, loadRangeProperty } from "@tsparticles/core";
 import type { IConnectLinks } from "../Interfaces/IConnectLinks.js";
 
 /** Connect links options class */

@@ -1,4 +1,4 @@
-import type { IOptionLoader, RecursivePartial } from "@tsparticles/engine";
+import type { IOptionLoader, RecursivePartial } from "@tsparticles/core";
 import type { ITrailColorCoords } from "../Interfaces/ITrailColorCoords.js";
 import { TrailColorComponent } from "./TrailColorComponent.js";
 

@@ -1,4 +1,4 @@
-import { type IOptionLoader, type IRgba, type RecursivePartial, isNull } from "@tsparticles/engine";
+import { type IOptionLoader, type IRgba, type RecursivePartial, isNull } from "@tsparticles/core";
 import type { IEmittersCanvasShapeOptions } from "../Interfaces/IEmittersCanvasShapeOptions.js";
 import { PixelsOptions } from "./PixelsOptions.js";
 import { TextOptions } from "./TextOptions.js";

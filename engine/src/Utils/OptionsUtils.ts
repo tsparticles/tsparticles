@@ -1,8 +1,8 @@
-import type { IOptionLoader } from "../Options/Interfaces/IOptionLoader.js";
-import type { RangeValue } from "../Types/RangeValue.js";
-import type { RecursivePartial } from "../Types/RecursivePartial.js";
+import type { IOptionLoader } from "@tsparticles/core";
+
 import { deepExtend } from "./Utils.js";
-import { setRangeValue } from "./MathUtils.js";
+
+export { loadOptionProperty, loadRangeProperty } from "@tsparticles/core";
 
 /**
  *
@@ -15,19 +15,6 @@ export function loadProperty<T extends object, K extends keyof T>(obj: T, key: K
     obj[key] = value;
   }
 }
-
-/**
- *
- * @param obj - The object
- * @param key - The key
- * @param value - The value
- */
-export function loadRangeProperty<T extends object>(obj: T, key: keyof T, value: RangeValue | undefined): void {
-  if (value !== undefined) {
-    (obj as Record<string, unknown>)[key as string] = setRangeValue(value);
-  }
-}
-
 /**
  *
  * @param obj - The object
@@ -79,29 +66,5 @@ export function loadExtendProperty<T extends object, K extends keyof T>(obj: T, 
       currentValue = Object.hasOwn(objRecord, keyStr) ? objRecord[keyStr] : {};
 
     objRecord[keyStr] = deepExtend(currentValue, value);
-  }
-}
-
-/**
- * Loads a lazily-initialized option property from multiple sources.
- * @param obj - the target options object
- * @param key - the property key
- * @param optionClass - the option class constructor
- * @param sources - source objects to load from
- */
-export function loadOptionProperty<T>(
-  obj: object,
-  key: string,
-  optionClass: new () => IOptionLoader<T>,
-  ...sources: (object | undefined)[]
-): void {
-  const objRecord = obj as Record<string, IOptionLoader<T>>;
-
-  objRecord[key] ??= new optionClass();
-
-  const target = objRecord[key];
-
-  for (const source of sources) {
-    target.load((source as Record<string, RecursivePartial<T> | undefined> | undefined)?.[key]);
   }
 }

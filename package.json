@@ -9,6 +9,7 @@
     "build:ci": "pnpm run prettify:ci:readme && nx run-many -t build --c=ci",
     "build:affected": "pnpm run prettify:readme && nx affected -t build --parallel=50%",
     "build:affected:ci": "pnpm run prettify:ci:readme && nx affected -t build --c=ci",
+    "e12:check-boundary": "node scripts/check-e12-boundary.cjs",
     "prettify:ci:readme": "prettier --config ./prettier.readme.config.json --check ./README.md ./markdown/*",
     "prettify:readme": "prettier --config ./prettier.readme.config.json --write ./README.md ./markdown/*",
     "crowdin:upload": "crowdin push",

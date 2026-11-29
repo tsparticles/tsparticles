@@ -80,14 +80,12 @@
     "./package.json": "./dist/package.json"
   },
   "peerDependencies": {
-    "@tsparticles/engine": "workspace:*",
     "@tsparticles/noise-field": "workspace:*",
     "@tsparticles/perlin-noise": "workspace:*",
     "@tsparticles/plugin-move": "workspace:*"
   },
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*",
     "@tsparticles/noise-field": "workspace:*",
     "@tsparticles/perlin-noise": "workspace:*",
     "@tsparticles/plugin-move": "workspace:*"
@@ -97,5 +95,8 @@
     "directory": "dist",
     "linkDirectory": true
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@tsparticles/core": "workspace:*"
+  }
 }

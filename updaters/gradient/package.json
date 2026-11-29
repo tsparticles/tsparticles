@@ -82,12 +82,12 @@
     "@tsparticles/animation-utils": "workspace:*"
   },
   "peerDependencies": {
-    "@tsparticles/engine": "workspace:*"
+    "@tsparticles/core": "workspace:*"
   },
   "devDependencies": {
     "@tsparticles/animation-utils": "workspace:*",
     "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*"
+    "@tsparticles/core": "workspace:*"
   },
   "publishConfig": {
     "access": "public",

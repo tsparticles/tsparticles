@@ -1,4 +1,4 @@
-import type { IHsl, IRgb } from "@tsparticles/engine";
+import type { IHsl, IRgb } from "@tsparticles/core";
 import { describe, expect, it } from "vitest";
 import { HslColorManager } from "./HslColorManager.js";
 

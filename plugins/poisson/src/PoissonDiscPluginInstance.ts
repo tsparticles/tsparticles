@@ -1,4 +1,4 @@
-import { type IContainerPlugin, type ICoordinates, getRangeMax } from "@tsparticles/engine";
+import { type ICoordinates, getRangeMax } from "@tsparticles/core";
 import type { PoissonContainer } from "./types.js";
 import type { PoissonDisc } from "./PoissonDisc.js";
 
@@ -7,7 +7,7 @@ const defaultSize = 1;
 /**
  * Poisson Disc manager
  */
-export class PoissonDiscPluginInstance implements IContainerPlugin {
+export class PoissonDiscPluginInstance {
   /** The poisson disc sampler */
   poissonDisc?: PoissonDisc;
   /** The redraw timeout handle */

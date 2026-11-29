@@ -1,9 +1,9 @@
-import { type PluginManager, createEngine } from "@tsparticles/engine";
 import { describe, expect, it, vi } from "vitest";
 import { BackgroundMask } from "./Options/Classes/BackgroundMask.js";
 import type { BackgroundMaskContainer } from "./types.js";
 import { BackgroundMaskCover } from "./Options/Classes/BackgroundMaskCover.js";
 import { BackgroundMaskPluginInstance } from "./BackgroundMaskPluginInstance.js";
+import type { IColorProvider } from "@tsparticles/core";
 
 const testOpacity = 0.8,
   fullOpacity = 1,
@@ -11,19 +11,16 @@ const testOpacity = 0.8,
 
 describe("BackgroundMask integration", () => {
   it("warns when initialization receives an invalid cover selector", async () => {
-    const engine = createEngine(),
-      warning = vi.spyOn(engine.getLogger(), "warning").mockReturnValue(undefined),
+    const warning = vi.fn(),
+      engine = { getLogger: () => ({ warning }) },
+      colorProvider: IColorProvider = { getColorManagers: () => [], getRandomFn: () => () => 0.5 },
       container = { actualOptions: { backgroundMask: { cover: { element: "[" } } }, engine },
-      plugin = new BackgroundMaskPluginInstance({} as PluginManager, container as BackgroundMaskContainer);
+      plugin = new BackgroundMaskPluginInstance(colorProvider, container as unknown as BackgroundMaskContainer);
 
-    try {
-      await plugin.init();
-      expect(warning).toHaveBeenCalledExactlyOnceWith(
-        '[tsParticles BackgroundMask] Mask cover element selector "[" is invalid',
-      );
-    } finally {
-      warning.mockRestore();
-    }
+    await plugin.init();
+    expect(warning).toHaveBeenCalledExactlyOnceWith(
+      '[tsParticles BackgroundMask] Mask cover element selector "[" is invalid',
+    );
   });
 
   it("BackgroundMask options route covers to BackgroundMaskCover", () => {

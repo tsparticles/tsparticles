@@ -1,8 +1,15 @@
-import type { Container, IContainerPlugin, IPlugin, RecursivePartial } from "@tsparticles/engine";
-import type { IPreloadOptions, ImageContainer, ImageEngine, PreloadOptions } from "./types.js";
+import type {
+  IImageContainerPlugin,
+  IImagePlugin,
+  IPreloadOptions,
+  ImageContainer,
+  ImageEngine,
+  PreloadOptions,
+} from "./types.js";
 import { Preload } from "./Options/Classes/Preload.js";
+import type { RecursivePartial } from "@tsparticles/core";
 
-export class ImagePreloaderPlugin implements IPlugin {
+export class ImagePreloaderPlugin implements IImagePlugin {
   readonly id = "image-preloader";
 
   readonly #engine;
@@ -11,13 +18,13 @@ export class ImagePreloaderPlugin implements IPlugin {
     this.#engine = engine;
   }
 
-  async getPlugin(container: ImageContainer): Promise<IContainerPlugin> {
+  async getPlugin(container: ImageContainer): Promise<IImageContainerPlugin> {
     const { ImagePreloaderInstance } = await import("./ImagePreloaderInstance.js");
 
     return new ImagePreloaderInstance(this.#engine, container);
   }
 
-  loadOptions(_container: Container, options: PreloadOptions, source?: RecursivePartial<IPreloadOptions>): void {
+  loadOptions(_container: ImageContainer, options: PreloadOptions, source?: RecursivePartial<IPreloadOptions>): void {
     if (!source?.preload) {
       return;
     }

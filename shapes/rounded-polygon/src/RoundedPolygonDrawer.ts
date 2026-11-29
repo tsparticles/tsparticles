@@ -1,18 +1,19 @@
-import { type Container, type IShapeDrawData, type IShapeDrawer, getRangeValue } from "@tsparticles/engine";
+import { type IShapeDrawData, type IShapeDrawer, getRangeValue } from "@tsparticles/core";
+import type { RoundedContainer, RoundedParticle } from "./RoundedParticle.js";
 import { polygon, roundedPath } from "./Utils.js";
-import type { RoundedParticle } from "./RoundedParticle.js";
 
 const defaultSides = 5,
   defaultRadius = 5;
 
 /** Rounded polygon shape drawer plugin */
-export class RoundedPolygonDrawer implements IShapeDrawer<RoundedParticle> {
+export class RoundedPolygonDrawer implements IShapeDrawer {
   /**
    * Draws the rounded polygon shape
    * @param data - The data to handle
    */
-  draw(data: IShapeDrawData<RoundedParticle>): void {
-    const { context, particle, radius } = data;
+  draw(data: IShapeDrawData): void {
+    const { context, radius } = data,
+      particle = data.particle as RoundedParticle;
 
     roundedPath(context, polygon(particle.sides, radius), particle.borderRadius ?? defaultRadius);
   }
@@ -22,10 +23,13 @@ export class RoundedPolygonDrawer implements IShapeDrawer<RoundedParticle> {
    * @param particle - The particle to process
    * @returns The numeric value
    */
-  getSidesCount(particle: RoundedParticle): number {
-    const roundedPolygon = particle.shapeData;
+  getSidesCount(particle: { shapeData?: unknown }): number {
+    const roundedParticle = particle as RoundedParticle,
+      roundedPolygon = roundedParticle.shapeData;
 
-    return Math.round(getRangeValue(roundedPolygon?.sides ?? defaultSides, particle.container.engine.getRandomFn()));
+    return Math.round(
+      getRangeValue(roundedPolygon?.sides ?? defaultSides, roundedParticle.container.engine.getRandomFn()),
+    );
   }
 
   /**
@@ -33,7 +37,7 @@ export class RoundedPolygonDrawer implements IShapeDrawer<RoundedParticle> {
    * @param container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(container: Container, particle: RoundedParticle): void {
+  particleInit(container: RoundedContainer, particle: RoundedParticle): void {
     const shapeData = particle.shapeData;
 
     particle.borderRadius =

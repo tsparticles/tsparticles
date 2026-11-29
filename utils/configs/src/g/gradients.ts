@@ -1,4 +1,4 @@
-import { GradientType, type ISourceOptions, RotateDirection } from "@tsparticles/engine";
+import { GradientType, type ISourceOptions, RotateDirection } from "@tsparticles/core";
 
 const options: ISourceOptions = {
   key: "gradients",

@@ -1,4 +1,3 @@
-import type { ISourceOptions } from "@tsparticles/engine";
 import type { ResponsiveMode } from "../../ResponsiveMode.js";
 
 /**
@@ -19,5 +18,5 @@ export interface IResponsive {
   /**
    * Options to override.
    */
-  options: ISourceOptions;
+  options: object;
 }

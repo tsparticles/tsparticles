@@ -16,7 +16,7 @@ export async function loadFirePreset(engine: Engine): Promise<void> {
       ]);
 
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
       (async (): Promise<void> => {
         await loadInteractivityPlugin(e);
 

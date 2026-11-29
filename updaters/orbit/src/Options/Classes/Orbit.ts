@@ -1,6 +1,5 @@
 import {
   AnimationOptions,
-  type IAnimatable,
   type IOptionLoader,
   OptionsColor,
   type RangeValue,
@@ -8,14 +7,14 @@ import {
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IOrbit } from "../Interfaces/IOrbit.js";
 import { OrbitRotation } from "./OrbitRotation.js";
 
 /**
  * [[include:Options/Particles/Orbit.md]]
  */
-export class Orbit implements IOrbit, IOptionLoader<IOrbit>, IAnimatable<AnimationOptions> {
+export class Orbit implements IOrbit, IOptionLoader<IOrbit> {
   /** Orbit animation options */
   readonly animation = new AnimationOptions();
   /** Orbit color */

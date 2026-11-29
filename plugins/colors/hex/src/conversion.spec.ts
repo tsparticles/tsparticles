@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HexColorManager } from "./HexColorManager.js";
-import type { IRgb } from "@tsparticles/engine";
+import type { IRgb } from "@tsparticles/core";
 
 describe("HexColorManager", () => {
   const manager = new HexColorManager(),

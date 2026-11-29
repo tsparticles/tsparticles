@@ -1,41 +1,50 @@
 import "./pathseg.js";
 import {
-  type IContainerPlugin,
   type ICoordinates,
   type IDelta,
   type IDimension,
-  OutModeDirection,
-  type Particle,
-  type PluginManager,
   deepExtend,
   double,
   getDistanceSq,
-  getErrorMessage,
   half,
-  isArray,
   isString,
-  itemFromArray,
   originPoint,
   percentDenominator,
   safeDocument,
-} from "@tsparticles/engine";
-import {
-  calcClosestPointOnSegment,
-  drawPolygonMask,
-  drawPolygonMaskPath,
-  parsePaths,
-  segmentBounce,
-} from "./utils.js";
+} from "@tsparticles/core";
+import type {
+  PolygonMaskContainer,
+  PolygonMaskContainerPlugin,
+  PolygonMaskOutDirection,
+  PolygonMaskParticle,
+  PolygonMaskPluginManager,
+} from "./types.js";
+import { calcClosestPointOnSegment, drawPolygonMask, drawPolygonMaskPath, parsePaths, segmentBounce } from "./utils.js";
 import { ErrorCodes } from "./ErrorCodes.js";
+import { ErrorMessages } from "./ErrorMessages.js";
 import type { ISvgPath } from "./Interfaces/ISvgPath.js";
-import type { PolygonMaskContainer } from "./types.js";
 import { PolygonMaskInlineArrangement } from "./Enums/PolygonMaskInlineArrangement.js";
 import { PolygonMaskType } from "./Enums/PolygonMaskType.js";
+
+function getErrorMessage(code: string): string {
+  return ErrorMessages[code] ?? code;
+}
+
+function itemFromArray<T>(items: T[], random: () => number): T | undefined {
+  if (items.length === 0) {
+    return;
+  }
+
+  const value = random(),
+    normalizedValue = Number.isFinite(value) ? Math.min(Math.max(value, 0), 1 - Number.EPSILON) : 0;
+
+  return items[Math.floor(normalizedValue * items.length)];
+}
 
 /**
  * Polygon Mask manager
  */
-export class PolygonMaskInstance implements IContainerPlugin {
+export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
   /** The polygon mask dimensions */
   dimension: IDimension;
   /** The polygon mask offset */
@@ -52,7 +61,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
   /** The movement radius for inline particles */
   #moveRadius;
   /** The plugin manager */
-  readonly #pluginManager;
+  readonly #pluginManager: PolygonMaskPluginManager;
   /** The scale factor */
   #scale;
 
@@ -61,7 +70,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
    * @param pluginManager - the plugin manager
    * @param container - the polygon mask container
    */
-  constructor(pluginManager: PluginManager, container: PolygonMaskContainer) {
+  constructor(pluginManager: PolygonMaskPluginManager, container: PolygonMaskContainer) {
     this.#container = container;
     this.#pluginManager = pluginManager;
     this.dimension = {
@@ -155,11 +164,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
     }
   }
 
-  particleBounce(
-    particle: Particle,
-    delta: IDelta,
-    direction: OutModeDirection,
-  ): boolean {
+  particleBounce(particle: PolygonMaskParticle, delta: IDelta, direction: PolygonMaskOutDirection): boolean {
     return this.#polygonBounce(particle, delta, direction);
   }
 
@@ -167,9 +172,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
     const options = this.#container.actualOptions.polygon,
       defaultLength = 0;
 
-    if (!(
-      options?.enable && (this.raw?.length ?? defaultLength) > defaultLength
-    )) {
+    if (!(options?.enable && (this.raw?.length ?? defaultLength) > defaultLength)) {
       return;
     }
 
@@ -182,8 +185,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
     if (
       options?.enable &&
       options.type === PolygonMaskType.inline &&
-      (options.inline.arrangement ===
-        PolygonMaskInlineArrangement.onePerPoint ||
+      (options.inline.arrangement === PolygonMaskInlineArrangement.onePerPoint ||
         options.inline.arrangement === PolygonMaskInlineArrangement.perPoint)
     ) {
       this.#drawPoints();
@@ -226,11 +228,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
     const container = this.#container,
       options = container.actualOptions.polygon;
 
-    if (
-      !options?.enable ||
-      options.type === PolygonMaskType.none ||
-      options.type === PolygonMaskType.inline
-    ) {
+    if (!options?.enable || options.type === PolygonMaskType.none || options.type === PolygonMaskType.inline) {
       return true;
     }
 
@@ -251,11 +249,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
     // if (this.polygonPath && position) {
     //     inside = container.canvas.isPointInPath(this.polygonPath, position);
     // } else {
-    for (
-      let i = 0, j = this.raw.length - indexOffset;
-      i < this.raw.length;
-      j = i++
-    ) {
+    for (let i = 0, j = this.raw.length - indexOffset; i < this.raw.length; j = i++) {
       const pi = this.raw[i],
         pj = this.raw[j];
 
@@ -263,9 +257,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
         continue;
       }
 
-      const intersect =
-        pi.y > y !== pj.y > y &&
-        x < ((pj.x - pi.x) * (y - pi.y)) / (pj.y - pi.y) + pi.x;
+      const intersect = pi.y > y !== pj.y > y && x < ((pj.x - pi.x) * (y - pi.y)) / (pj.y - pi.y) + pi.x;
 
       if (intersect) {
         inside = !inside;
@@ -293,9 +285,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
 
       if (pathData) {
         const path2d = new Path2D(pathData),
-          matrix = safeDocument()
-            .createElementNS("http://www.w3.org/2000/svg", "svg")
-            .createSVGMatrix(),
+          matrix = safeDocument().createElementNS("http://www.w3.org/2000/svg", "svg").createSVGMatrix(),
           finalPath = new Path2D(),
           transform = matrix.scale(this.#scale);
 
@@ -342,10 +332,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
    * @param force - The force
    * @returns the coordinates of the polygon
    */
-  async #downloadSvgPath(
-    svgUrl?: string,
-    force?: boolean,
-  ): Promise<ICoordinates[] | undefined> {
+  async #downloadSvgPath(svgUrl?: string, force?: boolean): Promise<ICoordinates[] | undefined> {
     const options = this.#container.actualOptions.polygon;
 
     if (!options) {
@@ -399,10 +386,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
       point: DOMPoint | undefined;
 
     const baseAccumulator = 0,
-      totalLength = this.paths.reduce(
-        (tot: number, path: ISvgPath) => tot + path.length,
-        baseAccumulator,
-      ),
+      totalLength = this.paths.reduce((tot: number, path: ISvgPath) => tot + path.length, baseAccumulator),
       distance = totalLength / options.particles.number.value;
 
     for (const path of this.paths) {
@@ -420,10 +404,8 @@ export class PolygonMaskInstance implements IContainerPlugin {
     const scale = this.#scale;
 
     return {
-      x:
-        (point?.x ?? originPoint.x) * scale + (this.offset?.x ?? originPoint.x),
-      y:
-        (point?.y ?? originPoint.y) * scale + (this.offset?.y ?? originPoint.y),
+      x: (point?.x ?? originPoint.x) * scale + (this.offset?.x ?? originPoint.x),
+      y: (point?.y ?? originPoint.y) * scale + (this.offset?.y ?? originPoint.y),
     };
   }
 
@@ -449,12 +431,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
       throw new Error(getErrorMessage(ErrorCodes.polygonDataNotLoaded));
     }
 
-    const coords = itemFromArray(
-      this.raw,
-      undefined,
-      true,
-      this.#container.engine.getRandomFn(),
-    );
+    const coords = itemFromArray(this.raw, this.#container.engine.getRandomFn());
 
     if (!coords) {
       return;
@@ -478,20 +455,14 @@ export class PolygonMaskInstance implements IContainerPlugin {
       throw new Error(getErrorMessage(ErrorCodes.polygonDataNotLoaded));
     }
 
-    const path = itemFromArray(
-      this.paths,
-      undefined,
-      true,
-      this.#container.engine.getRandomFn(),
-    );
+    const path = itemFromArray(this.paths, this.#container.engine.getRandomFn());
 
     if (!path) {
       return;
     }
 
     const offset = 1,
-      distance =
-        Math.floor(this.#container.engine.getRandom() * path.length) + offset,
+      distance = Math.floor(this.#container.engine.getRandom() * path.length) + offset,
       point = path.element.getPointAtLength(distance),
       scale = this.#scale;
 
@@ -519,11 +490,8 @@ export class PolygonMaskInstance implements IContainerPlugin {
         svg = data;
       } else {
         const getPath = (p: string): string => `<path d="${p}" />`,
-          path = isArray(data.path)
-            ? data.path.map(getPath).join("")
-            : getPath(data.path),
-          namespaces =
-            'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"';
+          path = Array.isArray(data.path) ? data.path.map(getPath).join("") : getPath(data.path),
+          namespaces = 'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"';
 
         svg = `<svg ${namespaces} width="${data.size.width.toString()}" height="${data.size.height.toString()}">${path}</svg>`;
       }
@@ -580,10 +548,8 @@ export class PolygonMaskInstance implements IContainerPlugin {
 
     const scale = this.#scale;
 
-    this.dimension.width =
-      Number.parseFloat(svg.getAttribute("width") ?? "0") * scale;
-    this.dimension.height =
-      Number.parseFloat(svg.getAttribute("height") ?? "0") * scale;
+    this.dimension.width = Number.parseFloat(svg.getAttribute("width") ?? "0") * scale;
+    this.dimension.height = Number.parseFloat(svg.getAttribute("height") ?? "0") * scale;
 
     const position = options.position ?? {
         x: 50,
@@ -593,43 +559,28 @@ export class PolygonMaskInstance implements IContainerPlugin {
 
     /* centering of the polygon mask */
     this.offset = {
-      x:
-        (canvasSize.width * position.x) / percentDenominator -
-        this.dimension.width * half,
-      y:
-        (canvasSize.height * position.y) / percentDenominator -
-        this.dimension.height * half,
+      x: (canvasSize.width * position.x) / percentDenominator - this.dimension.width * half,
+      y: (canvasSize.height * position.y) / percentDenominator - this.dimension.height * half,
     };
 
     return parsePaths(this.paths, scale, this.offset);
   }
 
-  #polygonBounce(
-    particle: Particle,
-    _delta: IDelta,
-    direction: OutModeDirection,
-  ): boolean {
+  #polygonBounce(particle: PolygonMaskParticle, _delta: IDelta, direction: PolygonMaskOutDirection): boolean {
     const options = this.#container.actualOptions.polygon;
 
-    if (!this.raw || !options?.enable || direction !== OutModeDirection.top) {
+    if (!this.raw || !options?.enable || direction !== "top") {
       return false;
     }
 
-    if (
-      options.type === PolygonMaskType.inside ||
-      options.type === PolygonMaskType.outside
-    ) {
+    if (options.type === PolygonMaskType.inside || options.type === PolygonMaskType.outside) {
       let closest: ICoordinates | undefined;
       const pos = particle.getPosition(),
         radius = particle.getRadius(),
         radiusSq = radius * Math.abs(radius),
         offset = 1;
 
-      for (
-        let i = 0, j = this.raw.length - offset;
-        i < this.raw.length;
-        j = i++
-      ) {
+      for (let i = 0, j = this.raw.length - offset; i < this.raw.length; j = i++) {
         const pi = this.raw[i],
           pj = this.raw[j];
 
@@ -667,10 +618,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
         return true;
       }
     } else if (options.type === PolygonMaskType.inline) {
-      const distanceSq = getDistanceSq(
-          particle.initialPosition,
-          particle.getPosition(),
-        ),
+      const distanceSq = getDistanceSq(particle.initialPosition, particle.getPosition()),
         radius = this.#moveRadius,
         { velocity } = particle;
 
@@ -704,9 +652,7 @@ export class PolygonMaskInstance implements IContainerPlugin {
           position = this.#getRandomPointByLength();
           break;
         case PolygonMaskInlineArrangement.equidistant:
-          position = this.#getEquidistantPointByIndex(
-            container.particles.count,
-          );
+          position = this.#getEquidistantPointByIndex(container.particles.count);
           break;
         case PolygonMaskInlineArrangement.onePerPoint:
         case PolygonMaskInlineArrangement.perPoint:

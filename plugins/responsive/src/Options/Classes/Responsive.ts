@@ -1,10 +1,4 @@
-import {
-  type IOptionLoader,
-  type ISourceOptions,
-  type RecursivePartial,
-  deepExtend,
-  isNull,
-} from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, deepExtend, isNull } from "@tsparticles/core";
 import type { IResponsive } from "../Interfaces/IResponsive.js";
 import { ResponsiveMode } from "../../ResponsiveMode.js";
 
@@ -27,7 +21,7 @@ const preserveElementReference = (source: unknown, destination: unknown): void =
 export class Responsive implements IResponsive, IOptionLoader<IResponsive> {
   maxWidth = Infinity;
   mode: ResponsiveMode | keyof typeof ResponsiveMode = ResponsiveMode.canvas;
-  options: ISourceOptions = {};
+  options: object = {};
 
   load(data?: RecursivePartial<IResponsive>): void {
     if (isNull(data)) {
@@ -48,11 +42,12 @@ export class Responsive implements IResponsive, IOptionLoader<IResponsive> {
     }
 
     if (!isNull(data.options)) {
-      const options = deepExtend({}, data.options) as ISourceOptions,
-        sourceBackgroundMask = data.options["backgroundMask"] as { cover?: unknown } | undefined,
+      const sourceOptions = data.options as Record<string, unknown>,
+        options = deepExtend({}, sourceOptions) as Record<string, unknown>,
+        sourceBackgroundMask = sourceOptions["backgroundMask"] as { cover?: unknown } | undefined,
         copiedBackgroundMask = options["backgroundMask"] as { cover?: unknown } | undefined;
 
-      preserveElementReference(data.options.background, options.background);
+      preserveElementReference(sourceOptions["background"], options["background"]);
       preserveElementReference(sourceBackgroundMask?.cover, copiedBackgroundMask?.cover);
 
       this.options = options;

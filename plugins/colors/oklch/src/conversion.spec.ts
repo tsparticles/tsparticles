@@ -1,4 +1,4 @@
-import type { IOklch, IRgb } from "@tsparticles/engine";
+import type { IOklch, IRgb } from "@tsparticles/core";
 import { describe, expect, it } from "vitest";
 import { OklchColorManager } from "./OklchColorManager.js";
 import { oklchToRgb } from "./utils.js";

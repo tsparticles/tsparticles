@@ -2,10 +2,10 @@ import {
   AnimationMode,
   AnimationStatus,
   DestroyType,
+  type IAnimationParticle,
   type IDelta,
   type IParticleNumericValueAnimation,
-  type Particle,
-  type RangedAnimationValueWithRandom,
+  type IRangedAnimationValueWithRandom,
   StartValueType,
   clamp,
   getRangeMax,
@@ -13,14 +13,11 @@ import {
   getRangeValue,
   half,
   millisecondsToSeconds,
-  randomInRangeValue,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 
 function requireRandom(random: (() => number) | undefined): () => number {
   if (!random) {
-    throw new Error(
-      "A random provider is required for this animation operation.",
-    );
+    throw new Error("A random provider is required for this animation operation.");
   }
 
   return random;
@@ -34,7 +31,7 @@ function requireRandom(random: (() => number) | undefined): () => number {
  * @param maxValue - The maxValue
  */
 function checkDestroy(
-  particle: Particle,
+  particle: IAnimationParticle,
   destroyType: DestroyType | keyof typeof DestroyType,
   value: number,
   minValue: number,
@@ -64,15 +61,14 @@ function checkDestroy(
  * @returns the animation init object
  */
 export function initParticleNumericAnimationValue(
-  options: RangedAnimationValueWithRandom,
+  options: IRangedAnimationValueWithRandom,
   pxRatio: number,
   random?: () => number,
 ): IParticleNumericValueAnimation {
   const valueRange = options.value,
     animationOptions = options.animation,
     res: IParticleNumericValueAnimation = {
-      delayTime:
-        getRangeValue(animationOptions.delay, random) * millisecondsToSeconds,
+      delayTime: getRangeValue(animationOptions.delay, random) * millisecondsToSeconds,
       enable: animationOptions.enable,
       value: getRangeValue(options.value, random) * pxRatio,
       max: getRangeMax(valueRange) * pxRatio,
@@ -97,10 +93,7 @@ export function initParticleNumericAnimationValue(
         break;
 
       case AnimationMode.random:
-        res.status =
-          requireRandom(random)() >= half
-            ? AnimationStatus.increasing
-            : AnimationStatus.decreasing;
+        res.status = requireRandom(random)() >= half ? AnimationStatus.increasing : AnimationStatus.decreasing;
 
         break;
       default:
@@ -130,13 +123,10 @@ export function initParticleNumericAnimationValue(
 
       case StartValueType.random:
       default:
-        res.value = randomInRangeValue(res, requireRandom(random));
+        res.value = getRangeValue(res, requireRandom(random));
 
         if (autoStatus) {
-          res.status =
-            requireRandom(random)() >= half
-              ? AnimationStatus.increasing
-              : AnimationStatus.decreasing;
+          res.status = requireRandom(random)() >= half ? AnimationStatus.increasing : AnimationStatus.decreasing;
         }
 
         break;
@@ -157,7 +147,7 @@ export function initParticleNumericAnimationValue(
  * @param delta - Frame delta data.
  */
 export function updateAnimation(
-  particle: Particle,
+  particle: IAnimationParticle,
   data: IParticleNumericValueAnimation,
   changeDirection: boolean,
   destroyType: DestroyType | keyof typeof DestroyType,
@@ -172,8 +162,7 @@ export function updateAnimation(
   if (
     particle.destroyed ||
     !data.enable ||
-    ((data.maxLoops ?? minLoops) > minLoops &&
-      (data.loops ?? minLoops) > (data.maxLoops ?? minLoops))
+    ((data.maxLoops ?? minLoops) > minLoops && (data.loops ?? minLoops) > (data.maxLoops ?? minLoops))
   ) {
     return;
   }

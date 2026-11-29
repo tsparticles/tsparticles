@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { IImageMask } from "../Interfaces/IImageMask.js";
 
 export class ImageMask implements IImageMask, IOptionLoader<IImageMask> {

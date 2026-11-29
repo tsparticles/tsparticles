@@ -1,11 +1,11 @@
-import type { Particle } from "@tsparticles/engine";
+import type { CollisionParticle } from "./Types.js";
 import { bounce } from "./Bounce.js";
 
 /**
  * @param p1 - The first point
  * @param p2 - The second point
  */
-export function destroy(p1: Particle, p2: Particle): void {
+export function destroy(p1: CollisionParticle, p2: CollisionParticle): void {
   if (!p1.unbreakable && !p2.unbreakable) {
     bounce(p1, p2);
   }

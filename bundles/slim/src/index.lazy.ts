@@ -14,6 +14,7 @@ export async function loadSlim(engine: Engine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(async e => {
+    // The callback uses this live Engine instance, though register types it as IEngine.
     // Promise.all on dynamic imports returns a tuple of module namespaces.
     // Provide an explicit tuple type to avoid unsafe `any` warnings from ESLint
     // when destructuring the result.
@@ -106,22 +107,22 @@ export async function loadSlim(engine: Engine): Promise<void> {
       };
 
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
 
-      loadInteractivityForSlim(e),
+      loadInteractivityForSlim(e as Engine),
 
-      loadEasingQuadPlugin(e),
+      loadEasingQuadPlugin(e as Engine),
 
-      loadEmojiShape(e),
-      loadImageShape(e),
-      loadLineShape(e),
-      loadPolygonShape(e),
-      loadSquareShape(e),
-      loadStarShape(e),
+      loadEmojiShape(e as Engine),
+      loadImageShape(e as unknown as Parameters<typeof loadImageShape>[0]),
+      loadLineShape(e as Engine),
+      loadPolygonShape(e as Engine),
+      loadSquareShape(e as Engine),
+      loadStarShape(e as Engine),
 
-      loadLifeUpdater(e),
-      loadPaintUpdater(e),
-      loadRotateUpdater(e),
+      loadLifeUpdater(e as Engine),
+      loadPaintUpdater(e as Engine),
+      loadRotateUpdater(e as Engine),
     ]);
   });
 }

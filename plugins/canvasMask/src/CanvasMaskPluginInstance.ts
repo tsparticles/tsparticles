@@ -1,5 +1,5 @@
 import { type CanvasPixelData, getCanvasImageData, getImageData, getTextData } from "@tsparticles/canvas-utils";
-import { type IContainerPlugin, isNull, safeDocument } from "@tsparticles/engine";
+import { isNull, safeDocument } from "@tsparticles/core";
 import type { CanvasMaskContainer } from "./types.js";
 import { addParticlesFromCanvasPixels } from "./utils.js";
 
@@ -7,7 +7,7 @@ import { addParticlesFromCanvasPixels } from "./utils.js";
  * The CanvasMaskPluginInstance class handles the initialization of the canvas mask,
  * converting image, text, or canvas element data into particles
  */
-export class CanvasMaskPluginInstance implements IContainerPlugin {
+export class CanvasMaskPluginInstance {
   /** The canvas mask container */
   readonly #container;
 

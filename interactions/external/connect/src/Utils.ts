@@ -1,5 +1,7 @@
 import type { ConnectContainer, LinkParticle } from "./Types.js";
-import { type ICoordinates, type Particle, clamp, getStyleFromOklch, mixOklch } from "@tsparticles/engine";
+import { clamp, getStyleFromOklch, mixOklch } from "@tsparticles/core";
+import type { ICoordinates } from "@tsparticles/core";
+import type { InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import { drawLine } from "@tsparticles/canvas-utils";
 
 const gradientMin = 0,
@@ -18,8 +20,8 @@ const gradientMin = 0,
 export function gradient(
   container: ConnectContainer,
   context: OffscreenCanvasRenderingContext2D,
-  p1: Particle,
-  p2: Particle,
+  p1: InteractivityRuntimeParticle,
+  p2: InteractivityRuntimeParticle,
   opacity: number,
 ): CanvasGradient | undefined {
   const gradStop = Math.floor(p2.getRadius() / p1.getRadius()),
@@ -105,8 +107,8 @@ export function drawConnectLine(
 export function lineStyle(
   container: ConnectContainer,
   ctx: OffscreenCanvasRenderingContext2D,
-  p1: Particle,
-  p2: Particle,
+  p1: InteractivityRuntimeParticle,
+  p2: InteractivityRuntimeParticle,
 ): CanvasGradient | undefined {
   const options = container.actualOptions,
     connectOptions = options.interactivity?.modes.connect;

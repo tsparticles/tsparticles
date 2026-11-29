@@ -1,13 +1,5 @@
-import {
-  type IContainerPlugin,
-  type ICoordinates,
-  double,
-  executeOnSingleOrMultiple,
-  lengthOffset,
-  manageListener,
-  safeDocument,
-  visibilityChangeEvent,
-} from "@tsparticles/engine";
+import { type ICoordinates, double, executeOnSingleOrMultiple, lengthOffset } from "@tsparticles/core";
+import type { InteractivityContainer, InteractivityContainerPlugin } from "./types.js";
 import {
   mouseDownEvent,
   mouseLeaveEvent,
@@ -19,10 +11,31 @@ import {
   touchStartEvent,
 } from "./InteractivityConstants.js";
 import type { IInteractivityData } from "./Interfaces/IInteractivityData.js";
-import type { InteractivityContainer } from "./types.js";
 import { InteractivityDetect } from "./Enums/InteractivityDetect.js";
 
-const touchDelay = 500;
+const touchDelay = 500,
+  visibilityChangeEvent = "visibilitychange";
+
+function safeDocument(): Document | undefined {
+  return typeof document === "undefined" ? undefined : document;
+}
+
+function manageListener(
+  element: HTMLElement | Node | Window | typeof globalThis,
+  event: string,
+  handler: EventListenerOrEventListenerObject,
+  add: boolean,
+  options?: boolean | AddEventListenerOptions,
+): void {
+  if (add) {
+    const addOptions: AddEventListenerOptions =
+      typeof options === "boolean" ? { passive: true, capture: options } : (options ?? { passive: true });
+
+    element.addEventListener(event, handler, addOptions);
+  } else {
+    element.removeEventListener(event, handler, options);
+  }
+}
 
 interface IInteractionManager {
   handleClickMode: (mode: string) => void;
@@ -47,7 +60,7 @@ interface InteractivityEventListenersHandlers {
  */
 export class InteractivityEventListeners {
   #canPush = true;
-  readonly #clickPositionPlugins: IContainerPlugin[];
+  readonly #clickPositionPlugins: InteractivityContainerPlugin[];
   readonly #container;
   readonly #handlers: InteractivityEventListenersHandlers;
   readonly #interactionManager: IInteractionManager;
@@ -58,10 +71,7 @@ export class InteractivityEventListeners {
    * @param container - the calling container
    * @param interactionManager - the interaction manager instance
    */
-  constructor(
-    container: InteractivityContainer,
-    interactionManager: IInteractionManager,
-  ) {
+  constructor(container: InteractivityContainer, interactionManager: IInteractionManager) {
     this.#container = container;
     this.#clickPositionPlugins = [];
     this.#interactionManager = interactionManager;
@@ -110,9 +120,7 @@ export class InteractivityEventListeners {
   init(): void {
     this.#clickPositionPlugins.length = 0;
 
-    for (const plugin of this.#container.plugins.filter(
-      (p) => !!p.clickPositionValid,
-    )) {
+    for (const plugin of this.#container.plugins.filter(p => !!p.clickPositionValid)) {
       this.#clickPositionPlugins.push(plugin);
     }
   }
@@ -150,7 +158,7 @@ export class InteractivityEventListeners {
         return;
       }
 
-      executeOnSingleOrMultiple(onClick.mode, (mode) => {
+      executeOnSingleOrMultiple(onClick.mode, mode => {
         interactionManager.handleClickMode(mode);
       });
     }
@@ -192,27 +200,12 @@ export class InteractivityEventListeners {
     manageListener(interactivityEl, touchMoveEvent, handlers.touchMove, add);
     const onClickEnabled = !!options.interactivity?.events.onClick.enable;
 
-    manageListener(
-      interactivityEl,
-      touchEndEvent,
-      handlers.touchEndClick,
-      add && onClickEnabled,
-    );
-    manageListener(
-      interactivityEl,
-      touchEndEvent,
-      handlers.touchEnd,
-      add && !onClickEnabled,
-    );
+    manageListener(interactivityEl, touchEndEvent, handlers.touchEndClick, add && onClickEnabled);
+    manageListener(interactivityEl, touchEndEvent, handlers.touchEnd, add && !onClickEnabled);
     manageListener(interactivityEl, mouseUpEvent, handlers.mouseUp, add);
     manageListener(interactivityEl, mouseDownEvent, handlers.mouseDown, add);
     manageListener(interactivityEl, mouseLeaveEvent, handlers.mouseLeave, add);
-    manageListener(
-      interactivityEl,
-      touchCancelEvent,
-      handlers.touchCancel,
-      add,
-    );
+    manageListener(interactivityEl, touchCancelEvent, handlers.touchCancel, add);
   }
 
   /**
@@ -231,8 +224,7 @@ export class InteractivityEventListeners {
     if (detectType === InteractivityDetect.window) {
       interactionManager.interactivityData.element = safeDocument();
     } else if (detectType === InteractivityDetect.parent && canvasEl) {
-      interactionManager.interactivityData.element =
-        canvasEl.parentElement ?? canvasEl.parentNode;
+      interactionManager.interactivityData.element = canvasEl.parentElement ?? canvasEl.parentNode;
     } else {
       interactionManager.interactivityData.element = canvasEl;
     }
@@ -240,13 +232,7 @@ export class InteractivityEventListeners {
     this.#manageInteractivityListeners(add);
 
     if (typeof document !== "undefined") {
-      manageListener(
-        document,
-        visibilityChangeEvent,
-        handlers.visibilityChange,
-        add,
-        false,
-      );
+      manageListener(document, visibilityChangeEvent, handlers.visibilityChange, add, false);
     }
   }
 
@@ -345,9 +331,7 @@ export class InteractivityEventListeners {
             y: mouseEvent.clientY - clientRect.top,
           };
         }
-      } else if (
-        options.interactivity?.detectsOn === InteractivityDetect.parent
-      ) {
+      } else if (options.interactivity?.detectsOn === InteractivityDetect.parent) {
         const source = mouseEvent.target as HTMLElement,
           target = mouseEvent.currentTarget as HTMLElement;
 
@@ -357,14 +341,8 @@ export class InteractivityEventListeners {
             canvasRect = canvasEl.getBoundingClientRect();
 
           pos = {
-            x:
-              mouseEvent.offsetX +
-              double * sourceRect.left -
-              (targetRect.left + canvasRect.left),
-            y:
-              mouseEvent.offsetY +
-              double * sourceRect.top -
-              (targetRect.top + canvasRect.top),
+            x: mouseEvent.offsetX + double * sourceRect.left - (targetRect.left + canvasRect.left),
+            y: mouseEvent.offsetY + double * sourceRect.top - (targetRect.top + canvasRect.top),
           };
         } else {
           pos = {
@@ -383,8 +361,7 @@ export class InteractivityEventListeners {
 
       if (canvasEl) {
         const touchEvent = e as TouchEvent,
-          lastTouch =
-            touchEvent.touches[touchEvent.touches.length - lengthOffset],
+          lastTouch = touchEvent.touches[touchEvent.touches.length - lengthOffset],
           canvasRect = canvasEl.getBoundingClientRect();
 
         if (!lastTouch) {

@@ -64,20 +64,17 @@
     },
     "./package.json": "./dist/package.json"
   },
-  "peerDependencies": {
-    "@tsparticles/engine": "workspace:*"
+  "dependencies": {
+    "@tsparticles/canvas-utils": "workspace:*",
+    "@tsparticles/core": "workspace:*"
   },
   "devDependencies": {
-    "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*"
+    "@tsparticles/cli-build": "workspace:*"
   },
   "publishConfig": {
     "access": "public",
     "directory": "dist",
     "linkDirectory": true
   },
-  "type": "module",
-  "dependencies": {
-    "@tsparticles/canvas-utils": "workspace:*"
-  }
+  "type": "module"
 }

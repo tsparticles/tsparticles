@@ -1,21 +1,20 @@
 import {
+  type IColorProvider,
   type IDelta,
-  type IParticleUpdater,
-  type PluginManager,
   type RecursivePartial,
-  defaultOpacity,
   doublePI,
   getRangeValue,
   half,
   loadOptionProperty,
   rangeColorToOklch,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IOrbitParticlesOptions, OrbitContainer, OrbitParticle, OrbitParticlesOptions } from "./Types.js";
 import { Orbit } from "./Options/Classes/Orbit.js";
 import { OrbitType } from "./Enums.js";
 import { drawEllipse } from "./Utils.js";
 
 const defaultOrbitSpeed = 0,
+  defaultOpacity = 1,
   halfPI = Math.PI * half,
   piAndAHalf = Math.PI + halfPI,
   startAngle = 0,
@@ -23,7 +22,7 @@ const defaultOrbitSpeed = 0,
   defaultRotation = 0;
 
 /** Orbit updater plugin */
-export class OrbitUpdater implements IParticleUpdater {
+export class OrbitUpdater {
   /** The particles container */
   readonly #container;
   /** The plugin manager */
@@ -34,7 +33,7 @@ export class OrbitUpdater implements IParticleUpdater {
    * @param pluginManager - The plugin manager
    * @param container - The container to handle
    */
-  constructor(pluginManager: PluginManager, container: OrbitContainer) {
+  constructor(pluginManager: IColorProvider, container: OrbitContainer) {
     this.#pluginManager = pluginManager;
     this.#container = container;
   }

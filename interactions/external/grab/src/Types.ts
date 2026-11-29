@@ -1,5 +1,5 @@
-import type { IOklcha, OptionsColor } from "@tsparticles/engine";
-import type { InteractivityContainer, InteractivityParticle } from "@tsparticles/plugin-interactivity";
+import type { IOklcha, OptionsColor } from "@tsparticles/core";
+import type { InteractivityRuntimeContainer, InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import type { Grab } from "./Options/Classes/Grab.js";
 import type { GrabOptions } from "./Options/Classes/GrabOptions.js";
 import type { IGrab } from "./Options/Interfaces/IGrab.js";
@@ -15,7 +15,7 @@ export interface GrabMode {
 }
 
 /** Grab container interface */
-export type GrabContainer = InteractivityContainer & {
+export type GrabContainer = InteractivityRuntimeContainer & {
   actualOptions: GrabOptions;
   particles: {
     grabLineColor?: IOklcha | string;
@@ -26,7 +26,7 @@ export type GrabContainer = InteractivityContainer & {
 };
 
 /** Grab link particle */
-export type LinkParticle = InteractivityParticle & {
+export type LinkParticle = InteractivityRuntimeParticle & {
   options: {
     links?: {
       color?: OptionsColor;

@@ -6,7 +6,7 @@ import {
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 
 /** Gradient angle animation options class */
 export class GradientAngleAnimation implements IAnimation, IOptionLoader<IAnimation> {

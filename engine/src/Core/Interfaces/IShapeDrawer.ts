@@ -1,12 +1,13 @@
 import type { IParticleCanvasBoundsData, IParticleCanvasBoundsResult } from "./IParticleCanvasBounds.js";
 import type { Container } from "../Container/Container.js";
+import type { IShapeDrawer as ICoreShapeDrawer } from "@tsparticles/core";
 import type { IShapeDrawData } from "./IShapeDrawData.js";
 import type { Particle } from "../Particles/Particle.js";
 
 /**
  * Shape drawer contract used by particle shape plugins.
  */
-export interface IShapeDrawer<TParticle extends Particle = Particle> {
+export interface IShapeDrawer<TParticle extends Particle = Particle> extends ICoreShapeDrawer<TParticle> {
   /**
    * Shape after draw effect function
    * @param data - the data used for drawing

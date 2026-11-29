@@ -1,5 +1,5 @@
 import type { IPixelsOptions } from "./IPixelsOptions.js";
-import type { IRgba } from "@tsparticles/engine";
+import type { IRgba } from "@tsparticles/core";
 import type { ITextOptions } from "./ITextOptions.js";
 
 /** Canvas emitter shape options interface */

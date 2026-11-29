@@ -1,4 +1,4 @@
-import type { ICoordinates, IRgb } from "@tsparticles/engine";
+import type { ICoordinates, IRgb } from "@tsparticles/core";
 
 export interface IRandomPositionData {
   /** Raw sampled source-pixel channels; converted when adopted as a particle color. */

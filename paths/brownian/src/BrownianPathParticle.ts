@@ -1,6 +1,6 @@
-import type { Particle } from "@tsparticles/engine";
+import type { MoveParticle } from "@tsparticles/plugin-move";
 
-export type BrownianPathParticle = Particle & {
+export type BrownianPathParticle = MoveParticle & {
   brownian?: {
     angle: number;
     speed: number;

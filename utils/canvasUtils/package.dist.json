@@ -108,8 +108,8 @@
     },
     "./package.json": "./package.json"
   },
-  "peerDependencies": {
-    "@tsparticles/engine": "4.6.0"
-  },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@tsparticles/core": "4.6.0"
+  }
 }

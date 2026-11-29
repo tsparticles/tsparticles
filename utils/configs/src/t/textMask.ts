@@ -1,4 +1,4 @@
-import type { IRgba, ISourceOptions } from "@tsparticles/engine";
+import type { IRgba, ISourceOptions } from "@tsparticles/core";
 
 const minAlphaFilter = 0,
   options: ISourceOptions = {

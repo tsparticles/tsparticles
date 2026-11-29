@@ -16,7 +16,7 @@ import {
   none,
   parseAlpha,
   percentDenominator,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { labToRgb, labaToRgba } from "./utils.js";
 
 const labRegex =

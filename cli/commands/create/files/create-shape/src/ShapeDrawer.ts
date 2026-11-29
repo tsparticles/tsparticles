@@ -1,4 +1,4 @@
-import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/engine";
+import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/core";
 
 export class ShapeDrawer implements IShapeDrawer {
     readonly validTypes = ["#template#"] as const;

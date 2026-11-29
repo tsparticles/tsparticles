@@ -1,4 +1,4 @@
-import type { IOptionsColor } from "@tsparticles/engine";
+import type { IOptionsColor } from "@tsparticles/core";
 
 /** The polygon mask draw stroke options */
 export interface IPolygonMaskDrawStroke {

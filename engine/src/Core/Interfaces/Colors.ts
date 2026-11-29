@@ -1,3 +1,4 @@
+import type { IRgba as ICoreRgba } from "@tsparticles/core";
 import type { RangeValue } from "../../Types/RangeValue.js";
 import type { SingleOrMultiple } from "../../Types/SingleOrMultiple.js";
 
@@ -221,7 +222,7 @@ export interface IRangeSpacedRgb extends IRangeRgb {
  * RGBA Color
  * [[include:Color.md]]
  */
-export interface IRgba extends IRgb, IAlphaColor {}
+export interface IRgba extends IRgb, IAlphaColor, ICoreRgba {}
 
 /**
  * OKLCH Color

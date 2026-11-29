@@ -1,5 +1,5 @@
 import type { IWobbleSpeed } from "./IWobbleSpeed.js";
-import type { RangeValue } from "@tsparticles/engine";
+import type { RangeValue } from "@tsparticles/core";
 
 /**
  * The wobble options

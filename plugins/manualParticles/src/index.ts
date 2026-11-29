@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import { ManualParticlesPlugin } from "./ManualParticlesPlugin.js";
 
 declare const __VERSION__: string;
@@ -6,7 +6,7 @@ declare const __VERSION__: string;
 /**
  * @param engine - The engine instance
  */
-export async function loadManualParticlesPlugin(engine: Engine): Promise<void> {
+export async function loadManualParticlesPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {

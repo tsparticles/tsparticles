@@ -17,7 +17,7 @@ import {
   none,
   parseAlpha,
   percentDenominator,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { lchToRgb, lchaToRgba } from "./utils.js";
 
 const lchRegex =

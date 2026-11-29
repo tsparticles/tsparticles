@@ -1,4 +1,4 @@
-import { type ICoordinates, type RecursivePartial, isNumber, minIndex } from "@tsparticles/engine";
+import { type ICoordinates, type RecursivePartial, isNumber, minIndex } from "@tsparticles/core";
 import { Emitter } from "./Options/Classes/Emitter.js";
 import type { EmitterContainer } from "./EmitterContainer.js";
 import type { EmitterInstance } from "./EmitterInstance.js";

@@ -6,7 +6,7 @@ import {
   isNull,
   isString,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { ICanvasMaskPixels } from "../Interfaces/ICanvasMaskPixels.js";
 
 const minAlpha = 0;

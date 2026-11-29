@@ -1,19 +1,22 @@
-import type { Container, ExportResult, IContainerPlugin } from "@tsparticles/engine";
+import type { IExportJSONContainer, IExportPluginInstance } from "./types.js";
 
 const indent = 2;
 
-/** JSON export plugin instance */
-export class ExportJSONPluginInstance implements IContainerPlugin {
-  readonly #container: Container;
+interface ExportResult {
+  blob?: Blob;
+  supported: boolean;
+}
 
-  constructor(container: Container) {
+/** JSON export plugin instance */
+export class ExportJSONPluginInstance implements IExportPluginInstance {
+  readonly #container: IExportJSONContainer;
+
+  constructor(container: IExportJSONContainer) {
     this.#container = container;
   }
 
   async export(type: string): Promise<ExportResult> {
-    const res: ExportResult = {
-      supported: false,
-    };
+    const res: ExportResult = { supported: false };
 
     switch (type) {
       case "json":

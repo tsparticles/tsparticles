@@ -1,13 +1,7 @@
 import {
   AnimationStatus,
-  type Container,
   DestroyType,
   type IDelta,
-  type IParticleNumericValueAnimation,
-  type IParticleUpdater,
-  type IParticlesOptions,
-  type Particle,
-  type ParticlesOptions,
   type RecursivePartial,
   RotateDirection,
   degToRad,
@@ -17,40 +11,15 @@ import {
   identity,
   loadOptionProperty,
   minIndex,
-} from "@tsparticles/engine";
-import type { IRotate } from "./Options/Interfaces/IRotate.js";
+} from "@tsparticles/core";
+import type { IRotateParticlesOptions, RotateContainer, RotateParticle, RotateParticlesOptions } from "./Types.js";
 import { Rotate } from "./Options/Classes/Rotate.js";
 import { updateAnimation } from "@tsparticles/animation-utils";
-
-/**
- * Rotate particle extension type
- */
-export type RotateParticle = Particle & {
-  options: RotateParticlesOptions;
-  /** Rotate animation data */
-  rotate?: IParticleNumericValueAnimation;
-};
-
-/**
- * Rotate particles options interface
- */
-export type IRotateParticlesOptions = IParticlesOptions & {
-  /** Rotate options */
-  rotate?: IRotate;
-};
-
-/**
- * Rotate particles options
- */
-export type RotateParticlesOptions = ParticlesOptions & {
-  /** Rotate options */
-  rotate?: Rotate;
-};
 
 const doublePIDeg = 360;
 
 /** Rotate updater plugin */
-export class RotateUpdater implements IParticleUpdater {
+export class RotateUpdater {
   /** The particles container */
   readonly #container;
 
@@ -58,7 +27,7 @@ export class RotateUpdater implements IParticleUpdater {
    * RotateUpdater constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: RotateContainer) {
     this.#container = container;
   }
 
@@ -75,12 +44,7 @@ export class RotateUpdater implements IParticleUpdater {
 
     particle.rotate = {
       enable: rotateOptions.animation.enable,
-      value: degToRad(
-        getRangeValue(
-          rotateOptions.value,
-          this.#container.engine.getRandomFn(),
-        ),
-      ),
+      value: degToRad(getRangeValue(rotateOptions.value, this.#container.engine.getRandomFn())),
       min: 0,
       max: doublePI,
     };
@@ -92,10 +56,7 @@ export class RotateUpdater implements IParticleUpdater {
     if (rotateDirection === RotateDirection.random) {
       const index = Math.floor(this.#container.engine.getRandom() * double);
 
-      rotateDirection =
-        index > minIndex
-          ? RotateDirection.counterClockwise
-          : RotateDirection.clockwise;
+      rotateDirection = index > minIndex ? RotateDirection.counterClockwise : RotateDirection.clockwise;
     }
 
     switch (rotateDirection) {
@@ -114,18 +75,9 @@ export class RotateUpdater implements IParticleUpdater {
     const rotateAnimation = rotateOptions.animation;
 
     if (rotateAnimation.enable) {
-      particle.rotate.decay =
-        identity -
-        getRangeValue(
-          rotateAnimation.decay,
-          this.#container.engine.getRandomFn(),
-        );
+      particle.rotate.decay = identity - getRangeValue(rotateAnimation.decay, this.#container.engine.getRandomFn());
       particle.rotate.velocity =
-        (getRangeValue(
-          rotateAnimation.speed,
-          this.#container.engine.getRandomFn(),
-        ) /
-          doublePIDeg) *
+        (getRangeValue(rotateAnimation.speed, this.#container.engine.getRandomFn()) / doublePIDeg) *
         this.#container.retina.reduceFactor;
 
       if (!rotateAnimation.sync) {
@@ -148,11 +100,7 @@ export class RotateUpdater implements IParticleUpdater {
       return false;
     }
 
-    return (
-      !particle.destroyed &&
-      !particle.spawning &&
-      (!!rotate.value || rotate.animation.enable || rotate.path)
-    );
+    return !particle.destroyed && !particle.spawning && (!!rotate.value || rotate.animation.enable || rotate.path);
   }
 
   /**

@@ -1,12 +1,7 @@
-import {
-  type Container,
-  type Particle,
-  Vector,
-  deepExtend,
-  double,
-} from "@tsparticles/engine";
+import type { IMovePathGenerator, MoveContainer, MoveParticle } from "@tsparticles/plugin-move";
+import { Vector, deepExtend, double } from "@tsparticles/core";
+
 import type { ICurlOptions } from "./ICurlOptions.js";
-import type { IMovePathGenerator } from "@tsparticles/plugin-move";
 import { SimplexNoise } from "@tsparticles/simplex-noise";
 
 const defaultOptions: ICurlOptions = {
@@ -19,11 +14,11 @@ export class CurlNoiseGenerator implements IMovePathGenerator {
   /** Curl noise configuration options */
   readonly options;
 
-  readonly #container;
+  readonly #container: MoveContainer;
   readonly #res: Vector;
   readonly #simplex;
 
-  constructor(container: Container) {
+  constructor(container: MoveContainer) {
     this.#container = container;
     this.#res = Vector.origin;
 
@@ -38,7 +33,7 @@ export class CurlNoiseGenerator implements IMovePathGenerator {
    * @param particle - The particle to process
    * @returns The result
    */
-  generate(particle: Particle): Vector {
+  generate(particle: MoveParticle): Vector {
     const pos = particle.getPosition(),
       { speed, step } = this.options,
       x = pos.x / step,
@@ -67,10 +62,8 @@ export class CurlNoiseGenerator implements IMovePathGenerator {
 
     this.options.seed = sourceOptions["seed"] as number | undefined;
     this.options.speed =
-      ((sourceOptions["speed"] as number | undefined) ?? defaultOptions.speed) *
-      container.retina.pixelRatio;
-    this.options.step =
-      (sourceOptions["step"] as number | undefined) ?? defaultOptions.step;
+      ((sourceOptions["speed"] as number | undefined) ?? defaultOptions.speed) * container.retina.pixelRatio;
+    this.options.step = (sourceOptions["step"] as number | undefined) ?? defaultOptions.step;
 
     this.#simplex.seed(this.options.seed ?? this.#container.engine.getRandom());
   }

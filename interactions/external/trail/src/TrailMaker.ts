@@ -1,8 +1,16 @@
 import {
-  AnimatableColor,
+  ExternalInteractorBase,
+  type IInteractivityData,
+  type IInteractivityParticlesOptions,
+  type IModes,
+  type InteractivityParticle,
+  type Modes,
+} from "@tsparticles/plugin-interactivity";
+import {
+  type IColorProvider,
   type ICoordinates,
   type IDelta,
-  type IParticlesOptions,
+  type IRangeColor,
   type RangeValue,
   type RecursivePartial,
   deepExtend,
@@ -15,15 +23,7 @@ import {
   loadOptionProperty,
   millisecondsToSeconds,
   rangeColorToOklch,
-} from "@tsparticles/engine";
-import {
-  ExternalInteractorBase,
-  type IInteractivityData,
-  type IModes,
-  type InteractivityParticle,
-  type InteractivityPluginManager,
-  type Modes,
-} from "@tsparticles/plugin-interactivity";
+} from "@tsparticles/core";
 import type { ITrailMode, TrailContainer, TrailMode } from "./Types.js";
 import type { ITrailColorComponent } from "./Options/Interfaces/ITrailColorComponent.js";
 import { Trail } from "./Options/Classes/Trail.js";
@@ -37,13 +37,13 @@ const trailMode = "trail",
 export class TrailMaker extends ExternalInteractorBase<TrailContainer> {
   readonly maxDistance = 0;
 
+  readonly #colorProvider: IColorProvider;
   #delay: number;
   #lastPosition?: ICoordinates;
-  readonly #pluginManager;
 
-  constructor(pluginManager: InteractivityPluginManager, container: TrailContainer) {
+  constructor(colorProvider: IColorProvider, container: TrailContainer) {
     super(container);
-    this.#pluginManager = pluginManager;
+    this.#colorProvider = colorProvider;
     this.#delay = 0;
   }
 
@@ -130,7 +130,7 @@ export class TrailMaker extends ExternalInteractorBase<TrailContainer> {
           fillData = trailPaintOptions?.fill,
           // Resolve the trail color once into the canonical OKLCH model.
           baseOklch = fillData
-            ? rangeColorToOklch(this.#pluginManager, AnimatableColor.create(undefined, fillData.color))
+            ? rangeColorToOklch(this.#colorProvider, fillData.color as IRangeColor | undefined)
             : undefined,
           h = calculateValue(colorCoords.h, baseOklch?.h, hMax),
           c = calculateValue(colorCoords.c, baseOklch?.c, trailChromaMax),
@@ -151,7 +151,7 @@ export class TrailMaker extends ExternalInteractorBase<TrailContainer> {
                 },
               },
             },
-          }) as RecursivePartial<IParticlesOptions>;
+          }) as RecursivePartial<IInteractivityParticlesOptions>;
         }
       }
 

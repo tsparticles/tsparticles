@@ -1,5 +1,4 @@
-import { type Container, type IShapeDrawData, type IShapeDrawer, deepExtend } from "@tsparticles/engine";
-import type { IShapePathData } from "./IShapePathData.js";
+import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/core";
 import type { PathParticle } from "./PathParticle.js";
 import { drawPath } from "@tsparticles/path-utils";
 
@@ -32,13 +31,19 @@ export class PathDrawer implements IShapeDrawer<PathParticle> {
    * @param _container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(_container: Container, particle: PathParticle): void {
-    const shape = particle.shapeData as IShapePathData | undefined;
+  particleInit(_container: unknown, particle: PathParticle): void {
+    const shape = particle.shapeData;
 
     if (!shape) {
       return;
     }
 
-    particle.pathData = deepExtend({}, shape) as IShapePathData;
+    particle.pathData = {
+      half: shape.half,
+      segments: shape.segments.map(segment => ({
+        type: segment.type,
+        values: segment.values.map(value => ({ ...value })),
+      })),
+    };
   }
 }

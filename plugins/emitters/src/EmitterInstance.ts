@@ -1,41 +1,76 @@
 import {
-  AnimatableColor,
-  type Container,
-  type IColorAnimation,
+  type IAnimation,
   type ICoordinates,
   type IDelta,
   type IDimension,
-  type IDimensionWithMode,
   type IOklcha,
-  type IPaint,
-  type IParticlesOptions,
-  Paint,
   PixelMode,
+  type RangeValue,
   type RecursivePartial,
   Vector,
-  calcPositionOrRandomFromSizeRanged,
   deepExtend,
-  defaultOpacity,
+  getRangeMax,
+  getRangeMin,
   getRangeValue,
   getStyleFromOklch,
   hMax,
   half,
   identity,
-  isPointInside,
   itemFromSingleOrMultiple,
   millisecondsToSeconds,
   percentDenominator,
-  randomInRangeValue,
   rangeColorToOklch,
   safeDocument,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
+import type { IEmitter, IEmitterAnimatableColor } from "./Options/Interfaces/IEmitter.js";
 import { Emitter } from "./Options/Classes/Emitter.js";
+import type { EmitterContainer } from "./EmitterContainer.js";
 import { EmitterSize } from "./Options/Classes/EmitterSize.js";
 import type { EmittersPluginManager } from "./EmittersEngine.js";
-import type { IEmitter } from "./Options/Interfaces/IEmitter.js";
 import type { IEmitterShape } from "./IEmitterShape.js";
 import type { IEmitterSize } from "./Options/Interfaces/IEmitterSize.js";
+import type { IRandomPositionData } from "./IRandomPositionData.js";
 import { sampledPixelToOklcha } from "./PixelColorUtils.js";
+
+interface IEmitterParticleOptions {
+  move?: { direction?: string | number };
+  paint?: {
+    fill?: { color?: IEmitterAnimatableColor | { value: IOklcha }; enable?: boolean; opacity?: number };
+    stroke?: { color?: IEmitterAnimatableColor | { value: IOklcha }; opacity?: number; width?: number };
+  };
+}
+
+type EmitterParticleOptions = RecursivePartial<IEmitterParticleOptions>;
+type IDimensionWithMode = IDimension & { mode: PixelMode | keyof typeof PixelMode };
+type IColorAnimation = IAnimation & { max: number; min: number; offset: RangeValue };
+
+function randomInRangeValue(value: RangeValue, random: () => number): number {
+  const maximum = getRangeMax(value),
+    minimumValue = getRangeMin(value),
+    minimum = maximum === minimumValue ? 0 : minimumValue;
+
+  return getRangeValue({ min: minimum, max: maximum }, random);
+}
+
+function calcPositionOrRandomFromSizeRanged(
+  data: { position?: RecursivePartial<{ x: RangeValue; y: RangeValue }>; size: IDimension },
+  random: () => number,
+): ICoordinates {
+  return {
+    x:
+      ((data.position?.x === undefined ? random() * percentDenominator : getRangeValue(data.position.x, random)) *
+        data.size.width) /
+      percentDenominator,
+    y:
+      ((data.position?.y === undefined ? random() * percentDenominator : getRangeValue(data.position.y, random)) *
+        data.size.height) /
+      percentDenominator,
+  };
+}
+
+function isPointInside(point: ICoordinates, size: IDimension, _offset?: ICoordinates): boolean {
+  return point.x > 0 && point.x < size.width && point.y > 0 && point.y < size.height;
+}
 
 const defaultLifeDelay = 0,
   minLifeCount = 0,
@@ -44,6 +79,7 @@ const defaultLifeDelay = 0,
   defaultLifeCount = -1,
   defaultColorAnimationFactor = 1,
   colorFactor = 3.6,
+  defaultOpacity = 1,
   defaultStrokeWidth = 1;
 
 /**
@@ -54,15 +90,15 @@ const defaultLifeDelay = 0,
  * @param enable - The enable
  */
 function setParticlesOptionsFillColor(
-  particlesOptions: RecursivePartial<IParticlesOptions>,
+  particlesOptions: EmitterParticleOptions,
   color: IOklcha,
   opacity: number,
   enable: boolean,
 ): void {
-  const paint = (particlesOptions.paint ??= new Paint()) as RecursivePartial<IPaint>;
+  const paint = (particlesOptions.paint ??= {});
 
   paint.fill = {
-    color: AnimatableColor.create(undefined, { value: color }),
+    color: { value: color },
     enable,
     opacity,
   };
@@ -76,15 +112,15 @@ function setParticlesOptionsFillColor(
  * @param width - The width
  */
 function setParticlesOptionsStrokeColor(
-  particlesOptions: RecursivePartial<IParticlesOptions>,
+  particlesOptions: EmitterParticleOptions,
   color: IOklcha,
   opacity: number,
   width: number,
 ): void {
-  const paint = (particlesOptions.paint ??= new Paint()) as RecursivePartial<IPaint>;
+  const paint = (particlesOptions.paint ??= {});
 
   paint.stroke = {
-    color: AnimatableColor.create(undefined, { value: color }),
+    color: { value: color },
     opacity,
     width,
   };
@@ -98,7 +134,7 @@ export class EmitterInstance {
   /**
    * Sets if the particles will spawn at the emitter perimeter or inside the area
    */
-  fill;
+  fill: boolean;
   /**
    * The emitter name
    */
@@ -106,7 +142,7 @@ export class EmitterInstance {
   /**
    * The emitter options
    */
-  options;
+  options: Emitter;
   /**
    * The emitter position
    */
@@ -151,7 +187,7 @@ export class EmitterInstance {
   readonly #initialPosition?: ICoordinates;
   #lifeCount;
   #mutationObserver?: MutationObserver;
-  readonly #particlesOptions: RecursivePartial<IParticlesOptions>;
+  readonly #particlesOptions: EmitterParticleOptions;
   #paused;
   readonly #pluginManager;
   #positionOverride = false;
@@ -164,7 +200,7 @@ export class EmitterInstance {
 
   constructor(
     pluginManager: EmittersPluginManager,
-    container: Container,
+    container: EmitterContainer,
     removeCallback: (emitter: EmitterInstance) => void,
     options: Emitter | RecursivePartial<IEmitter>,
     position?: ICoordinates,
@@ -197,21 +233,21 @@ export class EmitterInstance {
     this.#firstSpawn = !this.options.life.wait;
     this.#startParticlesAdded = false;
 
-    const particlesOptions = deepExtend({}, this.options.particles) as RecursivePartial<IParticlesOptions>;
+    const particlesOptions = deepExtend({}, this.options.particles) as EmitterParticleOptions;
 
     particlesOptions.move ??= {};
     particlesOptions.move.direction ??= this.options.direction;
 
     if (this.options.spawn.fill?.color) {
-      this.spawnFillColor = rangeColorToOklch(this.#pluginManager, this.options.spawn.fill.color);
+      this.spawnFillColor = rangeColorToOklch(container.engine, this.options.spawn.fill.color);
     }
 
     if (this.options.spawn.stroke?.color) {
-      this.spawnStrokeColor = rangeColorToOklch(this.#pluginManager, this.options.spawn.stroke.color);
+      this.spawnStrokeColor = rangeColorToOklch(container.engine, this.options.spawn.stroke.color);
     }
 
-    const spawnFill = this.options.spawn.fill,
-      spawnStroke = this.options.spawn.stroke;
+    const spawnFill: IEmitter["spawn"]["fill"] = this.options.spawn.fill,
+      spawnStroke: IEmitter["spawn"]["stroke"] = this.options.spawn.stroke;
 
     /* initialize the draw styles now, without waiting for particle emission, so a paused emitter
      * with draw: true still renders fillOpacity, strokeOpacity and strokeWidth */
@@ -613,27 +649,26 @@ export class EmitterInstance {
   }
 
   #emitParticles(quantity: number): void {
-    const singleParticlesOptions = (itemFromSingleOrMultiple(
-        this.#particlesOptions,
-        undefined,
-        undefined,
-        this.#container.engine.getRandomFn(),
-      ) ?? {}) as RecursivePartial<IParticlesOptions>,
+    const singleParticlesOptions =
+        itemFromSingleOrMultiple(this.#particlesOptions, undefined, undefined, this.#container.engine.getRandomFn()) ??
+        {},
       fillOklchAnimation = this.options.spawn.fill?.color?.animation,
       fillEnabled = this.options.spawn.fill?.enable ?? !!this.options.spawn.fill?.color,
+      fillOptions: IEmitter["spawn"]["fill"] = this.options.spawn.fill,
       fillOpacity =
-        this.options.spawn.fill?.opacity === undefined
+        fillOptions?.opacity === undefined
           ? defaultOpacity
-          : getRangeValue(this.options.spawn.fill.opacity, this.#container.engine.getRandomFn()),
+          : getRangeValue(fillOptions.opacity, this.#container.engine.getRandomFn()),
       strokeOklchAnimation = this.options.spawn.stroke?.color?.animation,
+      strokeOptions: IEmitter["spawn"]["stroke"] = this.options.spawn.stroke,
       strokeOpacity =
-        this.options.spawn.stroke?.opacity === undefined
+        strokeOptions?.opacity === undefined
           ? defaultOpacity
-          : getRangeValue(this.options.spawn.stroke.opacity, this.#container.engine.getRandomFn()),
+          : getRangeValue(strokeOptions.opacity, this.#container.engine.getRandomFn()),
       strokeWidth =
-        this.options.spawn.stroke?.width === undefined
+        strokeOptions?.width === undefined
           ? defaultStrokeWidth
-          : getRangeValue(this.options.spawn.stroke.width, this.#container.engine.getRandomFn()),
+          : getRangeValue(strokeOptions.width, this.#container.engine.getRandomFn()),
       reduceFactor = this.#container.retina.reduceFactor,
       needsFillColorAnimation = !!fillOklchAnimation,
       needsStrokeColorAnimation = !!strokeOklchAnimation,
@@ -645,7 +680,7 @@ export class EmitterInstance {
 
     for (let i = 0; i < quantity * reduceFactor; i++) {
       const particlesOptions = needsCopy
-        ? (deepExtend({}, singleParticlesOptions) as RecursivePartial<IParticlesOptions>)
+        ? (deepExtend({}, singleParticlesOptions) as EmitterParticleOptions)
         : singleParticlesOptions;
 
       this.spawnFillOpacity = fillOpacity;
@@ -704,7 +739,9 @@ export class EmitterInstance {
       let position: ICoordinates | null = this.position;
 
       if (this.#shape) {
-        const shapePosData = this.#shape.randomPosition(this.#container.engine.getRandomFn());
+        const shapePosData: IRandomPositionData | null = this.#shape.randomPosition(
+          this.#container.engine.getRandomFn(),
+        );
 
         if (shapePosData) {
           position = shapePosData.position;

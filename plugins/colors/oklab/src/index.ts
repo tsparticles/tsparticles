@@ -1,4 +1,5 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IColorPluginEngine } from "./types.js";
+import type { IEngine } from "@tsparticles/core";
 import { OklabColorManager } from "./OklabColorManager.js";
 
 declare const __VERSION__: string;
@@ -7,10 +8,12 @@ declare const __VERSION__: string;
  * This function is used to load the Oklab color plugin
  * @param engine - The engine, used to add the color manager
  */
-export async function loadOklabColorPlugin(engine: Engine): Promise<void> {
+export async function loadOklabColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
-    e.addColorManager("oklab", new OklabColorManager(e.getRandomFn()));
+  await engine.pluginManager.register(e => {
+    const colorEngine = e as IColorPluginEngine;
+
+    colorEngine.addColorManager("oklab", new OklabColorManager(colorEngine.getRandomFn()));
   });
 }

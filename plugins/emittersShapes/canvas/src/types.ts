@@ -1,4 +1,4 @@
-import type { IRgba } from "@tsparticles/engine";
+import type { IRgba } from "@tsparticles/core";
 
 /** Canvas pixel data extracted from an image or canvas element */
 export interface CanvasPixelData {

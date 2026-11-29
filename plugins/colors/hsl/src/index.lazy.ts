@@ -1,4 +1,5 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IColorPluginEngine } from "./types.js";
+import type { IEngine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
@@ -6,12 +7,13 @@ declare const __VERSION__: string;
  * This function is used to load the HSL color plugin
  * @param engine - The engine that will use the plugin
  */
-export async function loadHslColorPlugin(engine: Engine): Promise<void> {
+export async function loadHslColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
-    const { HslColorManager } = await import("./HslColorManager.js");
+  await engine.pluginManager.register(async e => {
+    const colorEngine = e as IColorPluginEngine,
+      { HslColorManager } = await import("./HslColorManager.js");
 
-    e.addColorManager("hsl", new HslColorManager(e.getRandomFn()));
+    colorEngine.addColorManager("hsl", new HslColorManager(colorEngine.getRandomFn()));
   });
 }

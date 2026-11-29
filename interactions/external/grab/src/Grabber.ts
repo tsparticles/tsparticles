@@ -2,25 +2,20 @@ import {
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityRuntimeParticle,
   type Modes,
   mouseMoveEvent,
 } from "@tsparticles/plugin-interactivity";
-import type {
-  GrabContainer,
-  GrabMode,
-  IGrabMode,
-  LinkParticle,
-} from "./Types.js";
+import type { GrabContainer, GrabMode, IGrabMode, LinkParticle } from "./Types.js";
 import {
-  type PluginManager,
+  type IColorProvider,
   type RecursivePartial,
   getDistance,
   getLinkColor,
   getLinkRandomColor,
   isInArray,
   loadOptionProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { Grab } from "./Options/Classes/Grab.js";
 import { drawGrab } from "./Utils.js";
 
@@ -32,13 +27,13 @@ const grabMode = "grab",
  * Particle grab manager
  */
 export class Grabber extends ExternalInteractorBase<GrabContainer> {
+  readonly #colorProvider: IColorProvider;
   #maxDistance;
-  readonly #pluginManager;
 
-  constructor(pluginManager: PluginManager, container: GrabContainer) {
+  constructor(container: GrabContainer) {
     super(container);
 
-    this.#pluginManager = pluginManager;
+    this.#colorProvider = container.engine;
     this.#maxDistance = 0;
   }
 
@@ -56,8 +51,7 @@ export class Grabber extends ExternalInteractorBase<GrabContainer> {
 
     this.#maxDistance = grab.distance;
 
-    container.retina.grabModeDistance =
-      grab.distance * container.retina.pixelRatio;
+    container.retina.grabModeDistance = grab.distance * container.retina.pixelRatio;
   }
 
   interact(interactivityData: IInteractivityData): void {
@@ -85,10 +79,8 @@ export class Grabber extends ExternalInteractorBase<GrabContainer> {
       return;
     }
 
-    const query = container.particles.grid.queryCircle(
-      mousePos,
-      distance,
-      (p) => this.isEnabled(interactivityData, p),
+    const query = container.particles.grid.queryCircle(mousePos, distance, p =>
+      this.isEnabled(interactivityData, p),
     ) as LinkParticle[];
 
     for (const particle of query) {
@@ -117,19 +109,14 @@ export class Grabber extends ExternalInteractorBase<GrabContainer> {
         const linksOptions = interactivity.modes.grab.links;
 
         container.particles.grabLineColor = getLinkRandomColor(
-          this.#pluginManager,
+          this.#colorProvider,
           optColor,
           linksOptions.blink,
           linksOptions.consent,
         );
       }
 
-      const colorLine = getLinkColor(
-        particle,
-        undefined,
-        container.particles.grabLineColor,
-        container.hdr,
-      );
+      const colorLine = getLinkColor(particle, undefined, container.particles.grabLineColor);
 
       if (!colorLine) {
         continue;
@@ -139,27 +126,15 @@ export class Grabber extends ExternalInteractorBase<GrabContainer> {
     }
   }
 
-  isEnabled(
-    interactivityData: IInteractivityData,
-    particle?: InteractivityParticle,
-  ): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       mouse = interactivityData.mouse,
-      events = (
-        particle?.interactivity ?? container.actualOptions.interactivity
-      )?.events;
+      events = (particle?.interactivity ?? container.actualOptions.interactivity)?.events;
 
-    return (
-      !!events?.onHover.enable &&
-      !!mouse.position &&
-      isInArray(grabMode, events.onHover.mode)
-    );
+    return !!events?.onHover.enable && !!mouse.position && isInArray(grabMode, events.onHover.mode);
   }
 
-  loadModeOptions(
-    options: Modes & GrabMode,
-    ...sources: RecursivePartial<(IModes & IGrabMode) | undefined>[]
-  ): void {
+  loadModeOptions(options: Modes & GrabMode, ...sources: RecursivePartial<(IModes & IGrabMode) | undefined>[]): void {
     loadOptionProperty(options, "grab", Grab, ...sources);
   }
 }

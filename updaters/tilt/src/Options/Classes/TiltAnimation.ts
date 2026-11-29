@@ -5,7 +5,7 @@ import {
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { ITiltAnimation } from "../Interfaces/ITiltAnimation.js";
 
 /** Tilt animation options class */

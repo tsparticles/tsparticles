@@ -1,31 +1,21 @@
 import { type EmittersEngine, ensureEmittersPluginLoaded } from "@tsparticles/plugin-emitters";
-import { type Engine, addErrorMessages } from "@tsparticles/engine";
 import { EmittersPathShapeGenerator } from "./EmittersPathShapeGenerator.js";
-import { ErrorMessages } from "./ErrorMessages.js";
+import type { IEngine } from "@tsparticles/core";
 
-declare const __VERSION__: string,
-  process:
-    | {
-        env: {
-          NODE_ENV?: string;
-        };
-      }
-    | undefined;
+declare const __VERSION__: string;
 
 /**
  *
  * @param engine - The engine to load the shape in
  */
-export async function loadEmittersShapePath(engine: Engine): Promise<void> {
+export async function loadEmittersShapePath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  if (typeof process !== "undefined" && process.env.NODE_ENV !== "production") {
-    addErrorMessages(ErrorMessages);
-  }
+  await engine.pluginManager.register(e => {
+    const emittersEngine = e as EmittersEngine;
 
-  await engine.pluginManager.register((e: EmittersEngine) => {
-    ensureEmittersPluginLoaded(e);
+    ensureEmittersPluginLoaded(emittersEngine);
 
-    e.pluginManager.addEmitterShapeGenerator?.("path", new EmittersPathShapeGenerator());
+    emittersEngine.pluginManager.addEmitterShapeGenerator?.("path", new EmittersPathShapeGenerator());
   });
 }

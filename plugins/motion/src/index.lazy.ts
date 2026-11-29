@@ -1,11 +1,11 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IEngine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
 /**
  * @param engine - The engine instance
  */
-export async function loadMotionPlugin(engine: Engine): Promise<void> {
+export async function loadMotionPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(async e => {

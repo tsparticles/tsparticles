@@ -106,7 +106,6 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@tsparticles/engine": "4.6.0",
     "@tsparticles/plugin-emitters": "4.6.0"
   },
   "publishConfig": {
@@ -114,6 +113,7 @@
   },
   "type": "module",
   "dependencies": {
-    "@tsparticles/canvas-utils": "4.6.0"
+    "@tsparticles/canvas-utils": "4.6.0",
+    "@tsparticles/core": "4.6.0"
   }
 }

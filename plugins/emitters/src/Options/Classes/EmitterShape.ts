@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, deepExtend, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, deepExtend, isNull, loadProperty } from "@tsparticles/core";
 import { EmitterShapeReplace } from "./EmitterShapeReplace.js";
 import type { IEmitterShape } from "../Interfaces/IEmitterShape.js";
 

@@ -1,26 +1,22 @@
-import {
-  type Container,
-  type IDelta,
-  OutMode,
-  OutModeDirection,
-  type Particle,
-  isPointInside,
-  minVelocity,
-  originPoint,
-} from "@tsparticles/engine";
+import type { IContainer, IParticle } from "./Types.js";
+import { type IDelta, originPoint } from "@tsparticles/core";
+import { OutMode, OutModeDirection } from "./Types.js";
 import type { IOutModeManager } from "./IOutModeManager.js";
+import { isPointInside } from "./Utils.js";
+
+const minVelocity = 0;
 
 export class NoneOutMode implements IOutModeManager {
   modes: (OutMode | keyof typeof OutMode)[];
-  readonly #container: Container;
+  readonly #container: IContainer;
 
-  constructor(container: Container) {
+  constructor(container: IContainer) {
     this.#container = container;
     this.modes = [OutMode.none];
   }
 
   update(
-    particle: Particle,
+    particle: IParticle,
     direction: OutModeDirection,
     _delta: IDelta,
     outMode: OutMode | keyof typeof OutMode,

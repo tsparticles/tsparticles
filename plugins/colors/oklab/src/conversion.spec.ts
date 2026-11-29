@@ -1,4 +1,4 @@
-import type { IColor, IOklab, IRgb } from "@tsparticles/engine";
+import type { IColor, IOklab, IRgb } from "@tsparticles/core";
 import { describe, expect, it } from "vitest";
 import { OklabColorManager } from "./OklabColorManager.js";
 import { oklabToRgb } from "./utils.js";

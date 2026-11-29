@@ -1,29 +1,18 @@
-import { type Engine, addErrorMessages } from "@tsparticles/engine/lazy";
-import { ErrorMessages } from "./ErrorMessages.js";
+import type { PolygonMaskEngine } from "./types.js";
 
-declare const __VERSION__: string,
-  process:
-    | {
-        env: {
-          NODE_ENV?: string;
-        };
-      }
-    | undefined;
+declare const __VERSION__: string;
 
 /**
  * @param engine - The engine to add the plugin to
  */
-export async function loadPolygonMaskPlugin(engine: Engine): Promise<void> {
+export async function loadPolygonMaskPlugin(engine: PolygonMaskEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  if (typeof process !== "undefined" && process.env.NODE_ENV !== "production") {
-    addErrorMessages(ErrorMessages);
-  }
-
   await engine.pluginManager.register(async e => {
-    const { PolygonMaskPlugin } = await import("./PolygonMaskPlugin.js");
+    const { PolygonMaskPlugin } = await import("./PolygonMaskPlugin.js"),
+      pluginManager = (e as PolygonMaskEngine).pluginManager;
 
-    e.pluginManager.addPlugin(new PolygonMaskPlugin(e.pluginManager));
+    pluginManager.addPlugin(new PolygonMaskPlugin(pluginManager));
   });
 }
 

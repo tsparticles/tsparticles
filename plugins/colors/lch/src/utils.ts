@@ -7,7 +7,7 @@ import {
   clamp,
   degToRad,
   inverseFactorNumerator,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 
 // RGB
 const RGB = {

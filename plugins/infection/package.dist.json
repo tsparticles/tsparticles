@@ -106,7 +106,7 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@tsparticles/engine": "4.6.0",
+    "@tsparticles/core": "4.6.0",
     "@tsparticles/plugin-interactivity": "4.6.0"
   },
   "publishConfig": {

@@ -1,4 +1,5 @@
-import { type HdrMode, type ILogger, type IOklcha, type Particle, getStyleFromOklch } from "@tsparticles/engine";
+import { type HdrMode, type IOklcha, getStyleFromOklch } from "@tsparticles/core";
+import type { ILogger, ImageParticle } from "./types.js";
 import type { IImageShape } from "./IImageShape.js";
 
 /** Image shape types */
@@ -39,10 +40,6 @@ export interface IParticleImage {
 /**
  * The Particle extension type
  */
-export type ImageParticle = Particle & {
-  image?: IParticleImage;
-};
-
 /**
  * The color regex for replacing values in SVG data
  */
@@ -159,7 +156,7 @@ export function replaceImageColor(
   image: IImage,
   imageData: IImageShape,
   color: IOklcha,
-  particle: Particle,
+  particle: ImageParticle,
   hdr = false,
   peakNits?: number,
   mode?: HdrMode,

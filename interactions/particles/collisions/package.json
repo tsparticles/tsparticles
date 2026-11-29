@@ -66,13 +66,13 @@
     "./package.json": "./dist/package.json"
   },
   "peerDependencies": {
-    "@tsparticles/engine": "workspace:*",
-    "@tsparticles/plugin-interactivity": "workspace:*"
+    "@tsparticles/plugin-interactivity": "workspace:*",
+    "@tsparticles/core": "workspace:*"
   },
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*",
-    "@tsparticles/plugin-interactivity": "workspace:*"
+    "@tsparticles/plugin-interactivity": "workspace:*",
+    "@tsparticles/core": "workspace:*"
   },
   "publishConfig": {
     "access": "public",

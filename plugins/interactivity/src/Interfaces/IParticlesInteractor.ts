@@ -1,6 +1,7 @@
-import type { IDelta, Particle } from "@tsparticles/engine";
+import type { IDelta } from "@tsparticles/core";
 import type { IInteractivityData } from "./IInteractivityData.js";
 import type { IParticleInteractorBase } from "./IParticleInteractorBase.js";
+import type { Particle } from "../types.js";
 
 /**
   Particles interactor interface

@@ -6,7 +6,7 @@ import {
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IRoll } from "../Interfaces/IRoll.js";
 import { RollLight } from "./RollLight.js";
 import { RollMode } from "../../RollMode.js";

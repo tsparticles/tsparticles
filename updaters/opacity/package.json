@@ -62,15 +62,12 @@
     "./package.json": "./dist/package.json"
   },
   "dependencies": {
-    "@tsparticles/animation-utils": "workspace:*"
-  },
-  "peerDependencies": {
-    "@tsparticles/engine": "workspace:*"
+    "@tsparticles/animation-utils": "workspace:*",
+    "@tsparticles/core": "workspace:*"
   },
   "devDependencies": {
     "@tsparticles/animation-utils": "workspace:*",
-    "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*"
+    "@tsparticles/cli-build": "workspace:*"
   },
   "publishConfig": {
     "access": "public",

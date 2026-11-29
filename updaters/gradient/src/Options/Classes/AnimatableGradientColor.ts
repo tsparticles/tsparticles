@@ -5,7 +5,7 @@ import {
   isNull,
   isNumber,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { GradientColorOpacity } from "./GradientColorOpacity.js";
 import type { IAnimatableGradientColor } from "../Interfaces/IOptionsGradient.js";
 

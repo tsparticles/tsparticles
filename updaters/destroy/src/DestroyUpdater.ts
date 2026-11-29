@@ -1,15 +1,17 @@
+import type {
+  DestroyContainer,
+  DestroyParticle,
+  DestroyParticlesOptions,
+  IDestroyParticlesOptions,
+  IDestroyUpdater,
+} from "./Types.js";
 import {
-  type Container,
   type IDelta,
-  type IParticleUpdater,
-  type Particle,
-  type PluginManager,
   type RecursivePartial,
   getRangeValue,
   loadOptionProperty,
   percentDenominator,
-} from "@tsparticles/engine";
-import type { DestroyParticle, DestroyParticlesOptions, IDestroyParticlesOptions } from "./Types.js";
+} from "@tsparticles/core";
 import { Destroy } from "./Options/Classes/Destroy.js";
 import { DestroyMode } from "./Enums/DestroyMode.js";
 import { split } from "./Utils.js";
@@ -20,20 +22,16 @@ const defaultDeltaFactor = 1,
   maxExplodeProgress = 1;
 
 /** Destroy updater plugin */
-export class DestroyUpdater implements IParticleUpdater {
+export class DestroyUpdater implements IDestroyUpdater {
   /** The particles container */
   readonly #container;
-  /** The plugin manager */
-  readonly #pluginManager;
 
   /**
    * DestroyUpdater constructor
-   * @param pluginManager - The plugin manager
    * @param container - The container to handle
    */
-  constructor(pluginManager: PluginManager, container: Container) {
+  constructor(container: DestroyContainer) {
     this.#container = container;
-    this.#pluginManager = pluginManager;
   }
 
   /**
@@ -84,10 +82,8 @@ export class DestroyUpdater implements IParticleUpdater {
    * @param particle - The particle to process
    * @returns The boolean value
    */
-  isEnabled(particle: Particle): boolean {
-    const destroyParticle = particle as DestroyParticle;
-
-    return !destroyParticle.destroyed || !!destroyParticle.exploding;
+  isEnabled(particle: DestroyParticle): boolean {
+    return !particle.destroyed || !!particle.exploding;
   }
 
   /**
@@ -116,7 +112,7 @@ export class DestroyUpdater implements IParticleUpdater {
 
     switch (destroyOptions?.mode) {
       case DestroyMode.split:
-        split(this.#pluginManager, this.#container, particle);
+        split(this.#container, particle);
 
         break;
       case DestroyMode.explode: {

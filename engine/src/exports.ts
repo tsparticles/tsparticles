@@ -5,6 +5,7 @@ export * from "./Core/Particles/Vectors.js";
 export * from "./Enums/Directions/MoveDirection.js";
 export * from "./Enums/Directions/RotateDirection.js";
 export * from "./Enums/Directions/OutModeDirection.js";
+export * from "./Enums/RangeType.js";
 
 export * from "./Enums/Modes/AnimationMode.js";
 export * from "./Enums/Modes/HdrMode.js";

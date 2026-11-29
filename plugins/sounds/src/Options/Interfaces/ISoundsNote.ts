@@ -1,4 +1,4 @@
-import type { SingleOrMultiple } from "@tsparticles/engine";
+import type { SingleOrMultiple } from "@tsparticles/core";
 
 /** The sounds note options */
 export interface ISoundsNote {

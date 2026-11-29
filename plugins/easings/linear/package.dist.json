@@ -105,14 +105,11 @@
     },
     "./package.json": "./package.json"
   },
-  "peerDependencies": {
-    "@tsparticles/engine": "4.6.0"
-  },
-  "devDependencies": {
-    "@tsparticles/engine": "workspace:*"
-  },
   "publishConfig": {
     "access": "public"
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@tsparticles/core": "4.6.0"
+  }
 }

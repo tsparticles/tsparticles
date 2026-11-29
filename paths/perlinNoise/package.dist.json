@@ -110,10 +110,12 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@tsparticles/engine": "4.6.0",
     "@tsparticles/noise-field": "4.6.0",
     "@tsparticles/perlin-noise": "4.6.0",
     "@tsparticles/plugin-move": "4.6.0"
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@tsparticles/core": "4.6.0"
+  }
 }

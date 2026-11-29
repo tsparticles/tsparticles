@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { IRgb } from "@tsparticles/engine";
+import type { IRgb } from "@tsparticles/core";
 import { RgbColorManager } from "./RgbColorManager.js";
 
 describe("RgbColorManager", () => {

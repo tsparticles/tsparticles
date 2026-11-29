@@ -1,10 +1,11 @@
-import { type IContainerPlugin, type IDelta, isArray } from "@tsparticles/engine";
 import type { EmitterContainer } from "./EmitterContainer.js";
+import type { EmittersContainerPlugin } from "./types.js";
 import type { EmittersInstancesManager } from "./EmittersInstancesManager.js";
+import type { IDelta } from "@tsparticles/core";
 
 /**
  */
-export class EmittersPluginInstance implements IContainerPlugin {
+export class EmittersPluginInstance implements EmittersContainerPlugin {
   readonly #container: EmitterContainer;
   readonly #instancesManager;
 
@@ -28,7 +29,7 @@ export class EmittersPluginInstance implements IContainerPlugin {
   async init(): Promise<void> {
     const emittersOptions = this.#container.actualOptions.emitters;
 
-    if (isArray(emittersOptions)) {
+    if (Array.isArray(emittersOptions)) {
       for (const emitterOptions of emittersOptions) {
         await this.#instancesManager.addEmitter(this.#container, emitterOptions);
       }

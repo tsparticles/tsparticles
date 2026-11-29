@@ -12,7 +12,7 @@ const presetName = "fire";
 export async function loadFirePreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
       (async (): Promise<void> => {
         await loadInteractivityPlugin(e);
 

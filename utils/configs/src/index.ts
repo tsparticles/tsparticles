@@ -1,4 +1,4 @@
-import type { Engine, ISourceOptions } from "@tsparticles/engine";
+import type { IEngine, ISourceOptions } from "@tsparticles/core";
 import a from "./a/index.js";
 import b from "./b/index.js";
 import c from "./c/index.js";
@@ -59,7 +59,7 @@ const configs = {
 /** Registers the published configurations and palettes on an explicit engine.
  * @param engine - the application-owned engine
  */
-export function loadConfigs(engine: Engine): void {
+export function loadConfigs(engine: IEngine): void {
   for (const key of Object.keys(palettes)) {
     const palette = palettes[key];
 

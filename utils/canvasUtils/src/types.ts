@@ -1,4 +1,4 @@
-import type { IRgba } from "@tsparticles/engine";
+import type { IRgba } from "@tsparticles/core";
 
 export interface CanvasPixelData {
   /** Color space of the RGBA-unorm8 pixel channels; older/unavailable metadata defaults to sRGB. */

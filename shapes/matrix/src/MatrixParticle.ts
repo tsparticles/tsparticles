@@ -1,6 +1,10 @@
 import type { IMatrixOptions } from "./IMatrixOptions.js";
-import type { Particle } from "@tsparticles/engine";
 
-export type MatrixParticle = Particle & {
+export interface MatrixParticle {
+  container: {
+    engine: {
+      getRandomFn(): () => number;
+    };
+  };
   shapeData?: IMatrixOptions;
-};
+}

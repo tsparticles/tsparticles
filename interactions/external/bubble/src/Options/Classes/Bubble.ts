@@ -4,7 +4,7 @@ import {
   type SingleOrMultiple,
   executeOnSingleOrMultiple,
   isNull,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { BubbleBase } from "./BubbleBase.js";
 import { BubbleDiv } from "./BubbleDiv.js";
 import type { IBubble } from "../Interfaces/IBubble.js";

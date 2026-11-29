@@ -1,5 +1,4 @@
 import {
-  type IAnimatable,
   type IAnimation,
   type IOptionLoader,
   type RangeValue,
@@ -9,8 +8,9 @@ import {
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { GradientAngleAnimation } from "./GradientAngleAnimation.js";
+import type { IAnimatable } from "../Interfaces/IAnimatable.js";
 import type { IGradientAngle } from "../Interfaces/Gradients.js";
 
 /** Gradient angle options class */

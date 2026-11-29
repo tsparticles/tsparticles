@@ -5,7 +5,7 @@ import {
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IEmitterLife } from "../Interfaces/IEmitterLife.js";
 
 /**

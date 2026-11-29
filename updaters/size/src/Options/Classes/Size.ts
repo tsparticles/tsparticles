@@ -1,4 +1,4 @@
-import { type IOptionLoader, RangedAnimationValueWithRandom, type RecursivePartial, isNull } from "@tsparticles/engine";
+import { type IOptionLoader, RangedAnimationValueWithRandom, type RecursivePartial, isNull } from "@tsparticles/core";
 import type { ISize } from "../Interfaces/ISize.js";
 import { SizeAnimation } from "./SizeAnimation.js";
 

@@ -1,9 +1,8 @@
 import { type IImage, shapeTypes } from "./Utils.js";
-import { type ILogger, addErrorMessages, getErrorMessage } from "@tsparticles/engine";
-import type { ImageContainer, ImageEngine } from "./types.js";
+import type { ILogger, ImageContainer, ImageEngine } from "./types.js";
 import { ErrorCodes } from "./ErrorCodes.js";
-import { ErrorMessages } from "./ErrorMessages.js";
 import type { IPreload } from "./Options/Interfaces/IPreload.js";
+import { getErrorMessage } from "./ErrorUtils.js";
 
 const extLength = 3;
 
@@ -77,14 +76,7 @@ function addLoadImageToEngine(engine: ImageEngine): void {
   };
 }
 
-declare const __VERSION__: string,
-  process:
-    | {
-        env: {
-          NODE_ENV?: string;
-        };
-      }
-    | undefined;
+declare const __VERSION__: string;
 
 /**
  * Loads the image shape in the given engine
@@ -93,20 +85,18 @@ declare const __VERSION__: string,
 export async function loadImageShape(engine: ImageEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  if (typeof process !== "undefined" && process.env.NODE_ENV !== "production") {
-    addErrorMessages(ErrorMessages);
-  }
-
   await engine.pluginManager.register(async e => {
-    const { ImagePreloaderPlugin } = await import("./ImagePreloader.js");
+    const [{ ImageDrawer }, { ImagePreloaderPlugin }] = await Promise.all([
+        import("./ImageDrawer.js"),
+        import("./ImagePreloader.js"),
+      ]),
+      imageEngine = e as ImageEngine;
 
-    addLoadImageToEngine(e);
+    addLoadImageToEngine(imageEngine);
 
-    e.pluginManager.addPlugin(new ImagePreloaderPlugin(e));
-    e.pluginManager.addShape(shapeTypes, async container => {
-      const { ImageDrawer } = await import("./ImageDrawer.js");
-
-      return new ImageDrawer(e, container);
-    });
+    e.pluginManager.addPlugin(new ImagePreloaderPlugin(imageEngine));
+    e.pluginManager.addShape(shapeTypes, container =>
+      Promise.resolve(new ImageDrawer(imageEngine, container as ImageContainer)),
+    );
   });
 }

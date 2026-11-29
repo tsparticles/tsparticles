@@ -1,18 +1,16 @@
 import {
-  type Container,
+  type HdrMode,
+  type IColorProvider,
   type ICoordinates,
   type IEffectDrawer,
   type IOklcha,
   type IOptionsColor,
   type IShapeDrawData,
   type IShapeValues,
-  OptionsColor,
-  type Particle,
-  type PluginManager,
   getStyleFromOklch,
   originPoint,
   rangeColorToOklch,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 
 const defaultShadowBlur = 0,
   defaultShadowOffsetValue = 0;
@@ -32,7 +30,7 @@ export interface IShadowData extends IShapeValues {
 /**
  * Shadow effect particle extension type
  */
-export type ShadowParticle = Particle & {
+export interface ShadowParticle {
   /** Shadow effect data */
   effectData?: IShadowData;
   /** Shadow blur radius */
@@ -41,23 +39,23 @@ export type ShadowParticle = Particle & {
   shadowColor?: IOklcha;
   /** Shadow offset */
   shadowOffset?: ICoordinates;
-};
+}
 
 /** Shadow effect drawer plugin */
 export class ShadowDrawer implements IEffectDrawer {
   /** The particles container */
-  readonly #container;
+  readonly #container: ShadowContainer;
   /** The plugin manager */
-  readonly #pluginManager;
+  readonly #pluginManager: IColorProvider;
 
   /**
    * ShadowDrawer constructor
    * @param pluginManager - The plugin manager
    * @param container - The container to handle
    */
-  constructor(pluginManager: PluginManager, container: Container) {
+  constructor(pluginManager: IColorProvider, container: unknown) {
     this.#pluginManager = pluginManager;
-    this.#container = container;
+    this.#container = container as ShadowContainer;
   }
 
   /**
@@ -112,12 +110,19 @@ export class ShadowDrawer implements IEffectDrawer {
    * @param _container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(_container: Container, particle: ShadowParticle): void {
+  particleInit(_container: unknown, particle: ShadowParticle): void {
     const effectData = particle.effectData,
-      shadowColor = OptionsColor.create(new OptionsColor(), effectData?.color);
+      shadowColor = effectData?.color;
 
     particle.shadowColor = rangeColorToOklch(this.#pluginManager, shadowColor);
     particle.shadowBlur = effectData?.blur ?? defaultShadowBlur;
     particle.shadowOffset = effectData?.offset ?? originPoint;
   }
+}
+
+interface ShadowContainer {
+  hdr: boolean;
+  hdrMode?: HdrMode;
+  outputColorSpace?: PredefinedColorSpace;
+  peakNits?: number;
 }

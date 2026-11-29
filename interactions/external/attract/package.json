@@ -66,12 +66,12 @@
     "./package.json": "./dist/package.json"
   },
   "peerDependencies": {
-    "@tsparticles/engine": "workspace:*",
+    "@tsparticles/core": "workspace:*",
     "@tsparticles/plugin-interactivity": "workspace:*"
   },
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*",
+    "@tsparticles/core": "workspace:*",
     "@tsparticles/plugin-interactivity": "workspace:*"
   },
   "publishConfig": {

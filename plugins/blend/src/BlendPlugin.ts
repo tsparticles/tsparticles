@@ -1,6 +1,13 @@
-import type { BlendOptions, BlendParticlesOptions, IBlendOptions, IBlendParticlesOptions } from "./types.js";
-import type { Container, IContainerPlugin, IPlugin, RecursivePartial } from "@tsparticles/engine";
+import type {
+  BlendContainer,
+  BlendContainerPlugin,
+  BlendOptions,
+  BlendParticlesOptions,
+  IBlendOptions,
+  IBlendParticlesOptions,
+} from "./types.js";
 import { Blend } from "./Options/Classes/Blend.js";
+import type { RecursivePartial } from "@tsparticles/core";
 
 /**
  * Checks whether a particle option override enables blending.
@@ -19,16 +26,16 @@ function hasEnabledBlend(particleOptions: unknown): boolean {
 
 /**
  */
-export class BlendPlugin implements IPlugin {
+export class BlendPlugin {
   readonly id = "blend";
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: BlendContainer): Promise<BlendContainerPlugin> {
     const { BlendPluginInstance } = await import("./BlendPluginInstance.js");
 
     return new BlendPluginInstance(container);
   }
 
-  loadOptions(_container: Container, options: BlendOptions, source?: RecursivePartial<IBlendOptions>): void {
+  loadOptions(_container: BlendContainer, options: BlendOptions, source?: RecursivePartial<IBlendOptions>): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }
@@ -43,7 +50,7 @@ export class BlendPlugin implements IPlugin {
   }
 
   loadParticlesOptions(
-    _container: Container,
+    _container: BlendContainer,
     options: BlendParticlesOptions,
     source?: RecursivePartial<IBlendParticlesOptions>,
   ): void {
@@ -61,7 +68,7 @@ export class BlendPlugin implements IPlugin {
       return true;
     }
 
-    const emitters = options?.["emitters"];
+    const emitters = options?.emitters;
     let emitterList: unknown[] = [];
 
     if (Array.isArray(emitters)) {

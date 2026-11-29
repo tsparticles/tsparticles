@@ -1,5 +1,5 @@
 import { type MoveEngine, ensureBaseMoverLoaded } from "@tsparticles/plugin-move";
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import { ZigZagPathGenerator } from "./ZigZagPathGenerator.js";
 
 declare const __VERSION__: string;
@@ -9,13 +9,15 @@ export const zigZagPathName = "zigZagPathGenerator";
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadZigZagPath(engine: Engine): Promise<void> {
+export async function loadZigZagPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e: MoveEngine) => {
-    ensureBaseMoverLoaded(e);
+  await engine.pluginManager.register(e => {
+    const moveEngine = e as MoveEngine;
 
-    e.pluginManager.addPathGenerator?.(zigZagPathName, container => {
+    ensureBaseMoverLoaded(moveEngine);
+
+    moveEngine.pluginManager.addPathGenerator?.(zigZagPathName, container => {
       return Promise.resolve(new ZigZagPathGenerator(container));
     });
   });

@@ -1,19 +1,19 @@
-import type { IPlugin, PluginManager } from "@tsparticles/engine";
+import type { IColorProvider } from "@tsparticles/core";
 import type { LinkContainer } from "./Types.js";
 import type { LinkInstance } from "./LinkInstance.js";
 
-export class LinksPlugin implements IPlugin {
+export class LinksPlugin {
   readonly id = "links";
-  readonly #pluginManager;
+  readonly #colorProvider: IColorProvider;
 
-  constructor(pluginManager: PluginManager) {
-    this.#pluginManager = pluginManager;
+  constructor(colorProvider: IColorProvider) {
+    this.#colorProvider = colorProvider;
   }
 
   async getPlugin(container: LinkContainer): Promise<LinkInstance> {
     const { LinkInstance } = await import("./LinkInstance.js");
 
-    return new LinkInstance(this.#pluginManager, container);
+    return new LinkInstance(this.#colorProvider, container);
   }
 
   loadOptions(): void {

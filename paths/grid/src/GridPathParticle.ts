@@ -1,6 +1,7 @@
-import type { ICoordinates, Particle } from "@tsparticles/engine";
+import type { ICoordinates } from "@tsparticles/core";
+import type { MoveParticle } from "@tsparticles/plugin-move";
 
-export type GridPathParticle = Particle & {
+export type GridPathParticle = MoveParticle & {
   grid?: {
     cellPosition: ICoordinates;
     direction: number;

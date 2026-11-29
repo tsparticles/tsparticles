@@ -7,7 +7,7 @@ import {
   type IRgba,
   defaultAlpha,
   rgbToOklch,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 
 /**
  * Indexes for accessing color components from regex capture groups.

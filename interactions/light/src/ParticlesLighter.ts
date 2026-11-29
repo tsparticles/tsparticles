@@ -1,15 +1,15 @@
+import { type IColorProvider, isInArray, rangeColorToOklch } from "@tsparticles/core";
 import { type IInteractivityData, ParticlesInteractorBase } from "@tsparticles/plugin-interactivity";
 import type { LightContainer, LightParticle } from "./Types.js";
-import { type PluginManager, isInArray, rangeColorToOklch } from "@tsparticles/engine";
 import { drawParticleShadow, lightMode } from "./Utils.js";
 
 /** Particles lighter interactor */
-export class ParticlesLighter extends ParticlesInteractorBase<LightContainer> {
+export class ParticlesLighter extends ParticlesInteractorBase<LightContainer, LightParticle> {
   readonly maxDistance;
 
-  readonly #pluginManager;
+  readonly #pluginManager: IColorProvider;
 
-  constructor(pluginManager: PluginManager, container: LightContainer) {
+  constructor(pluginManager: IColorProvider, container: LightContainer) {
     super(container);
 
     this.#pluginManager = pluginManager;

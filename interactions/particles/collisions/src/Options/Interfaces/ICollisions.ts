@@ -1,8 +1,9 @@
-import type { IParticlesBounce, RangeValue } from "@tsparticles/engine";
 import type { CollisionMode } from "../../CollisionMode.js";
 import type { ICollisionsAbsorb } from "./ICollisionsAbsorb.js";
 import type { ICollisionsFluid } from "./ICollisionsFluid.js";
 import type { ICollisionsOverlap } from "./ICollisionsOverlap.js";
+import type { IParticlesBounce } from "../../Types.js";
+import type { RangeValue } from "@tsparticles/core";
 
 /**
  * [[include:Options/Particles/Collisions.md]]

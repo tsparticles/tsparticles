@@ -37,6 +37,7 @@
     "@tsparticles/basic": "workspace:*",
     "@tsparticles/canvas-utils": "workspace:*",
     "@tsparticles/configs": "workspace:*",
+    "@tsparticles/core": "workspace:*",
     "@tsparticles/effect-trail": "workspace:*",
     "@tsparticles/engine": "workspace:*",
     "@tsparticles/interaction-external-attract": "workspace:*",

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
-import { type Container, Vector } from "@tsparticles/engine";
+import { type IPathGeneratorContainer, Vector } from "@tsparticles/core";
 import type { ILevyPathOptions } from "./ILevyPathOptions.js";
 import type { IMovePathGenerator } from "@tsparticles/plugin-move";
 import type { LevyPathParticle } from "./LevyPathParticle.js";
@@ -12,7 +12,7 @@ export class LevyPathGenerator implements IMovePathGenerator {
   /** Levy path options */
   readonly options: ILevyPathOptions;
   /** The particles container */
-  readonly #container: Container;
+  readonly #container: IPathGeneratorContainer;
   /** The result vector */
   readonly #res: Vector;
 
@@ -20,7 +20,7 @@ export class LevyPathGenerator implements IMovePathGenerator {
    * LevyPathGenerator constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: IPathGeneratorContainer) {
     this.#container = container;
     this.#res = Vector.origin;
 
@@ -73,12 +73,9 @@ export class LevyPathGenerator implements IMovePathGenerator {
   init(): void {
     const source = this.#container.actualOptions.particles.move.path.options;
 
-    this.options.alpha =
-      (source["alpha"] as number | undefined) ?? this.options.alpha;
-    this.options.scale =
-      (source["scale"] as number | undefined) ?? this.options.scale;
-    this.options.maxStep =
-      (source["maxStep"] as number | undefined) ?? this.options.maxStep;
+    this.options.alpha = (source["alpha"] as number | undefined) ?? this.options.alpha;
+    this.options.scale = (source["scale"] as number | undefined) ?? this.options.scale;
+    this.options.maxStep = (source["maxStep"] as number | undefined) ?? this.options.maxStep;
   }
 
   /**

@@ -1,17 +1,14 @@
 import {
-  DrawLayer,
-  type IContainerPlugin,
-  type PluginManager,
+  type IColorProvider,
   getStyleFromOklch,
   originPoint,
   rangeColorToOklch,
   safeDocument,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { BackgroundMaskContainer } from "./types.js";
 
-export class BackgroundMaskPluginInstance implements IContainerPlugin {
-  readonly layer: DrawLayer = DrawLayer.BackgroundMask;
-
+export class BackgroundMaskPluginInstance {
+  readonly #colorProvider: IColorProvider;
   readonly #container;
   #coverColorStyle?: string;
   #coverImage?: { image: HTMLImageElement; opacity: number };
@@ -19,10 +16,8 @@ export class BackgroundMaskPluginInstance implements IContainerPlugin {
   #maskElement?: HTMLCanvasElement | OffscreenCanvas | HTMLVideoElement | HTMLImageElement | null;
 
   readonly #maskWarnings = new Set<string>();
-  readonly #pluginManager;
-
-  constructor(pluginManager: PluginManager, container: BackgroundMaskContainer) {
-    this.#pluginManager = pluginManager;
+  constructor(colorProvider: IColorProvider, container: BackgroundMaskContainer) {
+    this.#colorProvider = colorProvider;
     this.#container = container;
   }
 
@@ -131,7 +126,7 @@ export class BackgroundMaskPluginInstance implements IContainerPlugin {
       color = cover?.color;
 
     if (color) {
-      const coverOklch = rangeColorToOklch(this.#pluginManager, color);
+      const coverOklch = rangeColorToOklch(this.#colorProvider, color);
 
       if (coverOklch) {
         this.#coverColorStyle = getStyleFromOklch(

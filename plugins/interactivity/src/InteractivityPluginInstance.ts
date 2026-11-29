@@ -1,9 +1,14 @@
-import type { IContainerPlugin, IDelta, Particle } from "@tsparticles/engine";
-import type { InteractivityContainer, InteractivityParticle, InteractivityPluginManager } from "./types.js";
+import type {
+  InteractivityContainer,
+  InteractivityContainerPluginInstance,
+  InteractivityPluginManager,
+  Particle,
+} from "./types.js";
+import type { IDelta } from "@tsparticles/core";
 import { InteractionManager } from "./InteractionManager.js";
 import { Interactivity } from "./Options/Classes/Interactivity.js";
 
-export class InteractivityPluginInstance implements IContainerPlugin {
+export class InteractivityPluginInstance implements InteractivityContainerPluginInstance {
   /** The particles container */
   readonly #container;
 
@@ -40,7 +45,7 @@ export class InteractivityPluginInstance implements IContainerPlugin {
   }
 
   particleCreated(particle: Particle): void {
-    const interactivityParticle = particle as InteractivityParticle,
+    const interactivityParticle = particle,
       container = this.#container,
       interactivity = new Interactivity(container);
 

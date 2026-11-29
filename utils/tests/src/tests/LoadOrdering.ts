@@ -55,7 +55,7 @@ describe("container load ordering", () => {
     let nestedInitialization: Promise<void> | undefined, initializedInsideLoader: boolean | undefined;
 
     await manager.register(e => {
-      nestedInitialization = e.init();
+      nestedInitialization = (e as Engine).init();
       initializedInsideLoader = manager.initialized;
     });
 
@@ -72,8 +72,8 @@ describe("container load ordering", () => {
       firstLoaderEngine: Engine | undefined;
 
     await engine.pluginManager.register(async e => {
-      firstLoaderEngine = e;
-      await e.init();
+      firstLoaderEngine = e as Engine;
+      await (e as Engine).init();
       loaderContinued = true;
     });
     await engine.pluginManager.register(e => {

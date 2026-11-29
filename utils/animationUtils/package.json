@@ -113,12 +113,9 @@
     },
     "./package.json": "./dist/package.json"
   },
-  "peerDependencies": {
-    "@tsparticles/engine": "workspace:*"
-  },
+  "peerDependencies": {},
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*",
     "vitest": "^5.1.0"
   },
   "publishConfig": {
@@ -126,5 +123,8 @@
     "directory": "dist",
     "linkDirectory": true
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@tsparticles/core": "workspace:*"
+  }
 }

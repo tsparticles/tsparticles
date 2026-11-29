@@ -1,12 +1,12 @@
-import { type IContainerPlugin, safeMatchMedia } from "@tsparticles/engine";
 import type { MotionContainer } from "./types.js";
+import { safeMatchMedia } from "@tsparticles/core";
 
 const defaultFactor = 1,
   defaultReduce = 1,
   disableReduce = 0,
   identity = 1;
 
-export class MotionPluginInstance implements IContainerPlugin {
+export class MotionPluginInstance {
   /** The motion container */
   readonly #container;
   #generation = 0;

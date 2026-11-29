@@ -1,6 +1,4 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { minCount } from "@tsparticles/engine";
-
 export class ByteStream {
   /**
    * this streams raw data
@@ -65,7 +63,7 @@ export class ByteStream {
     do {
       size = this.data[this.pos++]!;
 
-      for (let count = size; --count >= minCount; blockString += String.fromCharCode(this.data[this.pos++]!)) {
+      for (let count = size; --count >= 0; blockString += String.fromCharCode(this.data[this.pos++]!)) {
         // do nothing
       }
     } while (size !== emptySize);

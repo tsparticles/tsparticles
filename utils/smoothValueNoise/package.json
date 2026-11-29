@@ -121,7 +121,6 @@
   "type": "module",
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*",
     "vitest": "^5.1.0"
   }
 }

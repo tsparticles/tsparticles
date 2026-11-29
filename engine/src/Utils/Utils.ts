@@ -1,11 +1,3 @@
-import type {
-  ICoordinates,
-  ICoordinatesWithMode,
-} from "../Core/Interfaces/ICoordinates.js";
-import type {
-  IDimension,
-  IDimensionWithMode,
-} from "../Core/Interfaces/IDimension.js";
 import {
   canvasFirstIndex,
   canvasTag,
@@ -14,31 +6,26 @@ import {
   generatedFalse,
   generatedTrue,
   minRadius,
-  percentDenominator,
 } from "../Core/Utils/Constants.js";
-import { collisionVelocity, getRangeValue } from "./MathUtils.js";
+import { deepExtend, getPosition, isInArray, safeDocument } from "@tsparticles/core";
 import { isArray, isBoolean, isNull, isObject } from "./TypeUtils.js";
 import type { Container } from "../Core/Container/Container.js";
 import type { DataFromUrlParams } from "../Core/Interfaces/DataFromUrlParams.js";
 import type { GenericInitializer } from "../Types/EngineInitializers.js";
 import type { IBounds } from "../Core/Interfaces/IBounds.js";
 import type { ICircleBouncer } from "../Core/Interfaces/ICircleBouncer.js";
+import type { ICoordinates } from "../Core/Interfaces/ICoordinates.js";
+import type { IDimension } from "../Core/Interfaces/IDimension.js";
 import type { ISourceOptions } from "../Types/ISourceOptions.js";
 import { OutModeDirection } from "../Enums/Directions/OutModeDirection.js";
 import type { Particle } from "../Core/Particles/Particle.js";
-import { PixelMode } from "../Enums/Modes/PixelMode.js";
 import type { SingleOrMultiple } from "../Types/SingleOrMultiple.js";
 import { Vector } from "../Core/Particles/Vectors.js";
 import { getRandomValue } from "./RandomUtils.js";
+import { getRangeValue } from "./MathUtils.js";
 
-/**
- * Checks whether a key should be rejected during object traversal.
- * @param key - The key to validate.
- * @returns `true` if the key is forbidden.
- */
-function isForbiddenKey(key: string): boolean {
-  return key === "__proto__" || key === "constructor" || key === "prototype";
-}
+export { deepExtend, getPosition, isInArray, safeDocument };
+export { circleBounce } from "@tsparticles/core";
 
 /**
  * @returns true if the environment supports matchMedia feature
@@ -50,10 +37,6 @@ function hasMatchMedia(): boolean {
 /**
  * @returns the document object
  */
-export function safeDocument(): Document {
-  return globalThis.document;
-}
-
 /**
  * Safely queries a media query string
  * @param query - the media query string
@@ -72,9 +55,7 @@ export function safeMatchMedia(query: string): MediaQueryList | undefined {
  * @param callback - the observer callback
  * @returns the mutation observer, if supported
  */
-export function safeMutationObserver(
-  callback: (records: MutationRecord[]) => void,
-): MutationObserver | undefined {
+export function safeMutationObserver(callback: (records: MutationRecord[]) => void): MutationObserver | undefined {
   if (typeof MutationObserver === "undefined") {
     return;
   }
@@ -88,10 +69,6 @@ export function safeMutationObserver(
  * @param array - the data array or single value
  * @returns true if the value is equal to the destination, if same type, or is in the provided array
  */
-export function isInArray<T>(value: T, array: SingleOrMultiple<T>): boolean {
-  return value === array || (isArray(array) && array.includes(value));
-}
-
 /**
  * Returns a random object from the given array
  * @param array - the array to get the object from
@@ -99,20 +76,13 @@ export function isInArray<T>(value: T, array: SingleOrMultiple<T>): boolean {
  * @param useIndex - if true, the index will be used instead of a random index
  * @returns the item found
  */
-export function itemFromArray<T>(
-  array: T[],
-  index?: number,
-  useIndex = true,
-  random?: () => number,
-): T | undefined {
+export function itemFromArray<T>(array: T[], index?: number, useIndex = true, random?: () => number): T | undefined {
   if (index !== undefined && useIndex) {
     return array[index % array.length];
   }
 
   if (!random) {
-    throw new Error(
-      "A random provider is required to select an array item without an index.",
-    );
+    throw new Error("A random provider is required to select an array item without an index.");
   }
 
   return array[Math.floor(getRandomValue(random) * array.length)];
@@ -134,12 +104,7 @@ export function isPointInside(
   radius?: number,
   direction?: OutModeDirection,
 ): boolean {
-  return areBoundsInside(
-    calculateBounds(point, radius ?? minRadius),
-    size,
-    offset,
-    direction,
-  );
+  return areBoundsInside(calculateBounds(point, radius ?? minRadius), size, offset, direction);
 }
 
 /**
@@ -193,84 +158,6 @@ export function calculateBounds(point: ICoordinates, radius: number): IBounds {
 }
 
 /**
- * Merges the whole source objects into the destination object
- * @param destination - the destination object
- * @param sources - the source objects
- * @returns the merged destination object
- */
-export function deepExtend(
-  destination: unknown,
-  ...sources: unknown[]
-): unknown {
-  for (const source of sources) {
-    if (isNull(source)) {
-      continue;
-    }
-
-    if (!isObject(source)) {
-      destination = source;
-
-      continue;
-    }
-
-    if (Array.isArray(source)) {
-      if (!Array.isArray(destination)) {
-        destination = [];
-      }
-    } else if (!isObject(destination) || Array.isArray(destination)) {
-      destination = Object.create(null) as Record<string, unknown>;
-    }
-
-    // Micro-optimization + safety: if the source is a shallow object (no nested objects/arrays),
-    // perform a fast shallow copy for common-case merges. Also explicitly ignore dangerous
-    // prototype/constructor keys to avoid prototype pollution.
-    const sourceKeys = Object.keys(source),
-      // Detect if the source contains nested structures that need full deep merging
-      hasNested = sourceKeys.some((k) => {
-        const v = (source as Record<string, unknown>)[k];
-
-        return isObject(v) || Array.isArray(v);
-      });
-
-    if (!hasNested) {
-      // shallow fast-path
-      const sourceDict = source as Record<string, unknown>,
-        destDict = destination as Record<string, unknown>;
-
-      for (const key of sourceKeys) {
-        if (isForbiddenKey(key)) {
-          continue;
-        }
-
-        const v = sourceDict[key];
-
-        if (v !== undefined) {
-          destDict[key] = v;
-        }
-      }
-
-      continue;
-    }
-
-    for (const key of sourceKeys) {
-      if (isForbiddenKey(key)) {
-        continue;
-      }
-
-      const sourceDict = source as Record<string, unknown>,
-        destDict = destination as Record<string, unknown>,
-        value = sourceDict[key];
-
-      destDict[key] = Array.isArray(value)
-        ? value.map((v) => deepExtend(undefined, v))
-        : deepExtend(destDict[key], value);
-    }
-  }
-
-  return destination;
-}
-
-/**
  * Returns circle bounce data for the given particle
  * @param p - the particle to get the circle bounds data for
  * @returns the circle bounce data for the given particle
@@ -282,49 +169,10 @@ export function circleBounceDataFromParticle(p: Particle): ICircleBouncer {
     mass: p.getMass(),
     velocity: p.velocity,
     factor: Vector.create(
-      getRangeValue(
-        p.options.bounce.horizontal.value,
-        p.container.engine.getRandomFn(),
-      ),
-      getRangeValue(
-        p.options.bounce.vertical.value,
-        p.container.engine.getRandomFn(),
-      ),
+      getRangeValue(p.options.bounce.horizontal.value, p.container.engine.getRandomFn()),
+      getRangeValue(p.options.bounce.vertical.value, p.container.engine.getRandomFn()),
     ),
   };
-}
-
-/**
- * Executes the circle bounce between two particles
- * @param p1 - the first particle
- * @param p2 - the second particle
- */
-export function circleBounce(p1: ICircleBouncer, p2: ICircleBouncer): void {
-  const { x: xVelocityDiff, y: yVelocityDiff } = p1.velocity.sub(p2.velocity),
-    [pos1, pos2] = [p1.position, p2.position],
-    xDist = pos2.x - pos1.x,
-    yDist = pos2.y - pos1.y,
-    minimumDistance = 0;
-
-  // Prevent accidental overlap of particles
-  if (xVelocityDiff * xDist + yVelocityDiff * yDist < minimumDistance) {
-    return;
-  }
-
-  const angle = -Math.atan2(yDist, xDist),
-    m1 = p1.mass,
-    m2 = p2.mass,
-    u1 = p1.velocity.rotate(angle),
-    u2 = p2.velocity.rotate(angle),
-    v1 = collisionVelocity(u1, u2, m1, m2),
-    v2 = collisionVelocity(u2, u1, m1, m2),
-    vFinal1 = v1.rotate(-angle),
-    vFinal2 = v2.rotate(-angle);
-
-  p1.velocity.x = vFinal1.x * p1.factor.x;
-  p1.velocity.y = vFinal1.y * p1.factor.y;
-  p2.velocity.x = vFinal2.x * p2.factor.x;
-  p2.velocity.y = vFinal2.y * p2.factor.y;
 }
 
 /**
@@ -338,9 +186,7 @@ export function executeOnSingleOrMultiple<T, U = void>(
 ): SingleOrMultiple<U> {
   const defaultIndex = 0;
 
-  return isArray(obj)
-    ? obj.map((item, index) => callback(item, index))
-    : callback(obj, defaultIndex);
+  return isArray(obj) ? obj.map((item, index) => callback(item, index)) : callback(obj, defaultIndex);
 }
 
 /**
@@ -359,59 +205,12 @@ export function itemFromSingleOrMultiple<T>(
 }
 
 /**
- * @param positionOrSize - The positionOrSize
- * @param canvasSize - The canvasSize
- * @returns the calculated position or size
- */
-function getPositionOrSize(
-  positionOrSize: ICoordinatesWithMode | IDimensionWithMode,
-  canvasSize: IDimension,
-): ICoordinates | IDimension {
-  const isPercent = positionOrSize.mode === PixelMode.percent;
-
-  if (!isPercent) {
-    const { mode: _, ...rest } = positionOrSize;
-
-    return rest;
-  }
-
-  const isPosition = "x" in positionOrSize;
-
-  if (isPosition) {
-    return {
-      x: (positionOrSize.x / percentDenominator) * canvasSize.width,
-      y: (positionOrSize.y / percentDenominator) * canvasSize.height,
-    };
-  } else {
-    return {
-      width: (positionOrSize.width / percentDenominator) * canvasSize.width,
-      height: (positionOrSize.height / percentDenominator) * canvasSize.height,
-    };
-  }
-}
-
-/**
- * @param position - The position
- * @param canvasSize - The canvasSize
- * @returns the calculated position
- */
-export function getPosition(
-  position: ICoordinatesWithMode,
-  canvasSize: IDimension,
-): ICoordinates {
-  return getPositionOrSize(position, canvasSize) as ICoordinates;
-}
-
-/**
  * a function to clone a style object
  * @param style - the style to clone
  * @returns the cloned style
  */
-export function cloneStyle(
-  style: Partial<CSSStyleDeclaration>,
-): CSSStyleDeclaration {
-  const clonedStyle: CSSStyleDeclaration =
-    safeDocument().createElement("div").style;
+export function cloneStyle(style: Partial<CSSStyleDeclaration>): CSSStyleDeclaration {
+  const clonedStyle: CSSStyleDeclaration = safeDocument().createElement("div").style;
 
   for (const key in style) {
     const styleKey = style[key];
@@ -438,8 +237,7 @@ export function cloneStyle(
   return clonedStyle;
 }
 
-let _cachedZIndex: number | undefined,
-  _cachedStyle: CSSStyleDeclaration | undefined;
+let _cachedZIndex: number | undefined, _cachedStyle: CSSStyleDeclaration | undefined;
 
 /**
  * Full-screen canvas style builder with inline cache.
@@ -519,14 +317,11 @@ export function manageListener(
  * @param initializers - The initializers
  * @returns the items from the given initializer
  */
-export async function getItemsFromInitializer<
-  TItem,
-  TInitializer extends GenericInitializer<TItem>,
->(
+export async function getItemsFromInitializer<TItem, TInitializer extends GenericInitializer<TItem>>(
   container: Container,
   initializers: Map<string, TInitializer>,
 ): Promise<TItem[]> {
-  return await Promise.all([...initializers.values()].map((t) => t(container)));
+  return await Promise.all([...initializers.values()].map(t => t(container)));
 }
 
 /**
@@ -534,17 +329,12 @@ export async function getItemsFromInitializer<
  * @param initializers - The initializers
  * @returns the items from the given initializer
  */
-export async function getItemMapFromInitializer<
-  TItem,
-  TInitializer extends GenericInitializer<TItem>,
->(
+export async function getItemMapFromInitializer<TItem, TInitializer extends GenericInitializer<TItem>>(
   container: Container,
   initializers: Map<string, TInitializer>,
 ): Promise<Map<string, TItem>> {
   const entries = await Promise.all(
-    [...initializers.entries()].map(([key, initializer]) =>
-      initializer(container).then((item) => [key, item] as const),
-    ),
+    [...initializers.entries()].map(([key, initializer]) => initializer(container).then(item => [key, item] as const)),
   );
 
   return new Map(entries);
@@ -588,9 +378,7 @@ export async function getDataFromUrl(
 
       logger.error("invalid configuration data while retrieving config file");
     } else {
-      logger.error(
-        `${response.status.toString()} while retrieving config file`,
-      );
+      logger.error(`${response.status.toString()} while retrieving config file`);
     }
   } catch (error) {
     if (signal?.aborted) {
@@ -609,9 +397,7 @@ export async function getDataFromUrl(
  * @param value - the parsed JSON value to check
  * @returns true when the value is a source options object
  */
-function isSourceOptionsValue(
-  value: unknown,
-): value is SingleOrMultiple<Readonly<ISourceOptions>> {
+function isSourceOptionsValue(value: unknown): value is SingleOrMultiple<Readonly<ISourceOptions>> {
   if (isArray(value)) {
     return value.every((entry: unknown) => isObject(entry) && !isArray(entry));
   }
@@ -624,15 +410,11 @@ function isSourceOptionsValue(
  * @param domContainer -
  * @returns the canvas
  */
-export function getCanvasFromContainer(
-  domContainer: HTMLElement,
-): HTMLCanvasElement {
+export function getCanvasFromContainer(domContainer: HTMLElement): HTMLCanvasElement {
   let canvasEl: HTMLCanvasElement;
 
   const documentSafe = safeDocument(),
-    isCanvas =
-      domContainer instanceof HTMLCanvasElement ||
-      domContainer.tagName.toLowerCase() === canvasTag;
+    isCanvas = domContainer instanceof HTMLCanvasElement || domContainer.tagName.toLowerCase() === canvasTag;
 
   if (isCanvas) {
     canvasEl = domContainer as HTMLCanvasElement;

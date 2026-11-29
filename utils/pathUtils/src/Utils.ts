@@ -1,6 +1,6 @@
 import type { IPathData } from "./IPathData.js";
 import { SegmentType } from "./SegmentType.js";
-import { lengthOffset } from "@tsparticles/engine";
+import { lengthOffset } from "@tsparticles/core";
 
 const firstIndex = 0,
   index2 = 1,

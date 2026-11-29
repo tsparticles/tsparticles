@@ -1,27 +1,59 @@
 import {
   type BaseRange,
   Circle,
-  type IBounds,
+  type ICircleBouncer,
   type ICoordinates,
   type IRangeValue,
-  type Particle,
   Rectangle,
   type SingleOrMultiple,
   Vector,
-  calculateBounds,
   circleBounce,
-  circleBounceDataFromParticle,
   double,
   getRangeValue,
   half,
   minRadius,
-  minVelocity,
+  none,
   safeDocument,
   squareExp,
-} from "@tsparticles/engine";
-import { type DivEvent, DivType, type IInteractivityData, divModeExecute } from "@tsparticles/plugin-interactivity";
+} from "@tsparticles/core";
+import {
+  type DivEvent,
+  DivType,
+  type IInteractivityData,
+  type InteractivityRuntimeParticle,
+  divModeExecute,
+} from "@tsparticles/plugin-interactivity";
 import type { BounceContainer } from "./Types.js";
 import type { IRectSideResult } from "./IRectSideResult.js";
+
+interface IBounds {
+  bottom: number;
+  left: number;
+  right: number;
+  top: number;
+}
+
+function calculateBounds(point: ICoordinates, radius: number): IBounds {
+  return {
+    bottom: point.y + radius,
+    left: point.x - radius,
+    right: point.x + radius,
+    top: point.y - radius,
+  };
+}
+
+function circleBounceDataFromParticle(particle: InteractivityRuntimeParticle): ICircleBouncer {
+  return {
+    position: particle.getPosition(),
+    radius: particle.getRadius(),
+    mass: particle.getMass(),
+    velocity: particle.velocity,
+    factor: Vector.create(
+      getRangeValue(particle.options.bounce.horizontal.value, particle.container.engine.getRandomFn()),
+      getRangeValue(particle.options.bounce.vertical.value, particle.container.engine.getRandomFn()),
+    ),
+  };
+}
 
 const halfPI = Math.PI * half,
   toleranceFactor = 10;
@@ -66,9 +98,9 @@ function processBounce(
   position: ICoordinates,
   radius: number,
   area: BaseRange,
-  enabledCb: (p: Particle) => boolean,
+  enabledCb: (p: InteractivityRuntimeParticle) => boolean,
 ): void {
-  const query = container.particles.grid.query(area, enabledCb);
+  const query = container.particles.grid.query(area, p => enabledCb(p));
 
   for (const particle of query) {
     if (area instanceof Circle) {
@@ -138,7 +170,7 @@ export function divBounce(
   container: BounceContainer,
   divs: SingleOrMultiple<DivEvent>,
   bounceMode: string,
-  enabledCb: (p: Particle) => boolean,
+  enabledCb: (p: InteractivityRuntimeParticle) => boolean,
 ): void {
   divModeExecute(bounceMode, divs, (selector, div): void => {
     singleSelectorBounce(container, selector, div, (pos, radius, area): void => {
@@ -156,7 +188,7 @@ export function divBounce(
 export function mouseBounce(
   container: BounceContainer,
   interactivityData: IInteractivityData,
-  enabledCb: (p: Particle) => boolean,
+  enabledCb: (p: InteractivityRuntimeParticle) => boolean,
 ): void {
   const pxRatio = container.retina.pixelRatio,
     tolerance = toleranceFactor * pxRatio,
@@ -189,8 +221,8 @@ function rectSideBounce(data: RectSideBounceData): IRectSideResult {
   }
 
   if (
-    (pSide.max >= rectSide.min && pSide.max <= (rectSide.max + rectSide.min) * half && velocity > minVelocity) ||
-    (pSide.min <= rectSide.max && pSide.min > (rectSide.max + rectSide.min) * half && velocity < minVelocity)
+    (pSide.max >= rectSide.min && pSide.max <= (rectSide.max + rectSide.min) * half && velocity > none) ||
+    (pSide.min <= rectSide.max && pSide.min > (rectSide.max + rectSide.min) * half && velocity < none)
   ) {
     res.velocity = velocity * -factor;
     res.bounced = true;
@@ -204,7 +236,7 @@ function rectSideBounce(data: RectSideBounceData): IRectSideResult {
  * @param particle - the particle to bounce
  * @param divBounds - the div bounds to bounce
  */
-export function rectBounce(particle: Particle, divBounds: IBounds): void {
+export function rectBounce(particle: InteractivityRuntimeParticle, divBounds: IBounds): void {
   const pPos = particle.getPosition(),
     size = particle.getRadius(),
     bounds = calculateBounds(pPos, size),

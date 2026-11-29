@@ -1,15 +1,7 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import {
-  type IRgb,
-  type IRgba,
-  type IShapeDrawData,
-  getErrorMessage,
-  half,
-  isEnumValue,
-  originPoint,
-  toEnumValue,
-} from "@tsparticles/engine";
+import { type IRgba, type IShapeDrawData, half, originPoint } from "@tsparticles/core";
+
 import { InterlaceOffsets, InterlaceSteps } from "./Constants.js";
 import type { ApplicationExtension } from "./Types/ApplicationExtension.js";
 import { ByteStream } from "./ByteStream.js";
@@ -20,6 +12,20 @@ import type { GIF } from "./Types/GIF.js";
 import { GIFDataHeaders } from "./Types/GIFDataHeaders.js";
 import type { GIFProgressCallbackFunction } from "./Types/GIFProgressCallbackFunction.js";
 import type { GifParticle } from "../types.js";
+import type { IRgb } from "./Types/IRgb.js";
+import { getGifErrorMessage } from "../ErrorUtils.js";
+
+function isEnumValue<T extends Record<string, string | number>>(enumObject: T, value: unknown): value is T[keyof T] {
+  return Object.values(enumObject).some(enumValue => enumValue === value);
+}
+
+function toEnumValue<T extends Record<string, string | number>>(
+  enumObject: T,
+  value: unknown,
+  defaultValue: T[keyof T],
+): T[keyof T] {
+  return isEnumValue(enumObject, value) ? value : defaultValue;
+}
 
 const defaultFrame = 0,
   initialTime = 0,
@@ -510,7 +516,7 @@ export async function decodeGIF(
 
   // ~ signature (3B) and version (3B)
   if (byteStream.getString(6) !== "GIF89a") {
-    throw new Error(getErrorMessage(ErrorCodes.gifNotSupported));
+    throw new Error(getGifErrorMessage(ErrorCodes.gifNotSupported));
   }
 
   // ~ width (2B) - in pixels
@@ -559,7 +565,7 @@ export async function decodeGIF(
   })();
 
   if (backgroundImage === null) {
-    throw new Error(getErrorMessage(ErrorCodes.gifFrameSizeTooLarge));
+    throw new Error(getGifErrorMessage(ErrorCodes.gifFrameSizeTooLarge));
   }
 
   const { r, g, b } = gif.globalColorTable[backgroundColorIndex]!;
@@ -650,7 +656,7 @@ export async function decodeGIF(
     return gif;
   } catch (error) {
     if (error instanceof EvalError) {
-      throw new Error(getErrorMessage(ErrorCodes.gifFrameParseError, frameIndex.toString(), error.message), {
+      throw new Error(getGifErrorMessage(ErrorCodes.gifFrameParseError, frameIndex.toString(), error.message), {
         cause: error,
       });
     }
@@ -685,7 +691,7 @@ function getCompositingContext(
     newContext = newCanvas.getContext("2d", canvasSettings);
 
   if (!newContext) {
-    throw new Error(getErrorMessage(ErrorCodes.gifOffscreenCanvasUnsupported));
+    throw new Error(getGifErrorMessage(ErrorCodes.gifOffscreenCanvasUnsupported));
   }
 
   newContext.imageSmoothingQuality = "low";

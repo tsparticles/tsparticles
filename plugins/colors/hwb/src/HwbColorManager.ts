@@ -15,7 +15,7 @@ import {
   parseAlpha,
   percentDenominator,
   rgbToOklch,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 
 /** Indexes for HWB regex capture groups */
 enum HwbIndexes {

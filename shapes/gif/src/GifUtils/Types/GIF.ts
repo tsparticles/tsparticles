@@ -1,6 +1,6 @@
 import type { ApplicationExtension } from "./ApplicationExtension.js";
 import type { Frame } from "./Frame.js";
-import type { IRgb } from "@tsparticles/engine";
+import type { IRgb } from "./IRgb.js";
 
 export interface GIF {
   /**

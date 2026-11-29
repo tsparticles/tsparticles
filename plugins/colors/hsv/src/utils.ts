@@ -9,7 +9,7 @@ import {
   half,
   percentDenominator,
   rgbMax,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 
 /**
  * Converts a RGB ({@link IRgb}) object in a {@link IHsv} object

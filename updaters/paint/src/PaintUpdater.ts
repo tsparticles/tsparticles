@@ -1,36 +1,32 @@
 import {
   AnimatableColor,
-  type Container,
+  type IColorProvider,
   type IDelta,
-  type IParticleUpdater,
-  type Paint,
-  type Particle,
-  type PluginManager,
   getOklchAnimationFromOklch,
   getRangeValue,
   itemFromSingleOrMultiple,
   rangeColorToOklch,
   updateColor,
-} from "@tsparticles/engine";
-import type { PaintParticle } from "./Types.js";
+} from "@tsparticles/core";
+import type { IPaintOptions, IPaintUpdater, PaintContainer, PaintParticle } from "./Types.js";
 
 const defaultOpacity = 1;
 
 /** Paint updater plugin */
-export class PaintUpdater implements IParticleUpdater {
+export class PaintUpdater implements IPaintUpdater {
+  /** The plugin manager */
+  readonly #colorProvider;
   /** The particles container */
   readonly #container;
-  /** The plugin manager */
-  readonly #pluginManager;
 
   /**
    * PaintUpdater constructor
-   * @param pluginManager - The plugin manager
+   * @param colorProvider - Engine color resolution capabilities
    * @param container - The container to handle
    */
-  constructor(pluginManager: PluginManager, container: Container) {
+  constructor(colorProvider: IColorProvider, container: PaintContainer) {
     this.#container = container;
-    this.#pluginManager = pluginManager;
+    this.#colorProvider = colorProvider;
   }
 
   /**
@@ -77,7 +73,7 @@ export class PaintUpdater implements IParticleUpdater {
    * @param particle - The particle to process
    * @param delta - The delta time
    */
-  update(particle: Particle, delta: IDelta): void {
+  update(particle: PaintParticle, delta: IDelta): void {
     if (!this.isEnabled(particle)) {
       return;
     }
@@ -86,7 +82,7 @@ export class PaintUpdater implements IParticleUpdater {
     updateColor(particle.strokeColor, delta, this.#container.hdr, this.#container.engine.getRandomFn());
   }
 
-  #initFill(paint: Paint | undefined, particle: PaintParticle, container: Container): void {
+  #initFill(paint: IPaintOptions | undefined, particle: PaintParticle, container: PaintContainer): void {
     const fill = paint?.fill,
       color = (paint as { color?: unknown } | undefined)?.color,
       paintColor = color ?? undefined;
@@ -109,7 +105,7 @@ export class PaintUpdater implements IParticleUpdater {
     particle.fillOpacity = getRangeValue(fill.opacity, this.#container.engine.getRandomFn());
     particle.fillAnimation = fillColor.animation;
 
-    const fillOklchColor = rangeColorToOklch(this.#pluginManager, fillColor);
+    const fillOklchColor = rangeColorToOklch(this.#colorProvider, fillColor);
 
     if (!fillOklchColor) {
       return;
@@ -123,7 +119,7 @@ export class PaintUpdater implements IParticleUpdater {
     );
   }
 
-  #initStroke(paint: Paint | undefined, particle: PaintParticle, container: Container): void {
+  #initStroke(paint: IPaintOptions | undefined, particle: PaintParticle, container: PaintContainer): void {
     const stroke = paint?.stroke,
       color = (paint as { color?: unknown } | undefined)?.color,
       paintColor = color ?? undefined;
@@ -147,7 +143,7 @@ export class PaintUpdater implements IParticleUpdater {
     particle.strokeOpacity = getRangeValue(stroke.opacity ?? defaultOpacity, this.#container.engine.getRandomFn());
     particle.strokeAnimation = strokeColor.animation;
 
-    const strokeOklchColor = rangeColorToOklch(this.#pluginManager, strokeColor) ?? particle.getFillColor();
+    const strokeOklchColor = rangeColorToOklch(this.#colorProvider, strokeColor) ?? particle.getFillColor();
 
     if (!strokeOklchColor) {
       return;

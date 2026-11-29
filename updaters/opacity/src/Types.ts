@@ -1,15 +1,28 @@
-import type { IParticlesOptions, Particle, ParticlesOptions } from "@tsparticles/engine";
+import type { IAnimationParticle, IParticleNumericValueAnimation } from "@tsparticles/core";
 import type { IOpacity } from "./Options/Interfaces/IOpacity.js";
 import type { Opacity } from "./Options/Classes/Opacity.js";
 
-export type OpacityParticlesOptions = ParticlesOptions & {
+export interface OpacityParticlesOptions {
   opacity?: Opacity;
-};
+}
 
-export type IOpacityParticlesOptions = IParticlesOptions & {
+export interface IOpacityParticlesOptions {
   opacity?: IOpacity;
-};
+}
 
-export type OpacityParticle = Particle & {
+export interface OpacityParticle extends IAnimationParticle {
+  destroyed: boolean;
+  opacity?: IParticleNumericValueAnimation;
   options: OpacityParticlesOptions;
-};
+  spawning: boolean;
+}
+
+export interface OpacityContainer {
+  engine: {
+    getRandom(): number;
+    getRandomFn(): () => number;
+  };
+  retina: {
+    reduceFactor: number;
+  };
+}

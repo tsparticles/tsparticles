@@ -4,23 +4,23 @@ import {
   type IModes,
   type Modes,
 } from "@tsparticles/plugin-interactivity";
-import type { ILightMode, LightContainer, LightMode, LightParticle } from "./Types.js";
 import {
-  type PluginManager,
+  type IColorProvider,
   type RecursivePartial,
   isInArray,
   loadOptionProperty,
   rangeColorToOklch,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
+import type { ILightMode, LightContainer, LightMode, LightParticle } from "./Types.js";
 import { drawLight, lightMode } from "./Utils.js";
 import { Light } from "./Options/Classes/Light.js";
 
 /** External light interactor */
 export class ExternalLighter extends ExternalInteractorBase<LightContainer> {
   readonly maxDistance = 0;
-  readonly #pluginManager;
+  readonly #pluginManager: IColorProvider;
 
-  constructor(pluginManager: PluginManager, container: LightContainer) {
+  constructor(pluginManager: IColorProvider, container: LightContainer) {
     super(container);
 
     this.#pluginManager = pluginManager;

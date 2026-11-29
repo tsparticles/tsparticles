@@ -108,7 +108,7 @@
     }
   },
   "dependencies": {
-    "@tsparticles/engine": "4.6.0"
+    "@tsparticles/core": "4.6.0"
   },
   "type": "module",
   "jsdelivr": "tsparticles.palette-palette-super-mario-bros.min.js",

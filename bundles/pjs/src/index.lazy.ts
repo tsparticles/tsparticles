@@ -25,7 +25,11 @@ export async function initPjs(engine: Engine): Promise<{
       import("@tsparticles/plugin-responsive/lazy"),
     ]);
 
-    await Promise.all([loadFull(e), loadResponsivePlugin(e)]);
+    // The registered callback receives the concrete Engine but is typed as IEngine.
+    await Promise.all([
+      loadFull(e as Engine),
+      loadResponsivePlugin(e),
+    ]);
   });
 
   // eslint-disable-next-line @typescript-eslint/no-deprecated

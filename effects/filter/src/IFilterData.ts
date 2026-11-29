@@ -1,4 +1,4 @@
-import type { IShapeValues } from "@tsparticles/engine";
+import type { IShapeValues } from "@tsparticles/core";
 
 /** CSS filter effect data interface */
 export interface IFilterData extends IShapeValues {

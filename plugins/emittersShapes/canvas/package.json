@@ -113,12 +113,10 @@
     "./package.json": "./dist/package.json"
   },
   "peerDependencies": {
-    "@tsparticles/engine": "workspace:*",
     "@tsparticles/plugin-emitters": "workspace:*"
   },
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*",
     "@tsparticles/plugin-emitters": "workspace:*"
   },
   "publishConfig": {
@@ -128,6 +126,7 @@
   },
   "type": "module",
   "dependencies": {
-    "@tsparticles/canvas-utils": "workspace:*"
+    "@tsparticles/canvas-utils": "workspace:*",
+    "@tsparticles/core": "workspace:*"
   }
 }

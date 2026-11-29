@@ -1,4 +1,4 @@
-import { type Container, type IEffectDrawer, type IShapeDrawData, isNull } from "@tsparticles/engine";
+import { type IEffectDrawer, type IShapeDrawData, isNull } from "@tsparticles/core";
 import type { FilterParticle } from "./FilterParticle.js";
 
 /** CSS filter effect drawer plugin */
@@ -70,7 +70,7 @@ export class FilterDrawer implements IEffectDrawer<FilterParticle> {
    * @param _container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(_container: Container, particle: FilterParticle): void {
+  particleInit(_container: unknown, particle: FilterParticle): void {
     const effectData = particle.effectData;
 
     if (!effectData) {

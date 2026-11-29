@@ -1,6 +1,7 @@
 import type { ConfettiApi, ConfettiFirstParam, ConfettiFunc } from "./types.js";
 
 import { type Container, type Engine, type RecursivePartial, isString } from "@tsparticles/engine/lazy";
+import type { EmittersEngine } from "@tsparticles/plugin-emitters/lazy";
 import type { IConfettiOptions } from "./IConfettiOptions.js";
 import { setConfetti } from "./utils.js";
 
@@ -62,24 +63,24 @@ export function createConfetti(tsParticles: Engine): ConfettiApi {
       ]);
 
       await Promise.all([
-        loadBasic(e),
+        loadBasic(e as Engine),
 
-        loadMotionPlugin(e),
-        loadEmittersPluginSimple(e),
+        loadMotionPlugin(e as Engine),
+        loadEmittersPluginSimple(e as EmittersEngine),
 
-        loadCardSuitsShape(e),
-        loadHeartShape(e),
-        loadImageShape(e),
-        loadPolygonShape(e),
-        loadSquareShape(e),
-        loadStarShape(e),
-        loadEmojiShape(e),
+        loadCardSuitsShape(e as Engine),
+        loadHeartShape(e as Engine),
+        loadImageShape(e as Parameters<typeof loadImageShape>[0]),
+        loadPolygonShape(e as Engine),
+        loadSquareShape(e as Engine),
+        loadStarShape(e as Engine),
+        loadEmojiShape(e as Engine),
 
-        loadRotateUpdater(e),
-        loadLifeUpdater(e),
-        loadRollUpdater(e),
-        loadTiltUpdater(e),
-        loadWobbleUpdater(e),
+        loadRotateUpdater(e as Engine),
+        loadLifeUpdater(e as Engine),
+        loadRollUpdater(e as Engine),
+        loadTiltUpdater(e as Engine),
+        loadWobbleUpdater(e as Engine),
       ]);
     });
   }

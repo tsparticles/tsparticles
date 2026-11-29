@@ -1,5 +1,5 @@
 import type { GrabContainer, LinkParticle } from "./Types.js";
-import { type HdrMode, type ICoordinates, type IOklcha, getStyleFromOklch } from "@tsparticles/engine";
+import { type HdrMode, type ICoordinates, type IOklcha, getStyleFromOklch } from "@tsparticles/core";
 import { drawLine } from "@tsparticles/canvas-utils";
 
 const defaultWidth = 0;

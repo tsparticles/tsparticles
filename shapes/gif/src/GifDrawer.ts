@@ -1,19 +1,19 @@
-import type { Container, IShapeDrawData, IShapeDrawer } from "@tsparticles/engine";
+import type { GifContainer, GifParticle } from "./types.js";
+import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/core";
 import { decodeGIF, drawGif, getGIFLoopAmount } from "./GifUtils/Utils.js";
 import type { GIF } from "./GifUtils/Types/GIF.js";
-import type { GifParticle } from "./types.js";
 import type { IGifShape } from "./IGifShape.js";
 
 const gifShape = "gif",
   gifsShape = "gifs";
 
 export class GifDrawer implements IShapeDrawer<GifParticle> {
-  readonly #container: Container;
+  readonly #container: GifContainer;
   readonly #failedGifs: Set<string>;
   readonly #gifCache: Map<string, GIF>;
   readonly #loadingGifs: Set<string>;
 
-  constructor(container: Container) {
+  constructor(container: GifContainer) {
     this.#container = container;
     this.#gifCache = new Map();
     this.#failedGifs = new Set();
@@ -85,7 +85,7 @@ export class GifDrawer implements IShapeDrawer<GifParticle> {
     delete particle.gifTime;
   }
 
-  particleInit(container: Container, particle: GifParticle): void {
+  particleInit(container: GifContainer, particle: GifParticle): void {
     const shapeData = particle.shapeData as IGifShape | undefined;
 
     if (!shapeData?.src) {
@@ -157,7 +157,7 @@ export class GifDrawer implements IShapeDrawer<GifParticle> {
       const shape = particle.shape;
 
       return (
-        !(particle as GifParticle).gifData &&
+        !particle.gifData &&
         /* image particles can share the same src, but they must not receive the GIF playback state */
         (shape === gifShape || shape === gifsShape) &&
         (particle.shapeData as IGifShape | undefined)?.src === src
@@ -165,7 +165,7 @@ export class GifDrawer implements IShapeDrawer<GifParticle> {
     });
 
     for (const particle of waitingParticles) {
-      const waitingParticle = particle as GifParticle,
+      const waitingParticle = particle,
         shapeData = waitingParticle.shapeData as IGifShape | undefined;
 
       if (!shapeData || waitingParticle.destroyed) {

@@ -1,24 +1,21 @@
 import {
   AnimatableColor,
-  type Container,
   type IOklcha,
-  type IParticlesOptions,
   type IRangeOklch,
-  type OptionsColor,
-  type Particle,
   PixelMode,
-  type PluginManager,
   type RangeValue,
   type RecursivePartial,
+  getRangeMax,
+  getRangeMin,
   getRangeValue,
   identity,
   isNumber,
   itemFromSingleOrMultiple,
-  loadParticlesOptions,
-  randomInRangeValue,
   setRangeValue,
-} from "@tsparticles/engine";
-import type { DestroyParticle } from "./Types.js";
+} from "@tsparticles/core";
+import type { DestroyContainer, DestroyParticle, DestroySplitParticlesOptions } from "./Types.js";
+import type { ISplitParticlesOptions } from "./Options/Interfaces/ISplit.js";
+import type { OptionsColor } from "@tsparticles/core";
 
 const defaultOffset = 0,
   minDestroySize = 0.5,
@@ -31,6 +28,18 @@ const defaultOffset = 0,
   maxLightness = 100;
 
 type SplitColorData = string | RecursivePartial<OptionsColor>;
+
+function randomInRangeValue(value: RangeValue, random: () => number): number {
+  const max = getRangeMax(value),
+    minValue = getRangeMin(value),
+    min = max === minValue ? defaultOffset : minValue,
+    randomValue = random(),
+    normalized = Number.isFinite(randomValue)
+      ? Math.min(Math.max(randomValue, defaultOffset), 1 - Number.EPSILON)
+      : defaultOffset;
+
+  return normalized * (max - min) + min;
+}
 
 /**
  * @param parentColor - The parentColor
@@ -98,18 +107,16 @@ function resolveSplitColor(
 }
 
 /**
- * @param pluginManager - The plugin manager
  * @param container - The container to handle
  * @param parent - The parent
  * @param splitParticlesOptions - The splitParticlesOptions
  * @returns the added particle if any
  */
 function addSplitParticle(
-  pluginManager: PluginManager,
-  container: Container,
+  container: DestroyContainer,
   parent: DestroyParticle,
-  splitParticlesOptions?: RecursivePartial<IParticlesOptions>,
-): Particle | undefined {
+  splitParticlesOptions?: RecursivePartial<ISplitParticlesOptions>,
+): DestroyParticle | undefined {
   const destroyOptions = parent.options.destroy;
 
   if (!destroyOptions) {
@@ -118,7 +125,10 @@ function addSplitParticle(
 
   const random = parent.container.engine.getRandomFn(),
     splitOptions = destroyOptions.split,
-    splitParticleOptions = loadParticlesOptions(pluginManager, container, parent.options),
+    splitParticleOptions = container.engine.loadParticlesOptions(
+      container,
+      parent.options,
+    ) as unknown as DestroySplitParticlesOptions,
     splitFillColor = itemFromSingleOrMultiple(splitOptions.fillColor, undefined, undefined, random),
     splitStrokeColor = itemFromSingleOrMultiple(splitOptions.strokeColor, undefined, undefined, random),
     parentFillColor = parent.getFillColor(),
@@ -133,7 +143,7 @@ function addSplitParticle(
   });
 
   const factor = identity / getRangeValue(splitOptions.factor.value, random),
-    sizeOptions = splitParticleOptions["size"] as
+    sizeOptions = splitParticleOptions.size as
       | {
           value: RangeValue;
         }
@@ -201,11 +211,10 @@ function addSplitParticle(
 
 /**
  *
- * @param pluginManager - The plugin manager
  * @param container - The container to handle
  * @param particle - The particle to process
  */
-export function split(pluginManager: PluginManager, container: Container, particle: DestroyParticle): void {
+export function split(container: DestroyContainer, particle: DestroyParticle): void {
   const destroyOptions = particle.options.destroy;
 
   if (!destroyOptions) {
@@ -227,6 +236,6 @@ export function split(pluginManager: PluginManager, container: Container, partic
     particlesSplitOptions = itemFromSingleOrMultiple(splitOptions.particles, undefined, undefined, random);
 
   for (let i = 0; i < rate; i++) {
-    addSplitParticle(pluginManager, container, particle, particlesSplitOptions);
+    addSplitParticle(container, particle, particlesSplitOptions);
   }
 }

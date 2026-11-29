@@ -1,15 +1,33 @@
-import {
-  type Container,
-  type Particle,
-  Vector,
-  deepExtend,
-  doublePI,
-  identity,
-} from "@tsparticles/engine";
 import type { IFactorValues, IOffsetValues } from "./IFactorOffsetValues.js";
-import type { IMovePathGenerator } from "@tsparticles/plugin-move";
+import type { IMovePathGenerator, MoveParticle } from "@tsparticles/plugin-move";
+import { Vector, deepExtend, doublePI, identity } from "@tsparticles/core";
 import type { INoiseFieldOptions } from "./INoiseFieldOptions.js";
 import type { INoiseGenerator } from "./INoiseGenerator.js";
+
+export interface INoiseFieldContainer {
+  actualOptions: {
+    particles: {
+      move: {
+        path: {
+          options: Record<string, unknown>;
+        };
+      };
+    };
+  };
+  canvas: {
+    render: {
+      draw: (callback: (context: OffscreenCanvasRenderingContext2D) => void) => void;
+    };
+    size: {
+      height: number;
+      width: number;
+    };
+  };
+  engine: {
+    getRandom: () => number;
+  };
+  zLayers: number;
+}
 
 const originCoordinate = 0,
   firstIndex = 0,
@@ -42,13 +60,10 @@ const originCoordinate = 0,
       z: 40000,
     },
   },
-  globalEvents = globalThis as unknown as Pick<
-    Partial<typeof globalThis>,
-    "addEventListener" | "removeEventListener"
-  >;
+  globalEvents = globalThis as unknown as Pick<Partial<typeof globalThis>, "addEventListener" | "removeEventListener">;
 
 export abstract class NoiseFieldGenerator implements IMovePathGenerator {
-  readonly container: Container;
+  readonly container: INoiseFieldContainer;
   field: Vector[][][];
   readonly noiseGen: INoiseGenerator;
   noiseW: number;
@@ -56,7 +71,7 @@ export abstract class NoiseFieldGenerator implements IMovePathGenerator {
   readonly #res: Vector;
   #resizeHandler?: () => void;
 
-  protected constructor(container: Container, noiseGen: INoiseGenerator) {
+  protected constructor(container: INoiseFieldContainer, noiseGen: INoiseGenerator) {
     this.container = container;
     this.noiseGen = noiseGen;
     this.field = [];
@@ -72,7 +87,7 @@ export abstract class NoiseFieldGenerator implements IMovePathGenerator {
     }
   }
 
-  generate(particle: Particle): Vector {
+  generate(particle: MoveParticle): Vector {
     const pos = particle.getPosition(),
       { size } = this.options,
       sizeFactor = identity / size,
@@ -112,7 +127,7 @@ export abstract class NoiseFieldGenerator implements IMovePathGenerator {
       return;
     }
 
-    this.container.canvas.render.draw((ctx) => {
+    this.container.canvas.render.draw(ctx => {
       this.#drawField(ctx);
     });
   }
@@ -152,13 +167,7 @@ export abstract class NoiseFieldGenerator implements IMovePathGenerator {
             z * lengthFactor + options.offset.z,
             noiseW,
           );
-          cell.angle =
-            noiseGen.noise4d(
-              x * angleFactor,
-              y * angleFactor,
-              z * angleFactor,
-              noiseW,
-            ) * doublePI;
+          cell.angle = noiseGen.noise4d(x * angleFactor, y * angleFactor, z * angleFactor, noiseW) * doublePI;
         }
       }
     }
@@ -244,10 +253,7 @@ export abstract class NoiseFieldGenerator implements IMovePathGenerator {
 
     options.width = container.canvas.size.width;
     options.height = container.canvas.size.height;
-    options.size =
-      (sourceOptions["size"] as number) > empty
-        ? (sourceOptions["size"] as number)
-        : defaultOptions.size;
+    options.size = (sourceOptions["size"] as number) > empty ? (sourceOptions["size"] as number) : defaultOptions.size;
     options.increment =
       (sourceOptions["increment"] as number) > empty
         ? (sourceOptions["increment"] as number)
@@ -268,12 +274,9 @@ export abstract class NoiseFieldGenerator implements IMovePathGenerator {
 
     this.noiseGen.seed(options.seed ?? container.engine.getRandom());
 
-    options.columns =
-      Math.floor(options.width / options.size) + optionsSizeOffset;
-    options.rows =
-      Math.floor(options.height / options.size) + optionsSizeOffset;
-    options.layers =
-      Math.floor(container.zLayers / options.size) + optionsSizeOffset;
+    options.columns = Math.floor(options.width / options.size) + optionsSizeOffset;
+    options.rows = Math.floor(options.height / options.size) + optionsSizeOffset;
+    options.layers = Math.floor(container.zLayers / options.size) + optionsSizeOffset;
 
     this.#initField();
   }

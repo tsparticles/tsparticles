@@ -16,7 +16,7 @@ import {
   parseAlpha,
   percentDenominator,
   rgbToOklch,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { hsvToRgb, hsvToRgbFloat, hsvaToRgba } from "./utils.js";
 
 const hsvRegex =

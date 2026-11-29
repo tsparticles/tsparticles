@@ -1,16 +1,12 @@
+import type { ICoordinates as ICoreCoordinates, ICoordinates3d as ICoreCoordinates3d } from "@tsparticles/core";
 import type { PixelMode } from "../../Enums/Modes/PixelMode.js";
 import type { RangeValue } from "../../Types/RangeValue.js";
 
 /** 2D coordinates interface */
-export interface ICoordinates {
-  /** The x coordinate */
-  x: number;
-  /** The y coordinate */
-  y: number;
-}
+export interface ICoordinates extends ICoreCoordinates {}
 
 /** 3D coordinates interface extending 2D coordinates */
-export interface ICoordinates3d extends ICoordinates {
+export interface ICoordinates3d extends ICoordinates, ICoreCoordinates3d {
   /** The z coordinate */
   z: number;
 }

@@ -1,22 +1,9 @@
-import {
-  type Container,
-  type ICoordinates,
-  type IDimension,
-  getErrorMessage,
-  half,
-  percentDenominator,
-  safeDocument,
-} from "@tsparticles/engine";
-import {
-  EmitterShapeBase,
-  type IRandomPositionData,
-} from "@tsparticles/plugin-emitters";
-import {
-  generateRandomPointOnPathPerimeter,
-  generateRandomPointWithinPath,
-} from "./utils.js";
+import { EmitterShapeBase, type IRandomPositionData } from "@tsparticles/plugin-emitters";
+import { type ICoordinates, type IDimension, half, percentDenominator, safeDocument } from "@tsparticles/core";
+import { generateRandomPointOnPathPerimeter, generateRandomPointWithinPath } from "./utils.js";
 import type { EmittersPathShapeOptions } from "./Options/Classes/EmittersPathShapeOptions.js";
 import { ErrorCodes } from "./ErrorCodes.js";
+import { getPathErrorMessage } from "./ErrorUtils.js";
 
 export class EmittersPathShape extends EmitterShapeBase<EmittersPathShapeOptions> {
   checkContext: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -24,7 +11,7 @@ export class EmittersPathShape extends EmitterShapeBase<EmittersPathShapeOptions
   points: ICoordinates[];
 
   constructor(
-    container: Container,
+    contextSettings: CanvasRenderingContext2DSettings,
     position: ICoordinates,
     size: IDimension,
     fill: boolean,
@@ -32,12 +19,10 @@ export class EmittersPathShape extends EmitterShapeBase<EmittersPathShapeOptions
   ) {
     super(position, size, fill, options);
 
-    const ctx = safeDocument()
-      .createElement("canvas")
-      .getContext("2d", container.canvas.render.settings);
+    const ctx = safeDocument().createElement("canvas").getContext("2d", contextSettings);
 
     if (!ctx) {
-      throw new Error(getErrorMessage(ErrorCodes.emittersPathNo2dContext));
+      throw new Error(getPathErrorMessage(ErrorCodes.emittersPathNo2dContext));
     }
 
     this.checkContext = ctx;
@@ -68,7 +53,7 @@ export class EmittersPathShape extends EmitterShapeBase<EmittersPathShapeOptions
       firstPathData = pathData.length ? pathData[firstIndex] : null;
 
     if (!firstPathData) {
-      throw new Error(getErrorMessage(ErrorCodes.emittersPathNoPathData));
+      throw new Error(getPathErrorMessage(ErrorCodes.emittersPathNoPathData));
     }
 
     const coords = {
@@ -150,7 +135,7 @@ export class EmittersPathShape extends EmitterShapeBase<EmittersPathShapeOptions
       firstPathData = pathData.length ? pathData[firstIndex] : null;
 
     if (!firstPathData) {
-      throw new Error(getErrorMessage(ErrorCodes.emittersPathNoPathData));
+      throw new Error(getPathErrorMessage(ErrorCodes.emittersPathNoPathData));
     }
 
     const coords = {

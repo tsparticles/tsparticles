@@ -1,33 +1,22 @@
-import { type Engine, addErrorMessages } from "@tsparticles/engine/lazy";
 import type { EmittersEngine } from "@tsparticles/plugin-emitters/lazy";
-import { ErrorMessages } from "./ErrorMessages.js";
+import type { IEngine } from "@tsparticles/core";
 
-declare const __VERSION__: string,
-  process:
-    | {
-        env: {
-          NODE_ENV?: string;
-        };
-      }
-    | undefined;
+declare const __VERSION__: string;
 
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadEmittersShapePath(engine: Engine): Promise<void> {
+export async function loadEmittersShapePath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  if (typeof process !== "undefined" && process.env.NODE_ENV !== "production") {
-    addErrorMessages(ErrorMessages);
-  }
+  await engine.pluginManager.register(async e => {
+    const emittersEngine = e as EmittersEngine,
+      { ensureEmittersPluginLoaded } = await import("@tsparticles/plugin-emitters/lazy");
 
-  await engine.pluginManager.register(async (e: EmittersEngine) => {
-    const { ensureEmittersPluginLoaded } = await import("@tsparticles/plugin-emitters/lazy");
-
-    ensureEmittersPluginLoaded(e);
+    ensureEmittersPluginLoaded(emittersEngine);
 
     const { EmittersPathShapeGenerator } = await import("./EmittersPathShapeGenerator.js");
 
-    e.pluginManager.addEmitterShapeGenerator?.("path", new EmittersPathShapeGenerator());
+    emittersEngine.pluginManager.addEmitterShapeGenerator?.("path", new EmittersPathShapeGenerator());
   });
 }

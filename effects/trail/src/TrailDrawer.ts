@@ -1,21 +1,32 @@
 import {
-  type Container,
   type ICoordinates,
+  type IDimension,
   type IEffectDrawer,
-  type IParticleCanvasBoundsData,
   type IShapeDrawData,
   type IShapeValues,
-  OutMode,
-  OutModeDirection,
-  type Particle,
   type RangeValue,
   defaultAlpha,
-  defaultTransform,
   double,
   getRangeValue,
   half,
   originPoint,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
+
+const outModeBounce = "bounce",
+  outModeDestroy = "destroy",
+  outModeSplit = "split",
+  defaultTransform = { a: 1, b: 0, c: 0, d: 1 };
+
+type TrailDirection = "bottom" | "left" | "right" | "top";
+type TrailOutMode = "bounce" | "destroy" | "none" | "out" | "split";
+
+interface IParticleCanvasBoundsData {
+  canvasSize: IDimension;
+  direction?: TrailDirection;
+  outMode?: TrailOutMode;
+  particle: TrailParticle;
+  radius: number;
+}
 
 const minTrailLength = 3,
   trailLengthOffset = 1,
@@ -58,9 +69,11 @@ export interface ITrailData extends IShapeValues {
 /**
  * Trail effect particle extension type
  */
-export type TrailParticle = Particle & {
+export interface TrailParticle {
   /** Trail effect data */
   effectData?: ITrailData;
+  justWarped: boolean;
+  position: ICoordinates;
   /** Trail step history */
   trail?: TrailStep[];
   /** Whether the trail fades */
@@ -73,7 +86,17 @@ export type TrailParticle = Particle & {
   trailMinWidth?: number;
   /** Whether to apply transform data */
   trailTransform?: boolean;
-};
+  getPosition(): ICoordinates;
+}
+
+export interface TrailContainer {
+  engine: {
+    getRandomFn(): () => number;
+  };
+  retina: {
+    pixelRatio: number;
+  };
+}
 
 /**
  * Checks whether the particle (or its trail) is still inside the canvas for the given out-of-bounds direction. Returns undefined when the direction is not handled.
@@ -86,7 +109,7 @@ export type TrailParticle = Particle & {
  * @param maxY - The bottommost trail bound.
  */
 function isInsideByDirection(
-  data: IParticleCanvasBoundsData<TrailParticle>,
+  data: IParticleCanvasBoundsData,
   isBounce: boolean,
   bouncePosition: ICoordinates,
   minX: number,
@@ -97,13 +120,13 @@ function isInsideByDirection(
   const { canvasSize, direction, radius } = data;
 
   switch (direction) {
-    case OutModeDirection.bottom:
+    case "bottom":
       return isBounce ? bouncePosition.y + radius < canvasSize.height : minY <= canvasSize.height;
-    case OutModeDirection.left:
+    case "left":
       return isBounce ? bouncePosition.x - radius > minBound : maxX >= minBound;
-    case OutModeDirection.right:
+    case "right":
       return isBounce ? bouncePosition.x + radius < canvasSize.width : minX <= canvasSize.width;
-    case OutModeDirection.top:
+    case "top":
       return isBounce ? bouncePosition.y - radius > minBound : maxY >= minBound;
     default:
       return undefined;
@@ -113,13 +136,13 @@ function isInsideByDirection(
 /** Trail effect drawer plugin */
 export class TrailDrawer implements IEffectDrawer<TrailParticle> {
   /** The particles container */
-  readonly #container: Container;
+  readonly #container: TrailContainer;
 
   /**
    * TrailDrawer constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: TrailContainer) {
     this.#container = container;
   }
 
@@ -245,7 +268,7 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
    * @param data - The canvas bounds data.
    * @returns Whether the particle is inside the canvas.
    */
-  isInsideCanvas(data: IParticleCanvasBoundsData<TrailParticle>): boolean {
+  isInsideCanvas(data: IParticleCanvasBoundsData): boolean {
     const { canvasSize, outMode, particle, radius } = data,
       position = particle.position,
       trail = particle.trail;
@@ -255,7 +278,7 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
       minY = position.y - radius,
       maxY = position.y + radius;
 
-    const useTrailBounds = outMode !== OutMode.bounce && outMode !== OutMode.split;
+    const useTrailBounds = outMode !== outModeBounce && outMode !== outModeSplit;
 
     if (trail && useTrailBounds) {
       const widthPadding = Math.max(
@@ -272,8 +295,8 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
       }
     }
 
-    const strictBounds = outMode === OutMode.destroy,
-      isBounce = outMode === OutMode.bounce || outMode === OutMode.split,
+    const strictBounds = outMode === outModeDestroy,
+      isBounce = outMode === outModeBounce || outMode === outModeSplit,
       bouncePosition = isBounce ? particle.getPosition() : position,
       directionalResult = isInsideByDirection(data, isBounce, bouncePosition, minX, maxX, minY, maxY);
 
@@ -311,7 +334,7 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
    * @param container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(container: Container, particle: TrailParticle): void {
+  particleInit(container: TrailContainer, particle: TrailParticle): void {
     particle.trail = [];
 
     const { effectData } = particle;

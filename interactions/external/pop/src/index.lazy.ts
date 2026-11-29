@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IEngine } from "@tsparticles/core";
 import type { InteractivityEngine } from "@tsparticles/plugin-interactivity/lazy";
 
 declare const __VERSION__: string;
@@ -6,15 +6,16 @@ declare const __VERSION__: string;
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadExternalPopInteraction(engine: Engine): Promise<void> {
+export async function loadExternalPopInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e: InteractivityEngine) => {
-    const { ensureInteractivityPluginLoaded } = await import("@tsparticles/plugin-interactivity/lazy");
+  await engine.pluginManager.register(async e => {
+    const { ensureInteractivityPluginLoaded } = await import("@tsparticles/plugin-interactivity/lazy"),
+      interactivityEngine = e as InteractivityEngine;
 
-    ensureInteractivityPluginLoaded(e);
+    ensureInteractivityPluginLoaded(interactivityEngine);
 
-    e.pluginManager.addInteractor?.("externalPop", async container => {
+    interactivityEngine.pluginManager.addInteractor?.("externalPop", async container => {
       const { Popper } = await import("./Popper.js");
 
       return new Popper(container);

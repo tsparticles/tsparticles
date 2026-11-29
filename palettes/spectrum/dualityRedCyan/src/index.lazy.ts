@@ -1,11 +1,11 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IEngine } from "@tsparticles/core";
 
 const paletteName = "duality-red-cyan";
 
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadDualityRedCyanPalette(engine: Engine): Promise<void> {
+export async function loadDualityRedCyanPalette(engine: IEngine): Promise<void> {
   await engine.pluginManager.register(async e => {
     const { options } = await import("./options.js");
 

@@ -17,7 +17,7 @@ import {
   none,
   parseAlpha,
   percentDenominator,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { oklabToRgb, oklabaToRgba } from "./utils.js";
 
 const oklabRegex =

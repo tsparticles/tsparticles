@@ -1,4 +1,8 @@
-import type { InteractivityContainer, InteractivityOptions } from "@tsparticles/plugin-interactivity";
+import type {
+  IInteractivityParticlesOptions,
+  InteractivityOptions,
+  InteractivityRuntimeContainer,
+} from "@tsparticles/plugin-interactivity";
 import type { IPush } from "./Options/Interfaces/IPush.js";
 import type { Push } from "./Options/Classes/Push.js";
 
@@ -10,12 +14,15 @@ export interface PushMode {
   push?: Push;
 }
 
-export type PushContainer = InteractivityContainer & {
+export type PushContainer = InteractivityRuntimeContainer & {
   actualOptions: PushOptions;
 };
 
 export type PushOptions = InteractivityOptions & {
   interactivity?: {
     modes: PushMode;
+  };
+  particles: {
+    groups: Record<string, IInteractivityParticlesOptions>;
   };
 };

@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IEngine } from "@tsparticles/core";
 import type { InfectableContainer } from "./Types.js";
 import type { InteractivityEngine } from "@tsparticles/plugin-interactivity/lazy";
 
@@ -7,26 +7,27 @@ declare const __VERSION__: string;
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadInfectionPlugin(engine: Engine): Promise<void> {
+export async function loadInfectionPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e: InteractivityEngine) => {
-    const [
-      { ensureInteractivityPluginLoaded },
-      { InfectionPlugin },
-    ] = await Promise.all([
-      import("@tsparticles/plugin-interactivity/lazy"),
-      import("./InfectionPlugin.js"),
-    ]);
+  await engine.pluginManager.register(async e => {
+    const interactivityEngine = e as InteractivityEngine,
+      [
+        { ensureInteractivityPluginLoaded },
+        { InfectionPlugin },
+      ] = await Promise.all([
+        import("@tsparticles/plugin-interactivity/lazy"),
+        import("./InfectionPlugin.js"),
+      ]);
 
-    ensureInteractivityPluginLoaded(e);
+    ensureInteractivityPluginLoaded(interactivityEngine);
 
-    e.pluginManager.addPlugin(new InfectionPlugin());
+    interactivityEngine.pluginManager.addPlugin(new InfectionPlugin());
 
-    e.pluginManager.addInteractor?.("particlesInfection", async (container: InfectableContainer) => {
+    interactivityEngine.pluginManager.addInteractor?.("particlesInfection", async container => {
       const { ParticlesInfecter } = await import("./ParticlesInfecter.js");
 
-      return new ParticlesInfecter(container);
+      return new ParticlesInfecter(container as unknown as InfectableContainer);
     });
   });
 }

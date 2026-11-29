@@ -1,13 +1,12 @@
 import {
   type HdrMode,
   type ICoordinates,
-  type PluginManager,
   Vector,
-  defaultTransform,
   double,
   getStyleFromOklch,
   rangeColorToOklch,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
+import type { PolygonMaskPluginManager, SvgAbsoluteCoordinatesTypes, SvgRelativeCoordinatesTypes } from "./types.js";
 import type {
   SVGPathSeg,
   SVGPathSegLinetoHorizontalAbs,
@@ -15,14 +14,14 @@ import type {
   SVGPathSegLinetoVerticalAbs,
   SVGPathSegLinetoVerticalRel,
 } from "./pathseg.js";
-import type { SvgAbsoluteCoordinatesTypes, SvgRelativeCoordinatesTypes } from "./types.js";
 import type { IPolygonMaskDrawStroke } from "./Options/Interfaces/IPolygonMaskDrawStroke.js";
 import type { ISvgPath } from "./Interfaces/ISvgPath.js";
 
 const inSegmentRange = {
-  min: 0,
-  max: 1,
-};
+    min: 0,
+    max: 1,
+  },
+  defaultTransform = { a: 1, b: 0, c: 0, d: 1 };
 
 /**
  * @param pluginManager - The plugin manager
@@ -34,7 +33,7 @@ const inSegmentRange = {
  * @param mode - The HDR mode
  */
 export function drawPolygonMask(
-  pluginManager: PluginManager,
+  pluginManager: PolygonMaskPluginManager,
   context: OffscreenCanvasRenderingContext2D,
   rawData: ICoordinates[],
   stroke: IPolygonMaskDrawStroke,
@@ -80,7 +79,7 @@ export function drawPolygonMask(
  * @param mode - The HDR mode
  */
 export function drawPolygonMaskPath(
-  pluginManager: PluginManager,
+  pluginManager: PolygonMaskPluginManager,
   context: OffscreenCanvasRenderingContext2D,
   path: Path2D,
   stroke: IPolygonMaskDrawStroke,

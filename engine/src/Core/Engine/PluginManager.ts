@@ -5,6 +5,7 @@ import type {
   UpdaterInitializer,
 } from "../../Types/EngineInitializers.js";
 import { ErrorCodes, getErrorMessage } from "../../Utils/ErrorUtils.js";
+import type { IEngine, IEnginePluginLoader, IPluginManager } from "@tsparticles/core";
 import type { EasingFunction } from "../../Types/EasingFunction.js";
 import type { Engine } from "./Engine.js";
 import { EventType } from "../../Enums/Types/EventType.js";
@@ -13,24 +14,20 @@ import type { IPlugin } from "../Interfaces/IPlugin.js";
 import type { ISourceOptions } from "../../Types/ISourceOptions.js";
 
 /** Async plugin loader with engine parameter */
-export type AsyncLoadPluginFunction = (engine: Engine) => Promise<void>;
+export type AsyncLoadPluginFunction = (engine: IEngine) => Promise<void>;
 /** Sync plugin loader with engine parameter */
-export type SyncLoadPluginFunction = (engine: Engine) => void;
+export type SyncLoadPluginFunction = (engine: IEngine) => void;
 /** Async plugin loader without engine parameter */
 export type AsyncLoadPluginNoEngine = () => Promise<void>;
 /** Sync plugin loader without engine parameter */
 export type SyncLoadPluginNoEngine = () => void;
 /** Plugin loader function type */
-export type LoadPluginFunction =
-  | AsyncLoadPluginFunction
-  | SyncLoadPluginFunction
-  | AsyncLoadPluginNoEngine
-  | SyncLoadPluginNoEngine;
+export type LoadPluginFunction = IEnginePluginLoader;
 
 /**
  * Stores and resolves plugins, shapes, effects, palettes and updaters.
  */
-export class PluginManager {
+export class PluginManager implements IPluginManager {
   /** The easing functions map */
   readonly easingFunctions = new Map<string, EasingFunction>();
 
@@ -81,8 +78,7 @@ export class PluginManager {
     this.#engine = engine;
 
     const boundMethods = new WeakMap<object, (...args: unknown[]) => unknown>(),
-      loaderInit = (): Promise<void> =>
-        this.#activeLoaderCount > 0 ? Promise.resolve() : engine.init();
+      loaderInit = (): Promise<void> => (this.#activeLoaderCount > 0 ? Promise.resolve() : engine.init());
 
     this.#loaderEngine = new Proxy(engine, {
       get: (target, property) => {
@@ -99,8 +95,7 @@ export class PluginManager {
         let boundMethod = boundMethods.get(value);
 
         if (!boundMethod) {
-          boundMethod = (...args: unknown[]): unknown =>
-            Reflect.apply(value, target, args) as unknown;
+          boundMethod = (...args: unknown[]): unknown => Reflect.apply(value, target, args) as unknown;
           boundMethods.set(value, boundMethod);
         }
 
@@ -196,10 +191,7 @@ export class PluginManager {
    * @param name - the particle updater name used as a key
    * @param updaterInitializer - the particle updater initializer
    */
-  addParticleUpdater(
-    name: string,
-    updaterInitializer: UpdaterInitializer,
-  ): void {
+  addParticleUpdater(name: string, updaterInitializer: UpdaterInitializer): void {
     this.#checkRegistrationOpen();
 
     this.initializers.updaters.set(name, updaterInitializer);
@@ -228,11 +220,7 @@ export class PluginManager {
    * @param options - the options to add to the preset
    * @param override - if true, the preset will override any existing with the same name
    */
-  addPreset(
-    preset: string,
-    options: Readonly<ISourceOptions>,
-    override = false,
-  ): void {
+  addPreset(preset: string, options: Readonly<ISourceOptions>, override = false): void {
     this.#checkRegistrationOpen();
 
     if (!(override || !this.getPreset(preset))) {
@@ -279,7 +267,7 @@ export class PluginManager {
    * @returns the plugin if found, or undefined
    */
   getPlugin(plugin: string): IPlugin | undefined {
-    return this.#plugins.find((t) => t.id === plugin);
+    return this.#plugins.find(t => t.id === plugin);
   }
 
   /**
@@ -311,16 +299,10 @@ export class PluginManager {
       try {
         while (
           this.#inFlightLoaders.size > 0 ||
-          [...this.#allLoadersSet].some(
-            (loader) => !this.#executedSet.has(loader),
-          )
+          [...this.#allLoadersSet].some(loader => !this.#executedSet.has(loader))
         ) {
           for (const loader of this.#allLoadersSet) {
-            await this.#runLoader(
-              loader,
-              this.#executedSet,
-              this.#allLoadersSet,
-            );
+            await this.#runLoader(loader, this.#executedSet, this.#allLoadersSet);
           }
 
           const inFlightLoaders = [...this.#inFlightLoaders];
@@ -380,8 +362,7 @@ export class PluginManager {
 
     this.#activeLoaderCount++;
 
-    const loaderPromise = (async (): Promise<void> =>
-      loader(this.#loaderEngine))();
+    const loaderPromise = (async (): Promise<void> => loader(this.#loaderEngine))();
 
     this.#inFlightLoaders.add(loaderPromise);
 

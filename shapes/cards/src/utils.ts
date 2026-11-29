@@ -8,7 +8,7 @@ import {
   originPoint,
   rgbToOklch,
   triple,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { ICardData } from "./ICardData.js";
 import { SuitType } from "./SuitType.js";
 import { drawPath } from "@tsparticles/path-utils";

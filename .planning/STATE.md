@@ -1,3 +1,237 @@
+## Session status — 2026-11-29 — E12 accepted for progression
+
+- The boundary checker passes; 326 independent extension packages have no
+  engine edge, 22 integrated preset composers retain engine intentionally, and
+  `utils/tests` remains an engine test consumer. Offline frozen pnpm lockfile
+  validation passes.
+- The full test suite passes (61 files / 945 tests), and BrowserIIFE passes
+  (3/3). The full affected build passes **458/458 tasks** with Node 24 outside
+  the sandbox, including `@tsparticles/angular-demo:build`. The Angular demo
+  declares direct `@tsparticles/core`. Inside the sandbox, Angular's esbuild
+  service deadlocked even with a minimal Angular entrypoint; outside the sandbox
+  the complete Nx build succeeded.
+- Nx reports 99 projects affected by an engine-only source change and 422 by a
+  Core contract change. A `shape-cards` task-hash probe is unchanged for the
+  engine-only source edit and changes for both a Core contract edit and its own
+  source edit. Bundle output sizes and export probes are in
+  `handovers/evidence/e12/final-validation-2026-11-29.md`.
+- E12 is accepted for progression. No commit, version bump, release,
+  publication, or deployment was performed.
+
+## Earlier session status — 2026-11-29 — E12 in progress
+
+- The independent extension package families have been migrated to core. The
+  static boundary checker passes; 326 extension packages have no direct engine
+  edge, while 22 integrated preset composers retain engine and `utils/tests`
+  is the intentional engine test consumer.
+- A workspace-wide manifest scan classifies 193 intended direct-engine package
+  roots across bundles, wrappers, demos, presets, websites/template apps, the
+  CLI empty-project scaffold, and tests. This is not an Nx graph. See
+  `handovers/evidence/e12/current-direct-engine-composers.txt`.
+- Generated extension scaffolds for effects, interactions, palettes, emitter
+  shapes, easings, shapes, updaters, paths, generic/export plugins, and color
+  managers now target core or narrow structural contracts. Integrated preset
+  scaffolds still depend on engine and export `createEngine`.
+- The full baseline symbol inventory is classified, including per-symbol
+  dispositions for the 91 rows initially outside the core barrel/composer
+  groups. Their remaining engine imports are tests or approved composers;
+  see `handovers/evidence/e12/symbol-classification.md` and
+  `handovers/evidence/e12/remaining-symbol-dispositions.md`.
+- `node scripts/check-e12-boundary.cjs` and `git diff --check` pass. Local Nx
+  and TypeScript binaries are missing; an Nx graph attempt failed resolving
+  packages because registry DNS was unavailable. A frozen offline install
+  confirms the lockfile is consistent but cannot proceed because the local
+  store lacks `resolve-package-path@2.0.0`. Current builds/tests,
+  affected-set/task-hash comparisons, and runtime-output measurements remain
+  open. E12 is in progress; no commit, version bump, release, publication, or
+  deployment.
+
+- Captured the initial E12 dependency inventory: 457 Nx projects, 416 direct
+  engine dependents, 2,147 static source imports using 257 symbols, and 1,040
+  package-manifest engine references. Full details are under
+  `handovers/evidence/e12/`.
+- Created `@tsparticles/core` with the workspace package build conventions and
+  structural engine/plugin-manager, palette, easing, coordinate, dimension,
+  and RGBA contracts, plus shared canvas helpers/constants including
+  `isInArray`. The
+  engine depends on core and retains its root palette type re-export. Migrated
+  all 193 palette packages and all 14 easing plugins: source imports and
+  workspace/distribution manifests now use core, with zero engine references
+  in either family. `@tsparticles/path-utils` and `@tsparticles/canvas-utils`
+  also depend only on core. Four standalone noise packages have no engine
+  source or manifest references. Pause and pop interactions now use `IEngine`
+  and core's `isInArray` with no direct engine imports or manifest edges.
+- Nx built all 193 palette targets and their 20 dependent tasks successfully
+  (`--skipNxCache`; 19m45s wall time, 2m10s critical path). All 14 easing
+  targets and their 20 dependent tasks pass; the engine build passes with the
+  expanded core interfaces (21 tasks succeeded).
+- Nx built those four noise packages and their 19 shared tasks. The line,
+  square, heart, and infinity shapes now use core drawing, registration, and numeric
+  contracts; eager/lazy entry points and manifests no longer reference engine.
+  Core, engine, and all four shapes passed a combined 25-task build; line with
+  shared tasks passed 21 tasks. The graph has 458 projects, 197 direct engine
+  dependents (down from 416), and 218 direct core dependents. Remaining edges
+  are listed in `handovers/evidence/e12/after-shapes-graph.txt`.
+- `shape-matrix` now uses core shape/options/range contracts and range-bound
+  helpers; its random source uses a local structural particle type. Engine
+  imports and manifest edges are removed. The combined core, engine, and
+  matrix build passed 22 tasks. The graph now has 196 direct engine dependents
+  and 219 direct core dependents, listed in
+  `handovers/evidence/e12/after-shapes-and-matrix-graph.txt`.
+- `shape-cog` now uses core shape/range/geometric contracts and a local
+  structural container type exposing its random provider; engine imports and
+  manifest edges are removed. Core, engine, matrix, and cog passed a combined
+  23-task build. The graph now has 195 direct engine dependents and 220 direct
+  core dependents, listed in
+  `handovers/evidence/e12/after-shapes-matrix-cog-graph.txt`.
+- Polygon and triangle now use core drawing, shape-option, coordinate, and
+  range contracts; the shared `getRangeValue` preserves seeded random
+  behavior. Their package-local particle contract removes engine imports and
+  manifest edges. The combined core, engine, matrix, cog, and polygon build
+  passed 24 tasks. The graph now has 194 direct engine dependents and 221
+  direct core dependents, listed in
+  `handovers/evidence/e12/after-shapes-cog-polygon-graph.txt`.
+- Rounded-polygon and rounded-rect now use core shape, range, drawing,
+  coordinate, and numeric contracts with package-local structural containers.
+  Their engine imports and manifest edges are removed. Core, engine, polygon,
+  and both rounded shapes passed 24 tasks. The graph now has 192 direct engine
+  dependents and 223 direct core dependents, listed in
+  `handovers/evidence/e12/after-polygon-rounded-shapes-graph.txt`.
+- `shape-squircle` now uses core drawing, range, numeric, and registration
+  contracts with local particle/container types; its sources and manifests no
+  longer reference engine. Core, engine, and squircle passed 22 tasks. Removed
+  stale engine peer/dev entries from `shape-line`. The graph now has 191 direct
+  engine dependents and 224 direct core dependents, listed in
+  `handovers/evidence/e12/after-squircle-graph.txt`.
+- `shape-spiral` now uses core draw, drawer, values, range, and engine contracts
+  with local structural particle/container types. Its sources and manifests no
+  longer reference engine. Core, engine, and spiral passed 21 tasks. The graph
+  now has 190 direct engine dependents and 225 direct core dependents, listed
+  in `handovers/evidence/e12/after-spiral-graph.txt`.
+- `shape-star` now uses core draw, shape-values, coordinate, and range contracts
+  with local structural particle/container types. Its sources and manifests no
+  longer reference engine. Core, engine, and star passed 21 tasks. The graph now
+  has 189 direct engine dependents and 226 direct core dependents, listed in
+  `handovers/evidence/e12/after-star-graph.txt`.
+- `shape-arrow` and `shape-circle` now use core draw, values, range, coordinate,
+  and engine contracts with local particle/container types. Their source and
+  workspace/distribution manifests no longer reference engine. The combined
+  build passed 22 tasks. The graph has 187 direct engine dependents and 228
+  direct core dependents, listed in
+  `handovers/evidence/e12/after-basic-shapes-graph.txt`.
+- `shape-text` now uses core draw contracts and single-or-multiple helpers,
+  which preserve seeded random selection. Its particle/container contracts are
+  local; source and manifests have no engine references. Core, engine, and text
+  passed 23 tasks. The graph has 186 direct engine dependents and 229 direct
+  core dependents, listed in
+  `handovers/evidence/e12/after-text-shape-graph.txt`.
+- `shape-emoji` and `shape-path` now use core draw, values, coordinate, and
+  array/range helpers with local structural particle/container contracts. Path
+  data is copied by segment and coordinate. Their source and distribution
+  manifests no longer reference engine. Core, engine, emoji, and path passed 25
+  tasks. The graph has 184 direct engine dependents and 231 direct core
+  dependents, listed in
+  `handovers/evidence/e12/after-text-emoji-path-shapes-graph.txt`.
+- The CLI create utility no longer has an engine runtime dependency. Generated
+  shape, palette, and easing sources and package metadata target core, and the
+  static create-shape scaffold uses core contracts as well. Generated palette
+  options use `IPalette`; shape, palette, and easing loaders use `IEngine`.
+  The CLI create-utils and create-shape builds passed six tasks, and a follow-up
+  create-utils build passed five tasks (four cached). At that graph checkpoint
+  there were 183 direct engine dependents and 231 direct core dependents; later
+  path migrations have not been remeasured. See
+  `handovers/evidence/e12/after-cli-shape-template-graph.txt`.
+- Core now provides `Vector`, `Vector3d`, and `deepExtend`; noise-field and
+  fractal/perlin/simplex path consumers use core, and branches/levy/random/
+  spiral/zigzag plus Brownian/curl-noise/curves/grid/polygon/SVG now have no
+  direct engine source or manifest edges. All 14 path packages passed source
+  and manifest scans. Core now also owns coordinate resolution, PixelMode,
+  animation enums and structural numeric-animation contracts. The
+  animation-utils package and its test no longer import engine directly.
+  Static source/manifest/lock checks passed; latest builds remain unverified
+  because Nx is absent. Evidence:
+  `handovers/evidence/e12/after-path-family-animation-static.txt`.
+- Added `pnpm run e12:check-boundary` as a required step in the Node CI job.
+  It covers migrated palettes, easings, shapes (excluding cards, image, and
+  ribbon, which remain pending), paths, core, selected utilities and
+  interactions, plus the generated shape scaffold. The Node check passes;
+  Nx build/test and current affected-set measurements remain unavailable
+  because dependencies are absent. See `handovers/evidence/e12/README.md`.
+- `shape-gif` now imports its engine-independent shape contracts and helpers
+  from core, uses local GIF error formatting and structural container/particle
+  types, and removes its engine peer/dev dependency. Its workspace and
+  distribution manifests plus lock importer now depend on core. The boundary
+  checker passes; Nx build and GIF-specific tests remain unverified because
+  dependencies are absent.
+- Core now owns recursive option partials, the option-loader contract, null
+  checks, and range/option property loading; the engine re-exports these APIs
+  for compatibility. The external remove interaction now uses those core APIs
+  and `IEngine`, removing its direct engine source and manifest edges. Its lock
+  importer now depends on core. Static boundary validation passes; Nx builds
+  remain unavailable.
+- The filter, particle-spawning, and trail effects now use core effect-drawer,
+  drawing, range, options, and registration contracts with package-local
+  structural particle/container types. Each package dropped its direct engine
+  source and peer/dev manifest edge; the lockfile points to core. The boundary
+  checker includes all three effects and passes. Builds remain unverified.
+- All five emitter-shape packages (canvas, circle, path, polygon, square) now
+  use core contracts and shared helpers directly. Their option loaders and
+  geometry/color types moved to core imports; registration entry points accept
+  `IEngine`; generators use emitter-plugin container contracts where runtime
+  access is needed. The path shape resolves its own error messages while
+  retaining the engine's development/production message behavior. Workspace
+  and distribution manifests plus pnpm importers now link core and no longer
+  declare engine. The boundary checker covers all five. Builds remain
+  unverified because local Nx dependencies are unavailable. Static details:
+  `handovers/evidence/e12/after-emitter-shapes-static.txt`.
+- Core now also exports `quarter`, `squareExp`, `degToRad`, `toEnumValue`,
+  `isFunction`, and `isString` for the migrated emitter shapes. The rest of the
+  plugin, updater, interaction, preset, effect, dependency-enforcement, and
+  affected-set work remains open.
+- Image, JSON, and video exporter plugins now use core `IEngine` registration
+  and local structural views of the container and export result. Their source,
+  workspace/distribution manifests, and pnpm importers no longer depend
+  directly on engine. Core's plugin manager contract now exposes plugin
+  registration by plugin ID. The boundary checker covers all three; Nx builds
+  remain unverified locally. Evidence:
+  `handovers/evidence/e12/after-export-plugins-static.txt`.
+- An earlier parallel E12 migration batch covered these packages: all 10 color plugins;
+  external drag, parallax, push, slow, particle, attract, bounce, destroy,
+  repulse, cannon, connect, trail, grab, and bubble; particle attract/repulse
+  and links; light; updaters wobble, opacity, size, rotate, tilt, life, orbit,
+  roll, and twinkle; plugins responsive, poisson, motion, manualParticles,
+  canvasMask, blend, sounds, themes, trail, and backgroundMask; effects bubble
+  and shadow; and shape cards. Workspace/distribution manifests, lockfile
+  importers, and boundary coverage point to core. Core now owns color provider,
+  OKLCH/HDR formatting and resolution, OptionsColor, range geometry, distance
+  and bounce helpers, animation option classes, and `safeMatchMedia`. Static
+  validation passes; Nx builds are unavailable locally. See the three E12
+  batch evidence files under `handovers/evidence/e12/`.
+- Subsequent runtime-contract batches added 14 packages: zoom, interactivity,
+  infection, move, polygonMask, absorbers, emitters, particle collisions,
+  outModes, gradient, paint, destroy, image, and ribbon. Core now exposes the
+  `IParticleOptionsLoader` capability and color-animation contracts/helpers;
+  Engine delegates option creation through the existing loader. Boundary,
+  manifest/importer, and diff checks pass. Builds and tests were not run. See
+  the runtime-contract, absorbers, emitters, color-updater, and destroy static
+  evidence files under `handovers/evidence/e12/`.
+- The 22 integrated preset packages intentionally retain direct engine imports
+  and dependencies because their bundles export `createEngine`. The basic
+  bundle no longer re-exports engine APIs for this purpose. The CLI preset
+  generator and scaffold follow the same composer contract, enforced by the
+  boundary checker. `utils/configs` now imports option schemas and shared
+  runtime values from core. The current extension inventory includes 22
+  integrated preset composers and the intentional `utils/tests` engine
+  consumer; independent extensions have no direct engine edges. See
+  `handovers/evidence/e12/remaining-engine-dependents.txt` and
+  `handovers/evidence/e12/after-preset-composer-correction-static.txt`.
+- A symbol-classification overlay is available; 91 baseline names still need
+  owner/API review. Current manifest inventory and generator migrations are
+  recorded, and the static checker passes. Nx affected-set/hash comparison,
+  builds/tests, and runtime-output measurements remain open because the local
+  Nx/compiler binaries are absent and registry DNS failed. E12 remains in
+  progress; no commit, version bump, release, publication, or deployment.
+
 ## Session status — 2026-11-27 — E11 complete
 
 - Moved color-manager registration and read APIs to `Engine`, backed by a

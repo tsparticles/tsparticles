@@ -1,27 +1,18 @@
 import {
-  type Container,
   type IDelta,
-  type IParticleUpdater,
   type RecursivePartial,
   getRangeValue,
   loadOptionProperty,
   percentDenominator,
-} from "@tsparticles/engine";
-import type {
-  ISizeParticlesOptions,
-  SizeParticle,
-  SizeParticlesOptions,
-} from "./Types.js";
-import {
-  initParticleNumericAnimationValue,
-  updateAnimation,
-} from "@tsparticles/animation-utils";
+} from "@tsparticles/core";
+import type { ISizeParticlesOptions, SizeContainer, SizeParticle, SizeParticlesOptions } from "./Types.js";
+import { initParticleNumericAnimationValue, updateAnimation } from "@tsparticles/animation-utils";
 import { Size } from "./Options/Classes/Size.js";
 
 const minLoops = 0;
 
 /** Size updater plugin */
-export class SizeUpdater implements IParticleUpdater {
+export class SizeUpdater {
   /** The particles container */
   readonly #container;
 
@@ -29,7 +20,7 @@ export class SizeUpdater implements IParticleUpdater {
    * SizeUpdater constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: SizeContainer) {
     this.#container = container;
   }
 
@@ -51,9 +42,7 @@ export class SizeUpdater implements IParticleUpdater {
       return;
     }
 
-    particle.size.velocity =
-      (particle.retina.sizeAnimationSpeed / percentDenominator) *
-      container.retina.reduceFactor;
+    particle.size.velocity = (particle.retina.sizeAnimationSpeed / percentDenominator) * container.retina.reduceFactor;
 
     if (sizeAnimation.sync) {
       return;
@@ -74,8 +63,7 @@ export class SizeUpdater implements IParticleUpdater {
       particle.size.enable &&
       ((particle.size.maxLoops ?? minLoops) <= minLoops ||
         ((particle.size.maxLoops ?? minLoops) > minLoops &&
-          (particle.size.loops ?? minLoops) <
-            (particle.size.maxLoops ?? minLoops)))
+          (particle.size.loops ?? minLoops) < (particle.size.maxLoops ?? minLoops)))
     );
   }
 
@@ -105,17 +93,10 @@ export class SizeUpdater implements IParticleUpdater {
     }
 
     /* size */
-    particle.size = initParticleNumericAnimationValue(
-      sizeOptions,
-      pxRatio,
-      this.#container.engine.getRandomFn(),
-    );
+    particle.size = initParticleNumericAnimationValue(sizeOptions, pxRatio, this.#container.engine.getRandomFn());
 
     particle.retina.sizeAnimationSpeed =
-      getRangeValue(
-        sizeOptions.animation.speed,
-        this.#container.engine.getRandomFn(),
-      ) * pxRatio;
+      getRangeValue(sizeOptions.animation.speed, this.#container.engine.getRandomFn()) * pxRatio;
   }
 
   /**
@@ -137,12 +118,6 @@ export class SizeUpdater implements IParticleUpdater {
       return;
     }
 
-    updateAnimation(
-      particle,
-      particle.size,
-      true,
-      particle.options.size.animation.destroy,
-      delta,
-    );
+    updateAnimation(particle, particle.size, true, particle.options.size.animation.destroy, delta);
   }
 }

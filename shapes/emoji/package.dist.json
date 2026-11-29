@@ -64,14 +64,12 @@
     },
     "./package.json": "./package.json"
   },
-  "peerDependencies": {
-    "@tsparticles/engine": "4.6.0"
-  },
   "publishConfig": {
     "access": "public"
   },
   "type": "module",
   "dependencies": {
-    "@tsparticles/canvas-utils": "4.6.0"
+    "@tsparticles/canvas-utils": "4.6.0",
+    "@tsparticles/core": "4.6.0"
   }
 }

@@ -15,7 +15,7 @@ import {
   percentDenominator,
   rgbMax,
   rgbToOklch,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 
 /** Indexes for RGB regex capture groups */
 enum RgbIndexes {

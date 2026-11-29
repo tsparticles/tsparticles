@@ -1,18 +1,8 @@
 import type { IOptionLoader } from "../Options/Interfaces/IOptionLoader.js";
+import { OptionLoader } from "@tsparticles/core";
 import type { RecursivePartial } from "../Types/RecursivePartial.js";
-import { isNull } from "./TypeUtils.js";
 
-export abstract class OptionLoader<T> implements IOptionLoader<T> {
-  load(data?: RecursivePartial<T>): void {
-    if (isNull(data)) {
-      return;
-    }
-
-    this.doLoad(data);
-  }
-
-  protected abstract doLoad(data: RecursivePartial<T>): void;
-}
+export { OptionLoader };
 
 /**
  *

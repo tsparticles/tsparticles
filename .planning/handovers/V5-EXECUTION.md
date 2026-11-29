@@ -35,7 +35,7 @@ and optimizations cited in the review remain regression requirements.
 
 E0–E12 are the numbered execution gates; E13 is the final optional,
 measurement-led plugin improvement backlog. E0–E11 are accepted for progression.
-E11 (complete) and E12 (planned) are the next follow-up gates and must remain
+E11 (complete) and E12 (in progress) are the follow-up gates and must remain
 visible in the roadmap. Physical HDR and translation
 reviews are queued for final plan validation. Additional pre-release verification
 still needs its own agreed scope. No gate or backlog item implies release
@@ -61,7 +61,7 @@ below. A gate is complete only with its evidence and the shared checks in the
 | E9    | Final package composition, distribution and support cleanup | High        | Package exports, bundles, CDN, tooling     | 09; ARCH-02; IMP-02; C5 distribution        | Built/installed consumers, bundler matrix, total payloads and retirement closure verified                                                 |
 | E10   | Final currently scoped verification and migration gate      | Medium–high | Current v5 candidate                       | 10; IMP-01; C5 closure                      | All E0–E10 checks closed; E11/E12 follow-ups and additional pre-release scope remain; no release authorization                            |
 | E11   | Engine-owned utilities and configuration                    | High        | Runtime services, color managers, plugins  | Follow-up to 02; service ownership          | Engine owns random/logger/color-manager configuration and lookup; no ambient service fallbacks or legacy color-manager adapter            |
-| E12   | Engine-independent extension boundary                       | Very high   | All extension packages and Nx graph        | Follow-up to 03/08; shared contracts        | `@tsparticles/core` owns extension contracts/utilities; extension packages have no direct engine dependency; affected builds are measured |
+| E12   | Engine-independent extension boundary                       | Very high   | All extension packages and Nx graph        | Follow-up to 03/08; shared contracts        | `@tsparticles/core` owns extension contracts/utilities; independent extensions have no direct engine dependency; composers are classified; affected builds are measured |
 | E13   | Optional plugin improvements                                | Optional    | Existing plugin performance candidates     | Optional follow-up after E10 baseline       | Implement only measured wins; retain the backlog as unselected until separately scheduled                                                 |
 
 ### E0 — Prepare evidence without changing the runtime
@@ -250,10 +250,10 @@ consumer benefit. Coordinate timing with separately planned pre-release checks.
 - [x] E9 — Distribution and support closure — built/installed consumers, local HTTP browser candidates, bundler matrix and retirement evidence; the pre-existing public 4.6.0 CDN artifact is recorded as context ([E9 evidence](evidence/e9/README.md))
 - [ ] E10 — Final currently scoped verification and migration gate
 - [x] E11 — Engine-owned utilities and configuration — 2026-11-27
-- [ ] E12 — Engine-independent extensions through `@tsparticles/core`
+- [ ] E12 — Engine-independent extensions through `@tsparticles/core` (in progress; static boundary passes, build/affected-set acceptance open)
 - [ ] E13 — Optional plugin improvements, only if selected
 
-Next action: **E12 — Engine-independent extensions**. Physical HDR and
+Next action: **continue E12 acceptance checks**. Physical HDR and
 translation sign-off remain queued for final plan validation; additional
 pre-release verification must be scoped separately. E13 remains optional.
 E8 closed its package/family audit

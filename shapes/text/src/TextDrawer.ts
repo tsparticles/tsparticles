@@ -1,15 +1,12 @@
 import {
-  type Container,
   type IShapeDrawData,
   type IShapeDrawer,
-  type SingleOrMultiple,
   executeOnSingleOrMultiple,
   isInArray,
   itemFromSingleOrMultiple,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
+import type { TextContainer, TextParticle } from "./TextParticle.js";
 import { drawText, validTypes } from "./Utils.js";
-import type { ITextShape } from "./ITextShape.js";
-import type { TextParticle } from "./TextParticle.js";
 import { loadFont } from "@tsparticles/canvas-utils";
 
 const firstIndex = 0,
@@ -31,14 +28,17 @@ export class TextDrawer implements IShapeDrawer<TextParticle> {
    * Loads the required fonts
    * @param container - The container to handle
    */
-  async init(container: Container): Promise<void> {
+  async init(container: TextContainer): Promise<void> {
     const options = container.actualOptions;
 
     if (validTypes.find(t => isInArray(t, options.particles.shape.type))) {
-      const shapeOptions = validTypes
-          .map(t => options.particles.shape.options[t])
-          .find(t => !!t) as SingleOrMultiple<ITextShape>,
-        promises: Promise<void>[] = [];
+      const shapeOptions = validTypes.map(t => options.particles.shape.options[t]).find(t => !!t);
+
+      if (!shapeOptions) {
+        return;
+      }
+
+      const promises: Promise<void>[] = [];
 
       executeOnSingleOrMultiple(shapeOptions, shape => {
         promises.push(loadFont(shape.font, shape.weight));
@@ -62,7 +62,7 @@ export class TextDrawer implements IShapeDrawer<TextParticle> {
    * @param _container - the particles container
    * @param particle - the particle loading the text shape
    */
-  particleInit(container: Container, particle: TextParticle): void {
+  particleInit(container: TextContainer, particle: TextParticle): void {
     if (!particle.shape || !validTypes.includes(particle.shape)) {
       return;
     }

@@ -1,12 +1,4 @@
-import type {
-  IAnimatableColor,
-  IParticlesOptions,
-  IRangedCoordinates,
-  MoveDirection,
-  MoveDirectionAlt,
-  RecursivePartial,
-  SingleOrMultiple,
-} from "@tsparticles/engine";
+import type { IOklchAnimation, IOptionsColor, RangeValue, RecursivePartial, SingleOrMultiple } from "@tsparticles/core";
 import type { IEmitterLife } from "./IEmitterLife.js";
 import type { IEmitterRate } from "./IEmitterRate.js";
 import type { IEmitterShape } from "./IEmitterShape.js";
@@ -26,7 +18,7 @@ export interface IEmitter {
   /**
    * The direction of the emitted particles, {@link MoveDirection} is the enum used for values
    */
-  direction?: MoveDirection | keyof typeof MoveDirection | MoveDirectionAlt | number;
+  direction?: string | number;
 
   /**
    * Using this id to link the emitter to an HTML element
@@ -63,13 +55,13 @@ export interface IEmitter {
    * These settings will overrides other particles settings for the particles emitted by this emitter
    * Particles number options won't override anything, they will be ignored completely
    */
-  particles?: SingleOrMultiple<RecursivePartial<IParticlesOptions>>;
+  particles?: SingleOrMultiple<object>;
 
   /**
    * The relative position (in percent) of the emitter, where particles spawns.
    * If size is specified the position will be the center of the size options
    */
-  position?: RecursivePartial<IRangedCoordinates>;
+  position?: RecursivePartial<{ x: RangeValue; y: RangeValue }>;
 
   /**
    * The particles emitting rate options
@@ -94,15 +86,20 @@ export interface IEmitter {
   /**
    * The particle spawn fill color
    */
-  spawnFillColor?: IAnimatableColor;
+  spawnFillColor?: IEmitterAnimatableColor;
 
   /**
    * The particle spawn stroke color
    */
-  spawnStrokeColor?: IAnimatableColor;
+  spawnStrokeColor?: IEmitterAnimatableColor;
 
   /**
    * The number of starting particles of the emitter
    */
   startCount: number;
+}
+
+/** Color and OKLCH animation data accepted by emitter spawn options. */
+export interface IEmitterAnimatableColor extends IOptionsColor {
+  animation: IOklchAnimation;
 }

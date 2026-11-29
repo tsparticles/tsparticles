@@ -123,5 +123,8 @@
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
     "@tsparticles/rolldown-plugin": "workspace:*"
+  },
+  "dependencies": {
+    "@tsparticles/core": "workspace:*"
   }
 }

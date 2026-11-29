@@ -1,35 +1,32 @@
 import {
-  type Container,
-  type IParticleColorStyle,
-  type IParticleUpdater,
-  type Particle,
-  type PluginManager,
+  type IColorProvider,
   type RecursivePartial,
   getRangeValue,
   getStyleFromOklch,
   loadOptionProperty,
   rangeColorToOklch,
-} from "@tsparticles/engine";
-import type {
-  ITwinkleParticlesOptions,
-  TwinkeParticle,
-  TwinkleParticlesOptions,
-} from "./Types.js";
+} from "@tsparticles/core";
+import type { ITwinkleParticlesOptions, TwinkeParticle, TwinkleContainer, TwinkleParticlesOptions } from "./Types.js";
 import { Twinkle } from "./Options/Classes/Twinkle.js";
 
+interface IParticleColorStyle {
+  fill?: string;
+  stroke?: string;
+}
+
 /** Twinkle updater plugin */
-export class TwinkleUpdater implements IParticleUpdater {
+export class TwinkleUpdater {
   /** The particles container */
-  readonly #container;
+  readonly #container: TwinkleContainer;
   /** The plugin manager */
-  readonly #pluginManager;
+  readonly #pluginManager: IColorProvider;
 
   /**
    * TwinkleUpdater constructor
    * @param pluginManager - The plugin manager
    * @param container - The container to handle
    */
-  constructor(pluginManager: PluginManager, container: Container) {
+  constructor(pluginManager: IColorProvider, container: TwinkleContainer) {
     this.#pluginManager = pluginManager;
     this.#container = container;
   }
@@ -43,39 +40,29 @@ export class TwinkleUpdater implements IParticleUpdater {
    * @returns The color styles
    */
   getColorStyles(
-    particle: Particle,
+    particle: TwinkeParticle,
     _context: OffscreenCanvasRenderingContext2D,
     _radius: number,
     opacity: number,
   ): IParticleColorStyle {
     const pOptions = particle.options,
       container = this.#container,
-      twinkleOptions = pOptions["twinkle"] as Twinkle | undefined;
+      twinkleOptions = pOptions.twinkle;
 
     if (!twinkleOptions) {
       return {};
     }
 
     const twinkle = twinkleOptions.particles,
-      twinkling =
-        twinkle.enable &&
-        this.#container.engine.getRandom() < twinkle.frequency,
+      twinkling = twinkle.enable && this.#container.engine.getRandom() < twinkle.frequency,
       zIndexOptions = particle.options.zIndex,
       zOffset = 1,
-      zOpacityFactor =
-        (zOffset - particle.zIndexFactor) ** zIndexOptions.opacityRate,
+      zOpacityFactor = (zOffset - particle.zIndexFactor) ** zIndexOptions.opacityRate,
       twinklingOpacity = twinkling
-        ? getRangeValue(twinkle.opacity, this.#container.engine.getRandomFn()) *
-          zOpacityFactor
+        ? getRangeValue(twinkle.opacity, this.#container.engine.getRandomFn()) * zOpacityFactor
         : opacity,
-      twinkleFillRgb = rangeColorToOklch(
-        this.#pluginManager,
-        twinkle.fillColor,
-      ),
-      twinkleStrokeRgb = rangeColorToOklch(
-        this.#pluginManager,
-        twinkle.strokeColor,
-      ),
+      twinkleFillRgb = rangeColorToOklch(this.#pluginManager, twinkle.fillColor),
+      twinkleStrokeRgb = rangeColorToOklch(this.#pluginManager, twinkle.strokeColor),
       getTwinkleFillStyle = (): string | undefined => {
         if (!twinkleFillRgb) {
           return undefined;

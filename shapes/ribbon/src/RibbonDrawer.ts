@@ -1,15 +1,27 @@
-import {
-  type Container,
-  type IParticleCanvasBoundsData,
-  type IShapeDrawData,
-  type IShapeDrawer,
-  OutMode,
-  OutModeDirection,
-  type RangeValue,
-  minRadius,
-} from "@tsparticles/engine";
+import { type IDimension, type IShapeDrawData, type IShapeDrawer, type RangeValue, minRadius } from "@tsparticles/core";
+import type { IRibbonContainer, RibbonParticle } from "./RibbonParticle.js";
 import { createRibbonState, drawRibbon, setRibbonBounds, updateRibbon } from "./Utils.js";
-import type { RibbonParticle } from "./RibbonParticle.js";
+
+const OutMode = {
+    bounce: "bounce",
+    destroy: "destroy",
+    out: "out",
+    split: "split",
+  } as const,
+  OutModeDirection = {
+    bottom: "bottom",
+    left: "left",
+    right: "right",
+    top: "top",
+  } as const;
+
+interface IParticleCanvasBoundsData {
+  canvasSize: IDimension;
+  direction?: (typeof OutModeDirection)[keyof typeof OutModeDirection];
+  outMode?: (typeof OutMode)[keyof typeof OutMode];
+  particle: RibbonParticle;
+  radius: number;
+}
 
 const defaultSides = 12,
   defaultRibbonCount = 30,
@@ -61,7 +73,7 @@ function ensureRibbonState(particle: RibbonParticle): void {
  * @returns true if the particle is inside the canvas, false otherwise
  */
 function isInsideByDirection(
-  data: IParticleCanvasBoundsData<RibbonParticle>,
+  data: IParticleCanvasBoundsData,
   minX: number,
   maxX: number,
   minY: number,
@@ -93,7 +105,7 @@ function isInsideByDirection(
  *
  * @param data - The canvas bounds data.
  */
-function isInsideOnBounce(data: IParticleCanvasBoundsData<RibbonParticle>): boolean {
+function isInsideOnBounce(data: IParticleCanvasBoundsData): boolean {
   const { canvasSize, direction, particle, radius } = data,
     collisionPosition = particle.getPosition();
 
@@ -118,9 +130,9 @@ function isInsideOnBounce(data: IParticleCanvasBoundsData<RibbonParticle>): bool
 
 /** Ribbon shape drawer plugin */
 export class RibbonDrawer implements IShapeDrawer<RibbonParticle> {
-  readonly #container: Container;
+  readonly #container: IRibbonContainer;
 
-  constructor(container: Container) {
+  constructor(container: IRibbonContainer) {
     this.#container = container;
   }
 
@@ -152,7 +164,7 @@ export class RibbonDrawer implements IShapeDrawer<RibbonParticle> {
     return Math.max(defaultSides, pointsLen * sidesMultiplier);
   }
 
-  isInsideCanvas(data: IParticleCanvasBoundsData<RibbonParticle>): boolean {
+  isInsideCanvas(data: IParticleCanvasBoundsData): boolean {
     const { outMode, particle, radius } = data,
       points = particle.ribbonPoints,
       offsets = particle.ribbonOffsets,
@@ -246,7 +258,7 @@ export class RibbonDrawer implements IShapeDrawer<RibbonParticle> {
     delete particle.ribbonOscillationDistance;
   }
 
-  particleInit(container: Container, particle: RibbonParticle): void {
+  particleInit(container: IRibbonContainer, particle: RibbonParticle): void {
     prepareRibbonParticle(particle, container.canvas.size.width, container.canvas.size.height);
   }
 }

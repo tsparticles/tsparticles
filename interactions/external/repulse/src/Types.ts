@@ -1,6 +1,5 @@
+import type { InteractivityRuntimeContainer, InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import type { IRepulse } from "./Options/Interfaces/IRepulse.js";
-import type { InteractivityContainer } from "@tsparticles/plugin-interactivity";
-import type { Particle } from "@tsparticles/engine";
 import type { Repulse } from "./Options/Classes/Repulse.js";
 import type { RepulseOptions } from "./Options/Classes/RepulseOptions.js";
 
@@ -23,43 +22,13 @@ export interface IContainerRepulse {
   /** Whether the repulse action has finished */
   finish?: boolean;
   /** Particles being repulsed */
-  particles: Particle[];
+  particles: InteractivityRuntimeParticle[];
 }
 
-export type RepulseContainer = InteractivityContainer & {
+export type RepulseContainer = InteractivityRuntimeContainer & {
   actualOptions: RepulseOptions;
   repulse?: IContainerRepulse;
   retina: {
     repulseModeDistance?: number;
   };
 };
-
-/* export type RepulsParticle = Particle & {
-    repulseCurrentTime?: number;
-} */
-
-/* import type { Container, Particle, Vector } from "@tsparticles/engine";
-import type { IRepulse } from "./Options/Interfaces/IRepulse.js";
-import type { Repulse } from "./Options/Classes/Repulse.js";
-import type { RepulseOptions } from "./Options/Classes/RepulseOptions.js";
-
-export type IRepulseMode = {
-    repulse: IRepulse;
-};
-
-export type RepulseMode = {
-    repulse?: Repulse;
-};
-
-export type RepulseContainer = Container & {
-    actualOptions: RepulseOptions;
-    retina: {
-        repulseModeDistance?: number;
-    };
-};
-
-export type RepulseParticle = Particle & {
-    normalPosition?: Vector;
-    repulse?: boolean;
-};
-*/

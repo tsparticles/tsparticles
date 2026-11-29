@@ -1,4 +1,4 @@
-import { type ISourceOptions, LimitMode } from "@tsparticles/engine";
+import { type ISourceOptions, LimitMode } from "@tsparticles/core";
 
 const options: ISourceOptions = {
   key: "pop",

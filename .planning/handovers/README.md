@@ -39,13 +39,13 @@ Handover IDs are stable topic identifiers, not execution order.
 ### Work after E10 — planned follow-ups
 
 E10 is accepted for progression. These plans extend the sequence. E11 is
-complete; E12 remains planned with its own evidence and acceptance status; E13
+complete; E12 remains in progress with its own evidence and acceptance status; E13
 is an optional backlog.
 
 | Order | Plan                                                                        | Status           | Scope                                                                                                                                                                             |
 | ----- | --------------------------------------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | E11   | [Engine-owned utilities and configuration](V5-11-ENGINE-OWNED-UTILITIES.md) | Complete         | Put random, logger and color-manager configuration/lookup on the owning engine; remove ambient fallbacks and the legacy color-manager adapter; classify shared mutable state.     |
-| E12   | [Engine-independent extensions](V5-12-ENGINE-INDEPENDENT-EXTENSIONS.md)     | Planned          | Create `@tsparticles/core` for extension-facing contracts and utilities; migrate extension packages off direct engine dependencies while bundles, wrappers and demos retain them. |
+| E12   | [Engine-independent extensions](V5-12-ENGINE-INDEPENDENT-EXTENSIONS.md)     | In progress      | Create `@tsparticles/core` for extension-facing contracts and utilities; migrate independent extensions and verify intended engine composers. Static boundary passes; Nx graph, affected sets, and builds remain open. |
 | E13   | [Optional plugin improvements](V5-13-OPTIONAL-PLUGINS.md)                   | Optional backlog | Profile and implement only measured plugin improvements; coordinate with separately planned pre-release verification.                                                             |
 
 E11 follows up residual ownership findings from E2. E12 is the broader

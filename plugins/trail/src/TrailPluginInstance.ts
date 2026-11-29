@@ -1,13 +1,11 @@
 import {
-  DrawLayer,
-  type IContainerPlugin,
+  type IColorProvider,
   type IOklcha,
-  type PluginManager,
   getStyleFromOklch,
   inverseFactorNumerator,
   rangeColorToOklch,
   safeDocument,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { TrailContainer } from "./types.js";
 
 const minimumLength = 0;
@@ -22,13 +20,11 @@ interface ITrailFillData {
   opacity: number;
 }
 
-export class TrailPluginInstance implements IContainerPlugin {
-  readonly layer: DrawLayer = DrawLayer.PluginContent;
-
+export class TrailPluginInstance {
+  /** The plugin manager */
+  readonly #colorProvider: IColorProvider;
   /** The particles container */
   readonly #container;
-  /** The plugin manager */
-  readonly #pluginManager;
   /** The trail fill data */
   #trailFill?: ITrailFillData;
 
@@ -37,9 +33,9 @@ export class TrailPluginInstance implements IContainerPlugin {
    * @param pluginManager - the plugin manager
    * @param container - the trail container
    */
-  constructor(pluginManager: PluginManager, container: TrailContainer) {
+  constructor(colorProvider: IColorProvider, container: TrailContainer) {
     this.#container = container;
-    this.#pluginManager = pluginManager;
+    this.#colorProvider = colorProvider;
   }
 
   canvasClear(): boolean {
@@ -97,7 +93,7 @@ export class TrailPluginInstance implements IContainerPlugin {
       opacity = inverseFactorNumerator / trail.length;
 
     if (trailFill.color) {
-      const fillColor = rangeColorToOklch(this.#pluginManager, trailFill.color);
+      const fillColor = rangeColorToOklch(this.#colorProvider, trailFill.color);
 
       if (!fillColor) {
         return;

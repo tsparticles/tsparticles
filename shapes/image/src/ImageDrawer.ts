@@ -1,18 +1,12 @@
-import {
-  type Container,
-  type IShapeDrawData,
-  type IShapeDrawer,
-  defaultAlpha,
-  defaultRatio,
-  double,
-  getErrorMessage,
-} from "@tsparticles/engine";
-import { type IImage, type IParticleImage, type ImageParticle, replaceImageColor, shapeTypes } from "./Utils.js";
-import type { ImageContainer, ImageEngine } from "./types.js";
+import { type IImage, type IParticleImage, replaceImageColor, shapeTypes } from "./Utils.js";
+import { type IShapeDrawData, type IShapeDrawer, defaultAlpha, double } from "@tsparticles/core";
+import type { ImageContainer, ImageEngine, ImageParticle } from "./types.js";
 import { ErrorCodes } from "./ErrorCodes.js";
 import type { IImageShape } from "./IImageShape.js";
+import { getErrorMessage } from "./ErrorUtils.js";
 
-const sides = 12;
+const sides = 12,
+  defaultRatio = 1;
 
 /**
  * Particles Image Drawer
@@ -147,7 +141,7 @@ export class ImageDrawer implements IShapeDrawer<ImageParticle> {
    * @param container - the particles container
    * @param particle - the particle loading the image shape
    */
-  particleInit(container: Container, particle: ImageParticle): void {
+  particleInit(container: ImageContainer, particle: ImageParticle): void {
     if (particle.shape !== "image" && particle.shape !== "images") {
       return;
     }

@@ -28,6 +28,7 @@
     "@tsparticles/canvas-utils": "workspace:*",
     "@tsparticles/confetti": "workspace:*",
     "@tsparticles/configs": "workspace:*",
+    "@tsparticles/core": "workspace:*",
     "@tsparticles/effect-trail": "workspace:*",
     "@tsparticles/engine": "workspace:*",
     "@tsparticles/fireworks": "workspace:*",

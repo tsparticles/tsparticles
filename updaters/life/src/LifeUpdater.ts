@@ -1,18 +1,11 @@
 import {
-  type Container,
   type IDelta,
-  type IParticleUpdater,
-  type Particle,
   type RecursivePartial,
   getRangeValue,
   loadOptionProperty,
   millisecondsToSeconds,
-} from "@tsparticles/engine";
-import type {
-  ILifeParticlesOptions,
-  LifeParticle,
-  LifeParticlesOptions,
-} from "./Types.js";
+} from "@tsparticles/core";
+import type { ILifeParticlesOptions, LifeContainer, LifeParticle, LifeParticlesOptions } from "./Types.js";
 import { Life } from "./Options/Classes/Life.js";
 import { updateLife } from "./Utils.js";
 
@@ -21,7 +14,7 @@ const noTime = 0,
   infiniteValue = -1;
 
 /** Life updater plugin */
-export class LifeUpdater implements IParticleUpdater {
+export class LifeUpdater {
   /** The particles container */
   readonly #container;
 
@@ -29,7 +22,7 @@ export class LifeUpdater implements IParticleUpdater {
    * LifeUpdater constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: LifeContainer) {
     this.#container = container;
   }
 
@@ -46,30 +39,18 @@ export class LifeUpdater implements IParticleUpdater {
       return;
     }
 
-    const delayFactor = lifeOptions.delay.sync
-        ? identity
-        : this.#container.engine.getRandom(),
-      durationFactor = lifeOptions.duration.sync
-        ? identity
-        : this.#container.engine.getRandom();
+    const delayFactor = lifeOptions.delay.sync ? identity : this.#container.engine.getRandom(),
+      durationFactor = lifeOptions.duration.sync ? identity : this.#container.engine.getRandom();
 
     particle.life = {
       delay: container.retina.reduceFactor
-        ? ((getRangeValue(
-            lifeOptions.delay.value,
-            this.#container.engine.getRandomFn(),
-          ) *
-            delayFactor) /
+        ? ((getRangeValue(lifeOptions.delay.value, this.#container.engine.getRandomFn()) * delayFactor) /
             container.retina.reduceFactor) *
           millisecondsToSeconds
         : noTime,
       delayTime: noTime,
       duration: container.retina.reduceFactor
-        ? ((getRangeValue(
-            lifeOptions.duration.value,
-            this.#container.engine.getRandomFn(),
-          ) *
-            durationFactor) /
+        ? ((getRangeValue(lifeOptions.duration.value, this.#container.engine.getRandomFn()) * durationFactor) /
             container.retina.reduceFactor) *
           millisecondsToSeconds
         : noTime,
@@ -93,7 +74,7 @@ export class LifeUpdater implements IParticleUpdater {
    * @param particle - The particle to process
    * @returns The boolean value
    */
-  isEnabled(particle: Particle): boolean {
+  isEnabled(particle: LifeParticle): boolean {
     return !particle.destroyed;
   }
 

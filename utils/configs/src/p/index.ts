@@ -1,4 +1,4 @@
-import type { ISourceOptions } from "@tsparticles/engine";
+import type { ISourceOptions } from "@tsparticles/core";
 import palettes from "./palettes.js";
 import parallax from "./parallax.js";
 import pathBranches from "./pathBranches.js";

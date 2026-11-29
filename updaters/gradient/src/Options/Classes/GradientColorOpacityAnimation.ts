@@ -6,7 +6,7 @@ import {
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IGradientColorOpacityAnimation } from "../Interfaces/IOptionsGradient.js";
 
 /** Gradient color opacity animation options class */

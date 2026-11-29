@@ -1,25 +1,22 @@
 import {
   ExternalInteractorBase,
   type IInteractivityData,
-  type InteractivityContainer,
-  type InteractivityParticle,
+  type InteractivityRuntimeContainer,
+  type InteractivityRuntimeParticle,
 } from "@tsparticles/plugin-interactivity";
-import { isInArray } from "@tsparticles/engine";
+import { isInArray } from "@tsparticles/core";
 
 const pauseMode = "pause";
 
 /**
  * Particle attract manager
  */
-export class Pauser extends ExternalInteractorBase {
-  handleClickMode: (
-    mode: string,
-    interactivityData: IInteractivityData,
-  ) => void;
+export class Pauser extends ExternalInteractorBase<InteractivityRuntimeContainer> {
+  handleClickMode: (mode: string, interactivityData: IInteractivityData) => void;
 
   readonly maxDistance = 0;
 
-  constructor(container: InteractivityContainer) {
+  constructor(container: InteractivityRuntimeContainer) {
     super(container);
 
     this.handleClickMode = (mode): void => {
@@ -45,10 +42,7 @@ export class Pauser extends ExternalInteractorBase {
     // do nothing
   }
 
-  isEnabled(
-    _interactivityData: IInteractivityData,
-    particle?: InteractivityParticle,
-  ): boolean {
+  isEnabled(_interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       options = container.actualOptions,
       events = (particle?.interactivity ?? options.interactivity)?.events;

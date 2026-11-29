@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, ValueWithRandom, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, ValueWithRandom, isNull, loadProperty } from "@tsparticles/core";
 import { TiltDirection, type TiltDirectionAlt } from "../../TiltDirection.js";
 import type { ITilt } from "../Interfaces/ITilt.js";
 import { TiltAnimation } from "./TiltAnimation.js";

@@ -64,8 +64,8 @@
     },
     "./package.json": "./package.json"
   },
-  "peerDependencies": {
-    "@tsparticles/engine": "4.6.0"
+  "dependencies": {
+    "@tsparticles/core": "4.6.0"
   },
   "publishConfig": {
     "access": "public"

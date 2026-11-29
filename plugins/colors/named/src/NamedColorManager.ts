@@ -1,5 +1,4 @@
 import {
-  type Engine,
   type IColor,
   type IColorManager,
   type IOklcha,
@@ -7,7 +6,8 @@ import {
   type IRgb,
   type IRgba,
   rgbToOklch,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
+import type { IColorLogger } from "./types.js";
 
 const namedColors = new Map<string, IRgb>([
   ["aliceblue", { r: 240, g: 248, b: 255 }],
@@ -162,9 +162,9 @@ const namedColors = new Map<string, IRgb>([
 
 /** Named CSS color manager */
 export class NamedColorManager implements IColorManager {
-  readonly #engine: Engine;
+  readonly #engine: IColorLogger;
 
-  constructor(engine: Engine) {
+  constructor(engine: IColorLogger) {
     this.#engine = engine;
   }
 

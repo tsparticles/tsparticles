@@ -7,6 +7,7 @@ const presetName = "party";
  */
 export async function loadPartyPreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
+    // The callback uses this live Engine instance, though register types it as IEngine.
     const [
         { loadBasic },
         { loadConfettiPalette },
@@ -35,21 +36,21 @@ export async function loadPartyPreset(engine: Engine): Promise<void> {
         import("./options.js"),
       ]),
       loadEmittersCustom = async (eng: Engine): Promise<void> => {
-        await loadEmittersPluginSimple(eng);
+        await loadEmittersPluginSimple(eng as unknown as Parameters<typeof loadEmittersPluginSimple>[0]);
         await loadEmittersShapeSquare(eng);
       };
 
     await Promise.all([
-      loadBasic(e),
-      loadConfettiPalette(e),
-      loadEmittersCustom(e),
-      loadPolygonShape(e),
-      loadRibbonShape(e),
-      loadSquareShape(e),
-      loadRollUpdater(e),
-      loadRotateUpdater(e),
-      loadTiltUpdater(e),
-      loadWobbleUpdater(e),
+      loadBasic(e as Engine),
+      loadConfettiPalette(e as Engine),
+      loadEmittersCustom(e as Engine),
+      loadPolygonShape(e as Engine),
+      loadRibbonShape(e as Engine),
+      loadSquareShape(e as Engine),
+      loadRollUpdater(e as Engine),
+      loadRotateUpdater(e as Engine),
+      loadTiltUpdater(e as Engine),
+      loadWobbleUpdater(e as Engine),
     ]);
 
     e.pluginManager.addPreset(presetName, options);

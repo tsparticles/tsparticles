@@ -1,5 +1,6 @@
-import { type Container, type ExportResult, type IContainerPlugin, millisecondsToSeconds } from "@tsparticles/engine";
+import type { IExportVideoContainer, IExportVideoPluginInstance } from "./types.js";
 import type { IExportVideoData } from "./IExportVideoData.js";
+import { millisecondsToSeconds } from "@tsparticles/core";
 
 const videoTypes = ["webm", "ogg", "mp4", "x-matroska"],
   codecs = [
@@ -57,12 +58,12 @@ function getVideoSupportedMimeTypes(): string[] {
 }
 
 /** Video export plugin instance */
-export class ExportVideoPluginInstance implements IContainerPlugin {
+export class ExportVideoPluginInstance implements IExportVideoPluginInstance {
   readonly #activeExports = new Set<() => void>();
-  readonly #container: Container;
+  readonly #container: IExportVideoContainer;
   readonly #supportedTypes: string[] = [];
 
-  constructor(container: Container) {
+  constructor(container: IExportVideoContainer) {
     this.#container = container;
 
     this.#supportedTypes = getVideoSupportedMimeTypes();
@@ -74,8 +75,8 @@ export class ExportVideoPluginInstance implements IContainerPlugin {
     }
   }
 
-  async export(type: string, data: Record<string, unknown>): Promise<ExportResult> {
-    const res: ExportResult = {
+  async export(type: string, data: Record<string, unknown>): Promise<{ blob?: Blob; supported: boolean }> {
+    const res: { blob?: Blob; supported: boolean } = {
       supported: false,
     };
 

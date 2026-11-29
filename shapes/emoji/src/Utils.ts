@@ -1,4 +1,4 @@
-import { type IShapeDrawData, half } from "@tsparticles/engine";
+import { type IShapeDrawData, half } from "@tsparticles/core";
 import type { EmojiParticle } from "./EmojiParticle.js";
 
 export const validTypes = ["emoji"];

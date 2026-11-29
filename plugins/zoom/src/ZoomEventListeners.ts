@@ -1,4 +1,3 @@
-import { defaultZoom, hypot, manageListener, safeDocument } from "@tsparticles/engine";
 import {
   initialTouchDistance,
   touchCenterDivisor,
@@ -10,7 +9,30 @@ import {
   zoomOutFactor,
 } from "./Utils/Constants.js";
 import type { ZoomContainer } from "./types.js";
+import { safeDocument } from "@tsparticles/core";
 
+const defaultZoom = 1;
+
+function hypot(x: number, y: number): number {
+  return Math.sqrt(x * x + y * y);
+}
+
+function manageListener(
+  element: Document | HTMLElement,
+  event: string,
+  handler: EventListenerOrEventListenerObject,
+  add: boolean,
+  options?: boolean | AddEventListenerOptions,
+): void {
+  if (add) {
+    const addOptions =
+      typeof options === "boolean" ? { passive: true, capture: options } : (options ?? { passive: true });
+
+    element.addEventListener(event, handler, addOptions);
+  } else {
+    element.removeEventListener(event, handler, options);
+  }
+}
 interface ZoomEventListenersHandlers {
   readonly gestureChange: EventListenerOrEventListenerObject;
   readonly gestureEnd: EventListenerOrEventListenerObject;

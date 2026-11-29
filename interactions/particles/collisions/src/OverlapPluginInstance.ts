@@ -1,19 +1,14 @@
-import {
-  type Container,
-  type IContainerPlugin,
-  type ICoordinates,
-  getDistanceSq,
-  getErrorMessage,
-} from "@tsparticles/engine";
-import type { CollisionParticle } from "./Types.js";
+import type { CollisionParticle, ICollisionContainer } from "./Types.js";
+import { type ICoordinates, getDistanceSq } from "@tsparticles/core";
 import { ErrorCodes } from "./ErrorCodes.js";
+import { getErrorMessage } from "./ErrorUtils.js";
 
 const minRetries = 0;
 
-export class OverlapPluginInstance implements IContainerPlugin {
-  readonly #container: Container;
+export class OverlapPluginInstance {
+  readonly #container: ICollisionContainer;
 
-  constructor(container: Container) {
+  constructor(container: ICollisionContainer) {
     this.#container = container;
   }
 
@@ -40,7 +35,7 @@ export class OverlapPluginInstance implements IContainerPlugin {
       throw new Error(getErrorMessage(ErrorCodes.overlapNotPlaced));
     }
 
-    return !!this.#container.particles.find(p => {
+    return !!this.#container.particles.array.find(p => {
       const radius = particle.getRadius() + p.getRadius();
 
       return radius > 0 && getDistanceSq(pos, p.position) < radius * radius;

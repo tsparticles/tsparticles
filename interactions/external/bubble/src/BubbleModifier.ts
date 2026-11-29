@@ -1,7 +1,7 @@
-import type { IOklcha, IParticleModifier } from "@tsparticles/engine";
+import type { IOklcha } from "@tsparticles/core";
 
-/** Bubble modifier implementing IParticleModifier for the bubble interactor */
-export class BubbleModifier implements IParticleModifier {
+/** Bubble modifier structurally consumed by particle modifier handling */
+export class BubbleModifier {
   div?: HTMLElement;
   enabled = false;
   fillColor?: IOklcha;

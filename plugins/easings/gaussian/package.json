@@ -113,8 +113,10 @@
     },
     "./package.json": "./dist/package.json"
   },
-  "peerDependencies": {
-    "@tsparticles/engine": "workspace:*"
+  "devDependencies": {
+    "@tsparticles/cli-build": "workspace:*",
+    "@tsparticles/cli-command-build": "workspace:*",
+    "vitest": "^5.1.0"
   },
   "publishConfig": {
     "access": "public",
@@ -122,9 +124,7 @@
     "linkDirectory": true
   },
   "type": "module",
-  "devDependencies": {
-    "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/cli-command-build": "workspace:*",
-    "vitest": "^5.1.0"
+  "dependencies": {
+    "@tsparticles/core": "workspace:*"
   }
 }

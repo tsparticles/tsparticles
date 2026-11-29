@@ -1,15 +1,25 @@
-import type { Container, IOptions, Options } from "@tsparticles/engine";
+import type { IDimension } from "@tsparticles/core";
 import type { IPoisson } from "./Options/Interfaces/IPoisson.js";
 import type { Poisson } from "./Options/Classes/Poisson.js";
 
-export type IPoissonOptions = IOptions & {
-  poisson: IPoisson;
-};
+export interface IPoissonOptions {
+  poisson?: IPoisson;
+}
 
-export type PoissonOptions = Options & {
+export interface PoissonOptions {
   poisson?: Poisson;
-};
+}
 
-export type PoissonContainer = Container & {
-  actualOptions: PoissonOptions;
-};
+export interface PoissonContainer {
+  actualOptions: PoissonOptions & {
+    particles: {
+      [key: string]: unknown;
+      number: { value: number };
+    };
+  };
+  canvas: { size: IDimension };
+  destroyed: boolean;
+  engine: { getRandomFn(): () => number };
+  particles: { redraw(): Promise<void> };
+  retina: { pixelRatio: number };
+}

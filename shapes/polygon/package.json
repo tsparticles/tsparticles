@@ -64,12 +64,11 @@
     },
     "./package.json": "./dist/package.json"
   },
-  "peerDependencies": {
-    "@tsparticles/engine": "workspace:*"
+  "dependencies": {
+    "@tsparticles/core": "workspace:*"
   },
   "devDependencies": {
-    "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*"
+    "@tsparticles/cli-build": "workspace:*"
   },
   "publishConfig": {
     "access": "public",

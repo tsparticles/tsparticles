@@ -1,14 +1,24 @@
 import {
+  type HdrMode,
   type IEffectDrawer,
   type IOklcha,
   type IShapeDrawData,
-  defaultAngle,
   doublePI,
   getStyleFromOklch,
   percentDenominator,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 
-const bubbleFactor = 3,
+interface BubbleParticle {
+  container: {
+    hdr: boolean;
+    hdrMode?: HdrMode;
+    outputColorSpace?: PredefinedColorSpace;
+    peakNits?: number;
+  };
+}
+
+const defaultAngle = 0,
+  bubbleFactor = 3,
   // Alpha from the previous #RGBA highlight style, retained exactly.
   // eslint-disable-next-line @typescript-eslint/no-magic-numbers
   bubbleHighlightAlpha = 0x99 / 0xff,
@@ -20,12 +30,12 @@ const bubbleFactor = 3,
   };
 
 /** Bubble effect drawer plugin */
-export class BubbleDrawer implements IEffectDrawer {
+export class BubbleDrawer implements IEffectDrawer<BubbleParticle> {
   /**
    * Draws the bubble highlight after particle rendering
    * @param data - The data to handle
    */
-  drawAfter(data: IShapeDrawData): void {
+  drawAfter(data: IShapeDrawData<BubbleParticle>): void {
     const { context, radius } = data,
       { container } = data.particle,
       bubbleRadius = radius / bubbleFactor;

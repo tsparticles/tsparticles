@@ -2,35 +2,35 @@ import {
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityParticlesOptions,
+  type InteractivityRuntimeParticle,
   type Modes,
 } from "@tsparticles/plugin-interactivity";
 import {
   type ICoordinates,
-  type Particle,
-  type ParticlesOptions,
   type RecursivePartial,
   deepExtend,
   isInArray,
   loadOptionProperty,
   safeDocument,
-} from "@tsparticles/engine";
-import type {
-  IParticleMode,
-  InteractivityParticleContainer,
-  ParticleMode,
-} from "./Types.js";
+} from "@tsparticles/core";
+import type { IParticleMode, InteractivityParticleContainer, ParticleMode } from "./Types.js";
 import { InteractivityParticleOptions } from "./Options/Classes/InteractivityParticleOptions.js";
 
 const particleMode = "particle";
 
+type CursorParticle = Pick<InteractivityRuntimeParticle, "destroy" | "position">;
+
 /** Interactivity particle maker interactor */
-export class InteractivityParticleMaker extends ExternalInteractorBase<InteractivityParticleContainer> {
+export class InteractivityParticleMaker extends ExternalInteractorBase<
+  InteractivityParticleContainer,
+  InteractivityRuntimeParticle
+> {
   readonly maxDistance = 0;
 
   #clearTimeout?: number;
   #lastPosition?: ICoordinates;
-  #particle?: Particle;
+  #particle?: CursorParticle;
 
   // eslint-disable-next-line @typescript-eslint/no-useless-constructor
   constructor(container: InteractivityParticleContainer) {
@@ -84,8 +84,7 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<Interacti
         }
 
         if (interactivityParticleOptions.replaceCursor) {
-          const element = interactivityData.element as
-            HTMLElement | Window | Document | undefined;
+          const element = interactivityData.element as HTMLElement | Window | Document | undefined;
 
           if (element) {
             if (element instanceof Window || element instanceof Document) {
@@ -115,16 +114,12 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<Interacti
         move: {
           enable: false,
         },
-      }) as RecursivePartial<ParticlesOptions>;
+      }) as RecursivePartial<InteractivityParticlesOptions>;
 
-      this.#particle = container.particles.addParticle(
-        this.#lastPosition,
-        particleOptions,
-      );
+      this.#particle = container.particles.addParticle(this.#lastPosition, particleOptions);
 
       if (interactivityParticleOptions.replaceCursor) {
-        const element = interactivityData.element as
-          HTMLElement | Window | Document | undefined;
+        const element = interactivityData.element as HTMLElement | Window | Document | undefined;
 
         if (element) {
           if (element instanceof Window || element instanceof Document) {
@@ -144,10 +139,7 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<Interacti
     this.#particle.position.y = this.#lastPosition.y;
   }
 
-  isEnabled(
-    interactivityData: IInteractivityData,
-    particle?: InteractivityParticle,
-  ): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       options = container.actualOptions,
       mouse = interactivityData.mouse,
@@ -155,13 +147,8 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<Interacti
 
     return (
       !!events &&
-      ((mouse.clicking &&
-        mouse.inside &&
-        !!mouse.position &&
-        isInArray(particleMode, events.onClick.mode)) ||
-        (mouse.inside &&
-          !!mouse.position &&
-          isInArray(particleMode, events.onHover.mode)))
+      ((mouse.clicking && mouse.inside && !!mouse.position && isInArray(particleMode, events.onClick.mode)) ||
+        (mouse.inside && !!mouse.position && isInArray(particleMode, events.onHover.mode)))
     );
   }
 
@@ -169,11 +156,6 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<Interacti
     options: Modes & ParticleMode,
     ...sources: RecursivePartial<(IModes & IParticleMode) | undefined>[]
   ): void {
-    loadOptionProperty(
-      options,
-      "particle",
-      InteractivityParticleOptions,
-      ...sources,
-    );
+    loadOptionProperty(options, "particle", InteractivityParticleOptions, ...sources);
   }
 }

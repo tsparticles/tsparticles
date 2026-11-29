@@ -18,7 +18,7 @@ V4-S03 remains deferred pending cold first-use and standalone All measurements.
 
 ## Current execution — v5 major
 
-Status on 2026-11-27: E0–E11 accepted for progression; physical HDR and translation sign-off are queued for final plan validation at the user's direction. See [E7 acceptance](handovers/evidence/e7/closure/README.md), with user-approved final absolute-budget checks in E10. E5 includes the user-approved
+Status on 2026-11-29: E0–E12 accepted for progression. Physical HDR and translation sign-off are queued for final plan validation at the user's direction. See [E7 acceptance](handovers/evidence/e7/closure/README.md), with user-approved final absolute-budget checks in E10. E5 includes the user-approved
 M4/500 runtime exception with final E10 verification, alongside the earlier
 bundle-growth exception. See [E5 acceptance](handovers/evidence/e5/closure/README.md).
 
@@ -32,7 +32,7 @@ These are the currently scoped gates, not full v5 release readiness. E10 does
 not authorize a release. The user will run physical HDR and language reviews at
 the end of the full plan; these are tracked as final validations, not blockers to
 E11/E12. Additional pre-release verification still needs its own scope and plan.
-The planned E11/E12 follow-ups and optional E13 backlog below extend the roadmap
+The E11/E12 follow-ups and optional E13 backlog below extend the roadmap
 after E10. Handover filenames retain their topic IDs; they are not chronological.
 
 1. **E0:** capture baseline/budgets, inventory consumers, define retirement and browser scope.
@@ -68,17 +68,21 @@ After E10, additional pre-release verification must first be scoped and planned.
 
 These are named work plans, not completed gates or permission to release. Keep
 them on the v5 roadmap after E10 and define acceptance/status evidence as work is
-scheduled. E11 is complete, E12 is planned, and E13 remains optional.
+scheduled. E11 and E12 are complete, and E13 remains optional.
 
 1. **E11 — Engine-owned utilities and configuration** — complete. Random,
    logger and color-manager configuration/lookup belong to each engine;
    ambient fallbacks and the legacy color-manager adapter are removed. See
    [E11 plan](handovers/V5-11-ENGINE-OWNED-UTILITIES.md).
-2. **E12 — Engine-independent extensions** — planned. Introduce
-   `@tsparticles/core` for extension-facing contracts and shared utilities;
-   migrate extension packages to depend on `core`, leaving direct engine
-   dependencies for bundles, wrappers and their demos. See
-   [E12 plan](handovers/V5-12-ENGINE-INDEPENDENT-EXTENSIONS.md).
+2. **E12 — Engine-independent extensions** — complete. `@tsparticles/core`
+   owns extension-facing contracts and shared utilities; engine-independent
+   extensions depend on Core, while bundles, wrappers, demos, website/template
+   apps, the CLI empty-project scaffold and integrated preset composers retain
+   their Engine edges. Boundary checks pass, the full test suite passes, and
+   the full affected build passes 458/458 tasks with Node 24 outside the
+   sandbox. See
+   [E12 plan](handovers/V5-12-ENGINE-INDEPENDENT-EXTENSIONS.md) and its
+   [current manifest inventory](handovers/evidence/e12/current-direct-engine-composers.txt).
 3. **E13 — Optional plugin improvements** — optional, measurement-led backlog;
    it does not replace mandatory fixes or block E10. Coordinate its timing with
    the separately scoped pre-release verification. See

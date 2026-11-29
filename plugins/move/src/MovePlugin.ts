@@ -1,7 +1,6 @@
-import type { Container, IContainerPlugin, IPlugin } from "@tsparticles/engine";
-import type { MovePluginManager } from "./Types.js";
+import type { IMoveContainerPlugin, IMovePlugin, MoveContainer, MovePluginManager } from "./Types.js";
 
-export class MovePlugin implements IPlugin {
+export class MovePlugin implements IMovePlugin {
   id = "move";
 
   readonly #pluginManager;
@@ -10,7 +9,7 @@ export class MovePlugin implements IPlugin {
     this.#pluginManager = pluginManager;
   }
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: MoveContainer): Promise<IMoveContainerPlugin> {
     const { MovePluginInstance } = await import("./MovePluginInstance.js");
 
     return new MovePluginInstance(this.#pluginManager, container);

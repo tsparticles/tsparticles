@@ -1,4 +1,4 @@
-import { type IShapeDrawData, double, half, itemFromSingleOrMultiple } from "@tsparticles/engine";
+import { type IShapeDrawData, double, half, itemFromSingleOrMultiple } from "@tsparticles/core";
 import type { TextParticle } from "./TextParticle.js";
 
 export const validTypes = ["text", "character", "char", "multiline-text"];

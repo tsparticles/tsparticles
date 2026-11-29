@@ -1,11 +1,11 @@
 import type {
   IInteractivityParticlesOptions,
-  InteractivityContainer,
-  InteractivityParticle,
   InteractivityParticlesOptions,
+  InteractivityRuntimeContainer,
+  InteractivityRuntimeParticle,
 } from "@tsparticles/plugin-interactivity";
 import type { ILinks } from "./Options/Interfaces/ILinks.js";
-import type { IOklcha } from "@tsparticles/engine";
+import type { IOklcha } from "@tsparticles/core";
 import type { Links } from "./Options/Classes/Links.js";
 
 /** Link data between two particles */
@@ -29,15 +29,20 @@ export interface ILinkTriangle {
 }
 
 /** Link container type */
-export type LinkContainer = InteractivityContainer & {
+export type LinkContainer = InteractivityRuntimeContainer & {
   particles: {
     linksColor?: IOklcha | string;
     linksColors: Map<string, IOklcha | string | undefined>;
   };
 };
 
+/** Engine color capabilities needed to resolve link colors. */
+export type LinkEngine = InteractivityRuntimeContainer["engine"];
+
 /** Link particle type */
-export type LinkParticle = InteractivityParticle & {
+export type LinkParticle = InteractivityRuntimeParticle & {
+  destroyed: boolean;
+  id: number;
   links?: ILink[];
   linksDistance?: number;
   linksWidth?: number;
@@ -46,6 +51,8 @@ export type LinkParticle = InteractivityParticle & {
     linksDistance?: number;
     linksWidth?: number;
   };
+  spawning: boolean;
+  getPosition(): { x: number; y: number };
 };
 
 /** Link batch data for rendering */

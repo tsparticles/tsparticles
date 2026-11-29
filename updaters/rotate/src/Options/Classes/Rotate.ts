@@ -6,7 +6,7 @@ import {
   ValueWithRandom,
   isNull,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IRotate } from "../Interfaces/IRotate.js";
 import { RotateAnimation } from "./RotateAnimation.js";
 

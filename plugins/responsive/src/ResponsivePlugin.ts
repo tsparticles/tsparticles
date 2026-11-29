@@ -1,25 +1,26 @@
-import type { Container, IContainerPlugin, IPlugin, ISourceOptions, RecursivePartial } from "@tsparticles/engine";
 import type { IResponsiveOptions, ResponsiveContainer, ResponsiveOptions } from "./types.js";
+import type { RecursivePartial } from "@tsparticles/core";
 import { Responsive } from "./Options/Classes/Responsive.js";
 import { ResponsiveMode } from "./ResponsiveMode.js";
+import type { ResponsivePluginInstance } from "./ResponsivePluginInstance.js";
 
 /**
  */
-export class ResponsivePlugin implements IPlugin {
+export class ResponsivePlugin {
   readonly id = "responsive";
 
-  async getPlugin(container: ResponsiveContainer): Promise<IContainerPlugin> {
+  async getPlugin(container: ResponsiveContainer): Promise<ResponsivePluginInstance> {
     const { ResponsivePluginInstance } = await import("./ResponsivePluginInstance.js");
 
     return new ResponsivePluginInstance(container);
   }
 
-  loadOptions(_container: Container, options: ResponsiveOptions, source?: RecursivePartial<IResponsiveOptions>): void {
+  loadOptions(_container: unknown, options: ResponsiveOptions, source?: RecursivePartial<IResponsiveOptions>): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }
 
-    const setResponsive: (width: number, pxRatio: number, defaultOptions: ISourceOptions) => number | undefined = (
+    const setResponsive: (width: number, pxRatio: number, defaultOptions: object) => number | undefined = (
       width,
       pxRatio,
       defaultOptions,

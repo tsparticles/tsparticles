@@ -92,7 +92,6 @@
   "module": "esm/index.js",
   "types": "types/index.d.ts",
   "peerDependencies": {
-    "@tsparticles/engine": "4.6.0",
     "@tsparticles/plugin-move": "4.6.0"
   },
   "exports": {
@@ -112,5 +111,8 @@
     },
     "./package.json": "./package.json"
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@tsparticles/core": "4.6.0"
+  }
 }

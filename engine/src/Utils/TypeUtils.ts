@@ -16,14 +16,7 @@ export function isString(arg: unknown): arg is string {
   return typeof arg === "string";
 }
 
-/**
- *
- * @param arg - the object to check
- * @returns true if the argument is a number
- */
-export function isNumber(arg: unknown): arg is number {
-  return typeof arg === "number";
-}
+export { isNumber } from "@tsparticles/core";
 
 /**
  *
@@ -82,6 +75,4 @@ export function isArray<T>(arg: unknown): arg is T[] {
  * @param arg - the object to check
  * @returns true if the argument is null or undefined
  */
-export function isNull(arg: unknown): arg is null | undefined {
-  return arg === null || arg === undefined;
-}
+export { isNull } from "@tsparticles/core";

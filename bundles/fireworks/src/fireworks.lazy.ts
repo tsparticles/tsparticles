@@ -23,6 +23,7 @@ export function createFireworks(tsParticles: Engine): FireworksApi {
     engine.checkVersion(__VERSION__);
 
     await engine.pluginManager.register(async e => {
+      // The callback uses this live Engine instance, though register types it as IEngine.
       const [
           { loadBasic },
           { loadLineShape },
@@ -47,21 +48,21 @@ export function createFireworks(tsParticles: Engine): FireworksApi {
           import("@tsparticles/updater-paint/lazy"),
         ]),
         loadEmittersForFireworks = async (e: Engine): Promise<void> => {
-          await loadEmittersPluginSimple(e);
+          await loadEmittersPluginSimple(e as unknown as Parameters<typeof loadEmittersPluginSimple>[0]);
 
           await loadEmittersShapeSquare(e);
         };
 
       await Promise.all([
-        loadBasic(e),
-        loadLineShape(e),
-        loadBlendPlugin(e),
-        loadEmittersForFireworks(e),
-        loadSoundsPlugin(e),
-        loadRotateUpdater(e),
-        loadDestroyUpdater(e),
-        loadLifeUpdater(e),
-        loadPaintUpdater(e),
+        loadBasic(e as Engine),
+        loadLineShape(e as Engine),
+        loadBlendPlugin(e as Engine),
+        loadEmittersForFireworks(e as Engine),
+        loadSoundsPlugin(e as Engine),
+        loadRotateUpdater(e as Engine),
+        loadDestroyUpdater(e as Engine),
+        loadLifeUpdater(e as Engine),
+        loadPaintUpdater(e as Engine),
       ]);
     });
   }

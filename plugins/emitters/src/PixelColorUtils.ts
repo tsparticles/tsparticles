@@ -1,5 +1,5 @@
-import type { IOklcha, IRgb } from "@tsparticles/engine";
-import { displayP3ToOklch, rgbToOklch } from "@tsparticles/engine";
+import type { IOklcha, IRgb } from "@tsparticles/core";
+import { displayP3ToOklch, rgbToOklch } from "@tsparticles/core";
 
 /** Converts an emitter's sampled pixel to canonical OKLCH using its source primaries. */
 export function sampledPixelToOklcha(color: IRgb, colorSpace?: "srgb" | "display-p3"): IOklcha {

@@ -1,4 +1,5 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IColorPluginEngine } from "./types.js";
+import type { IEngine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
@@ -6,12 +7,13 @@ declare const __VERSION__: string;
  * This function is used to load the Lab color plugin lazily
  * @param engine - The engine, used to add the color manager
  */
-export async function loadLabColorPlugin(engine: Engine): Promise<void> {
+export async function loadLabColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
-    const { LabColorManager } = await import("./LabColorManager.js");
+  await engine.pluginManager.register(async e => {
+    const colorEngine = e as IColorPluginEngine,
+      { LabColorManager } = await import("./LabColorManager.js");
 
-    e.addColorManager("lab", new LabColorManager(e.getRandomFn()));
+    colorEngine.addColorManager("lab", new LabColorManager(colorEngine.getRandomFn()));
   });
 }

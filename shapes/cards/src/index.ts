@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine as Engine } from "@tsparticles/core";
 import { loadCardSuitsShape } from "./suits.js";
 import { loadFullCardsShape } from "./cards/index.js";
 

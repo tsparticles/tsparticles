@@ -1,12 +1,4 @@
-import {
-  Circle,
-  type ICoordinates,
-  type IDimension,
-  type Particle,
-  Rectangle,
-  type SpatialHashGrid,
-  originPoint,
-} from "@tsparticles/engine";
+import { type BaseRange, Circle, type ICoordinates, type IDimension, Rectangle, originPoint } from "@tsparticles/core";
 
 /**
  * Specialized Circle for Warp effect, checks for points across canvas edges
@@ -52,7 +44,7 @@ export class CircleWarp extends Circle {
    * @param range - the range to check (Rectangle or Circle)
    * @returns true if range intersects, false otherwise
    */
-  override intersects(range: Rectangle | Circle): boolean {
+  override intersects(range: BaseRange): boolean {
     if (super.intersects(range)) {
       return true;
     }
@@ -80,11 +72,13 @@ export class CircleWarp extends Circle {
       if (range instanceof Circle) {
         /* Instantiate a proper Circle if range is a Circle */
         shiftedRange = new Circle(shiftedPos.x, shiftedPos.y, range.radius);
-      } else {
+      } else if (range instanceof Rectangle) {
         /* Instantiate a proper Rectangle if range is a Rectangle */
         const rect = range;
 
         shiftedRange = new Rectangle(shiftedPos.x, shiftedPos.y, rect.size.width, rect.size.height);
+      } else {
+        continue;
       }
 
       if (super.intersects(shiftedRange)) {
@@ -100,7 +94,10 @@ export class CircleWarp extends Circle {
    * @param grid - the spatial grid to query
    * @returns particles inside the wrapped circle, without duplicates
    */
-  query(grid: SpatialHashGrid): Particle[] {
+  query<TParticle extends object>(grid: {
+    query(range: BaseRange): TParticle[];
+    queryCircle(position: ICoordinates, radius: number): TParticle[];
+  }): TParticle[] {
     const { x, y } = this.position,
       { width, height } = this.#canvasSize,
       radius = this.radius,
@@ -129,7 +126,7 @@ export class CircleWarp extends Circle {
       yShifts.push(-height);
     }
 
-    const particles = new Set<Particle>();
+    const particles = new Set<TParticle>();
 
     for (const dx of xShifts) {
       for (const dy of yShifts) {

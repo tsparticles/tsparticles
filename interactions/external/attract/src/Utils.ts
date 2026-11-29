@@ -2,16 +2,15 @@ import {
   type BaseRange,
   Circle,
   type ICoordinates,
-  type Particle,
-  type PluginManager,
+  type IPluginManager,
   Vector,
   clamp,
-  hypot,
+  getDistance,
   identity,
   minRadius,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
+import type { IInteractivityData, InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import type { AttractContainer } from "./Types.js";
-import type { IInteractivityData } from "@tsparticles/plugin-interactivity";
 
 const minFactor = 1,
   updateVector = Vector.origin;
@@ -27,13 +26,13 @@ const minFactor = 1,
  * @param onAttractParticle - Callback invoked after a particle is selected for attraction
  */
 function processAttract(
-  pluginManager: PluginManager,
+  pluginManager: IPluginManager,
   container: AttractContainer,
   position: ICoordinates,
   attractRadius: number,
   area: BaseRange,
-  queryCb: (p: Particle) => boolean,
-  onAttractParticle?: (particle: Particle) => void,
+  queryCb: (p: InteractivityRuntimeParticle) => boolean,
+  onAttractParticle?: (particle: InteractivityRuntimeParticle) => void,
 ): void {
   const attractOptions = container.actualOptions.interactivity?.modes.attract;
 
@@ -46,7 +45,7 @@ function processAttract(
   for (const particle of query) {
     const dx = particle.position.x - position.x,
       dy = particle.position.y - position.y,
-      distance = hypot(dx, dy),
+      distance = getDistance({ x: 0, y: 0 }, { x: dx, y: dy }),
       velocity = attractOptions.speed * attractOptions.factor,
       attractFactor = clamp(
         pluginManager.getEasing(attractOptions.easing)(identity - distance / attractRadius) * velocity,
@@ -71,11 +70,11 @@ function processAttract(
  * @param onAttractParticle - Callback invoked after a particle is selected for attraction
  */
 export function clickAttract(
-  pluginManager: PluginManager,
+  pluginManager: IPluginManager,
   container: AttractContainer,
   interactivityData: IInteractivityData,
-  enabledCb: (particle: Particle) => boolean,
-  onAttractParticle?: (particle: Particle) => void,
+  enabledCb: (particle: InteractivityRuntimeParticle) => boolean,
+  onAttractParticle?: (particle: InteractivityRuntimeParticle) => void,
 ): void {
   container.attract ??= { particles: [] };
 
@@ -104,7 +103,7 @@ export function clickAttract(
       mousePos,
       attractRadius,
       new Circle(mousePos.x, mousePos.y, attractRadius),
-      (p: Particle) => enabledCb(p),
+      (p: InteractivityRuntimeParticle) => enabledCb(p),
       onAttractParticle,
     );
   } else if (attract.clicking === false) {
@@ -121,11 +120,11 @@ export function clickAttract(
  * @param onAttractParticle - Callback invoked after a particle is selected for attraction
  */
 export function hoverAttract(
-  pluginManager: PluginManager,
+  pluginManager: IPluginManager,
   container: AttractContainer,
   interactivityData: IInteractivityData,
-  enabledCb: (particle: Particle) => boolean,
-  onAttractParticle?: (particle: Particle) => void,
+  enabledCb: (particle: InteractivityRuntimeParticle) => boolean,
+  onAttractParticle?: (particle: InteractivityRuntimeParticle) => void,
 ): void {
   const mousePos = interactivityData.mouse.position,
     attractRadius = container.retina.attractModeDistance;
@@ -140,7 +139,7 @@ export function hoverAttract(
     mousePos,
     attractRadius,
     new Circle(mousePos.x, mousePos.y, attractRadius),
-    (p: Particle) => enabledCb(p),
+    (p: InteractivityRuntimeParticle) => enabledCb(p),
     onAttractParticle,
   );
 }

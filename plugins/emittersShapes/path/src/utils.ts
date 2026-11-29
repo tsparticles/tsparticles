@@ -1,4 +1,4 @@
-import { type ICoordinates, type IDimension, half } from "@tsparticles/engine";
+import { type ICoordinates, type IDimension, half } from "@tsparticles/core";
 
 const maxAttempts = 100;
 

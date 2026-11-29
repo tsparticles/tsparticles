@@ -96,8 +96,10 @@
     "access": "public"
   },
   "type": "module",
+  "dependencies": {
+    "@tsparticles/core": "4.6.0"
+  },
   "peerDependencies": {
-    "@tsparticles/engine": "4.6.0",
     "@tsparticles/plugin-interactivity": "4.6.0"
   }
 }

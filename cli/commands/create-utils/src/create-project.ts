@@ -30,6 +30,7 @@ export interface ICreateProjectOptions {
 
 interface IProjectConfig {
   description: string;
+  engineIndependent?: boolean;
   fileName: string;
   jsDelivrFileName: string;
   kindLabel: string;
@@ -77,13 +78,15 @@ function getNameData(name: string, destination: string): INameData {
  * @param loadFunction - The loadFunction
  * @returns The string value
  */
-function getNoopLazyIndex(loadFunction: string): string {
-  return `import type { Engine } from "@tsparticles/engine/lazy";
+function getNoopLazyIndex(loadFunction: string, engineImport = "@tsparticles/engine/lazy"): string {
+  const engineType = engineImport === "@tsparticles/core" ? "IEngine" : "Engine";
+
+  return `import type { ${engineType} } from "${engineImport}";
 
 /**
  * @param engine - The engine instance
  */
-export async function ${loadFunction}(engine: Engine): Promise<void> {
+export async function ${loadFunction}(engine: ${engineType}): Promise<void> {
   const { ${loadFunction}: load } = await import("./index.js");
 
   await load(engine);
@@ -269,6 +272,7 @@ function createEffectConfig(nameData: INameData, description: string): IProjectC
     drawerName = `${nameData.pascalName}EffectDrawer`;
 
   return {
+    engineIndependent: true,
     description: getProjectDescription("effect", description),
     fileName: `tsparticles.effect.${nameData.camelName}.min.js`,
     jsDelivrFileName: `tsparticles.effect.${nameData.camelName}.min.js`,
@@ -282,17 +286,17 @@ function createEffectConfig(nameData: INameData, description: string): IProjectC
     rollupNameKey: "effectName",
     rollupNameValue: nameData.pascalName,
     srcFiles: {
-      "src/index.ts": `import type { Engine, IEffectDrawer, IShapeDrawData, Particle } from "@tsparticles/engine";
+      "src/index.ts": `import type { IEffectDrawer, IEngine, IShapeDrawData } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
-class ${drawerName} implements IEffectDrawer<Particle> {
-  drawAfter(_data: IShapeDrawData<Particle>): void {
+class ${drawerName} implements IEffectDrawer {
+  drawAfter(_data: IShapeDrawData): void {
     // TODO: implement drawAfter
   }
 }
 
-export async function ${loadFunction}(engine: Engine): Promise<void> {
+export async function ${loadFunction}(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
@@ -302,7 +306,7 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
   });
 }
 `,
-      "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
+      "src/index.lazy.ts": getNoopLazyIndex(loadFunction, "@tsparticles/core"),
       "src/browser.ts": getBrowserFile(loadFunction),
     },
     withBundleFile: false,
@@ -338,6 +342,7 @@ function createInteractionConfig(nameData: INameData, description: string, type:
   }
 
   return {
+    engineIndependent: true,
     description: getProjectDescription("interaction", description),
     fileName,
     jsDelivrFileName: fileName,
@@ -351,7 +356,7 @@ function createInteractionConfig(nameData: INameData, description: string, type:
     rollupNameKey: "pluginName",
     rollupNameValue: nameData.pascalName,
     srcFiles: {
-      "src/index.ts": `import type { Engine, IDelta, Particle } from "@tsparticles/engine";
+      "src/index.ts": `import type { IDelta, IEngine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
@@ -367,9 +372,13 @@ interface IInteractor {
   reset(): void;
 }
 
+interface Particle {
+  [key: string]: unknown;
+}
+
 type InteractorFactory = (container: unknown) => Promise<IInteractor>;
 
-type PluginManagerWithInteractors = Engine["pluginManager"] & {
+type PluginManagerWithInteractors = IEngine["pluginManager"] & {
   addInteractor?: (name: string, interactor: InteractorFactory) => void;
 };
 
@@ -425,7 +434,7 @@ ${
 
 `
           : ""
-      }export async function ${loadFunction}(engine: Engine): Promise<void> {
+      }export async function ${loadFunction}(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
@@ -448,7 +457,7 @@ ${
       }  });
 }
 `,
-      "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
+      "src/index.lazy.ts": getNoopLazyIndex(loadFunction, "@tsparticles/core"),
       "src/browser.ts": getBrowserFile(loadFunction),
     },
     withBundleFile: false,
@@ -465,6 +474,7 @@ function createPaletteConfig(nameData: INameData, description: string): IProject
   const loadFunction = `load${nameData.pascalName}Palette`;
 
   return {
+    engineIndependent: true,
     description: getProjectDescription("palette", description),
     fileName: `tsparticles.palette.${nameData.camelName}.min.js`,
     jsDelivrFileName: `tsparticles.palette.${nameData.camelName}.min.js`,
@@ -478,24 +488,24 @@ function createPaletteConfig(nameData: INameData, description: string): IProject
     rollupNameKey: "paletteName",
     rollupNameValue: `${nameData.pascalName} Palette`,
     srcFiles: {
-      "src/options.ts": `import type { ISourceOptions } from "@tsparticles/engine";
+      "src/options.ts": `import type { IPalette } from "@tsparticles/core";
 
-export const options: ISourceOptions = {
+export const options: IPalette = {
   // TODO: palette options
 };
 `,
-      "src/index.ts": `import type { Engine } from "@tsparticles/engine";
+      "src/index.ts": `import type { IEngine } from "@tsparticles/core";
 import { options } from "./options.js";
 
 export const paletteName = "${nameData.dashedName}";
 
-export async function ${loadFunction}(engine: Engine): Promise<void> {
+export async function ${loadFunction}(engine: IEngine): Promise<void> {
   await engine.pluginManager.register(e => {
     e.pluginManager.addPalette(paletteName, options);
   });
 }
 `,
-      "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
+      "src/index.lazy.ts": getNoopLazyIndex(loadFunction, "@tsparticles/core"),
       "src/browser.ts": getBrowserFile(loadFunction),
     },
     withBundleFile: false,
@@ -513,6 +523,7 @@ function createPathConfig(nameData: INameData, description: string): IProjectCon
     generatorName = `${nameData.pascalName}PathGenerator`;
 
   return {
+    engineIndependent: true,
     description: getProjectDescription("path", description),
     fileName: `tsparticles.path.${nameData.camelName}.min.js`,
     jsDelivrFileName: `tsparticles.path.${nameData.camelName}.min.js`,
@@ -526,23 +537,23 @@ function createPathConfig(nameData: INameData, description: string): IProjectCon
     rollupNameKey: "pluginName",
     rollupNameValue: nameData.pascalName,
     srcFiles: {
-      "src/index.ts": `import { type Engine, type IDelta, type Particle, Vector } from "@tsparticles/engine";
+      "src/index.ts": `import { type IDelta, type IEngine, type IParticle, Vector } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
 interface IPathGenerator {
-  generate(particle: Particle, delta: IDelta): Vector;
+  generate(particle: IParticle, delta: IDelta): Vector;
   init(): void;
   reset(): void;
   update(): void;
 }
 
-type PluginManagerWithPath = Engine["pluginManager"] & {
+type PluginManagerWithPath = IEngine["pluginManager"] & {
   addPathGenerator?: (name: string, initializer: (container: unknown) => Promise<IPathGenerator>) => void;
 };
 
 class ${generatorName} implements IPathGenerator {
-  generate(_particle: Particle, _delta: IDelta): Vector {
+  generate(_particle: IParticle, _delta: IDelta): Vector {
     return Vector.origin;
   }
 
@@ -559,7 +570,7 @@ class ${generatorName} implements IPathGenerator {
   }
 }
 
-export async function ${loadFunction}(engine: Engine): Promise<void> {
+export async function ${loadFunction}(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
@@ -571,7 +582,7 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
   });
 }
 `,
-      "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
+      "src/index.lazy.ts": getNoopLazyIndex(loadFunction, "@tsparticles/core"),
       "src/browser.ts": getBrowserFile(loadFunction),
     },
     withBundleFile: false,
@@ -585,12 +596,12 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
  * @returns The string value
  */
 function createGenericPluginIndex(loadFunction: string, pluginClass: string): string {
-  return `import type { Engine } from "@tsparticles/engine";
+  return `import type { IEngine } from "@tsparticles/core";
 import { ${pluginClass} } from "./${pluginClass}.js";
 
 declare const __VERSION__: string;
 
-export async function ${loadFunction}(engine: Engine): Promise<void> {
+export async function ${loadFunction}(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
@@ -613,6 +624,7 @@ function createPluginConfig(nameData: INameData, description: string, type: Plug
       pluginClass = `${nameData.pascalName}Plugin`;
 
     return {
+      engineIndependent: true,
       description: getProjectDescription("plugin", description),
       fileName: `tsparticles.plugin.${nameData.camelName}.min.js`,
       jsDelivrFileName: `tsparticles.plugin.${nameData.camelName}.min.js`,
@@ -626,16 +638,22 @@ function createPluginConfig(nameData: INameData, description: string, type: Plug
       rollupNameKey: "pluginName",
       rollupNameValue: nameData.pascalName,
       srcFiles: {
-        "src/PluginInstance.ts": `import type { Container, IContainerPlugin } from "@tsparticles/engine";
+        "src/PluginInstance.ts": `interface IPluginInstance {
+  draw(): void;
+  init(): Promise<void>;
+  particleBounce(): boolean;
+  reset(): void;
+  stop(): void;
+}
 
-export class PluginInstance implements IContainerPlugin {
-  readonly #container: Container;
+export class PluginInstance implements IPluginInstance {
+  readonly #container: unknown;
 
-  constructor(container: Container) {
+  constructor(container: unknown) {
     this.#container = container;
   }
 
-  get pluginContainer(): Container {
+  get pluginContainer(): unknown {
     return this.#container;
   }
 
@@ -643,12 +661,14 @@ export class PluginInstance implements IContainerPlugin {
     // TODO: draw plugin content
   }
 
-  init(): void {
+  async init(): Promise<void> {
     // TODO: init plugin instance
   }
 
-  particleBounce(): void {
+  particleBounce(): boolean {
     // TODO: handle bounce
+
+    return false;
   }
 
   reset(): void {
@@ -660,19 +680,26 @@ export class PluginInstance implements IContainerPlugin {
   }
 }
 `,
-        "src/Plugin.ts": `import type { Container, IPlugin, ISourceOptions, Options } from "@tsparticles/engine";
+        "src/Plugin.ts": `import type { ISourceOptions } from "@tsparticles/core";
 import type { PluginInstance } from "./PluginInstance.js";
+
+interface IPlugin {
+  readonly id: string;
+  getPlugin(container: unknown): Promise<unknown>;
+  loadOptions(container: unknown, options: unknown, source?: ISourceOptions): void;
+  needsPlugin(options?: ISourceOptions): boolean;
+}
 
 export class ${pluginClass} implements IPlugin {
   readonly id = "${nameData.camelName}";
 
-  async getPlugin(container: Container): Promise<PluginInstance> {
+  async getPlugin(container: unknown): Promise<PluginInstance> {
     const { PluginInstance } = await import("./PluginInstance.js");
 
     return new PluginInstance(container);
   }
 
-  loadOptions(_container: Container, _options: Options, _source?: ISourceOptions): void {
+  loadOptions(_container: unknown, _options: unknown, _source?: ISourceOptions): void {
     // TODO: load plugin options
   }
 
@@ -682,7 +709,7 @@ export class ${pluginClass} implements IPlugin {
 }
 `,
         "src/index.ts": createGenericPluginIndex(loadFunction, pluginClass),
-        "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
+        "src/index.lazy.ts": getNoopLazyIndex(loadFunction, "@tsparticles/core"),
         "src/browser.ts": getBrowserFile(loadFunction),
       },
       withBundleFile: false,
@@ -694,6 +721,7 @@ export class ${pluginClass} implements IPlugin {
       className = `${nameData.pascalName}EmittersShapeGenerator`;
 
     return {
+      engineIndependent: true,
       description: getProjectDescription("emitters shape plugin", description),
       fileName: `tsparticles.plugin.emitters.shape.${nameData.camelName}.min.js`,
       jsDelivrFileName: `tsparticles.plugin.emitters.shape.${nameData.camelName}.min.js`,
@@ -707,7 +735,7 @@ export class ${pluginClass} implements IPlugin {
       rollupNameKey: "pluginName",
       rollupNameValue: nameData.pascalName,
       srcFiles: {
-        "src/index.ts": `import type { Engine, ICoordinates, IDimension } from "@tsparticles/engine";
+        "src/index.ts": `import type { ICoordinates, IDimension, IEngine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
@@ -721,7 +749,7 @@ interface IEmitterShapeGenerator {
   generate(container: unknown, position: ICoordinates, size: IDimension, fill: boolean, options: unknown): IEmitterShape;
 }
 
-type PluginManagerWithEmitterShapes = Engine["pluginManager"] & {
+type PluginManagerWithEmitterShapes = IEngine["pluginManager"] & {
   addEmitterShapeGenerator?: (name: string, generator: IEmitterShapeGenerator) => void;
 };
 
@@ -737,7 +765,7 @@ class ${className} implements IEmitterShapeGenerator {
   }
 }
 
-export async function ${loadFunction}(engine: Engine): Promise<void> {
+export async function ${loadFunction}(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
@@ -747,7 +775,7 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
   });
 }
 `,
-        "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
+        "src/index.lazy.ts": getNoopLazyIndex(loadFunction, "@tsparticles/core"),
         "src/browser.ts": getBrowserFile(loadFunction),
       },
       withBundleFile: false,
@@ -758,6 +786,7 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
     const loadFunction = `loadEasing${nameData.pascalName}Plugin`;
 
     return {
+      engineIndependent: true,
       description: getProjectDescription("easing plugin", description),
       fileName: `tsparticles.plugin.easing.${nameData.camelName}.min.js`,
       jsDelivrFileName: `tsparticles.plugin.easing.${nameData.camelName}.min.js`,
@@ -771,7 +800,7 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
       rollupNameKey: "pluginName",
       rollupNameValue: nameData.pascalName,
       srcFiles: {
-        "src/index.ts": `import type { Engine } from "@tsparticles/engine";
+        "src/index.ts": `import type { IEngine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
@@ -781,7 +810,7 @@ function easing(value: number): number {
   return value;
 }
 
-export async function ${loadFunction}(engine: Engine): Promise<void> {
+export async function ${loadFunction}(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
@@ -789,7 +818,7 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
   });
 }
 `,
-        "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
+        "src/index.lazy.ts": getNoopLazyIndex(loadFunction, "@tsparticles/core"),
         "src/browser.ts": getBrowserFile(loadFunction),
       },
       withBundleFile: false,
@@ -801,6 +830,7 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
       pluginClass = `${nameData.pascalName}ExportPlugin`;
 
     return {
+      engineIndependent: true,
       description: getProjectDescription("export plugin", description),
       fileName: `tsparticles.plugin.export.${nameData.camelName}.min.js`,
       jsDelivrFileName: `tsparticles.plugin.export.${nameData.camelName}.min.js`,
@@ -814,16 +844,31 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
       rollupNameKey: "pluginName",
       rollupNameValue: nameData.pascalName,
       srcFiles: {
-        "src/ExportPlugin.ts": `import type { Container, IContainerPlugin, IPlugin, ISourceOptions, Options } from "@tsparticles/engine";
+        "src/ExportPlugin.ts": `import type { ISourceOptions } from "@tsparticles/core";
+
+interface IContainerPlugin {
+  draw(): void;
+  init(): Promise<void>;
+  particleBounce(): boolean;
+  reset(): void;
+  stop(): void;
+}
+
+interface IPlugin {
+  readonly id: string;
+  getPlugin(container: unknown): Promise<IContainerPlugin>;
+  loadOptions(container: unknown, options: unknown, source?: ISourceOptions): void;
+  needsPlugin(options?: ISourceOptions): boolean;
+}
 
 class ${nameData.pascalName}ExportPluginInstance implements IContainerPlugin {
-  readonly #container: Container;
+  readonly #container: unknown;
 
-  constructor(container: Container) {
+  constructor(container: unknown) {
     this.#container = container;
   }
 
-  get pluginContainer(): Container {
+  get pluginContainer(): unknown {
     return this.#container;
   }
 
@@ -831,12 +876,14 @@ class ${nameData.pascalName}ExportPluginInstance implements IContainerPlugin {
     // TODO: export draw
   }
 
-  init(): void {
+  async init(): Promise<void> {
     // TODO: export init
   }
 
-  particleBounce(): void {
+  particleBounce(): boolean {
     // TODO: export bounce
+
+    return false;
   }
 
   reset(): void {
@@ -851,11 +898,11 @@ class ${nameData.pascalName}ExportPluginInstance implements IContainerPlugin {
 export class ${pluginClass} implements IPlugin {
   readonly id = "export-${nameData.camelName}";
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: unknown): Promise<IContainerPlugin> {
     return new ${nameData.pascalName}ExportPluginInstance(container);
   }
 
-  loadOptions(_container: Container, _options: Options, _source?: ISourceOptions): void {
+  loadOptions(_container: unknown, _options: unknown, _source?: ISourceOptions): void {
     // TODO: load export options
   }
 
@@ -865,7 +912,7 @@ export class ${pluginClass} implements IPlugin {
 }
 `,
         "src/index.ts": createGenericPluginIndex(loadFunction, pluginClass),
-        "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
+        "src/index.lazy.ts": getNoopLazyIndex(loadFunction, "@tsparticles/core"),
         "src/browser.ts": getBrowserFile(loadFunction),
       },
       withBundleFile: false,
@@ -876,6 +923,7 @@ export class ${pluginClass} implements IPlugin {
     managerClass = `${nameData.pascalName}ColorManager`;
 
   return {
+    engineIndependent: true,
     description: getProjectDescription("color manager plugin", description),
     fileName: `tsparticles.plugin.${nameData.camelName}Color.min.js`,
     jsDelivrFileName: `tsparticles.plugin.${nameData.camelName}Color.min.js`,
@@ -889,7 +937,7 @@ export class ${pluginClass} implements IPlugin {
     rollupNameKey: "pluginName",
     rollupNameValue: `${nameData.pascalName} Color`,
     srcFiles: {
-      "src/ColorManager.ts": `import type { IColor, IColorManager, IOklcha, IRangeColor } from "@tsparticles/engine";
+      "src/ColorManager.ts": `import type { IColor, IColorManager, IOklcha, IRangeColor } from "@tsparticles/core";
 
 export class ${managerClass} implements IColorManager {
   accepts(input: string): boolean {
@@ -909,20 +957,20 @@ export class ${managerClass} implements IColorManager {
   }
 }
 `,
-      "src/index.ts": `import type { Engine } from "@tsparticles/engine";
+      "src/index.ts": `import type { IColorManagerRegistrar, IEngine } from "@tsparticles/core";
 import { ${managerClass} } from "./ColorManager.js";
 
 declare const __VERSION__: string;
 
-export async function ${loadFunction}(engine: Engine): Promise<void> {
+export async function ${loadFunction}(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
-    e.addColorManager("${nameData.camelName}", new ${managerClass}());
+    (e as IEngine & IColorManagerRegistrar).addColorManager("${nameData.camelName}", new ${managerClass}());
   });
 }
 `,
-      "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
+      "src/index.lazy.ts": getNoopLazyIndex(loadFunction, "@tsparticles/core"),
       "src/browser.ts": getBrowserFile(loadFunction),
     },
     withBundleFile: false,
@@ -973,7 +1021,7 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
 `,
       "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
       "src/browser.ts": getBrowserFile(loadFunction),
-      "src/bundle.ts": getBundleFile(loadFunction, false),
+      "src/bundle.ts": getBundleFile(loadFunction, true),
     },
     withBundleFile: true,
   };
@@ -990,6 +1038,7 @@ function createShapeConfig(nameData: INameData, description: string): IProjectCo
     className = `${nameData.pascalName}ShapeDrawer`;
 
   return {
+    engineIndependent: true,
     description: getProjectDescription("shape", description),
     fileName: `tsparticles.shape.${nameData.camelName}.min.js`,
     jsDelivrFileName: `tsparticles.shape.${nameData.camelName}.min.js`,
@@ -1003,7 +1052,7 @@ function createShapeConfig(nameData: INameData, description: string): IProjectCo
     rollupNameKey: "shapeName",
     rollupNameValue: nameData.pascalName,
     srcFiles: {
-      "src/ShapeDrawer.ts": `import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/engine";
+      "src/ShapeDrawer.ts": `import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/core";
 
 export class ${className} implements IShapeDrawer {
   readonly validTypes = ["${nameData.camelName}"] as const;
@@ -1013,12 +1062,12 @@ export class ${className} implements IShapeDrawer {
   }
 }
 `,
-      "src/index.ts": `import type { Engine } from "@tsparticles/engine";
+      "src/index.ts": `import type { IEngine } from "@tsparticles/core";
 import { ${className} } from "./ShapeDrawer.js";
 
 declare const __VERSION__: string;
 
-export async function ${loadFunction}(engine: Engine): Promise<void> {
+export async function ${loadFunction}(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
@@ -1028,7 +1077,7 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
   });
 }
 `,
-      "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
+      "src/index.lazy.ts": getNoopLazyIndex(loadFunction, "@tsparticles/core"),
       "src/browser.ts": getBrowserFile(loadFunction),
     },
     withBundleFile: false,
@@ -1046,6 +1095,7 @@ function createUpdaterConfig(nameData: INameData, description: string): IProject
     className = `${nameData.pascalName}Updater`;
 
   return {
+    engineIndependent: true,
     description: getProjectDescription("updater", description),
     fileName: `tsparticles.updater.${nameData.camelName}.min.js`,
     jsDelivrFileName: `tsparticles.updater.${nameData.camelName}.min.js`,
@@ -1059,7 +1109,15 @@ function createUpdaterConfig(nameData: INameData, description: string): IProject
     rollupNameKey: "updaterName",
     rollupNameValue: nameData.pascalName,
     srcFiles: {
-      "src/Updater.ts": `import type { IDelta, IParticleUpdater, Particle } from "@tsparticles/engine";
+      "src/Updater.ts": `import type { IDelta } from "@tsparticles/core";
+
+type Particle = object;
+
+interface IParticleUpdater {
+  init(particle: Particle): void;
+  isEnabled(particle: Particle): boolean;
+  update(particle: Particle, delta: IDelta): void;
+}
 
 export class ${className} implements IParticleUpdater {
   init(_particle: Particle): void {
@@ -1075,12 +1133,12 @@ export class ${className} implements IParticleUpdater {
   }
 }
 `,
-      "src/index.ts": `import type { Engine } from "@tsparticles/engine";
+      "src/index.ts": `import type { IEngine } from "@tsparticles/core";
 import { ${className} } from "./Updater.js";
 
 declare const __VERSION__: string;
 
-export async function ${loadFunction}(engine: Engine): Promise<void> {
+export async function ${loadFunction}(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
@@ -1090,7 +1148,7 @@ export async function ${loadFunction}(engine: Engine): Promise<void> {
   });
 }
 `,
-      "src/index.lazy.ts": getNoopLazyIndex(loadFunction),
+      "src/index.lazy.ts": getNoopLazyIndex(loadFunction, "@tsparticles/core"),
       "src/browser.ts": getBrowserFile(loadFunction),
     },
     withBundleFile: false,
@@ -1158,6 +1216,7 @@ export async function createProjectTemplate(options: ICreateProjectOptions): Pro
     metadata: IProjectMetadata = {
       description: config.description,
       directory: nameData.folderName,
+      ...(config.engineIndependent !== undefined ? { engineIndependent: config.engineIndependent } : {}),
       packageName: config.packageName,
       repoUrl,
       unpkgFileName: config.jsDelivrFileName,

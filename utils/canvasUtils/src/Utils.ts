@@ -9,7 +9,7 @@ import {
   isNumber,
   originPoint,
   safeDocument,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 
 const defaultWidth = 0,
   indexesOffset = {

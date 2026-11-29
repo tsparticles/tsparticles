@@ -1,29 +1,48 @@
+import type { IAbsorber, IRangedCoordinates } from "./Options/Interfaces/IAbsorber.js";
 import {
-  type Container,
   type ICoordinates,
   type IDelta,
+  type IDimension,
   type IOklcha,
-  type Particle,
-  type PluginManager,
   type RecursivePartial,
   type RotateDirection,
   Vector,
-  calcPositionOrRandomFromSizeRanged,
+  type Vector3d,
   defaultAlpha,
   doublePI,
   getDistanceSq,
   getRangeValue,
   getStyleFromOklch,
-  isPointInside,
   millisecondsToSeconds,
   minRadius,
   none,
   originPoint,
   rangeColorToOklch,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { Absorber } from "./Options/Classes/Absorber.js";
-import type { IAbsorber } from "./Options/Interfaces/IAbsorber.js";
+import type { AbsorberContainer } from "./AbsorberContainer.js";
 import type { IAbsorberSizeLimit } from "./Options/Interfaces/IAbsorberSizeLimit.js";
+import type { InteractivityParticle } from "@tsparticles/plugin-interactivity";
+
+function calcAbsorberPosition(
+  position: RecursivePartial<IRangedCoordinates> | undefined,
+  size: IDimension,
+  random: () => number,
+): ICoordinates {
+  const x = position?.x === undefined ? undefined : getRangeValue(position.x, random),
+    y = position?.y === undefined ? undefined : getRangeValue(position.y, random),
+    percent = 100,
+    randomPercent = (): number => getRangeValue({ min: 0, max: percent }, random);
+
+  return {
+    x: ((x ?? randomPercent()) * size.width) / percent,
+    y: ((y ?? randomPercent()) * size.height) / percent,
+  };
+}
+
+function isPointInsideCanvas(point: ICoordinates, size: IDimension): boolean {
+  return point.x > 0 && point.y > 0 && point.x < size.width && point.y < size.height;
+}
 
 const absorbFactor = 0.033,
   minOrbitLength = 0,
@@ -41,21 +60,21 @@ const absorbFactor = 0.033,
 /**
  * Particle extension type for Absorber orbit options
  */
-export type OrbitingParticle = Particle & {
-  /**
-   * Vector representing the orbit of the particle around the absorber
-   */
+export type OrbitingParticle = InteractivityParticle & {
   absorberOrbit?: Vector;
-
-  /**
-   * Particle orbit direction around the absorber
-   */
   absorberOrbitDirection?: RotateDirection;
-
-  /**
-   * Checks if the particle needs a new position after going inside the absorber
-   */
+  container: AbsorberContainer;
+  destroy: () => void;
+  destroyed: boolean;
+  getPosition: () => Vector3d;
+  getRadius: () => number;
+  initialVelocity: Vector;
   needsNewPosition?: boolean;
+  options: InteractivityParticle["options"] & { move: { enable: boolean; size: boolean } };
+  position: Vector;
+  retina: { moveSpeed: number };
+  size: { max: number; value: number };
+  velocity: Vector;
 };
 
 /**
@@ -92,7 +111,7 @@ export class AbsorberInstance {
    * Gets the absorber options
    * @internal
    */
-  readonly options;
+  readonly options: Absorber;
 
   /**
    * Whether the absorbed particles orbit around the absorber instead of being pulled towards it
@@ -119,24 +138,16 @@ export class AbsorberInstance {
   readonly #initialPosition?: Vector;
   readonly #initialSize;
   #lifeCount;
-  readonly #pluginManager;
   #spawnDelay?: number;
 
   /**
    * The absorber constructor, initializes the absorber based on the given options and position
-   * @param pluginManager - the plugin manager
    * @param container - the Container engine using the absorber plugin, containing the particles that will interact with this Absorber
    * @param options - the Absorber source options
    * @param position - the Absorber optional position, if not given, it will be searched in options, and if not available also there, a random one will be used
    */
-  constructor(
-    pluginManager: PluginManager,
-    container: Container,
-    options: RecursivePartial<IAbsorber>,
-    position?: ICoordinates,
-  ) {
+  constructor(container: AbsorberContainer, options: RecursivePartial<IAbsorber>, position?: ICoordinates) {
     this.#container = container;
-    this.#pluginManager = pluginManager;
 
     this.#currentDuration = 0;
     this.#currentSpawnDelay = 0;
@@ -167,7 +178,7 @@ export class AbsorberInstance {
       mass: limit.mass,
     };
 
-    this.color = rangeColorToOklch(this.#pluginManager, this.options.color) ?? {
+    this.color = rangeColorToOklch(this.#container.engine, this.options.color) ?? {
       a: defaultAlpha,
       c: none,
       h: none,
@@ -291,7 +302,7 @@ export class AbsorberInstance {
     const initialPosition = this.#initialPosition;
 
     this.position =
-      initialPosition && isPointInside(initialPosition, this.#container.canvas.size, Vector.origin)
+      initialPosition && isPointInsideCanvas(initialPosition, this.#container.canvas.size)
         ? initialPosition
         : this.#calcPosition();
   }
@@ -366,11 +377,9 @@ export class AbsorberInstance {
    * @returns the calculated position for the absorber
    */
   #calcPosition(): Vector {
-    const exactPosition = calcPositionOrRandomFromSizeRanged(
-      {
-        size: this.#container.canvas.size,
-        position: this.options.position,
-      },
+    const exactPosition = calcAbsorberPosition(
+      this.options.position,
+      this.#container.canvas.size,
       this.#container.engine.getRandomFn(),
     );
 

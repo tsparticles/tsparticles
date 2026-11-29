@@ -6,7 +6,7 @@ import {
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { ITwinkleParticlesValues } from "../Interfaces/ITwinkleParticlesValues.js";
 
 /** Twinkle particles values options class */

@@ -25,13 +25,17 @@ export function createParticles(tsParticles: Engine): ParticlesApi {
     engine.checkVersion(__VERSION__);
 
     await engine.pluginManager.register(async e => {
+      // The callback uses this live Engine instance, though register types it as IEngine.
       const loadParticlesInteractivity = async (e: Engine): Promise<void> => {
         await loadInteractivityPlugin(e);
 
-        await Promise.all([loadParticlesCollisionsInteraction(e), loadParticlesLinksInteraction(e)]);
+        await Promise.all([
+          loadParticlesCollisionsInteraction(e),
+          loadParticlesLinksInteraction(e),
+        ]);
       };
 
-      await Promise.all([loadBasic(e), loadParticlesInteractivity(e)]);
+      await Promise.all([loadBasic(e as Engine), loadParticlesInteractivity(e as Engine)]);
     });
   }
 

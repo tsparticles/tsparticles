@@ -1,4 +1,4 @@
-import type { IColor, IHwb, IRgb } from "@tsparticles/engine";
+import type { IColor, IHwb, IRgb } from "@tsparticles/core";
 import { describe, expect, it } from "vitest";
 import { HwbColorManager } from "./HwbColorManager.js";
 

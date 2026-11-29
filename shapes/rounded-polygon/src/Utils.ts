@@ -1,4 +1,4 @@
-import { type ICoordinates, doublePI, half } from "@tsparticles/engine";
+import { type ICoordinates, doublePI, half } from "@tsparticles/core";
 
 const defaultRotation = 0;
 

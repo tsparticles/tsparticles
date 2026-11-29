@@ -3,11 +3,8 @@ import { ErrorCodes } from "./ErrorCodes.js";
 /**
  * Message templates for the emitters plugin error codes, keyed by code.
  *
- * Placeholders use the `{0}`, `{1}` positional syntax understood by
- * {@link "@tsparticles/engine".getErrorMessage | getErrorMessage}.
+ * These messages are resolved locally instead of using the engine error catalog.
  */
-const ErrorMessages: Record<string, string> = {
+export const ErrorMessages: Record<string, string> = {
   [ErrorCodes.emittersPluginNotLoaded]: "tsParticles Emitters Plugin is not loaded",
 };
-
-export { ErrorMessages };
