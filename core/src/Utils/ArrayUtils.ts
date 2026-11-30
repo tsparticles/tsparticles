@@ -3,7 +3,9 @@ import type { SingleOrMultiple } from "../Types/SingleOrMultiple.js";
 function getRandomValue(random: () => number): number {
   const value = random();
 
-  return Number.isFinite(value) ? Math.min(Math.max(value, 0), 1 - Number.EPSILON) : 0;
+  return Number.isFinite(value)
+    ? Math.min(Math.max(value, 0), 1 - Number.EPSILON)
+    : 0;
 }
 
 /** Checks whether a value matches the single value or an entry in an array. */
@@ -12,13 +14,20 @@ export function isInArray<T>(value: T, array: SingleOrMultiple<T>): boolean {
 }
 
 /** Returns a value from an array by index or from a provided random source. */
-export function itemFromArray<T>(array: T[], index?: number, useIndex = true, random?: () => number): T | undefined {
+export function itemFromArray<T>(
+  array: T[],
+  index?: number,
+  useIndex = true,
+  random?: () => number,
+): T | undefined {
   if (index !== undefined && useIndex) {
     return array[index % array.length];
   }
 
   if (!random) {
-    throw new Error("A random provider is required to select an array item without an index.");
+    throw new Error(
+      "A random provider is required to select an array item without an index.",
+    );
   }
 
   return array[Math.floor(getRandomValue(random) * array.length)];

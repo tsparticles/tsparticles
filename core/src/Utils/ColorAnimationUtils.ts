@@ -1,6 +1,18 @@
 import type { IOklch, IOklcha } from "../Interfaces/ColorTypes.js";
-import { clamp, getRangeMax, getRangeMin, getRangeValue, setRangeValue } from "./RangeUtils.js";
-import { defaultAlpha, identity, millisecondsToSeconds, none, percentDenominator } from "./Constants.js";
+import {
+  clamp,
+  getRangeMax,
+  getRangeMin,
+  getRangeValue,
+  setRangeValue,
+} from "./RangeUtils.js";
+import {
+  defaultAlpha,
+  identity,
+  millisecondsToSeconds,
+  none,
+  percentDenominator,
+} from "./Constants.js";
 import { AnimationStatus } from "../Enums/AnimationStatus.js";
 import type { IColorAnimation } from "../Interfaces/IColorAnimation.js";
 import type { IDelta } from "../Interfaces/IDelta.js";
@@ -24,10 +36,15 @@ function requireRandom(random: (() => number) | undefined): () => number {
 function getRandomValue(random: () => number): number {
   const value = random();
 
-  return Number.isFinite(value) ? Math.min(Math.max(value, 0), 1 - Number.EPSILON) : 0;
+  return Number.isFinite(value)
+    ? Math.min(Math.max(value, 0), 1 - Number.EPSILON)
+    : 0;
 }
 
-function randomInRangeValue(value: number | { max: number; min: number }, random: () => number): number {
+function randomInRangeValue(
+  value: number | { max: number; min: number },
+  random: () => number,
+): number {
   const max = getRangeMax(value),
     minValue = getRangeMin(value),
     min = max === minValue ? none : minValue;
@@ -70,13 +87,16 @@ function setColorAnimation(
   colorValue.max = colorAnimation.max;
 
   if (colorValue.enable) {
-    colorValue.velocity = getRangeValue(colorAnimation.speed, random) * reduceFactor;
-    colorValue.decay = decayOffset - getRangeValue(colorAnimation.decay, random);
+    colorValue.velocity =
+      getRangeValue(colorAnimation.speed, random) * reduceFactor;
+    colorValue.decay =
+      decayOffset - getRangeValue(colorAnimation.decay, random);
     colorValue.status = AnimationStatus.increasing;
     colorValue.loops = defaultLoops;
     colorValue.maxLoops = getRangeValue(colorAnimation.count, random);
     colorValue.time = defaultTime;
-    colorValue.delayTime = getRangeValue(colorAnimation.delay, random) * millisecondsToSeconds;
+    colorValue.delayTime =
+      getRangeValue(colorAnimation.delay, random) * millisecondsToSeconds;
 
     if (!colorAnimation.sync) {
       const randomProvider = requireRandom(random);
@@ -106,21 +126,32 @@ export function updateColorValue(
     maxLoops = data.maxLoops ?? minLoops,
     loops = data.loops ?? minLoops;
 
-  if (!data.enable || (maxLoops > minLoops && (wrap ? loops >= maxLoops : loops > maxLoops))) {
+  if (
+    !data.enable ||
+    (maxLoops > minLoops && (wrap ? loops >= maxLoops : loops > maxLoops))
+  ) {
     return;
   }
 
   data.time ??= defaultTime;
 
-  if ((data.delayTime ?? minDelay) > minDelay && data.time < (data.delayTime ?? minDelay)) {
+  if (
+    (data.delayTime ?? minDelay) > minDelay &&
+    data.time < (data.delayTime ?? minDelay)
+  ) {
     data.time += delta.value;
   }
 
-  if ((data.delayTime ?? minDelay) > minDelay && data.time < (data.delayTime ?? minDelay)) {
+  if (
+    (data.delayTime ?? minDelay) > minDelay &&
+    data.time < (data.delayTime ?? minDelay)
+  ) {
     return;
   }
 
-  const offset = data.offset ? randomInRangeValue(data.offset, requireRandom(random)) : none,
+  const offset = data.offset
+      ? randomInRangeValue(data.offset, requireRandom(random))
+      : none,
     velocity = (data.velocity ?? defaultVelocity) * delta.factor + offset,
     decay = data.decay ?? identity,
     max = data.max,

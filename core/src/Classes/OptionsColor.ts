@@ -17,7 +17,10 @@ import type { SingleOrMultiple } from "../Types/SingleOrMultiple.js";
 import { deepExtend } from "../Utils/ObjectUtils.js";
 
 /** Options class for color values. */
-export class OptionsColor extends OptionLoader<IOptionsColor> implements IOptionsColor {
+export class OptionsColor
+  extends OptionLoader<IOptionsColor>
+  implements IOptionsColor
+{
   value: SingleOrMultiple<
     | SingleOrMultiple<string>
     | IRangeValueColor

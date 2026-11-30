@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { setLinkFrequency, setTriangleFrequency } from "../../../../interactions/particles/links/src/Utils.js";
 import type { LinkParticle } from "../../../../interactions/particles/links/src/Types.js";
 import { setLinkFrequency } from "../../../../interactions/particles/links/src/Utils.js";
 
@@ -49,7 +50,9 @@ describe("Links frequency keys", () => {
       [vertices[2], vertices[0], vertices[1]],
       [vertices[2], vertices[1], vertices[0]],
     ]) {
-      expect(setLinkFrequency([p1, p2, p3], frequencies, random)).toBe(triangleFrequency);
+      expect(setLinkFrequency([p1, p2, p3], frequencies, random)).toBe(
+        triangleFrequency,
+      );
     }
 
     expect(frequencies.size).toBe(1);

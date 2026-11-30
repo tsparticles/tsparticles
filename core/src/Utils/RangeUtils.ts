@@ -11,7 +11,9 @@ function requireRandom(random: (() => number) | undefined): () => number {
 function getRandomValue(random: () => number): number {
   const value = random();
 
-  return Number.isFinite(value) ? Math.min(Math.max(value, 0), 1 - Number.EPSILON) : 0;
+  return Number.isFinite(value)
+    ? Math.min(Math.max(value, 0), 1 - Number.EPSILON)
+    : 0;
 }
 
 /** Returns the lower endpoint of a number or range value. */
@@ -25,7 +27,10 @@ export function getRangeMax(value: RangeValue): number {
 }
 
 /** Returns a numeric value, sampling range objects from the provided random source. */
-export function getRangeValue(value: RangeValue, random?: () => number): number {
+export function getRangeValue(
+  value: RangeValue,
+  random?: () => number,
+): number {
   if (typeof value === "number") {
     return value;
   }

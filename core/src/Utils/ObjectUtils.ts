@@ -4,7 +4,10 @@
  * @param sources - Values to merge into the destination.
  * @returns The merged value.
  */
-export function deepExtend(destination: unknown, ...sources: unknown[]): unknown {
+export function deepExtend(
+  destination: unknown,
+  ...sources: unknown[]
+): unknown {
   for (const source of sources) {
     if (source === null || source === undefined) {
       continue;
@@ -20,12 +23,16 @@ export function deepExtend(destination: unknown, ...sources: unknown[]): unknown
       if (!Array.isArray(destination)) {
         destination = [];
       }
-    } else if (typeof destination !== "object" || destination === null || Array.isArray(destination)) {
+    } else if (
+      typeof destination !== "object" ||
+      destination === null ||
+      Array.isArray(destination)
+    ) {
       destination = Object.create(null) as Record<string, unknown>;
     }
 
     const sourceKeys = Object.keys(source),
-      hasNested = sourceKeys.some(key => {
+      hasNested = sourceKeys.some((key) => {
         const value = (source as Record<string, unknown>)[key];
 
         return value !== null && typeof value === "object";
@@ -60,7 +67,7 @@ export function deepExtend(destination: unknown, ...sources: unknown[]): unknown
         value = sourceDict[key];
 
       destDict[key] = Array.isArray(value)
-        ? value.map(item => deepExtend(undefined, item))
+        ? value.map((item) => deepExtend(undefined, item))
         : deepExtend(destDict[key], value);
     }
   }
