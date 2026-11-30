@@ -1,4 +1,7 @@
-import type { ICoordinates as ICoreCoordinates, ICoordinates3d as ICoreCoordinates3d } from "@tsparticles/core";
+import type {
+  ICoordinates as ICoreCoordinates,
+  ICoordinates3d as ICoreCoordinates3d,
+} from "@tsparticles/core";
 import type { PixelMode } from "../../Enums/Modes/PixelMode.js";
 import type { RangeValue } from "../../Types/RangeValue.js";
 

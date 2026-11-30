@@ -1,6 +1,17 @@
-import { type IDimension, type IShapeDrawData, type IShapeDrawer, type RangeValue, minRadius } from "@tsparticles/core";
+import {
+  type IDimension,
+  type IShapeDrawData,
+  type IShapeDrawer,
+  type RangeValue,
+  minRadius,
+} from "@tsparticles/core";
 import type { IRibbonContainer, RibbonParticle } from "./RibbonParticle.js";
-import { createRibbonState, drawRibbon, setRibbonBounds, updateRibbon } from "./Utils.js";
+import {
+  createRibbonState,
+  drawRibbon,
+  setRibbonBounds,
+  updateRibbon,
+} from "./Utils.js";
 
 const OutMode = {
     bounce: "bounce",
@@ -34,7 +45,11 @@ const defaultSides = 12,
  * @param width - The width
  * @param height - The height
  */
-function prepareRibbonParticle(particle: RibbonParticle, width: number, height: number): void {
+function prepareRibbonParticle(
+  particle: RibbonParticle,
+  width: number,
+  height: number,
+): void {
   setRibbonBounds(particle, width, height);
 
   ensureRibbonState(particle);
@@ -57,7 +72,11 @@ function ensureRibbonState(particle: RibbonParticle): void {
   const points = particle.ribbonPoints,
     countConfig = getRibbonCountConfig(particle);
 
-  if (!points?.length || points.length !== particle.ribbonPointsCount || particle.ribbonCountConfig !== countConfig) {
+  if (
+    !points?.length ||
+    points.length !== particle.ribbonPointsCount ||
+    particle.ribbonCountConfig !== countConfig
+  ) {
     createRibbonState(particle);
   }
 }
@@ -98,7 +117,12 @@ function isInsideByDirection(
     return maxY >= -margin;
   }
 
-  return maxX >= -margin && maxY >= -margin && minX <= canvasSize.width + margin && minY <= canvasSize.height + margin;
+  return (
+    maxX >= -margin &&
+    maxY >= -margin &&
+    minX <= canvasSize.width + margin &&
+    minY <= canvasSize.height + margin
+  );
 }
 
 /**
@@ -146,7 +170,12 @@ export class RibbonDrawer implements IShapeDrawer<RibbonParticle> {
     prepareRibbonParticle(data.particle, bounds.width, bounds.height);
 
     updateRibbon(data);
-    drawRibbon(data, this.#container.hdr, this.#container.peakNits, this.#container.hdrMode);
+    drawRibbon(
+      data,
+      this.#container.hdr,
+      this.#container.peakNits,
+      this.#container.hdrMode,
+    );
   }
 
   /**
@@ -205,7 +234,12 @@ export class RibbonDrawer implements IShapeDrawer<RibbonParticle> {
       maxY = Math.max(maxY, baseY, sideY);
     }
 
-    if (!Number.isFinite(minX) || !Number.isFinite(minY) || !Number.isFinite(maxX) || !Number.isFinite(maxY)) {
+    if (
+      !Number.isFinite(minX) ||
+      !Number.isFinite(minY) ||
+      !Number.isFinite(maxX) ||
+      !Number.isFinite(maxY)
+    ) {
       return false;
     }
 
@@ -213,7 +247,8 @@ export class RibbonDrawer implements IShapeDrawer<RibbonParticle> {
         particle.ribbonOscillationSpeed && particle.ribbonOscillationDistance
           ? particle.ribbonOscillationDistance / particle.ribbonOscillationSpeed
           : minRadius,
-      margin = Math.max(headRadius, particle.ribbonParticleDist ?? minRadius) + oscAmp;
+      margin =
+        Math.max(headRadius, particle.ribbonParticleDist ?? minRadius) + oscAmp;
 
     return isInsideByDirection(data, minX, maxX, minY, maxY, margin);
   }
@@ -259,6 +294,10 @@ export class RibbonDrawer implements IShapeDrawer<RibbonParticle> {
   }
 
   particleInit(container: IRibbonContainer, particle: RibbonParticle): void {
-    prepareRibbonParticle(particle, container.canvas.size.width, container.canvas.size.height);
+    prepareRibbonParticle(
+      particle,
+      container.canvas.size.width,
+      container.canvas.size.height,
+    );
   }
 }

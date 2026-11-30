@@ -1,4 +1,10 @@
-import { type ICoordinates, doublePI, getStyleFromOklch, half, quarter } from "@tsparticles/core";
+import {
+  type ICoordinates,
+  doublePI,
+  getStyleFromOklch,
+  half,
+  quarter,
+} from "@tsparticles/core";
 import type { LightContainer, LightParticle } from "./Types.js";
 
 const gradientPos = {

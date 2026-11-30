@@ -11,7 +11,9 @@ import type { IGradientColorOpacityAnimation } from "../Interfaces/IOptionsGradi
 
 /** Gradient color opacity animation options class */
 export class GradientColorOpacityAnimation
-  implements IGradientColorOpacityAnimation, IOptionLoader<IGradientColorOpacityAnimation>
+  implements
+    IGradientColorOpacityAnimation,
+    IOptionLoader<IGradientColorOpacityAnimation>
 {
   /** Animation repeat count */
   count: RangeValue = 0;
@@ -24,7 +26,8 @@ export class GradientColorOpacityAnimation
   /** Animation speed */
   speed: RangeValue = 0;
   /** Animation start value */
-  startValue: StartValueType | keyof typeof StartValueType = StartValueType.random;
+  startValue: StartValueType | keyof typeof StartValueType =
+    StartValueType.random;
 
   /** Enables animation sync */
   sync = false;

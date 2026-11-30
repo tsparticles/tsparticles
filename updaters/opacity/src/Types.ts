@@ -1,4 +1,7 @@
-import type { IAnimationParticle, IParticleNumericValueAnimation } from "@tsparticles/core";
+import type {
+  IAnimationParticle,
+  IParticleNumericValueAnimation,
+} from "@tsparticles/core";
 import type { IOpacity } from "./Options/Interfaces/IOpacity.js";
 import type { Opacity } from "./Options/Classes/Opacity.js";
 

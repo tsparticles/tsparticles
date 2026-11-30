@@ -1,4 +1,8 @@
-import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+} from "@tsparticles/core";
 import type { ITwinkle } from "../Interfaces/ITwinkle.js";
 import { TwinkleLinksValues } from "./TwinkleLinksValues.js";
 import { TwinkleParticlesValues } from "./TwinkleParticlesValues.js";

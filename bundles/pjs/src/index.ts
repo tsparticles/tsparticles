@@ -23,7 +23,7 @@ export async function initPjs(engine: Engine): Promise<{
 }> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     // The registered callback receives the concrete Engine but is typed as IEngine.
     await Promise.all([loadFull(e as Engine), loadResponsivePlugin(e)]);
   });
@@ -34,6 +34,6 @@ export async function initPjs(engine: Engine): Promise<{
   return {
     particlesJS,
     pJSDom,
-    Particles: { init: options => MBParticles.init(engine, options) },
+    Particles: { init: (options) => MBParticles.init(engine, options) },
   };
 }

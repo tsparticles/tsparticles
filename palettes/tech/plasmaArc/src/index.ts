@@ -7,7 +7,7 @@ const paletteName = "plasma-arc";
  * @param engine - The engine to load the shape in
  */
 export async function loadPlasmaArcPalette(engine: IEngine): Promise<void> {
-  await engine.pluginManager.register(e => {
+  await engine.pluginManager.register((e) => {
     e.pluginManager.addPalette(paletteName, options);
   });
 }

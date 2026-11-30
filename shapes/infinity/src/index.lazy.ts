@@ -8,9 +8,11 @@ declare const __VERSION__: string;
 export async function loadInfinityShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const { InfinityDrawer } = await import("./InfinityDrawer.js");
 
-    e.pluginManager.addShape(["infinity"], () => Promise.resolve(new InfinityDrawer()));
+    e.pluginManager.addShape(["infinity"], () =>
+      Promise.resolve(new InfinityDrawer()),
+    );
   });
 }

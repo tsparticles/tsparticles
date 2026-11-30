@@ -1,4 +1,9 @@
-import type { IMoveContainerPlugin, IMovePlugin, MoveContainer, MovePluginManager } from "./Types.js";
+import type {
+  IMoveContainerPlugin,
+  IMovePlugin,
+  MoveContainer,
+  MovePluginManager,
+} from "./Types.js";
 
 export class MovePlugin implements IMovePlugin {
   id = "move";

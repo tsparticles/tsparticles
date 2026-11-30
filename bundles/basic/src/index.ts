@@ -23,7 +23,7 @@ declare const __VERSION__: string;
 export async function loadBasic(engine: Engine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     await Promise.all([
       loadBlendPlugin(e as Engine),
       loadHexColorPlugin(e as Engine),

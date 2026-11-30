@@ -1,4 +1,8 @@
-import { type IShapeDrawData, type IShapeDrawer, getRangeValue } from "@tsparticles/core";
+import {
+  type IShapeDrawData,
+  type IShapeDrawer,
+  getRangeValue,
+} from "@tsparticles/core";
 import type { StarContainer, StarParticle } from "./StarParticle.js";
 import { drawStar } from "./Utils.js";
 
@@ -24,7 +28,12 @@ export class StarDrawer implements IShapeDrawer {
     const starParticle = particle as StarParticle,
       star = starParticle.shapeData;
 
-    return Math.round(getRangeValue(star?.sides ?? defaultSides, starParticle.container.engine.getRandomFn()));
+    return Math.round(
+      getRangeValue(
+        star?.sides ?? defaultSides,
+        starParticle.container.engine.getRandomFn(),
+      ),
+    );
   }
 
   /**
@@ -35,6 +44,9 @@ export class StarDrawer implements IShapeDrawer {
   particleInit(container: StarContainer, particle: StarParticle): void {
     const star = particle.shapeData;
 
-    particle.starInset = getRangeValue(star?.inset ?? defaultInset, container.engine.getRandomFn());
+    particle.starInset = getRangeValue(
+      star?.inset ?? defaultInset,
+      container.engine.getRandomFn(),
+    );
   }
 }

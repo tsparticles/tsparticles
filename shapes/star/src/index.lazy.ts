@@ -8,7 +8,7 @@ declare const __VERSION__: string;
 export async function loadStarShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
+  await engine.pluginManager.register((e) => {
     e.pluginManager.addShape(["star"], async () => {
       const { StarDrawer } = await import("./StarDrawer.js");
 

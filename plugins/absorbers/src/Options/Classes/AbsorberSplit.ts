@@ -1,4 +1,10 @@
-import { type IOptionLoader, type RecursivePartial, isNull, isNumber, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  isNumber,
+  loadProperty,
+} from "@tsparticles/core";
 import type { IAbsorberSplit } from "../Interfaces/IAbsorberSplit.js";
 
 const defaultQuantity = 4,
@@ -8,7 +14,9 @@ const defaultQuantity = 4,
 /**
  * Absorber split options, used for splitting an absorber when it reaches its size limits
  */
-export class AbsorberSplit implements IAbsorberSplit, IOptionLoader<IAbsorberSplit> {
+export class AbsorberSplit
+  implements IAbsorberSplit, IOptionLoader<IAbsorberSplit>
+{
   enable = false;
   quantity = defaultQuantity;
 
@@ -26,7 +34,10 @@ export class AbsorberSplit implements IAbsorberSplit, IOptionLoader<IAbsorberSpl
     const quantity = data.quantity;
 
     if (isNumber(quantity) && Number.isFinite(quantity)) {
-      this.quantity = Math.min(Math.max(Math.trunc(quantity), minQuantity), maxQuantity);
+      this.quantity = Math.min(
+        Math.max(Math.trunc(quantity), minQuantity),
+        maxQuantity,
+      );
     }
   }
 }

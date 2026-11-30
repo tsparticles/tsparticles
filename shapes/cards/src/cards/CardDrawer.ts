@@ -1,4 +1,9 @@
-import { type HdrMode, type IShapeDrawData, type IShapeDrawer, deepExtend } from "@tsparticles/core";
+import {
+  type HdrMode,
+  type IShapeDrawData,
+  type IShapeDrawer,
+  deepExtend,
+} from "@tsparticles/core";
 import type { CardParticle } from "../CardParticle.js";
 import type { ICardData } from "../ICardData.js";
 import { drawRoundedCard } from "../utils.js";

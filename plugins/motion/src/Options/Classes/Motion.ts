@@ -1,4 +1,9 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { IMotion } from "../Interfaces/IMotion.js";
 import { MotionReduce } from "./MotionReduce.js";
 

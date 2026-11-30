@@ -1,4 +1,8 @@
-import type { IResponsiveOptions, ResponsiveContainer, ResponsiveOptions } from "./types.js";
+import type {
+  IResponsiveOptions,
+  ResponsiveContainer,
+  ResponsiveOptions,
+} from "./types.js";
 import type { RecursivePartial } from "@tsparticles/core";
 import { Responsive } from "./Options/Classes/Responsive.js";
 import { ResponsiveMode } from "./ResponsiveMode.js";
@@ -9,22 +13,29 @@ import type { ResponsivePluginInstance } from "./ResponsivePluginInstance.js";
 export class ResponsivePlugin {
   readonly id = "responsive";
 
-  async getPlugin(container: ResponsiveContainer): Promise<ResponsivePluginInstance> {
-    const { ResponsivePluginInstance } = await import("./ResponsivePluginInstance.js");
+  async getPlugin(
+    container: ResponsiveContainer,
+  ): Promise<ResponsivePluginInstance> {
+    const { ResponsivePluginInstance } =
+      await import("./ResponsivePluginInstance.js");
 
     return new ResponsivePluginInstance(container);
   }
 
-  loadOptions(_container: unknown, options: ResponsiveOptions, source?: RecursivePartial<IResponsiveOptions>): void {
+  loadOptions(
+    _container: unknown,
+    options: ResponsiveOptions,
+    source?: RecursivePartial<IResponsiveOptions>,
+  ): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }
 
-    const setResponsive: (width: number, pxRatio: number, defaultOptions: object) => number | undefined = (
-      width,
-      pxRatio,
-      defaultOptions,
-    ) => {
+    const setResponsive: (
+      width: number,
+      pxRatio: number,
+      defaultOptions: object,
+    ) => number | undefined = (width, pxRatio, defaultOptions) => {
       options.load(defaultOptions);
 
       const logicalWidth = width / pxRatio,
@@ -33,7 +44,9 @@ export class ResponsivePlugin {
           [ResponsiveMode.window]: innerWidth,
           [ResponsiveMode.canvas]: logicalWidth,
         },
-        responsiveOptions = options.responsive?.find(t => t.maxWidth > widthMap[t.mode]);
+        responsiveOptions = options.responsive?.find(
+          (t) => t.maxWidth > widthMap[t.mode],
+        );
 
       options.load(responsiveOptions?.options);
 

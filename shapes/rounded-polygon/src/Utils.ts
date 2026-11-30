@@ -8,7 +8,11 @@ const defaultRotation = 0;
  * @param rot - The rot
  * @returns polygon coordinates
  */
-export function polygon(sides: number, radius: number, rot = defaultRotation): ICoordinates[] {
+export function polygon(
+  sides: number,
+  radius: number,
+  rot = defaultRotation,
+): ICoordinates[] {
   const step = doublePI / sides,
     path: ICoordinates[] = [];
 
@@ -27,7 +31,11 @@ export function polygon(sides: number, radius: number, rot = defaultRotation): I
  * @param path - The path
  * @param radius - The radius
  */
-export function roundedPath(context: OffscreenCanvasRenderingContext2D, path: ICoordinates[], radius: number): void {
+export function roundedPath(
+  context: OffscreenCanvasRenderingContext2D,
+  path: ICoordinates[],
+  radius: number,
+): void {
   const index1 = 0,
     index2 = 1,
     increment = 1;
@@ -51,6 +59,12 @@ export function roundedPath(context: OffscreenCanvasRenderingContext2D, path: IC
       continue;
     }
 
-    context.arcTo(p1.x, p1.y, (p1.x + p2.x) * half, (p1.y + p2.y) * half, radius);
+    context.arcTo(
+      p1.x,
+      p1.y,
+      (p1.x + p2.x) * half,
+      (p1.y + p2.y) * half,
+      radius,
+    );
   }
 }

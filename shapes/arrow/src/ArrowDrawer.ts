@@ -1,5 +1,9 @@
 import type { ArrowContainer, ArrowParticle } from "./ArrowParticle.js";
-import { type IShapeDrawData, type IShapeDrawer, getRangeValue } from "@tsparticles/core";
+import {
+  type IShapeDrawData,
+  type IShapeDrawer,
+  getRangeValue,
+} from "@tsparticles/core";
 import { drawArrow } from "./Utils.js";
 
 const defaultHeightFactor = 0.5,

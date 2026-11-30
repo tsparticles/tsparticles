@@ -23,10 +23,16 @@ export interface CustomEventArgs {
 
 /** Engine capabilities used by sounds. */
 export type SoundsEngine = IEngine & {
-  addEventListener(eventName: string, callback: (args?: CustomEventArgs) => void): void;
+  addEventListener(
+    eventName: string,
+    callback: (args?: CustomEventArgs) => void,
+  ): void;
   getLogger(): { error(error: unknown): void };
   getRandomFn(): () => number;
-  removeEventListener(eventName: string, callback: (args?: CustomEventArgs) => void): void;
+  removeEventListener(
+    eventName: string,
+    callback: (args?: CustomEventArgs) => void,
+  ): void;
 };
 
 /** Container capabilities used by sound playback and controls. */

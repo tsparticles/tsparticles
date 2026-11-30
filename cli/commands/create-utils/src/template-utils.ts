@@ -18,54 +18,63 @@ export interface IProjectMetadata {
  * @param destPath - The path where the package.json file is located
  * @param metadata - The project metadata used for updates
  */
-export async function updatePackageFile(destPath: string, metadata: IProjectMetadata): Promise<void> {
-  await updateJsonFile<Record<string, unknown>>(path.join(destPath, "package.json"), data => {
-    const publishConfig = (data["publishConfig"] ?? {}) as Record<string, unknown>,
-      updated = {
-        ...data,
-        name: metadata.packageName,
-        description: metadata.description,
-        repository: {
-          type: "git",
-          url: `git+${metadata.repoUrl}`,
-          directory: metadata.directory,
+export async function updatePackageFile(
+  destPath: string,
+  metadata: IProjectMetadata,
+): Promise<void> {
+  await updateJsonFile<Record<string, unknown>>(
+    path.join(destPath, "package.json"),
+    (data) => {
+      const publishConfig = (data["publishConfig"] ?? {}) as Record<
+          string,
+          unknown
+        >,
+        updated = {
+          ...data,
+          name: metadata.packageName,
+          description: metadata.description,
+          repository: {
+            type: "git",
+            url: `git+${metadata.repoUrl}`,
+            directory: metadata.directory,
+          },
+          bugs: {
+            url: metadata.repoUrl.replace(/\.git$/, "/issues"),
+          },
+          publishConfig: {
+            ...publishConfig,
+            access: "public",
+          },
+          private: undefined,
+        };
+
+      if (!metadata.engineIndependent) {
+        return updated;
+      }
+
+      const dependencies = {
+          ...((data["dependencies"] ?? {}) as Record<string, string>),
         },
-        bugs: {
-          url: metadata.repoUrl.replace(/\.git$/, "/issues"),
+        devDependencies = {
+          ...((data["devDependencies"] ?? {}) as Record<string, string>),
         },
-        publishConfig: {
-          ...publishConfig,
-          access: "public",
-        },
-        private: undefined,
+        peerDependencies = {
+          ...((data["peerDependencies"] ?? {}) as Record<string, string>),
+        };
+
+      delete dependencies["@tsparticles/engine"];
+      delete devDependencies["@tsparticles/engine"];
+      delete peerDependencies["@tsparticles/engine"];
+      dependencies["@tsparticles/core"] = "^4.6.0";
+
+      return {
+        ...updated,
+        dependencies,
+        devDependencies,
+        peerDependencies,
       };
-
-    if (!metadata.engineIndependent) {
-      return updated;
-    }
-
-    const dependencies = {
-        ...((data["dependencies"] ?? {}) as Record<string, string>),
-      },
-      devDependencies = {
-        ...((data["devDependencies"] ?? {}) as Record<string, string>),
-      },
-      peerDependencies = {
-        ...((data["peerDependencies"] ?? {}) as Record<string, string>),
-      };
-
-    delete dependencies["@tsparticles/engine"];
-    delete devDependencies["@tsparticles/engine"];
-    delete peerDependencies["@tsparticles/engine"];
-    dependencies["@tsparticles/core"] = "^4.6.0";
-
-    return {
-      ...updated,
-      dependencies,
-      devDependencies,
-      peerDependencies,
-    };
-  });
+    },
+  );
 
   await replaceTokensInFile({
     path: path.join(destPath, "package.json"),
@@ -83,49 +92,58 @@ export async function updatePackageFile(destPath: string, metadata: IProjectMeta
  * @param destPath - The path where the package.dist.json file is located
  * @param metadata - The project metadata used for updates
  */
-export async function updatePackageDistFile(destPath: string, metadata: IProjectMetadata): Promise<void> {
-  await updateJsonFile<Record<string, unknown>>(path.join(destPath, "package.dist.json"), data => {
-    const publishConfig = (data["publishConfig"] ?? {}) as Record<string, unknown>,
-      updated = {
-        ...data,
-        name: metadata.packageName,
-        description: metadata.description,
-        repository: {
-          type: "git",
-          url: `git+${metadata.repoUrl}`,
-          directory: metadata.directory,
+export async function updatePackageDistFile(
+  destPath: string,
+  metadata: IProjectMetadata,
+): Promise<void> {
+  await updateJsonFile<Record<string, unknown>>(
+    path.join(destPath, "package.dist.json"),
+    (data) => {
+      const publishConfig = (data["publishConfig"] ?? {}) as Record<
+          string,
+          unknown
+        >,
+        updated = {
+          ...data,
+          name: metadata.packageName,
+          description: metadata.description,
+          repository: {
+            type: "git",
+            url: `git+${metadata.repoUrl}`,
+            directory: metadata.directory,
+          },
+          bugs: {
+            url: metadata.repoUrl.replace(/\.git$/, "/issues"),
+          },
+          publishConfig: {
+            ...publishConfig,
+            access: "public",
+          },
+          private: undefined,
+        };
+
+      if (!metadata.engineIndependent) {
+        return updated;
+      }
+
+      const dependencies = {
+          ...((data["dependencies"] ?? {}) as Record<string, string>),
         },
-        bugs: {
-          url: metadata.repoUrl.replace(/\.git$/, "/issues"),
-        },
-        publishConfig: {
-          ...publishConfig,
-          access: "public",
-        },
-        private: undefined,
+        peerDependencies = {
+          ...((data["peerDependencies"] ?? {}) as Record<string, string>),
+        };
+
+      delete dependencies["@tsparticles/engine"];
+      delete peerDependencies["@tsparticles/engine"];
+      dependencies["@tsparticles/core"] = "^4.6.0";
+
+      return {
+        ...updated,
+        dependencies,
+        peerDependencies,
       };
-
-    if (!metadata.engineIndependent) {
-      return updated;
-    }
-
-    const dependencies = {
-        ...((data["dependencies"] ?? {}) as Record<string, string>),
-      },
-      peerDependencies = {
-        ...((data["peerDependencies"] ?? {}) as Record<string, string>),
-      };
-
-    delete dependencies["@tsparticles/engine"];
-    delete peerDependencies["@tsparticles/engine"];
-    dependencies["@tsparticles/core"] = "^4.6.0";
-
-    return {
-      ...updated,
-      dependencies,
-      peerDependencies,
-    };
-  });
+    },
+  );
 
   await replaceTokensInFile({
     path: path.join(destPath, "package.dist.json"),
@@ -143,11 +161,15 @@ export async function updatePackageDistFile(destPath: string, metadata: IProject
  * @param destPath - The path where the project will be created
  */
 export async function copyEmptyTemplateFiles(destPath: string): Promise<void> {
-  await fsPromises.cp(new URL("../files/empty-project/", import.meta.url), destPath, {
-    recursive: true,
-    force: true,
-    filter: copyFilter,
-  });
+  await fsPromises.cp(
+    new URL("../files/empty-project/", import.meta.url),
+    destPath,
+    {
+      recursive: true,
+      force: true,
+      filter: copyFilter,
+    },
+  );
 }
 
 /**
@@ -174,7 +196,7 @@ export async function runInstall(destPath: string): Promise<void> {
       {
         cwd: destPath,
       },
-      error => {
+      (error) => {
         if (error) {
           reject(new Error(error.message));
 
@@ -202,7 +224,7 @@ export async function runBuild(destPath: string): Promise<void> {
       {
         cwd: destPath,
       },
-      error => {
+      (error) => {
         if (error) {
           reject(new Error(error.message));
 

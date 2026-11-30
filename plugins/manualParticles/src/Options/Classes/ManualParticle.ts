@@ -10,7 +10,9 @@ import type { IManualParticle } from "../Interfaces/IManualParticle.js";
 
 const manualDefaultPosition = 50;
 
-export class ManualParticle implements IManualParticle, IOptionLoader<IManualParticle> {
+export class ManualParticle
+  implements IManualParticle, IOptionLoader<IManualParticle>
+{
   /** Particle options, these properties will override the general particles configuration */
   options?: object;
   /** Particle position in canvas size percent, if undefined a random position will be used */

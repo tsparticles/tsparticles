@@ -9,14 +9,19 @@ declare const __VERSION__: string;
 export async function loadEmittersShapeCanvas(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const emittersEngine = e as EmittersEngine,
-      { ensureEmittersPluginLoaded } = await import("@tsparticles/plugin-emitters/lazy");
+      { ensureEmittersPluginLoaded } =
+        await import("@tsparticles/plugin-emitters/lazy");
 
     ensureEmittersPluginLoaded(emittersEngine);
 
-    const { EmittersCanvasShapeGenerator } = await import("./EmittersCanvasShapeGenerator.js");
+    const { EmittersCanvasShapeGenerator } =
+      await import("./EmittersCanvasShapeGenerator.js");
 
-    emittersEngine.pluginManager.addEmitterShapeGenerator?.("canvas", new EmittersCanvasShapeGenerator());
+    emittersEngine.pluginManager.addEmitterShapeGenerator?.(
+      "canvas",
+      new EmittersCanvasShapeGenerator(),
+    );
   });
 }

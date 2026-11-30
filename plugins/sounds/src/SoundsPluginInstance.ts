@@ -1,4 +1,10 @@
-import type { CustomEventArgs, ImageMargins, InitImageData, SoundsContainer, SoundsEngine } from "./types.js";
+import type {
+  CustomEventArgs,
+  ImageMargins,
+  InitImageData,
+  SoundsContainer,
+  SoundsEngine,
+} from "./types.js";
 import { ImageDisplay, SoundsEventType } from "./enums.js";
 import {
   clamp,
@@ -30,7 +36,16 @@ const zIndexOffset = 1,
  */
 function initImage(data: InitImageData): HTMLImageElement {
   const img = safeDocument().createElement("img"),
-    { clickCb, container, display, iconOptions, margin, options, pos, rightOffsets } = data,
+    {
+      clickCb,
+      container,
+      display,
+      iconOptions,
+      margin,
+      options,
+      pos,
+      rightOffsets,
+    } = data,
     { width, path, style, svg } = iconOptions,
     defaultAccumulator = 0;
 
@@ -38,7 +53,9 @@ function initImage(data: InitImageData): HTMLImageElement {
     img,
     pos.top + margin,
     pos.right -
-      (margin * (rightOffsets.length + rightOffset) + width + rightOffsets.reduce((a, b) => a + b, defaultAccumulator)),
+      (margin * (rightOffsets.length + rightOffset) +
+        width +
+        rightOffsets.reduce((a, b) => a + b, defaultAccumulator)),
     display,
     options.fullScreen.zIndex + zIndexOffset,
     width,
@@ -185,12 +202,14 @@ export class SoundsPluginInstance {
         continue;
       }
 
-      const promises = executeOnSingleOrMultiple(event.audio, async audio => {
+      const promises = executeOnSingleOrMultiple(event.audio, async (audio) => {
         try {
           const response = await fetch(audio.source);
 
           if (!response.ok) {
-            throw new Error(`Failed to load audio "${audio.source}": ${response.status} ${response.statusText}`);
+            throw new Error(
+              `Failed to load audio "${audio.source}": ${response.status} ${response.statusText}`,
+            );
           }
 
           const arrayBuffer = await response.arrayBuffer(),
@@ -382,7 +401,8 @@ export class SoundsPluginInstance {
   }
 
   #ensureVoiceCapacity(): void {
-    const maxVoices = this.#container.actualOptions.sounds?.maxVoices ?? defaultMaxVoices;
+    const maxVoices =
+      this.#container.actualOptions.sounds?.maxVoices ?? defaultMaxVoices;
 
     while (this.#audioSources.length >= maxVoices) {
       const oldestSource = this.#audioSources[0];
@@ -452,7 +472,12 @@ export class SoundsPluginInstance {
 
             this.#playBuffer(audio);
           } else if (event.melodies) {
-            const melody = itemFromArray(event.melodies, undefined, true, this.#container.engine.getRandomFn());
+            const melody = itemFromArray(
+              event.melodies,
+              undefined,
+              true,
+              this.#container.engine.getRandomFn(),
+            );
 
             if (!melody) {
               return;
@@ -460,13 +485,20 @@ export class SoundsPluginInstance {
 
             if (melody.melodies.length) {
               await Promise.allSettled(
-                melody.melodies.map(m => this.#playNote(m.notes, defaultNoteIndex, melody.loop)),
+                melody.melodies.map((m) =>
+                  this.#playNote(m.notes, defaultNoteIndex, melody.loop),
+                ),
               );
             } else {
               await this.#playNote(melody.notes, defaultNoteIndex, melody.loop);
             }
           } else if (event.notes) {
-            const note = itemFromArray(event.notes, undefined, true, this.#container.engine.getRandomFn());
+            const note = itemFromArray(
+              event.notes,
+              undefined,
+              true,
+              this.#container.engine.getRandomFn(),
+            );
 
             if (!note) {
               return;
@@ -477,7 +509,7 @@ export class SoundsPluginInstance {
         })();
       };
 
-      executeOnSingleOrMultiple(event.event, item => {
+      executeOnSingleOrMultiple(event.event, (item) => {
         this.#engine.addEventListener(item, cb);
         this.#eventListeners.push({ eventName: item, callback: cb });
       });
@@ -565,7 +597,7 @@ export class SoundsPluginInstance {
     noteGain.gain.setValueAtTime(1, releaseStart);
     noteGain.gain.linearRampToValueAtTime(0, end);
 
-    return new Promise<void>(resolve => {
+    return new Promise<void>((resolve) => {
       oscillator.addEventListener(
         "ended",
         () => {
@@ -609,7 +641,11 @@ export class SoundsPluginInstance {
     oscillator.stop(audioContext.currentTime + muteSoundDuration);
   }
 
-  async #playNote(notes: SoundsNote[], noteIdx: number, loop: boolean): Promise<void> {
+  async #playNote(
+    notes: SoundsNote[],
+    noteIdx: number,
+    loop: boolean,
+  ): Promise<void> {
     if (!notes.length) {
       return;
     }
@@ -642,7 +678,11 @@ export class SoundsPluginInstance {
     }
   }
 
-  async #playNoteValue(notes: SoundsNote[], noteIdx: number, valueIdx: number): Promise<void> {
+  async #playNoteValue(
+    notes: SoundsNote[],
+    noteIdx: number,
+    valueIdx: number,
+  ): Promise<void> {
     const note = notes[noteIdx];
 
     if (!note) {
@@ -766,7 +806,11 @@ export class SoundsPluginInstance {
       return;
     }
 
-    this.#volume = clamp(this.#volume, soundsOptions.volume.min, soundsOptions.volume.max);
+    this.#volume = clamp(
+      this.#volume,
+      soundsOptions.volume.min,
+      soundsOptions.volume.max,
+    );
 
     let stateChanged = false;
 

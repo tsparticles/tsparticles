@@ -1,5 +1,17 @@
-import type { IRepulseParticlesOptions, RepulseContainer, RepulseParticle, RepulseParticlesOptions } from "./Types.js";
-import { type RecursivePartial, Vector, clamp, getRangeValue, identity, loadOptionProperty } from "@tsparticles/core";
+import type {
+  IRepulseParticlesOptions,
+  RepulseContainer,
+  RepulseParticle,
+  RepulseParticlesOptions,
+} from "./Types.js";
+import {
+  type RecursivePartial,
+  Vector,
+  clamp,
+  getRangeValue,
+  identity,
+  loadOptionProperty,
+} from "@tsparticles/core";
 import { ParticlesInteractorBase } from "@tsparticles/plugin-interactivity";
 import { ParticlesRepulse } from "./Options/Classes/ParticlesRepulse.js";
 
@@ -7,7 +19,10 @@ const minDistance = 0,
   minVelocity = 0;
 
 /** Particles repulse interactor */
-export class Repulser extends ParticlesInteractorBase<RepulseContainer, RepulseParticle> {
+export class Repulser extends ParticlesInteractorBase<
+  RepulseContainer,
+  RepulseParticle
+> {
   #maxDistance;
   readonly #normVec: Vector;
   readonly #velocityVec: Vector;
@@ -42,7 +57,10 @@ export class Repulser extends ParticlesInteractorBase<RepulseContainer, RepulseP
         return;
       }
 
-      const repulseDistance = getRangeValue(repulseOpt1.distance, container.engine.getRandomFn());
+      const repulseDistance = getRangeValue(
+        repulseOpt1.distance,
+        container.engine.getRandomFn(),
+      );
 
       if (repulseDistance > this.maxDistance) {
         this.#maxDistance = repulseDistance;
@@ -51,7 +69,10 @@ export class Repulser extends ParticlesInteractorBase<RepulseContainer, RepulseP
       p1.repulse = {
         distance: repulseDistance * container.retina.pixelRatio,
         speed: getRangeValue(repulseOpt1.speed, container.engine.getRandomFn()),
-        factor: getRangeValue(repulseOpt1.factor, container.engine.getRandomFn()),
+        factor: getRangeValue(
+          repulseOpt1.factor,
+          container.engine.getRandomFn(),
+        ),
       };
     }
 
@@ -73,7 +94,11 @@ export class Repulser extends ParticlesInteractorBase<RepulseContainer, RepulseP
 
       if (distanceSq > minDistance) {
         const repulseFactor =
-          clamp((identity - distanceSq * p1DistanceFactorSq) * velocity, minVelocity, velocity) / Math.sqrt(distanceSq);
+          clamp(
+            (identity - distanceSq * p1DistanceFactorSq) * velocity,
+            minVelocity,
+            velocity,
+          ) / Math.sqrt(distanceSq);
 
         this.#normVec.x = dx * repulseFactor;
         this.#normVec.y = dy * repulseFactor;

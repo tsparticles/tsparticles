@@ -1,7 +1,13 @@
-import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+} from "@tsparticles/core";
 import type { ITextFontOptions } from "../Interfaces/ITextFontOptions.js";
 
-export class TextFontOptions implements ITextFontOptions, IOptionLoader<ITextFontOptions> {
+export class TextFontOptions
+  implements ITextFontOptions, IOptionLoader<ITextFontOptions>
+{
   family = "Verdana";
   size: string | number = 32;
   style = "";

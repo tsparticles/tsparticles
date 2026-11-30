@@ -10,7 +10,9 @@ import {
 import type { ITwinkleParticlesValues } from "../Interfaces/ITwinkleParticlesValues.js";
 
 /** Twinkle particles values options class */
-export class TwinkleParticlesValues implements ITwinkleParticlesValues, IOptionLoader<ITwinkleParticlesValues> {
+export class TwinkleParticlesValues
+  implements ITwinkleParticlesValues, IOptionLoader<ITwinkleParticlesValues>
+{
   /** Enables the twinkle particles */
   enable = false;
   /** Twinkle particles fill color */
@@ -38,7 +40,10 @@ export class TwinkleParticlesValues implements ITwinkleParticlesValues, IOptionL
     }
 
     if (data.strokeColor !== undefined) {
-      this.strokeColor = OptionsColor.create(this.strokeColor, data.strokeColor);
+      this.strokeColor = OptionsColor.create(
+        this.strokeColor,
+        data.strokeColor,
+      );
     }
 
     loadProperty(this, "enable", data.enable);

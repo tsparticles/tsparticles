@@ -23,7 +23,9 @@ export { isNumber } from "@tsparticles/core";
  * @param arg - the object to check
  * @returns true if the argument is a function
  */
-export function isFunction(arg: unknown): arg is (...args: unknown[]) => unknown {
+export function isFunction(
+  arg: unknown,
+): arg is (...args: unknown[]) => unknown {
   return typeof arg === "function";
 }
 
@@ -33,8 +35,11 @@ export function isFunction(arg: unknown): arg is (...args: unknown[]) => unknown
  * @param arg - the value to check
  * @returns true if the argument is a member of the given enum
  */
-export function isEnumValue<T extends Record<string, string | number>>(enumObject: T, arg: unknown): arg is T[keyof T] {
-  return Object.values(enumObject).some(enumValue => enumValue === arg);
+export function isEnumValue<T extends Record<string, string | number>>(
+  enumObject: T,
+  arg: unknown,
+): arg is T[keyof T] {
+  return Object.values(enumObject).some((enumValue) => enumValue === arg);
 }
 
 /**

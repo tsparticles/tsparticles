@@ -1,4 +1,9 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import { maxZoom, minZoom } from "../../Utils/Constants.js";
 import type { IZoom } from "../Interfaces/IZoom.js";
 

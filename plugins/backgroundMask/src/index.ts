@@ -9,7 +9,9 @@ declare const __VERSION__: string;
 export async function loadBackgroundMaskPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
-    e.pluginManager.addPlugin(new BackgroundMaskPlugin(e as IEngine & IColorProvider));
+  await engine.pluginManager.register((e) => {
+    e.pluginManager.addPlugin(
+      new BackgroundMaskPlugin(e as IEngine & IColorProvider),
+    );
   });
 }

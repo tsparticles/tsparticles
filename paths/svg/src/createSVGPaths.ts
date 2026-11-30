@@ -8,7 +8,7 @@ import { safeDocument } from "@tsparticles/core";
 export function createSVGPaths(data: string[]): SVGPathData[] {
   const doc = safeDocument();
 
-  return data.map(d => {
+  return data.map((d) => {
     const element = doc.createElementNS("http://www.w3.org/2000/svg", "path");
 
     element.setAttribute("d", d);

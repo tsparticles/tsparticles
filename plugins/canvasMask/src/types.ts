@@ -1,4 +1,9 @@
-import type { ICoordinates, IDimension, IRgba, RecursivePartial } from "@tsparticles/core";
+import type {
+  ICoordinates,
+  IDimension,
+  IRgba,
+  RecursivePartial,
+} from "@tsparticles/core";
 import type { CanvasMask } from "./Options/Classes/CanvasMask.js";
 import type { ICanvasMask } from "./Options/Interfaces/ICanvasMask.js";
 
@@ -25,7 +30,10 @@ export interface CanvasMaskContainer {
   };
   engine: { getRandomFn(): () => number };
   particles: {
-    addParticle(position: ICoordinates, options: RecursivePartial<CanvasMaskParticleOptions>): unknown;
+    addParticle(
+      position: ICoordinates,
+      options: RecursivePartial<CanvasMaskParticleOptions>,
+    ): unknown;
   };
 }
 

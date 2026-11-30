@@ -8,7 +8,7 @@ declare const __VERSION__: string;
 export async function loadBubbleEffect(engine: Engine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
+  await engine.pluginManager.register((e) => {
     e.pluginManager.addEffect("bubble", async () => {
       const { BubbleDrawer } = await import("./BubbleDrawer.js");
 

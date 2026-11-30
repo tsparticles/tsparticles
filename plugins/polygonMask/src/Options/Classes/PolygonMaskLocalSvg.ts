@@ -9,7 +9,9 @@ import {
 import type { IPolygonMaskLocalSvg } from "../Interfaces/IPolygonMaskLocalSvg.js";
 
 /** The polygon mask local svg options */
-export class PolygonMaskLocalSvg implements IPolygonMaskLocalSvg, IOptionLoader<IPolygonMaskLocalSvg> {
+export class PolygonMaskLocalSvg
+  implements IPolygonMaskLocalSvg, IOptionLoader<IPolygonMaskLocalSvg>
+{
   /** The svg path */
   path: SingleOrMultiple<string> = [];
   /** The svg size */

@@ -9,7 +9,7 @@ declare const __VERSION__: string;
 export async function loadTextShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
+  await engine.pluginManager.register((e) => {
     e.pluginManager.addShape(validTypes, async () => {
       const { TextDrawer } = await import("./TextDrawer.js");
 

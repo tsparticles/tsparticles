@@ -1,1 +1,5 @@
-export type { InteractorInitializer, InteractivityEngine, InteractivityPluginManager } from "./types.js";
+export type {
+  InteractorInitializer,
+  InteractivityEngine,
+  InteractivityPluginManager,
+} from "./types.js";

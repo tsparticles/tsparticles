@@ -1,4 +1,9 @@
-import { type ICoordinates, type RecursivePartial, isNumber, minIndex } from "@tsparticles/core";
+import {
+  type ICoordinates,
+  type RecursivePartial,
+  isNumber,
+  minIndex,
+} from "@tsparticles/core";
 import { Emitter } from "./Options/Classes/Emitter.js";
 import type { EmitterContainer } from "./EmitterContainer.js";
 import type { EmitterInstance } from "./EmitterInstance.js";
@@ -21,7 +26,9 @@ export class EmittersInstancesManager {
     options: RecursivePartial<IEmitter>,
     position?: ICoordinates,
   ): Promise<EmitterInstance | undefined> {
-    return this.addEmitters(container, [{ options, position }]).then(t => t[defaultIndex]);
+    return this.addEmitters(container, [{ options, position }]).then(
+      (t) => t[defaultIndex],
+    );
   }
 
   async addEmitters(
@@ -95,18 +102,21 @@ export class EmittersInstancesManager {
 
     this.#containerArrays.set(container, []);
 
-    container.getEmitter = (idxOrName?: number | string): EmitterInstance | undefined => {
+    container.getEmitter = (
+      idxOrName?: number | string,
+    ): EmitterInstance | undefined => {
       const array = this.getArray(container);
 
       return idxOrName === undefined || isNumber(idxOrName)
         ? array[idxOrName ?? defaultIndex]
-        : array.find(t => t.name === idxOrName);
+        : array.find((t) => t.name === idxOrName);
     };
 
     container.addEmitter = async (
       options: RecursivePartial<IEmitter>,
       position?: ICoordinates,
-    ): Promise<EmitterInstance | undefined> => this.addEmitter(container, options, position);
+    ): Promise<EmitterInstance | undefined> =>
+      this.addEmitter(container, options, position);
 
     container.addEmitters = async (
       emitters: {

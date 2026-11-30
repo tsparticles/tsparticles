@@ -1,4 +1,9 @@
-import type { ISoundsOptions, SoundsContainer, SoundsEngine, SoundsOptions } from "./types.js";
+import type {
+  ISoundsOptions,
+  SoundsContainer,
+  SoundsEngine,
+  SoundsOptions,
+} from "./types.js";
 import { mouseDownEvent, touchStartEvent } from "./constants.js";
 import type { RecursivePartial } from "@tsparticles/core";
 import { Sounds } from "./Options/Classes/Sounds.js";
@@ -28,7 +33,11 @@ export class SoundsPlugin {
     };
 
     addEventListener(mouseDownEvent, generalFirstClickHandler, listenerOptions);
-    addEventListener(touchStartEvent, generalFirstClickHandler, listenerOptions);
+    addEventListener(
+      touchStartEvent,
+      generalFirstClickHandler,
+      listenerOptions,
+    );
   }
 
   async getPlugin(container: SoundsContainer): Promise<SoundsPluginInstance> {
@@ -37,7 +46,11 @@ export class SoundsPlugin {
     return new SoundsPluginInstance(container, this.#engine);
   }
 
-  loadOptions(_container: SoundsContainer, options: SoundsOptions, source?: RecursivePartial<ISoundsOptions>): void {
+  loadOptions(
+    _container: SoundsContainer,
+    options: SoundsOptions,
+    source?: RecursivePartial<ISoundsOptions>,
+  ): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }
