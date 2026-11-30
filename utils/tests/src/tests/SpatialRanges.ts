@@ -1,4 +1,4 @@
-import { Circle, Rectangle } from "../../../../engine/src/Core/Particles/Ranges.js";
+import { Circle, Rectangle } from "../../../../foundation/engine/src/Core/Particles/Ranges.js";
 import { describe, expect, it } from "vitest";
 
 const FAR_COORDINATE = 1000,

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-const installer = path.resolve(process.cwd(), "../../engine/scripts/install.js");
+const installer = path.resolve(process.cwd(), "../../foundation/engine/scripts/install.js");
 
 function installOutput(dependencies: Record<string, string>): string {
   const directory = mkdtempSync(path.join(tmpdir(), "tsparticles-installer-"));

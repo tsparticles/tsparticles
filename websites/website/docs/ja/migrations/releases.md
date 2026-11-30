@@ -8,7 +8,7 @@
 
 - モノリポジトリのルート: <https://github.com/tsparticles/tsparticles>
 - バンドル: <https://github.com/tsparticles/tsparticles/tree/main/bundles>
-- エンジン: <https://github.com/tsparticles/tsparticles/tree/main/engine>
+- エンジン: <https://github.com/tsparticles/tsparticles/tree/main/foundation/engine>
 - ラッパー: <https://github.com/tsparticles/tsparticles/tree/main/wrappers>
 - プリセット: <https://github.com/tsparticles/tsparticles/tree/main/presets>
 - パレット: <https://github.com/tsparticles/tsparticles/tree/main/palettes>

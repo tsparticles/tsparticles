@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AbsorberInstance } from "../../../../plugins/absorbers/src/AbsorberInstance.js";
 import { AbsorbersPluginInstance } from "../../../../plugins/absorbers/src/AbsorbersPluginInstance.js";
 import { EmittersPluginInstance } from "../../../../plugins/emitters/src/EmittersPluginInstance.js";
-import { EventListeners } from "../../../../engine/src/Core/Container/EventListeners.js";
+import { EventListeners } from "../../../../foundation/engine/src/Core/Container/EventListeners.js";
 import { GifDrawer } from "../../../../shapes/gif/src/GifDrawer.js";
 import { MotionPluginInstance } from "../../../../plugins/motion/src/MotionPluginInstance.js";
 import { NoiseFieldGenerator } from "../../../../utils/noiseField/src/NoiseFieldGenerator.js";

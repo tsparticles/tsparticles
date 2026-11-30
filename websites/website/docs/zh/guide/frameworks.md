@@ -119,5 +119,5 @@ export class AppComponent implements OnInit {
 
 - Wrappers source: <https://github.com/tsparticles/tsparticles/tree/main/wrappers>
 - Framework demos source: <https://github.com/tsparticles/tsparticles/tree/main/demo>
-- Engine package: <https://github.com/tsparticles/tsparticles/tree/main/engine>
+- Engine package: <https://github.com/tsparticles/tsparticles/tree/main/foundation/engine>
 - Bundles: <https://github.com/tsparticles/tsparticles/tree/main/bundles>

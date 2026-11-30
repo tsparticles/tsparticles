@@ -41,7 +41,7 @@ import {
 } from "@tsparticles/engine";
 import { describe, expect, it, vi } from "vitest";
 import { TestWindow } from "../Fixture/Window.js";
-import { getDataFromUrl } from "../../../../engine/src/Utils/Utils.js";
+import { getDataFromUrl } from "../../../../foundation/engine/src/Utils/Utils.js";
 
 describe("EngineUtils", () => {
   globalThis.window = TestWindow;

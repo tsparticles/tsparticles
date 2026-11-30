@@ -14,7 +14,7 @@
 **Included Packages**
 
 - [tsparticles (and all its dependencies)](https://github.com/tsparticles/tsparticles/tree/main/bundles/full)
-- [@tsparticles/engine](https://github.com/tsparticles/tsparticles/tree/main/engine)
+- [@tsparticles/engine](https://github.com/tsparticles/tsparticles/tree/main/foundation/engine)
 - [@tsparticles/plugin-responsive](https://github.com/tsparticles/tsparticles/tree/main/plugins/responsive)
 
 ## Dependency Graph

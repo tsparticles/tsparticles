@@ -9,7 +9,7 @@
 **Included Packages**
 
 - [tsparticles (and all its dependencies)](https://github.com/tsparticles/tsparticles/tree/main/bundles/full)
-- [@tsparticles/engine](https://github.com/tsparticles/tsparticles/tree/main/engine)
+- [@tsparticles/engine](https://github.com/tsparticles/tsparticles/tree/main/foundation/engine)
 - [@tsparticles/effect-bubble](https://github.com/tsparticles/tsparticles/tree/main/effects/bubble)
 - [@tsparticles/effect-filter](https://github.com/tsparticles/tsparticles/tree/main/effects/filter)
 - [@tsparticles/effect-particles](https://github.com/tsparticles/tsparticles/tree/main/effects/particles)

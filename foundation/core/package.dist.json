@@ -9,7 +9,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tsparticles/tsparticles.git",
-    "directory": "core"
+    "directory": "foundation/core"
   },
   "keywords": [
     "front-end",

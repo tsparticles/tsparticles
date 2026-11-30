@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 import { type CustomEventArgs, EventType, createEngine } from "@tsparticles/engine";
 import { describe, expect, it } from "vitest";
-import { EventDispatcher } from "../../../../engine/src/Utils/EventDispatcher.js";
+import { EventDispatcher } from "../../../../foundation/engine/src/Utils/EventDispatcher.js";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 

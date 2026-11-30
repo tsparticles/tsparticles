@@ -1,5 +1,5 @@
 {
-  "projectDocuments": ["../markdown/**/*.md"],
+  "projectDocuments": ["../../markdown/**/*.md"],
   "entryPoints": [
     "./src/"
   ],

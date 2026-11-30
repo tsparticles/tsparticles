@@ -8,8 +8,8 @@ const packageRoots = ["palettes", "plugins", "shapes", "paths", "effects", "inte
 const composerRoots = ["bundles", "wrappers", "demo", "presets", "templates", "websites"];
 const composerPackages = new Set(["utils/tests", "cli/commands/create-utils/files/empty-project"]);
 const explicitPackages = [
-  "core",
-  "engine",
+  "foundation/core",
+  "foundation/engine",
   "effects/filter",
   "effects/particles",
   "effects/trail",

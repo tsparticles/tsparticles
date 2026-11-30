@@ -8,7 +8,7 @@ Ce projet est désormais livré à partir d'un seul référentiel : `tsparticle
 
 - Racine Monorepo : <https://github.com/tsparticles/tsparticles>
 - Offres groupées : <https://github.com/tsparticles/tsparticles/tree/main/bundles>
-- Moteur : <https://github.com/tsparticles/tsparticles/tree/main/engine>
+- Moteur : <https://github.com/tsparticles/tsparticles/tree/main/foundation/engine>
 - Emballages : <https://github.com/tsparticles/tsparticles/tree/main/wrappers>
 - Préréglages : <https://github.com/tsparticles/tsparticles/tree/main/presets>
 - Palettes : <https://github.com/tsparticles/tsparticles/tree/main/palettes>

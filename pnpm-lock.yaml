@@ -346,7 +346,7 @@ importers:
         version: link:../../effects/trail/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-external-cannon':
         specifier: workspace:*
         version: link:../../interactions/external/cannon/dist
@@ -579,7 +579,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-blend':
         specifier: workspace:*
         version: link:../../plugins/blend/dist
@@ -626,7 +626,7 @@ importers:
         version: link:../basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-emitters':
         specifier: workspace:*
         version: link:../../plugins/emitters/dist
@@ -685,7 +685,7 @@ importers:
         version: link:../basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-blend':
         specifier: workspace:*
         version: link:../../plugins/blend/dist
@@ -726,7 +726,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-external-drag':
         specifier: workspace:*
         version: link:../../interactions/external/drag/dist
@@ -782,7 +782,7 @@ importers:
         version: link:../basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-particles-collisions':
         specifier: workspace:*
         version: link:../../interactions/particles/collisions/dist
@@ -805,7 +805,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-responsive':
         specifier: workspace:*
         version: link:../../plugins/responsive/dist
@@ -828,7 +828,7 @@ importers:
         version: link:../basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-emitters':
         specifier: workspace:*
         version: link:../../plugins/emitters/dist
@@ -860,7 +860,7 @@ importers:
         version: link:../basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-external-attract':
         specifier: workspace:*
         version: link:../../interactions/external/attract/dist
@@ -3414,16 +3414,6 @@ importers:
         specifier: ^5.113.0
         version: 5.113.0(@swc/core@1.16.22(@swc/helpers@0.5.23))(clean-css@5.3.3)(cssnano@6.1.2(postcss@8.5.26))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@6.1.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(sharp@0.35.5(@types/node@26.6.11))(supports-color@10.2.2)(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@7.3.1)(webpack-dev-server@6.0.0)
 
-  core:
-    devDependencies:
-      '@tsparticles/cli-build':
-        specifier: workspace:*
-        version: link:../cli/packages/cli-build
-      '@tsparticles/rolldown-plugin':
-        specifier: workspace:*
-        version: link:../cli/utils/rolldown-plugin
-    publishDirectory: dist
-
   demo/angular:
     dependencies:
       '@angular/common':
@@ -3464,13 +3454,13 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
       '@tsparticles/effect-trail':
         specifier: workspace:*
         version: link:../../effects/trail/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/fireworks':
         specifier: workspace:*
         version: link:../../bundles/fireworks/dist
@@ -3705,7 +3695,7 @@ importers:
         version: link:../../wrappers/astro
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       astro:
         specifier: ^7.3.2
         version: 7.4.7(@types/node@26.6.11)(db0@0.3.4)(esbuild@0.28.2)(ioredis@5.11.1(supports-color@10.2.2))(jiti@2.7.0)(less@4.6.6)(sass-embedded@1.105.2)(sass@1.107.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.2)(yaml@2.9.0)
@@ -3736,7 +3726,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-external-attract':
         specifier: workspace:*
         version: link:../../interactions/external/attract/dist
@@ -3902,7 +3892,7 @@ importers:
         version: link:../../wrappers/ember
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/preset-snow':
         specifier: workspace:*
         version: link:../../presets/snow/dist
@@ -4029,7 +4019,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/inferno':
         specifier: workspace:*
         version: link:../../wrappers/inferno/dist
@@ -4147,13 +4137,13 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
       '@tsparticles/effect-trail':
         specifier: workspace:*
         version: link:../../effects/trail/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-external-attract':
         specifier: workspace:*
         version: link:../../interactions/external/attract/dist
@@ -4430,7 +4420,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/jquery':
         specifier: workspace:*
         version: link:../../wrappers/jquery/dist
@@ -4497,7 +4487,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/lit':
         specifier: workspace:*
         version: link:../../wrappers/lit
@@ -4594,7 +4584,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/nextjs':
         specifier: workspace:*
         version: link:../../wrappers/nextjs/dist
@@ -4646,7 +4636,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/nextjs':
         specifier: workspace:*
         version: link:../../wrappers/nextjs/dist
@@ -4689,7 +4679,7 @@ importers:
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/nuxt4':
         specifier: workspace:*
         version: link:../../wrappers/nuxt4/dist
@@ -4755,7 +4745,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/preact':
         specifier: workspace:*
         version: link:../../wrappers/preact
@@ -4822,7 +4812,7 @@ importers:
         version: 1.20.0(vite@7.3.6(@types/node@26.6.11)(jiti@2.7.0)(less@4.6.6)(lightningcss@1.33.0)(sass-embedded@1.105.2)(sass@1.107.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.2)(yaml@2.9.0))
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       tsparticles:
         specifier: workspace:*
         version: link:../../bundles/full/dist
@@ -4844,7 +4834,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-themes':
         specifier: workspace:*
         version: link:../../plugins/themes/dist
@@ -4890,7 +4880,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/riot':
         specifier: workspace:*
         version: link:../../wrappers/riot/dist
@@ -4957,7 +4947,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/solid':
         specifier: workspace:*
         version: link:../../wrappers/solid/dist
@@ -4988,7 +4978,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-themes':
         specifier: workspace:*
         version: link:../../plugins/themes/dist
@@ -5013,7 +5003,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/svelte':
         specifier: workspace:*
         version: link:../../wrappers/svelte/dist
@@ -5086,7 +5076,7 @@ importers:
         version: 7.3.1(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.6.6)(sass-embedded@1.105.2)(sass@1.107.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.2)(yaml@2.9.0))
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/svelte':
         specifier: workspace:*
         version: link:../../wrappers/svelte/dist
@@ -5170,7 +5160,7 @@ importers:
         version: link:../../effects/trail/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/fireworks':
         specifier: workspace:*
         version: link:../../bundles/fireworks/dist
@@ -6312,7 +6302,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/palette-confetti':
         specifier: workspace:*
         version: link:../../palettes/confetti/default/dist
@@ -6334,7 +6324,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/vue3':
         specifier: workspace:*
         version: link:../../wrappers/vue3/dist
@@ -6419,7 +6409,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/webcomponents':
         specifier: workspace:*
         version: link:../../wrappers/webcomponents/dist
@@ -6467,14 +6457,14 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   effects/filter:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6485,7 +6475,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6499,21 +6489,31 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   effects/trail:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
         version: link:../../cli/packages/cli-build
     publishDirectory: dist
 
-  engine:
+  foundation/core:
+    devDependencies:
+      '@tsparticles/cli-build':
+        specifier: workspace:*
+        version: link:../../cli/packages/cli-build
+      '@tsparticles/rolldown-plugin':
+        specifier: workspace:*
+        version: link:../../cli/utils/rolldown-plugin
+    publishDirectory: dist
+
+  foundation/engine:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
@@ -6521,10 +6521,10 @@ importers:
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
-        version: link:../cli/packages/cli-build
+        version: link:../../cli/packages/cli-build
       '@tsparticles/rolldown-plugin':
         specifier: workspace:*
-        version: link:../cli/utils/rolldown-plugin
+        version: link:../../cli/utils/rolldown-plugin
     publishDirectory: dist
 
   integrations/mcp-server:
@@ -6559,7 +6559,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6572,7 +6572,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6585,7 +6585,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6598,7 +6598,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6615,7 +6615,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6628,7 +6628,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6638,7 +6638,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6659,7 +6659,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6669,7 +6669,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6686,7 +6686,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6696,7 +6696,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6710,7 +6710,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6724,7 +6724,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6738,7 +6738,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6755,7 +6755,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6765,7 +6765,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6782,7 +6782,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6795,7 +6795,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../plugins/interactivity/dist
@@ -6808,7 +6808,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6821,7 +6821,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6838,7 +6838,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6851,7 +6851,7 @@ importers:
         version: link:../../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../../plugins/interactivity/dist
@@ -6861,7 +6861,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6875,7 +6875,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6889,7 +6889,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6903,7 +6903,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6917,7 +6917,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6931,7 +6931,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6945,7 +6945,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6959,7 +6959,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6973,7 +6973,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -6987,7 +6987,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7001,7 +7001,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7015,7 +7015,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7029,7 +7029,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7043,7 +7043,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7057,7 +7057,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7071,7 +7071,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7085,7 +7085,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7099,7 +7099,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7113,7 +7113,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7127,7 +7127,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7141,7 +7141,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7155,7 +7155,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7169,7 +7169,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7183,7 +7183,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7197,7 +7197,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7211,7 +7211,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7225,7 +7225,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7239,7 +7239,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7253,7 +7253,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7267,7 +7267,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7281,7 +7281,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7295,7 +7295,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7309,7 +7309,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7323,7 +7323,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7337,7 +7337,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7351,7 +7351,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7365,7 +7365,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7379,7 +7379,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7393,7 +7393,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7407,7 +7407,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7421,7 +7421,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7435,7 +7435,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7449,7 +7449,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7463,7 +7463,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7477,7 +7477,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7491,7 +7491,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7505,7 +7505,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7519,7 +7519,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7533,7 +7533,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7547,7 +7547,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7561,7 +7561,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7575,7 +7575,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7589,7 +7589,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7603,7 +7603,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7617,7 +7617,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7631,7 +7631,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7645,7 +7645,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7659,7 +7659,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7673,7 +7673,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7687,7 +7687,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7701,7 +7701,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7715,7 +7715,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7729,7 +7729,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7743,7 +7743,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7757,7 +7757,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7771,7 +7771,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7785,7 +7785,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7799,7 +7799,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7813,7 +7813,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7827,7 +7827,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7841,7 +7841,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7855,7 +7855,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7869,7 +7869,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7883,7 +7883,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7897,7 +7897,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7911,7 +7911,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7925,7 +7925,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7939,7 +7939,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7953,7 +7953,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7967,7 +7967,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7981,7 +7981,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -7995,7 +7995,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8009,7 +8009,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8023,7 +8023,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8037,7 +8037,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8051,7 +8051,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8065,7 +8065,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8079,7 +8079,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8093,7 +8093,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8107,7 +8107,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8121,7 +8121,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8135,7 +8135,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8149,7 +8149,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8163,7 +8163,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8177,7 +8177,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8191,7 +8191,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8205,7 +8205,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8219,7 +8219,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8233,7 +8233,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8247,7 +8247,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8261,7 +8261,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8275,7 +8275,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8289,7 +8289,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8303,7 +8303,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8317,7 +8317,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8331,7 +8331,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8345,7 +8345,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8359,7 +8359,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8373,7 +8373,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8387,7 +8387,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8401,7 +8401,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8415,7 +8415,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8429,7 +8429,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8443,7 +8443,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8457,7 +8457,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8471,7 +8471,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8485,7 +8485,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8499,7 +8499,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8513,7 +8513,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8527,7 +8527,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8541,7 +8541,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8555,7 +8555,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8569,7 +8569,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8583,7 +8583,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8597,7 +8597,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8611,7 +8611,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8625,7 +8625,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8639,7 +8639,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8653,7 +8653,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8667,7 +8667,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8681,7 +8681,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8695,7 +8695,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8709,7 +8709,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8723,7 +8723,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8737,7 +8737,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8751,7 +8751,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8765,7 +8765,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8779,7 +8779,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8793,7 +8793,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8807,7 +8807,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8821,7 +8821,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8835,7 +8835,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8849,7 +8849,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8863,7 +8863,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8877,7 +8877,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8891,7 +8891,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8905,7 +8905,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8919,7 +8919,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8933,7 +8933,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8947,7 +8947,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8961,7 +8961,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8975,7 +8975,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -8989,7 +8989,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9003,7 +9003,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9017,7 +9017,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9031,7 +9031,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9045,7 +9045,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9059,7 +9059,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9073,7 +9073,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9087,7 +9087,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9101,7 +9101,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9115,7 +9115,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9129,7 +9129,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9143,7 +9143,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9157,7 +9157,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9171,7 +9171,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9185,7 +9185,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9199,7 +9199,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9213,7 +9213,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9227,7 +9227,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9241,7 +9241,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9255,7 +9255,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9269,7 +9269,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9283,7 +9283,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9297,7 +9297,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9311,7 +9311,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9325,7 +9325,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9339,7 +9339,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9353,7 +9353,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9367,7 +9367,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9381,7 +9381,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9395,7 +9395,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9409,7 +9409,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9423,7 +9423,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9437,7 +9437,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9451,7 +9451,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9465,7 +9465,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9479,7 +9479,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9493,7 +9493,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9507,7 +9507,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9521,7 +9521,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9535,7 +9535,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9549,7 +9549,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9563,7 +9563,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9577,7 +9577,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9591,7 +9591,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9608,7 +9608,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9622,7 +9622,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9642,7 +9642,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9656,7 +9656,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9670,7 +9670,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9690,7 +9690,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9704,7 +9704,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9718,7 +9718,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9738,7 +9738,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9752,7 +9752,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9766,7 +9766,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9783,7 +9783,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../interactivity/dist
@@ -9796,7 +9796,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
       vitest:
         specifier: ^5.1.0
         version: 5.1.0(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.1.0)(jsdom@31.0.0(@napi-rs/canvas@1.1.0)(@noble/hashes@2.2.0))(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.6.6)(sass-embedded@1.105.2)(sass@1.107.0)(stylus@0.64.0(supports-color@7.2.0))(terser@5.51.2)(yaml@2.9.0))
@@ -9809,7 +9809,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   plugins/canvasMask:
@@ -9823,14 +9823,14 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   plugins/colors/hex:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9844,7 +9844,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9858,7 +9858,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9872,7 +9872,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9886,7 +9886,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9900,7 +9900,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9914,7 +9914,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9928,7 +9928,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9942,7 +9942,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9956,7 +9956,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9970,7 +9970,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9984,7 +9984,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9998,7 +9998,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10012,7 +10012,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10026,7 +10026,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10040,7 +10040,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10054,7 +10054,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10071,7 +10071,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10088,7 +10088,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10105,7 +10105,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10119,7 +10119,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10133,7 +10133,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10147,7 +10147,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10161,7 +10161,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10178,7 +10178,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../interactivity/dist
@@ -10191,7 +10191,7 @@ importers:
         version: link:../../../utils/canvasUtils/dist
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10205,7 +10205,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10219,7 +10219,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10233,7 +10233,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10247,7 +10247,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10261,7 +10261,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10272,7 +10272,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10283,7 +10283,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../../core/dist
+        version: link:../../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10297,7 +10297,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../interactivity/dist
@@ -10310,7 +10310,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   plugins/manualParticles:
@@ -10320,7 +10320,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   plugins/motion:
@@ -10330,7 +10330,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   plugins/move:
@@ -10340,14 +10340,14 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   plugins/poisson:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10361,14 +10361,14 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   plugins/responsive:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10382,7 +10382,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   plugins/themes:
@@ -10392,7 +10392,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   plugins/trail:
@@ -10402,7 +10402,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   plugins/zoom:
@@ -10412,7 +10412,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   presets/ambient:
@@ -10422,7 +10422,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10439,7 +10439,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -10456,7 +10456,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-emitters':
         specifier: workspace:*
         version: link:../../plugins/emitters/dist
@@ -10476,7 +10476,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/palette-confetti':
         specifier: workspace:*
         version: link:../../palettes/confetti/default/dist
@@ -10520,7 +10520,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-external-cannon':
         specifier: workspace:*
         version: link:../../interactions/external/cannon/dist
@@ -10567,7 +10567,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/palette-confetti':
         specifier: workspace:*
         version: link:../../palettes/confetti/default/dist
@@ -10608,7 +10608,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/palette-confetti':
         specifier: workspace:*
         version: link:../../palettes/confetti/default/dist
@@ -10646,7 +10646,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/palette-confetti':
         specifier: workspace:*
         version: link:../../palettes/confetti/default/dist
@@ -10690,7 +10690,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-external-push':
         specifier: workspace:*
         version: link:../../interactions/external/push/dist
@@ -10713,7 +10713,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-external-trail':
         specifier: workspace:*
         version: link:../../interactions/external/trail/dist
@@ -10742,7 +10742,7 @@ importers:
         version: link:../../effects/trail/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-emitters':
         specifier: workspace:*
         version: link:../../plugins/emitters/dist
@@ -10780,7 +10780,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-emitters':
         specifier: workspace:*
         version: link:../../plugins/emitters/dist
@@ -10806,7 +10806,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-emitters':
         specifier: workspace:*
         version: link:../../plugins/emitters/dist
@@ -10835,7 +10835,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-particles-links':
         specifier: workspace:*
         version: link:../../interactions/particles/links/dist
@@ -10861,7 +10861,7 @@ importers:
         version: link:../../effects/shadow/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-poisson-disc':
         specifier: workspace:*
         version: link:../../plugins/poisson/dist
@@ -10890,7 +10890,7 @@ importers:
         version: link:../../effects/trail/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-emitters':
         specifier: workspace:*
         version: link:../../plugins/emitters/dist
@@ -10913,7 +10913,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/palette-confetti':
         specifier: workspace:*
         version: link:../../palettes/confetti/default/dist
@@ -10960,7 +10960,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/path-curves':
         specifier: workspace:*
         version: link:../../paths/curves/dist
@@ -10989,7 +10989,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/palette-snowfall':
         specifier: workspace:*
         version: link:../../palettes/nature/snowfall/dist
@@ -11009,7 +11009,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-emitters':
         specifier: workspace:*
         version: link:../../plugins/emitters/dist
@@ -11044,7 +11044,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11061,7 +11061,7 @@ importers:
         version: link:../../bundles/basic/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-particles-links':
         specifier: workspace:*
         version: link:../../interactions/particles/links/dist
@@ -11081,7 +11081,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11099,14 +11099,14 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   shapes/circle:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11117,7 +11117,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11131,7 +11131,7 @@ importers:
         version: link:../../utils/canvasUtils/dist
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11142,7 +11142,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11153,7 +11153,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11167,14 +11167,14 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   shapes/infinity:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11185,7 +11185,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11196,7 +11196,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11207,7 +11207,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
       '@tsparticles/path-utils':
         specifier: workspace:*
         version: link:../../utils/pathUtils/dist
@@ -11221,7 +11221,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11235,14 +11235,14 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   shapes/rounded-polygon:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11253,7 +11253,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11264,7 +11264,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11275,7 +11275,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11286,7 +11286,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11297,7 +11297,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11311,7 +11311,7 @@ importers:
         version: link:../../utils/canvasUtils/dist
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11322,7 +11322,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/slim':
         specifier: workspace:*
         version: link:../../bundles/slim/dist
@@ -11338,7 +11338,7 @@ importers:
         version: link:../../bundles/confetti/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
     devDependencies:
       fs-extra:
         specifier: ^11.4.1
@@ -11351,7 +11351,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/slim':
         specifier: workspace:*
         version: link:../../bundles/slim/dist
@@ -11367,7 +11367,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/slim':
         specifier: workspace:*
         version: link:../../bundles/slim/dist
@@ -11380,7 +11380,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/particles':
         specifier: workspace:*
         version: link:../../bundles/particles/dist
@@ -11396,7 +11396,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/slim':
         specifier: workspace:*
         version: link:../../bundles/slim/dist
@@ -11409,7 +11409,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/react':
         specifier: workspace:*
         version: link:../../wrappers/react/dist
@@ -11440,7 +11440,7 @@ importers:
         version: 14.6.1(@testing-library/dom@10.4.1)
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/react':
         specifier: workspace:*
         version: link:../../wrappers/react/dist
@@ -11477,7 +11477,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/ribbons':
         specifier: workspace:*
         version: link:../../bundles/ribbons/dist
@@ -11493,7 +11493,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/slim':
         specifier: workspace:*
         version: link:../../bundles/slim/dist
@@ -11509,7 +11509,7 @@ importers:
         version: link:../../bundles/confetti/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/slim':
         specifier: workspace:*
         version: link:../../bundles/slim/dist
@@ -11525,7 +11525,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   updaters/gradient:
@@ -11539,14 +11539,14 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   updaters/life:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11560,7 +11560,7 @@ importers:
         version: link:../../utils/animationUtils/dist
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11574,7 +11574,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   updaters/outModes:
@@ -11584,7 +11584,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   updaters/paint:
@@ -11594,7 +11594,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   updaters/roll:
@@ -11604,7 +11604,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   updaters/rotate:
@@ -11614,7 +11614,7 @@ importers:
         version: link:../../utils/animationUtils/dist
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11628,7 +11628,7 @@ importers:
         version: link:../../utils/animationUtils/dist
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11642,7 +11642,7 @@ importers:
         version: link:../../utils/animationUtils/dist
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11656,14 +11656,14 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   updaters/wobble:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11674,7 +11674,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11688,7 +11688,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11705,7 +11705,7 @@ importers:
         version: link:../../cli/packages/cli-build
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     publishDirectory: dist
 
   utils/fractalNoise:
@@ -11726,7 +11726,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11743,7 +11743,7 @@ importers:
     dependencies:
       '@tsparticles/core':
         specifier: workspace:*
-        version: link:../../core/dist
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -11823,7 +11823,7 @@ importers:
         version: link:../../effects/trail/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/fireworks':
         specifier: workspace:*
         version: link:../../bundles/fireworks/dist
@@ -12288,7 +12288,7 @@ importers:
         version: link:../../bundles/confetti/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/ribbons':
         specifier: workspace:*
         version: link:../../bundles/ribbons/dist
@@ -12334,7 +12334,7 @@ importers:
         version: link:../../bundles/confetti/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/ribbons':
         specifier: workspace:*
         version: link:../../bundles/ribbons/dist
@@ -12386,7 +12386,7 @@ importers:
         version: link:../../utils/configs/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/fireworks':
         specifier: workspace:*
         version: link:../../bundles/fireworks/dist
@@ -13107,7 +13107,7 @@ importers:
         version: 22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2)
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       rxjs:
         specifier: ~7.8.2
         version: 7.8.2
@@ -13196,7 +13196,7 @@ importers:
         version: link:../../bundles/confetti/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       rxjs:
         specifier: ~7.8.2
         version: 7.8.2
@@ -13282,7 +13282,7 @@ importers:
         version: 22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)(zone.js@0.16.3))(@angular/platform-browser@22.2.4(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)(zone.js@0.16.3))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)(zone.js@0.16.3)))(rxjs@7.8.2)
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/fireworks':
         specifier: workspace:*
         version: link:../../bundles/fireworks/dist
@@ -13353,7 +13353,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
     devDependencies:
       '@tsparticles/prettier-config':
         specifier: workspace:*
@@ -13378,7 +13378,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       ember-auto-import:
         specifier: ^2.13.1
         version: 2.13.1(cssnano@6.1.2(postcss@8.5.26))(js-yaml@5.5.0)(postcss@8.5.26)(supports-color@10.2.2)(webpack-cli@7.3.1)(webpack-dev-server@6.0.0)(webpack@5.113.0)
@@ -13604,7 +13604,7 @@ importers:
         version: 8.0.0
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/prettier-config':
         specifier: workspace:*
         version: link:../../cli/utils/prettier-config
@@ -13683,7 +13683,7 @@ importers:
         version: 7.1.0(@babel/core@8.1.0)(@types/babel__core@7.20.5)(rollup@4.67.4)(supports-color@10.2.2)
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/prettier-config':
         specifier: workspace:*
         version: link:../../cli/utils/prettier-config
@@ -13738,7 +13738,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       lit:
         specifier: ^3.3.3
         version: 3.3.3
@@ -13757,7 +13757,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
     devDependencies:
       '@tsparticles/react':
         specifier: workspace:*
@@ -13822,7 +13822,7 @@ importers:
         version: 4.6.4(@nuxt/schema@4.6.4)(confbox@0.3.2)(dotenv@18.0.10)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.150.0)(rolldown@1.2.15)(unplugin@3.7.0(cssnano@6.1.2(postcss@8.5.32))(esbuild@0.28.2)(js-yaml@5.5.0)(postcss@8.5.32)(rolldown@1.2.15)(rollup@4.67.4)(supports-color@10.2.2)(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.6.6)(sass-embedded@1.105.2)(sass@1.107.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.2)(yaml@2.9.0))(webpack-cli@7.3.1)(webpack-dev-server@6.0.0)(webpack@5.113.0))
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/vue3':
         specifier: workspace:*
         version: link:../vue3/dist
@@ -13872,7 +13872,7 @@ importers:
         version: 8.0.0
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/prettier-config':
         specifier: workspace:*
         version: link:../../cli/utils/prettier-config
@@ -13941,7 +13941,7 @@ importers:
         version: 1.20.0(vite@7.3.6(@types/node@26.6.11)(jiti@2.7.0)(less@4.6.6)(lightningcss@1.33.0)(sass-embedded@1.105.2)(sass@1.107.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.2)(yaml@2.9.0))
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@types/eslint':
         specifier: ^9.6.1
         version: 9.6.1
@@ -13989,7 +13989,7 @@ importers:
     devDependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.0
@@ -14047,7 +14047,7 @@ importers:
     dependencies:
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
     devDependencies:
       '@babel/core':
         specifier: ^8.1.0
@@ -14112,7 +14112,7 @@ importers:
         version: 6.9.1
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/prettier-config':
         specifier: workspace:*
         version: link:../../cli/utils/prettier-config
@@ -14179,7 +14179,7 @@ importers:
         version: 4.43.5
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -14206,7 +14206,7 @@ importers:
         version: 7.3.1(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.6.6)(sass-embedded@1.105.2)(sass@1.107.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.2)(yaml@2.9.0))
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@typescript-eslint/eslint-plugin':
         specifier: ^8.72.1
         version: 8.72.1(@typescript-eslint/parser@8.72.1(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
@@ -14267,7 +14267,7 @@ importers:
         version: 18.2.7
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/prettier-config':
         specifier: workspace:*
         version: link:../../cli/utils/prettier-config
@@ -14343,7 +14343,7 @@ importers:
         version: 12.3.1(rollup@4.67.4)(tslib@2.9.1)(typescript@6.0.3)
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/prettier-config':
         specifier: workspace:*
         version: link:../../cli/utils/prettier-config
@@ -14398,7 +14398,7 @@ importers:
         version: link:../../effects/trail/dist
       '@tsparticles/engine':
         specifier: workspace:*
-        version: link:../../engine/dist
+        version: link:../../foundation/engine/dist
       '@tsparticles/interaction-external-attract':
         specifier: workspace:*
         version: link:../../interactions/external/attract/dist

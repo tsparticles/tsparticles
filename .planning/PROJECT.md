@@ -2,7 +2,7 @@
 
 ## What This Is
 
-tsParticles is a TypeScript-first, extensible particle engine and ecosystem packaged as a monorepo. It provides a compact runtime (`engine/src/`) plus plugins (`plugins/*/`), path generators (`paths/*/`), utility libraries (`utils/*/`), and prebuilt bundles (`bundles/*/`). This project produces library bundles, demos, and documentation for web developers building particle effects.
+tsParticles is a TypeScript-first, extensible particle engine and ecosystem packaged as a monorepo. It provides a compact runtime (`foundation/engine/src/`) plus plugins (`plugins/*/`), path generators (`paths/*/`), utility libraries (`utils/*/`), and prebuilt bundles (`bundles/*/`). This project produces library bundles, demos, and documentation for web developers building particle effects.
 
 ## Core Value
 
@@ -12,7 +12,7 @@ Provide a small, high-performance, and extensible particle engine that developer
 
 ### Validated
 
-- ✓ Engine runtime and public API (`engine/src/index.ts`) — existing
+- ✓ Engine runtime and public API (`foundation/engine/src/index.ts`) — existing
 - ✓ Plugin system and example plugin (`plugins/themes/src/`) — existing
 - ✓ Bundles and build targets (`bundles/slim/`, `bundles/*/webpack.config.js`) — existing
 

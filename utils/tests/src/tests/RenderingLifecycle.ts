@@ -1,12 +1,12 @@
 /* eslint-disable @typescript-eslint/unbound-method -- context methods are Vitest spies in these fixtures. */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CanvasManager } from "../../../../engine/src/Core/Canvas/CanvasManager.js";
-import type { Container } from "../../../../engine/src/Core/Container/Container.js";
-import type { IContainerPlugin } from "../../../../engine/src/Core/Interfaces/IContainerPlugin.js";
-import type { IShapeDrawData } from "../../../../engine/src/Core/Interfaces/IShapeDrawData.js";
-import type { Particle } from "../../../../engine/src/Core/Particles/Particle.js";
-import type { PluginManager } from "../../../../engine/src/Core/Engine/PluginManager.js";
-import { RenderManager } from "../../../../engine/src/Core/Rendering/RenderManager.js";
+import { CanvasManager } from "../../../../foundation/engine/src/Core/Canvas/CanvasManager.js";
+import type { Container } from "../../../../foundation/engine/src/Core/Container/Container.js";
+import type { IContainerPlugin } from "../../../../foundation/engine/src/Core/Interfaces/IContainerPlugin.js";
+import type { IShapeDrawData } from "../../../../foundation/engine/src/Core/Interfaces/IShapeDrawData.js";
+import type { Particle } from "../../../../foundation/engine/src/Core/Particles/Particle.js";
+import type { PluginManager } from "../../../../foundation/engine/src/Core/Engine/PluginManager.js";
+import { RenderManager } from "../../../../foundation/engine/src/Core/Rendering/RenderManager.js";
 
 const IMAGE_ALPHA_BEFORE_FAILURE = 0.25,
   IMAGE_ALPHA_AFTER_FAILURE = 0.75,

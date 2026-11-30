@@ -4,7 +4,7 @@ import { ExternalInteractorBase } from "../../../../plugins/interactivity/src/Ba
 import { InteractionManager } from "../../../../plugins/interactivity/src/InteractionManager.js";
 import type { InteractivityPluginManager } from "../../../../plugins/interactivity/src/InteractivityPluginManagerTypes.js";
 import { InteractorType } from "../../../../plugins/interactivity/src/Enums/InteractorType.js";
-import { SpatialHashGrid } from "../../../../engine/src/Core/Particles/SpatialHashGrid.js";
+import { SpatialHashGrid } from "../../../../foundation/engine/src/Core/Particles/SpatialHashGrid.js";
 
 const GRID_CELL_SIZE = 64,
   CLOSEST_INTERACTOR_DISTANCE = 20,

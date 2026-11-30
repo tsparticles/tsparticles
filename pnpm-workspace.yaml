@@ -5,8 +5,7 @@ packages:
   - cli/utils/*
   - demo/*
   - effects/*
-  - core
-  - engine
+  - foundation/*
   - integrations/*
   - interactions/*
   - interactions/external/*

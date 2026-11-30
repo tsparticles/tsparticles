@@ -1,7 +1,7 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "entryPoints": [
-    "../../engine",
+    "../../foundation/engine",
     "../../bundles/*",
     "../../interactions/*",
     "../../interactions/external/*",

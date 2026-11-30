@@ -8,7 +8,7 @@
 
 **Key Characteristics:**
 
-- Core runtime is isolated in `engine/src/*` and exposed through stable package entrypoints in `engine/src/index.ts` and `engine/src/exports.ts`.
+- Core runtime is isolated in `foundation/engine/src/*` and exposed through stable package entrypoints in `foundation/engine/src/index.ts` and `foundation/engine/src/exports.ts`.
 - Feature behavior is composed at runtime through plugin registration (`engine.pluginManager.register(...)`) from package-local loaders like `plugins/*/src/index.ts`, `interactions/*/src/index.ts`, `updaters/*/src/index.ts`, and `shapes/*/src/index.ts`.
 - Consumer-facing bundles (`bundles/basic`, `bundles/slim`, `bundles/full`, `bundles/all`) aggregate sets of plugin loaders with lazy `import(...)` orchestration.
 
@@ -17,9 +17,9 @@
 **Engine Kernel Layer:**
 
 - Purpose: Own engine lifecycle, container orchestration, particle update/render loops, and plugin registration infrastructure.
-- Location: `engine/src/Core/*`, `engine/src/Utils/*`, `engine/src/Options/*`, `engine/src/index.ts`.
+- Location: `foundation/engine/src/Core/*`, `foundation/engine/src/Utils/*`, `foundation/engine/src/Options/*`, `foundation/engine/src/index.ts`.
 - Contains: `Engine`, `Container`, `ParticlesManager`, `RenderManager`, options model classes, shared math/utils.
-- Depends on: Internal engine modules and browser globals (`globalThis`, canvas APIs, `fetch` in `engine/src/Core/Engine/Engine.ts`).
+- Depends on: Internal engine modules and browser globals (`globalThis`, canvas APIs, `fetch` in `foundation/engine/src/Core/Engine/Engine.ts`).
 - Used by: All workspace feature packages and all published bundles via `@tsparticles/engine`.
 
 **Feature Package Layer (Plugins / Interactions / Shapes / Updaters / Paths / Effects):**
@@ -83,10 +83,10 @@ already implemented state.
 
 **Runtime Initialization and Animation Flow:**
 
-1. Importing `engine/src/index.ts` creates the exported singleton via `initEngine()`, which can reuse `globalThis.tsParticles`. The standard index does not itself assign globals; `index.lazy.ts` and `browser.ts` do.
-2. Consumer calls `engine.load(...)` (implemented in `engine/src/Core/Engine/Engine.ts`), which initializes plugin manager, resolves options (including optional URL fetch), creates/replaces a `Container`, and binds/creates canvas.
-3. `Container.start()` in `engine/src/Core/Container/Container.ts` initializes plugins/drawers/updaters, computes effective options, initializes canvas + particles, and starts draw loop.
-4. `RenderManager.drawParticles(...)` in `engine/src/Core/Rendering/RenderManager.ts` clears canvas, updates particles through `ParticlesManager.update(...)`, then renders particles and plugin overlays each frame.
+1. Importing `foundation/engine/src/index.ts` creates the exported singleton via `initEngine()`, which can reuse `globalThis.tsParticles`. The standard index does not itself assign globals; `index.lazy.ts` and `browser.ts` do.
+2. Consumer calls `engine.load(...)` (implemented in `foundation/engine/src/Core/Engine/Engine.ts`), which initializes plugin manager, resolves options (including optional URL fetch), creates/replaces a `Container`, and binds/creates canvas.
+3. `Container.start()` in `foundation/engine/src/Core/Container/Container.ts` initializes plugins/drawers/updaters, computes effective options, initializes canvas + particles, and starts draw loop.
+4. `RenderManager.drawParticles(...)` in `foundation/engine/src/Core/Rendering/RenderManager.ts` clears canvas, updates particles through `ParticlesManager.update(...)`, then renders particles and plugin overlays each frame.
 5. Event dispatch (`EventDispatcher`, `EventType`) propagates lifecycle and particle events to plugins and consumers.
 
 **Bundle and Plugin Loading Flow:**
@@ -98,28 +98,28 @@ already implemented state.
 
 **State Management:**
 
-- Engine-level state is centralized in in-memory registries/maps: `Engine.#domArray` (`engine/src/Core/Engine/Engine.ts`) and `PluginManager` maps/sets (`engine/src/Core/Utils/PluginManager.ts`).
-- Container-level mutable state (running/paused/destroyed/options/plugins) is maintained in instance fields in `engine/src/Core/Container/Container.ts`.
-- Particle-level state is maintained in arrays plus spatial hash grid in `engine/src/Core/Particles/ParticlesManager.ts`.
+- Engine-level state is centralized in in-memory registries/maps: `Engine.#domArray` (`foundation/engine/src/Core/Engine/Engine.ts`) and `PluginManager` maps/sets (`foundation/engine/src/Core/Utils/PluginManager.ts`).
+- Container-level mutable state (running/paused/destroyed/options/plugins) is maintained in instance fields in `foundation/engine/src/Core/Container/Container.ts`.
+- Particle-level state is maintained in arrays plus spatial hash grid in `foundation/engine/src/Core/Particles/ParticlesManager.ts`.
 
 ## Key Abstractions
 
 **Engine:**
 
 - Purpose: Global orchestrator for containers and plugin lifecycle.
-- Examples: `engine/src/Core/Engine/Engine.ts`, `engine/src/initEngine.ts`, `engine/src/index.ts`.
+- Examples: `foundation/engine/src/Core/Engine/Engine.ts`, `foundation/engine/src/initEngine.ts`, `foundation/engine/src/index.ts`.
 - Pattern: Singleton-like exported instance + reusable `Engine` class.
 
 **Container:**
 
 - Purpose: One rendering/runtime instance bound to one canvas/DOM scope.
-- Examples: `engine/src/Core/Container/Container.ts`, `engine/src/Core/CanvasManager.ts`, `engine/src/Core/Retina.ts`.
+- Examples: `foundation/engine/src/Core/Container/Container.ts`, `foundation/engine/src/Core/CanvasManager.ts`, `foundation/engine/src/Core/Retina.ts`.
 - Pattern: Stateful lifecycle object (`init/start/play/pause/stop/destroy`).
 
 **PluginManager:**
 
 - Purpose: Registry and instantiation boundary for plugins, shapes, effects, updaters, easings, presets, and configs.
-- Examples: `engine/src/Core/Utils/PluginManager.ts`.
+- Examples: `foundation/engine/src/Core/Utils/PluginManager.ts`.
 - Pattern: Registry + deferred initializer execution.
 
 **Feature Loaders (`load*`):**
@@ -138,13 +138,13 @@ already implemented state.
 
 **Engine Public Entrypoint:**
 
-- Location: `engine/src/index.ts`
+- Location: `foundation/engine/src/index.ts`
 - Triggers: Package import of `@tsparticles/engine`.
 - Responsibilities: Create/reuse singleton engine (`tsParticles`) and re-export public API/types. `index.lazy.ts` and `browser.ts` assign `globalThis.tsParticles`; this current entrypoint behavior is distinct from the planned v5 singleton-removal work.
 
 **Engine Browser and Lazy Entrypoints:**
 
-- Locations: `engine/src/browser.ts`, `engine/src/index.lazy.ts`. There is no current `engine/src/bundle.ts`.
+- Locations: `foundation/engine/src/browser.ts`, `foundation/engine/src/index.lazy.ts`. There is no current `foundation/engine/src/bundle.ts`.
 - Responsibilities: Browser/global integration of the existing singleton. `browser.ts` also exposes random/logger globals; `index.lazy.ts` assigns the engine globally.
 
 **Bundle Entrypoints:**
@@ -165,13 +165,13 @@ already implemented state.
 
 **Patterns:**
 
-- Version mismatch is thrown as `Error` via `Engine.checkVersion(...)` in `engine/src/Core/Engine/Engine.ts`.
-- Runtime loop and recoverable operations use logger-based reporting (`getLogger().error/warning`) in `engine/src/Core/Container/Container.ts`, `engine/src/Core/Particles/ParticlesManager.ts`, `engine/src/Core/Engine/Engine.ts`.
-- Optional workflows return `undefined` instead of throwing (for example `Engine.load(...)` fallback path in `engine/src/Core/Engine/Engine.ts`, particle add failures in `engine/src/Core/Particles/ParticlesManager.ts`).
+- Version mismatch is thrown as `Error` via `Engine.checkVersion(...)` in `foundation/engine/src/Core/Engine/Engine.ts`.
+- Runtime loop and recoverable operations use logger-based reporting (`getLogger().error/warning`) in `foundation/engine/src/Core/Container/Container.ts`, `foundation/engine/src/Core/Particles/ParticlesManager.ts`, `foundation/engine/src/Core/Engine/Engine.ts`.
+- Optional workflows return `undefined` instead of throwing (for example `Engine.load(...)` fallback path in `foundation/engine/src/Core/Engine/Engine.ts`, particle add failures in `foundation/engine/src/Core/Particles/ParticlesManager.ts`).
 
 ## Cross-Cutting Concerns
 
-**Logging:** `getLogger()` from `engine/src/Utils/LogUtils.ts` is used across engine core for warnings/errors.
+**Logging:** `getLogger()` from `foundation/engine/src/Utils/LogUtils.ts` is used across engine core for warnings/errors.
 **Validation:** Runtime API contract validation is performed via `engine.checkVersion(__VERSION__)` in every loadable package entrypoint (for example `bundles/full/src/index.ts`, `shapes/circle/src/index.ts`).
 **Authentication:** Not applicable in core architecture; no auth layer exists in engine packages.
 
