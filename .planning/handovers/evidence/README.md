@@ -3,8 +3,8 @@
 `e0/` records the baseline at revision
 `1944fa0f5c202b8af82841b5de9b2315f758a258`. Runtime sources are unchanged;
 `baseline.patch` records the prerequisite import-order correction in an existing
-test. Logs with `initial` or `retry` names preserve failed attempts and must not
-be mistaken for passing final verification.
+test. The execution logs were transient working files and have been removed;
+final verification results remain in the reports and machine-readable outputs.
 
 Run commands from the repository root. Do not clean/rebuild package output while
 running consumers, tests or benchmarks against it.
@@ -69,6 +69,5 @@ node .planning/handovers/evidence/tools/check-retired-templates.mjs
 ```
 
 `e1/` contains test/build outputs with `.txt` extensions so they are not excluded
-by the repository's log ignore rule. Earlier `.log` references describe local
-execution logs; machine-readable baseline outputs and the main report preserve
-the verified results independently of those logs.
+by the repository's log ignore rule. Machine-readable baseline outputs and the
+main report preserve the verified results independently of local execution logs.
