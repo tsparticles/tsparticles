@@ -5,7 +5,10 @@ import type { RibbonsParams } from "./RibbonsParams.js";
 
 const sizeFactor = 8,
   emitterTop = 0,
-  ids = new Map<string, Container | Promise<Container | undefined> | undefined>();
+  ids = new Map<
+    string,
+    Container | Promise<Container | undefined> | undefined
+  >();
 
 let nextCanvasId = 0;
 
@@ -15,7 +18,10 @@ let nextCanvasId = 0;
  * @param canvas - The canvas to identify
  * @returns The canvas identifier
  */
-export function getRibbonsId(engine: Engine, canvas?: HTMLCanvasElement | null): string {
+export function getRibbonsId(
+  engine: Engine,
+  canvas?: HTMLCanvasElement | null,
+): string {
   if (!canvas) {
     return "ribbons";
   }
@@ -33,7 +39,7 @@ export function getRibbonsId(engine: Engine, canvas?: HTMLCanvasElement | null):
   } while (
     ids.has(generatedId) ||
     canvas.ownerDocument.getElementById(generatedId) !== null ||
-    engine.items.some(container => container.id.description === generatedId)
+    engine.items.some((container) => container.id.description === generatedId)
   );
 
   return generatedId;
@@ -122,8 +128,12 @@ export async function addEmitter(
   });
 }
 
-function isEmitterContainer(container: Container): container is Container & Pick<EmitterContainer, "addEmitter"> {
-  return "addEmitter" in container && typeof container.addEmitter === "function";
+function isEmitterContainer(
+  container: Container,
+): container is Container & Pick<EmitterContainer, "addEmitter"> {
+  return (
+    "addEmitter" in container && typeof container.addEmitter === "function"
+  );
 }
 
 /**
@@ -132,7 +142,10 @@ function isEmitterContainer(container: Container): container is Container & Pick
  * @param params - The parameters
  * @returns the converted options
  */
-export function convertOptions(actualOptions: RibbonsOptions, params: RibbonsParams): ISourceOptions {
+export function convertOptions(
+  actualOptions: RibbonsOptions,
+  params: RibbonsParams,
+): ISourceOptions {
   return {
     fullScreen: {
       enable: !params.canvas,
@@ -229,7 +242,10 @@ export function convertOptions(actualOptions: RibbonsOptions, params: RibbonsPar
  * @param params - the parameters object used for the ribbons animation
  * @returns the tsParticles Container for more customizations
  */
-export async function setRibbons(engine: Engine, params: RibbonsParams): Promise<Container | undefined> {
+export async function setRibbons(
+  engine: Engine,
+  params: RibbonsParams,
+): Promise<Container | undefined> {
   const actualOptions = new RibbonsOptions();
 
   actualOptions.load(params.options);

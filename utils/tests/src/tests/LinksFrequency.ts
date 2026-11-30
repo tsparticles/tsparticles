@@ -49,7 +49,9 @@ describe("Links frequency keys", () => {
       [vertices[2], vertices[0], vertices[1]],
       [vertices[2], vertices[1], vertices[0]],
     ]) {
-      expect(setLinkFrequency([p1, p2, p3], frequencies, random)).toBe(triangleFrequency);
+      expect(setLinkFrequency([p1, p2, p3], frequencies, random)).toBe(
+        triangleFrequency,
+      );
     }
 
     expect(frequencies.size).toBe(1);

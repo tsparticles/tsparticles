@@ -10,7 +10,7 @@ const presetName = "triangles";
  * @param engine - The engine to load the shape in
  */
 export async function loadTrianglesPreset(engine: Engine): Promise<void> {
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     // The callback uses this live Engine instance, though register types it as IEngine.
     const loadInteractivityForTriangles = async (e: Engine): Promise<void> => {
       await loadInteractivityPlugin(e);

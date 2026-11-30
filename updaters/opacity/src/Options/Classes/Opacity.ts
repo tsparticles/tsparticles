@@ -1,11 +1,19 @@
-import { type IOptionLoader, RangedAnimationValueWithRandom, type RecursivePartial, isNull } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  RangedAnimationValueWithRandom,
+  type RecursivePartial,
+  isNull,
+} from "@tsparticles/core";
 import type { IOpacity } from "../Interfaces/IOpacity.js";
 import { OpacityAnimation } from "./OpacityAnimation.js";
 
 /**
  * [[include:Options/Particles/Opacity.md]]
  */
-export class Opacity extends RangedAnimationValueWithRandom implements IOpacity, IOptionLoader<IOpacity> {
+export class Opacity
+  extends RangedAnimationValueWithRandom
+  implements IOpacity, IOptionLoader<IOpacity>
+{
   override readonly animation = new OpacityAnimation();
 
   override value = 1;

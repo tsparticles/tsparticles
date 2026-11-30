@@ -15,12 +15,17 @@ import type { IGradientAngle } from "../Interfaces/Gradients.js";
 
 /** Gradient angle options class */
 export class GradientAngle
-  implements IGradientAngle, IAnimatable<IAnimation>, IOptionLoader<IGradientAngle & IAnimatable<IAnimation>>
+  implements
+    IGradientAngle,
+    IAnimatable<IAnimation>,
+    IOptionLoader<IGradientAngle & IAnimatable<IAnimation>>
 {
   /** Angle animation */
   readonly animation = new GradientAngleAnimation();
   /** Angle direction */
-  direction: RotateDirection | keyof typeof RotateDirection | RotateDirectionAlt = RotateDirection.clockwise;
+  direction:
+    RotateDirection | keyof typeof RotateDirection | RotateDirectionAlt =
+    RotateDirection.clockwise;
 
   /** Angle value */
   value: RangeValue = 0;
@@ -30,7 +35,9 @@ export class GradientAngle
    * Loads the gradient angle from data
    * @param data - The data to handle
    */
-  load(data?: RecursivePartial<IGradientAngle & IAnimatable<IAnimation>>): void {
+  load(
+    data?: RecursivePartial<IGradientAngle & IAnimatable<IAnimation>>,
+  ): void {
     if (isNull(data)) {
       return;
     }

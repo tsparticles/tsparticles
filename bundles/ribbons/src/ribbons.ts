@@ -1,4 +1,9 @@
-import { type Container, type Engine, type RecursivePartial, isString } from "@tsparticles/engine";
+import {
+  type Container,
+  type Engine,
+  type RecursivePartial,
+  isString,
+} from "@tsparticles/engine";
 import type { RibbonsApi, RibbonsFirstParam, RibbonsFunc } from "./types.js";
 
 import { getRibbonsId, setRibbons } from "./utils.js";
@@ -28,10 +33,12 @@ export function createRibbons(tsParticles: Engine): RibbonsApi {
   async function doInitPlugins(engine: Engine): Promise<void> {
     engine.checkVersion(__VERSION__);
 
-    await engine.pluginManager.register(async e => {
+    await engine.pluginManager.register(async (e) => {
       // The callback uses this live Engine instance, though register types it as IEngine.
       const emittersRegister = async (engine: Engine): Promise<void> => {
-        await loadEmittersPluginSimple(engine as unknown as Parameters<typeof loadEmittersPluginSimple>[0]);
+        await loadEmittersPluginSimple(
+          engine as unknown as Parameters<typeof loadEmittersPluginSimple>[0],
+        );
 
         await loadEmittersShapeSquare(engine);
       };

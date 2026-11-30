@@ -10,7 +10,7 @@ const presetName = "links";
  * @param engine - The engine to load the shape in
  */
 export async function loadLinksPreset(engine: Engine): Promise<void> {
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     // The callback uses this live Engine instance, though register types it as IEngine.
     await Promise.all([
       loadBasic(e as Engine),

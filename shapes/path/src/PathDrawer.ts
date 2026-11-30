@@ -40,9 +40,9 @@ export class PathDrawer implements IShapeDrawer<PathParticle> {
 
     particle.pathData = {
       half: shape.half,
-      segments: shape.segments.map(segment => ({
+      segments: shape.segments.map((segment) => ({
         type: segment.type,
-        values: segment.values.map(value => ({ ...value })),
+        values: segment.values.map((value) => ({ ...value })),
       })),
     };
   }

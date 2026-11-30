@@ -10,8 +10,8 @@ declare const __VERSION__: string;
 export async function loadWobbleUpdater(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
-    e.pluginManager.addParticleUpdater("wobble", container => {
+  await engine.pluginManager.register((e) => {
+    e.pluginManager.addParticleUpdater("wobble", (container) => {
       return Promise.resolve(new WobbleUpdater(container as WobbleContainer));
     });
   });

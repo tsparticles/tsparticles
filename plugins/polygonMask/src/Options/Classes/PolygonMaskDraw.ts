@@ -1,10 +1,17 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { IPolygonMaskDraw } from "../Interfaces/IPolygonMaskDraw.js";
 import { PolygonMaskDrawStroke } from "./PolygonMaskDrawStroke.js";
 import type { PolygonMaskPluginManager } from "../../types.js";
 
 /** The polygon mask draw options */
-export class PolygonMaskDraw implements IPolygonMaskDraw, IOptionLoader<IPolygonMaskDraw> {
+export class PolygonMaskDraw
+  implements IPolygonMaskDraw, IOptionLoader<IPolygonMaskDraw>
+{
   /** Enables the polygon mask drawing */
   enable = false;
   /** The polygon mask draw stroke options */

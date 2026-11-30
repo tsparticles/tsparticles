@@ -1,5 +1,13 @@
-import type { IDelta, RecursivePartial, SingleOrMultiple } from "@tsparticles/core";
-import type { IInteractivityOptions, InteractivityOptions, Modes } from "@tsparticles/plugin-interactivity";
+import type {
+  IDelta,
+  RecursivePartial,
+  SingleOrMultiple,
+} from "@tsparticles/core";
+import type {
+  IInteractivityOptions,
+  InteractivityOptions,
+  Modes,
+} from "@tsparticles/plugin-interactivity";
 import type { Emitter } from "./Options/Classes/Emitter.js";
 import type { IEmitter } from "./Options/Interfaces/IEmitter.js";
 

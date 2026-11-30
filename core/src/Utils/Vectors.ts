@@ -36,7 +36,11 @@ export class Vector3d implements ICoordinates3d {
    * @param z - Z coordinate
    * @internal
    */
-  protected constructor(x = originPoint.x, y = originPoint.y, z = originPoint.z) {
+  protected constructor(
+    x = originPoint.x,
+    y = originPoint.y,
+    z = originPoint.z,
+  ) {
     this.x = x;
     this.y = y;
     this.z = z;
@@ -98,7 +102,11 @@ export class Vector3d implements ICoordinates3d {
    * @param z - Z coordinate
    * @returns the new vector created
    */
-  static create(x: number | ICoordinates | ICoordinates3d, y?: number, z?: number): Vector3d {
+  static create(
+    x: number | ICoordinates | ICoordinates3d,
+    y?: number,
+    z?: number,
+  ): Vector3d {
     if (typeof x === "number") {
       return new Vector3d(x, y ?? originPoint.y, z ?? originPoint.z);
     }

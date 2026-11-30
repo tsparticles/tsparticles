@@ -1,4 +1,9 @@
-import { type IShapeDrawData, double, half, originPoint } from "@tsparticles/core";
+import {
+  type IShapeDrawData,
+  double,
+  half,
+  originPoint,
+} from "@tsparticles/core";
 import type { ArrowParticle } from "./ArrowParticle.js";
 
 const defaultHeightFactor = half,

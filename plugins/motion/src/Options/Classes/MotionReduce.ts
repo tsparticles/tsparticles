@@ -1,9 +1,16 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { IMotionReduce } from "../Interfaces/IMotionReduce.js";
 
 /**
  */
-export class MotionReduce implements IMotionReduce, IOptionLoader<IMotionReduce> {
+export class MotionReduce
+  implements IMotionReduce, IOptionLoader<IMotionReduce>
+{
   /**
    * Factor used to reduce motion, the higher the value, the higher the motion reduction
    */

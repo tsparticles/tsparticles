@@ -10,10 +10,13 @@ declare const __VERSION__: string;
 export async function loadLabColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const colorEngine = e as IColorPluginEngine,
       { LabColorManager } = await import("./LabColorManager.js");
 
-    colorEngine.addColorManager("lab", new LabColorManager(colorEngine.getRandomFn()));
+    colorEngine.addColorManager(
+      "lab",
+      new LabColorManager(colorEngine.getRandomFn()),
+    );
   });
 }

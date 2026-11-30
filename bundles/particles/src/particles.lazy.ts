@@ -1,4 +1,8 @@
-import { type Engine, type RecursivePartial, isString } from "@tsparticles/engine/lazy";
+import {
+  type Engine,
+  type RecursivePartial,
+  isString,
+} from "@tsparticles/engine/lazy";
 import type { IParticlesOptions } from "./IParticlesOptions.js";
 import type { ParticlesApi } from "./types.js";
 import type { ParticlesInstance } from "./ParticlesInstance.js";
@@ -20,7 +24,7 @@ export function createParticles(tsParticles: Engine): ParticlesApi {
   async function doInitPlugins(engine: Engine): Promise<void> {
     engine.checkVersion(__VERSION__);
 
-    await engine.pluginManager.register(async e => {
+    await engine.pluginManager.register(async (e) => {
       // The callback uses this live Engine instance, though register types it as IEngine.
       const [
           { loadBasic },
@@ -106,7 +110,12 @@ export function createParticles(tsParticles: Engine): ParticlesApi {
 
     const id = canvas?.id ?? "particles";
 
-    return getParticlesInstance(tsParticles, id, options ?? {}, canvas ?? undefined);
+    return getParticlesInstance(
+      tsParticles,
+      id,
+      options ?? {},
+      canvas ?? undefined,
+    );
   };
 
   /** Initializes the particles plugins without creating an animation */

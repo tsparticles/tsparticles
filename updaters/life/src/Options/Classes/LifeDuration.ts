@@ -1,8 +1,17 @@
-import { type IOptionLoader, type RecursivePartial, ValueWithRandom, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  ValueWithRandom,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { ILifeDuration } from "../Interfaces/ILifeDuration.js";
 
 /** Life duration options class */
-export class LifeDuration extends ValueWithRandom implements ILifeDuration, IOptionLoader<ILifeDuration> {
+export class LifeDuration
+  extends ValueWithRandom
+  implements ILifeDuration, IOptionLoader<ILifeDuration>
+{
   /** Enables the life duration sync */
   sync = false;
   /**

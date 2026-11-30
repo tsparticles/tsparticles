@@ -9,7 +9,7 @@ export class SimplexNoiseGenerator extends NoiseFieldGenerator {
 
     super(container, {
       noise4d: (x, y, z, w) => simplex.noise4d.noise(x, y, z, w),
-      seed: seed => {
+      seed: (seed) => {
         simplex.noise4d.seed(seed);
       },
     });

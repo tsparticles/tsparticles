@@ -10,7 +10,9 @@ declare const __VERSION__: string;
 export async function loadRibbonShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
-    e.pluginManager.addShape(["ribbon"], container => Promise.resolve(new RibbonDrawer(container as IRibbonContainer)));
+  await engine.pluginManager.register((e) => {
+    e.pluginManager.addShape(["ribbon"], (container) =>
+      Promise.resolve(new RibbonDrawer(container as IRibbonContainer)),
+    );
   });
 }

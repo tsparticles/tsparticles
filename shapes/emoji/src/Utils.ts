@@ -8,7 +8,10 @@ export const validTypes = ["emoji"];
  * @param data - The data to handle
  * @param image - The image
  */
-export function drawEmoji(data: IShapeDrawData<EmojiParticle>, image: ImageBitmap | HTMLCanvasElement): void {
+export function drawEmoji(
+  data: IShapeDrawData<EmojiParticle>,
+  image: ImageBitmap | HTMLCanvasElement,
+): void {
   const { context, opacity } = data,
     previousAlpha = context.globalAlpha,
     diameter = image.width,

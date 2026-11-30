@@ -1,4 +1,10 @@
-import { type Container, type Engine, type Particle, type RecursivePartial, deepExtend } from "@tsparticles/engine";
+import {
+  type Container,
+  type Engine,
+  type Particle,
+  type RecursivePartial,
+  deepExtend,
+} from "@tsparticles/engine";
 import type { IParticlesJS, IParticlesJSOptions } from "./IParticlesJS.js";
 import type { InteractivityEngine } from "@tsparticles/plugin-interactivity";
 
@@ -150,7 +156,11 @@ const defaultMinOpacity = 0,
       options: RecursivePartial<IParticlesJSOptions>,
     ): Promise<Container | undefined> => {
       // eslint-disable-next-line @typescript-eslint/no-deprecated
-      const fixedOptions = deepExtend({}, defaultPjsOptions, options) as IParticlesJSOptions;
+      const fixedOptions = deepExtend(
+        {},
+        defaultPjsOptions,
+        options,
+      ) as IParticlesJSOptions;
 
       return await engine.load({
         id: tagId,
@@ -176,7 +186,8 @@ const defaultMinOpacity = 0,
               grab: {
                 distance: fixedOptions.interactivity.modes.grab.distance,
                 links: {
-                  opacity: fixedOptions.interactivity.modes.grab.line_linked.opacity,
+                  opacity:
+                    fixedOptions.interactivity.modes.grab.line_linked.opacity,
                 },
               },
               bubble: {
@@ -300,10 +311,14 @@ const defaultMinOpacity = 0,
      * @param callback - called after the {@link Container} is loaded and it will be passed as a parameter
      */
     // eslint-disable-next-line @typescript-eslint/no-deprecated
-    particlesJS.load = (tagId: string, pathConfigJson: string, callback: (container?: Container) => void): void => {
+    particlesJS.load = (
+      tagId: string,
+      pathConfigJson: string,
+      callback: (container?: Container) => void,
+    ): void => {
       engine
         .load({ id: tagId, url: pathConfigJson })
-        .then(container => {
+        .then((container) => {
           callback(container);
         })
         .catch(() => {
@@ -317,7 +332,9 @@ const defaultMinOpacity = 0,
      * @param callback - the function called after the click event is fired
      */
     // eslint-disable-next-line @typescript-eslint/no-deprecated
-    particlesJS.setOnClickHandler = (callback: (e: Event, particles?: Particle[]) => void): void => {
+    particlesJS.setOnClickHandler = (
+      callback: (e: Event, particles?: Particle[]) => void,
+    ): void => {
       const interactivityCallback = callback as unknown as Parameters<
         NonNullable<typeof engine.pluginManager.setOnClickHandler>
       >[0];

@@ -1,8 +1,15 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadRangeProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadRangeProperty,
+} from "@tsparticles/core";
 import type { IConnectLinks } from "../Interfaces/IConnectLinks.js";
 
 /** Connect links options class */
-export class ConnectLinks implements IConnectLinks, IOptionLoader<IConnectLinks> {
+export class ConnectLinks
+  implements IConnectLinks, IOptionLoader<IConnectLinks>
+{
   /** Connect line opacity */
   opacity = 0.5;
 

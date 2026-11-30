@@ -15,13 +15,19 @@ import type { RecursivePartial } from "@tsparticles/core";
  * @returns whether blending is enabled
  */
 function hasEnabledBlend(particleOptions: unknown): boolean {
-  if (!particleOptions || typeof particleOptions !== "object" || !("blend" in particleOptions)) {
+  if (
+    !particleOptions ||
+    typeof particleOptions !== "object" ||
+    !("blend" in particleOptions)
+  ) {
     return false;
   }
 
   const blend = particleOptions.blend;
 
-  return !!blend && typeof blend === "object" && "enable" in blend && !!blend.enable;
+  return (
+    !!blend && typeof blend === "object" && "enable" in blend && !!blend.enable
+  );
 }
 
 /**
@@ -35,7 +41,11 @@ export class BlendPlugin {
     return new BlendPluginInstance(container);
   }
 
-  loadOptions(_container: BlendContainer, options: BlendOptions, source?: RecursivePartial<IBlendOptions>): void {
+  loadOptions(
+    _container: BlendContainer,
+    options: BlendOptions,
+    source?: RecursivePartial<IBlendOptions>,
+  ): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }
@@ -77,14 +87,20 @@ export class BlendPlugin {
       emitterList = [emitters];
     }
 
-    return emitterList.some(emitter => {
-      if (!emitter || typeof emitter !== "object" || !("particles" in emitter)) {
+    return emitterList.some((emitter) => {
+      if (
+        !emitter ||
+        typeof emitter !== "object" ||
+        !("particles" in emitter)
+      ) {
         return false;
       }
 
       const particles = emitter.particles;
 
-      return Array.isArray(particles) ? particles.some(hasEnabledBlend) : hasEnabledBlend(particles);
+      return Array.isArray(particles)
+        ? particles.some(hasEnabledBlend)
+        : hasEnabledBlend(particles);
     });
   }
 }

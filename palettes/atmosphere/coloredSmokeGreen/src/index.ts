@@ -6,8 +6,10 @@ const paletteName = "colored-smoke-green";
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadColoredSmokeGreenPalette(engine: IEngine): Promise<void> {
-  await engine.pluginManager.register(e => {
+export async function loadColoredSmokeGreenPalette(
+  engine: IEngine,
+): Promise<void> {
+  await engine.pluginManager.register((e) => {
     e.pluginManager.addPalette(paletteName, options);
   });
 }

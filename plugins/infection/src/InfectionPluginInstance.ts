@@ -1,4 +1,8 @@
-import type { InfectableContainer, InfectableParticle, InfectionContainerPlugin } from "./Types.js";
+import type {
+  InfectableContainer,
+  InfectableParticle,
+  InfectionContainerPlugin,
+} from "./Types.js";
 import type { IOptionsColor } from "@tsparticles/core";
 import { Infecter } from "./Infecter.js";
 
@@ -21,7 +25,9 @@ export class InfectionPluginInstance implements InfectionContainerPlugin {
     particle.infection = undefined;
   }
 
-  particleFillColor(particle: InfectableParticle): string | IOptionsColor | undefined {
+  particleFillColor(
+    particle: InfectableParticle,
+  ): string | IOptionsColor | undefined {
     const options = this.#container.actualOptions;
 
     if (!particle.infection || !options.infection) {
@@ -32,7 +38,9 @@ export class InfectionPluginInstance implements InfectionContainerPlugin {
       infection = options.infection,
       infectionStages = infection.stages;
 
-    return infectionStage === undefined ? undefined : infectionStages[infectionStage]?.color;
+    return infectionStage === undefined
+      ? undefined
+      : infectionStages[infectionStage]?.color;
   }
 
   particlesSetup(): void {
@@ -43,14 +51,17 @@ export class InfectionPluginInstance implements InfectionContainerPlugin {
     }
 
     for (let i = 0; i < options.infection.infections; i++) {
-      const notInfected = this.#container.particles.filter(p => {
+      const notInfected = this.#container.particles.filter((p) => {
           const infP = p;
 
           infP.infection ??= {};
 
           return infP.infection.stage === undefined;
         }),
-        infected = randomParticle(notInfected, this.#container.engine.getRandomFn());
+        infected = randomParticle(
+          notInfected,
+          this.#container.engine.getRandomFn(),
+        );
 
       if (!infected) {
         continue;
@@ -60,18 +71,25 @@ export class InfectionPluginInstance implements InfectionContainerPlugin {
     }
   }
 
-  particleStrokeColor(particle: InfectableParticle): string | IOptionsColor | undefined {
+  particleStrokeColor(
+    particle: InfectableParticle,
+  ): string | IOptionsColor | undefined {
     return this.particleFillColor(particle);
   }
 }
 
-function randomParticle(particles: InfectableParticle[], random: () => number): InfectableParticle | undefined {
+function randomParticle(
+  particles: InfectableParticle[],
+  random: () => number,
+): InfectableParticle | undefined {
   if (particles.length === 0) {
     return;
   }
 
   const value = random(),
-    normalizedValue = Number.isFinite(value) ? Math.min(Math.max(value, 0), 1 - Number.EPSILON) : 0;
+    normalizedValue = Number.isFinite(value)
+      ? Math.min(Math.max(value, 0), 1 - Number.EPSILON)
+      : 0;
 
   return particles[Math.floor(normalizedValue * particles.length)];
 }

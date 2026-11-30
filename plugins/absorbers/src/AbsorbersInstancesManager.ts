@@ -1,5 +1,10 @@
 import type { AbsorberContainer, AbsorberEngine } from "./AbsorberContainer.js";
-import { type ICoordinates, type RecursivePartial, doublePI, isNumber } from "@tsparticles/core";
+import {
+  type ICoordinates,
+  type RecursivePartial,
+  doublePI,
+  isNumber,
+} from "@tsparticles/core";
 import type { AbsorberInstance } from "./AbsorberInstance.js";
 import type { IAbsorber } from "./Options/Interfaces/IAbsorber.js";
 
@@ -18,7 +23,10 @@ export class AbsorbersInstancesManager {
 
   constructor(engine: AbsorberEngine) {
     this.#engine = engine;
-    this.#containerArrays = new WeakMap<AbsorberContainer, AbsorberInstance[]>();
+    this.#containerArrays = new WeakMap<
+      AbsorberContainer,
+      AbsorberInstance[]
+    >();
   }
 
   async addAbsorber(
@@ -26,7 +34,9 @@ export class AbsorbersInstancesManager {
     options: RecursivePartial<IAbsorber>,
     position?: ICoordinates,
   ): Promise<AbsorberInstance | undefined> {
-    return this.addAbsorbers(container, [{ options, position }]).then(res => res[defaultIndex]);
+    return this.addAbsorbers(container, [{ options, position }]).then(
+      (res) => res[defaultIndex],
+    );
   }
 
   async addAbsorbers(
@@ -81,12 +91,14 @@ export class AbsorbersInstancesManager {
 
     this.#containerArrays.set(container, []);
 
-    container.getAbsorber ??= (idxOrName?: number | string): AbsorberInstance | undefined => {
+    container.getAbsorber ??= (
+      idxOrName?: number | string,
+    ): AbsorberInstance | undefined => {
       const array = this.getArray(container);
 
       return idxOrName === undefined || isNumber(idxOrName)
         ? array[idxOrName ?? defaultIndex]
-        : array.find(t => t.name === idxOrName);
+        : array.find((t) => t.name === idxOrName);
     };
 
     container.addAbsorber ??= (
@@ -106,7 +118,10 @@ export class AbsorbersInstancesManager {
     };
   }
 
-  removeAbsorber(container: AbsorberContainer, absorber: AbsorberInstance): void {
+  removeAbsorber(
+    container: AbsorberContainer,
+    absorber: AbsorberInstance,
+  ): void {
     const index = this.getArray(container).indexOf(absorber),
       deleteCount = 1;
 
@@ -125,7 +140,10 @@ export class AbsorbersInstancesManager {
    * @param container - the absorber container
    * @param absorber - the absorber to split
    */
-  splitAbsorber(container: AbsorberContainer, absorber: AbsorberInstance): void {
+  splitAbsorber(
+    container: AbsorberContainer,
+    absorber: AbsorberInstance,
+  ): void {
     if (!absorber.options.split.enable) {
       return;
     }
@@ -144,7 +162,8 @@ export class AbsorbersInstancesManager {
     }
 
     // the absorbed mass is shared between the released particles, minus the drained slice
-    const particleSize = (size * splitMassRatio) / quantity / container.retina.pixelRatio;
+    const particleSize =
+      (size * splitMassRatio) / quantity / container.retina.pixelRatio;
 
     for (let i = defaultIndex; i < quantity; i++) {
       const angle = this.#engine.getRandom() * doublePI;

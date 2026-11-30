@@ -1,5 +1,18 @@
-import { Circle, Rectangle, type SingleOrMultiple, double, half, minRadius, safeDocument } from "@tsparticles/core";
-import { type DivEvent, DivType, type IInteractivityData, divModeExecute } from "@tsparticles/plugin-interactivity";
+import {
+  Circle,
+  Rectangle,
+  type SingleOrMultiple,
+  double,
+  half,
+  minRadius,
+  safeDocument,
+} from "@tsparticles/core";
+import {
+  type DivEvent,
+  DivType,
+  type IInteractivityData,
+  divModeExecute,
+} from "@tsparticles/plugin-interactivity";
 import type { DestroyContainer } from "./Types.js";
 
 const toleranceFactor = 10;
@@ -9,7 +22,10 @@ const toleranceFactor = 10;
  * @param container - The container to handle
  * @param area - The area
  */
-function processDestroy(container: DestroyContainer, area: Circle | Rectangle): void {
+function processDestroy(
+  container: DestroyContainer,
+  area: Circle | Rectangle,
+): void {
   const query = container.particles.grid.query(area);
 
   for (const particle of query) {
@@ -23,14 +39,18 @@ function processDestroy(container: DestroyContainer, area: Circle | Rectangle): 
  * @param selector - The selector
  * @param div - The div
  */
-function singleSelectorDestroy(container: DestroyContainer, selector: string, div: DivEvent): void {
+function singleSelectorDestroy(
+  container: DestroyContainer,
+  selector: string,
+  div: DivEvent,
+): void {
   const query = safeDocument().querySelectorAll(selector);
 
   if (!query.length) {
     return;
   }
 
-  query.forEach(item => {
+  query.forEach((item) => {
     const elem = item as HTMLElement,
       pxRatio = container.retina.pixelRatio,
       pos = {
@@ -59,7 +79,11 @@ function singleSelectorDestroy(container: DestroyContainer, selector: string, di
  * @param divs - The divs
  * @param destroyMode - The destroyMode
  */
-export function divDestroy(container: DestroyContainer, divs: SingleOrMultiple<DivEvent>, destroyMode: string): void {
+export function divDestroy(
+  container: DestroyContainer,
+  divs: SingleOrMultiple<DivEvent>,
+  destroyMode: string,
+): void {
   divModeExecute(destroyMode, divs, (selector, div): void => {
     singleSelectorDestroy(container, selector, div);
   });
@@ -70,7 +94,10 @@ export function divDestroy(container: DestroyContainer, divs: SingleOrMultiple<D
  * @param container - The container to handle
  * @param interactivityData - The interactivity data
  */
-export function mouseDestroy(container: DestroyContainer, interactivityData: IInteractivityData): void {
+export function mouseDestroy(
+  container: DestroyContainer,
+  interactivityData: IInteractivityData,
+): void {
   const pxRatio = container.retina.pixelRatio,
     tolerance = toleranceFactor * pxRatio,
     mousePos = interactivityData.mouse.position,
@@ -80,5 +107,8 @@ export function mouseDestroy(container: DestroyContainer, interactivityData: IIn
     return;
   }
 
-  processDestroy(container, new Circle(mousePos.x, mousePos.y, radius + tolerance));
+  processDestroy(
+    container,
+    new Circle(mousePos.x, mousePos.y, radius + tolerance),
+  );
 }

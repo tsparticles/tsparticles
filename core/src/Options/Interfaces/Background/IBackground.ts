@@ -1,7 +1,8 @@
 import type { IDelta } from "../../../Interfaces/IDelta.js";
 import type { IOptionsColor } from "../IOptionsColor.js";
 
-export type BackgroundDrawContext = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
+export type BackgroundDrawContext =
+  OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 
 /**
  * The background options used by the canvas element, it's not drawn, it's applied in the style
@@ -27,7 +28,12 @@ export interface IBackground {
    * auto-drawn onto the main canvas each frame via ctx.drawImage().
    * The element is not managed by the engine — external code handles its rendering.
    */
-  element?: string | HTMLCanvasElement | OffscreenCanvas | HTMLVideoElement | HTMLImageElement;
+  element?:
+    | string
+    | HTMLCanvasElement
+    | OffscreenCanvas
+    | HTMLVideoElement
+    | HTMLImageElement;
 
   /**
    * The `image` property sets the canvas style `background-image` property.

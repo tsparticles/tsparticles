@@ -8,7 +8,7 @@ declare const __VERSION__: string;
 export async function loadEasingBouncePlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const { easingsFunctions } = await import("./easingsFunctions.js");
 
     for (const [easing, easingFn] of easingsFunctions) {

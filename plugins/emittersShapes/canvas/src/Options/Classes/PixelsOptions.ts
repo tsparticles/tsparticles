@@ -1,7 +1,13 @@
-import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+} from "@tsparticles/core";
 import type { IPixelsOptions } from "../Interfaces/IPixelsOptions.js";
 
-export class PixelsOptions implements IPixelsOptions, IOptionLoader<IPixelsOptions> {
+export class PixelsOptions
+  implements IPixelsOptions, IOptionLoader<IPixelsOptions>
+{
   offset = 4;
 
   load(data?: RecursivePartial<IPixelsOptions>): void {

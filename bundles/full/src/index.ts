@@ -26,10 +26,12 @@ declare const __VERSION__: string;
 export async function loadFull(engine: Engine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     // The registered callback receives the live Engine instance, but exposes it as IEngine.
     const loadEmittersPluginBundle = async (e: Engine): Promise<void> => {
-        await loadEmittersPlugin(e as unknown as Parameters<typeof loadEmittersPlugin>[0]);
+        await loadEmittersPlugin(
+          e as unknown as Parameters<typeof loadEmittersPlugin>[0],
+        );
 
         await Promise.all([
           loadEmittersShapeCircle(e),

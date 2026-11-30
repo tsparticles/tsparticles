@@ -1,4 +1,7 @@
-import { type MoveEngine, ensureBaseMoverLoaded } from "@tsparticles/plugin-move";
+import {
+  type MoveEngine,
+  ensureBaseMoverLoaded,
+} from "@tsparticles/plugin-move";
 import type { IEngine } from "@tsparticles/core";
 
 import { PolygonPathGenerator } from "./PolygonPathGenerator.js";
@@ -13,13 +16,16 @@ export const polygonPathName = "polygonPathGenerator";
 export async function loadPolygonPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
+  await engine.pluginManager.register((e) => {
     const moveEngine = e as MoveEngine;
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(polygonPathName, container => {
-      return Promise.resolve(new PolygonPathGenerator(container));
-    });
+    moveEngine.pluginManager.addPathGenerator?.(
+      polygonPathName,
+      (container) => {
+        return Promise.resolve(new PolygonPathGenerator(container));
+      },
+    );
   });
 }

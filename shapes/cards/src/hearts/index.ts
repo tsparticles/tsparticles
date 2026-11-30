@@ -9,7 +9,9 @@ declare const __VERSION__: string;
 export async function loadHeartsSuitShape(engine: Engine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
-    e.pluginManager.addShape(["heart", "hearts"], () => Promise.resolve(new HeartDrawer()));
+  await engine.pluginManager.register((e) => {
+    e.pluginManager.addShape(["heart", "hearts"], () =>
+      Promise.resolve(new HeartDrawer()),
+    );
   });
 }

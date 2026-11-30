@@ -5,8 +5,11 @@ export class ExportImagePlugin {
   /** Plugin ID */
   readonly id = "export-image";
 
-  async getPlugin(container: IExportImageContainer): Promise<IExportPluginInstance> {
-    const { ExportImagePluginInstance } = await import("./ExportImagePluginInstance.js");
+  async getPlugin(
+    container: IExportImageContainer,
+  ): Promise<IExportPluginInstance> {
+    const { ExportImagePluginInstance } =
+      await import("./ExportImagePluginInstance.js");
 
     return new ExportImagePluginInstance(container);
   }

@@ -52,8 +52,14 @@ export interface BlendParticle {
 /** The drawing hooks implemented by the blend plugin instance. */
 export interface BlendContainerPlugin {
   readonly layer: number;
-  drawParticleCleanup(context: OffscreenCanvasRenderingContext2D, particle: BlendParticle): void;
-  drawParticleSetup(context: OffscreenCanvasRenderingContext2D, particle: BlendParticle): void;
+  drawParticleCleanup(
+    context: OffscreenCanvasRenderingContext2D,
+    particle: BlendParticle,
+  ): void;
+  drawParticleSetup(
+    context: OffscreenCanvasRenderingContext2D,
+    particle: BlendParticle,
+  ): void;
   drawSettingsCleanup(context: OffscreenCanvasRenderingContext2D): void;
   drawSettingsSetup(context: OffscreenCanvasRenderingContext2D): void;
 }

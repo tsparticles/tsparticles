@@ -1,4 +1,8 @@
-import type { IImageContainerPlugin, ImageContainer, ImageEngine } from "./types.js";
+import type {
+  IImageContainerPlugin,
+  ImageContainer,
+  ImageEngine,
+} from "./types.js";
 
 export class ImagePreloaderInstance implements IImageContainerPlugin {
   readonly #container;

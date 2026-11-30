@@ -5,8 +5,16 @@ import {
   loadOptionProperty,
   percentDenominator,
 } from "@tsparticles/core";
-import type { ISizeParticlesOptions, SizeContainer, SizeParticle, SizeParticlesOptions } from "./Types.js";
-import { initParticleNumericAnimationValue, updateAnimation } from "@tsparticles/animation-utils";
+import type {
+  ISizeParticlesOptions,
+  SizeContainer,
+  SizeParticle,
+  SizeParticlesOptions,
+} from "./Types.js";
+import {
+  initParticleNumericAnimationValue,
+  updateAnimation,
+} from "@tsparticles/animation-utils";
 import { Size } from "./Options/Classes/Size.js";
 
 const minLoops = 0;
@@ -42,7 +50,9 @@ export class SizeUpdater {
       return;
     }
 
-    particle.size.velocity = (particle.retina.sizeAnimationSpeed / percentDenominator) * container.retina.reduceFactor;
+    particle.size.velocity =
+      (particle.retina.sizeAnimationSpeed / percentDenominator) *
+      container.retina.reduceFactor;
 
     if (sizeAnimation.sync) {
       return;
@@ -63,7 +73,8 @@ export class SizeUpdater {
       particle.size.enable &&
       ((particle.size.maxLoops ?? minLoops) <= minLoops ||
         ((particle.size.maxLoops ?? minLoops) > minLoops &&
-          (particle.size.loops ?? minLoops) < (particle.size.maxLoops ?? minLoops)))
+          (particle.size.loops ?? minLoops) <
+            (particle.size.maxLoops ?? minLoops)))
     );
   }
 
@@ -93,10 +104,17 @@ export class SizeUpdater {
     }
 
     /* size */
-    particle.size = initParticleNumericAnimationValue(sizeOptions, pxRatio, this.#container.engine.getRandomFn());
+    particle.size = initParticleNumericAnimationValue(
+      sizeOptions,
+      pxRatio,
+      this.#container.engine.getRandomFn(),
+    );
 
     particle.retina.sizeAnimationSpeed =
-      getRangeValue(sizeOptions.animation.speed, this.#container.engine.getRandomFn()) * pxRatio;
+      getRangeValue(
+        sizeOptions.animation.speed,
+        this.#container.engine.getRandomFn(),
+      ) * pxRatio;
   }
 
   /**
@@ -118,6 +136,12 @@ export class SizeUpdater {
       return;
     }
 
-    updateAnimation(particle, particle.size, true, particle.options.size.animation.destroy, delta);
+    updateAnimation(
+      particle,
+      particle.size,
+      true,
+      particle.options.size.animation.destroy,
+      delta,
+    );
   }
 }

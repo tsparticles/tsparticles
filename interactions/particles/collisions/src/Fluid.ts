@@ -60,7 +60,12 @@ const defaultAngle = 0,
  * @param maxX - the maximum allowed horizontal position
  * @param maxY - the maximum allowed vertical position
  */
-function applyWallSpring(position: Vector3d, margin: number, maxX: number, maxY: number): void {
+function applyWallSpring(
+  position: Vector3d,
+  margin: number,
+  maxX: number,
+  maxY: number,
+): void {
   if (position.x < margin) {
     position.x += (margin - position.x) * wallSpringFactor;
   } else if (position.x > maxX) {
@@ -81,7 +86,12 @@ function applyWallSpring(position: Vector3d, margin: number, maxX: number, maxY:
  * @param maxX - the maximum allowed horizontal position
  * @param maxY - the maximum allowed vertical position
  */
-function clampToWalls(position: Vector3d, margin: number, maxX: number, maxY: number): void {
+function clampToWalls(
+  position: Vector3d,
+  margin: number,
+  maxX: number,
+  maxY: number,
+): void {
   if (position.x < margin) {
     position.x = margin;
   } else if (position.x > maxX) {
@@ -143,7 +153,10 @@ export class FluidSolver {
       const ownerRadius = owner.getRadius();
 
       return (
-        Math.abs(Math.round(this.#ownerZ) - Math.round(neighbor.getPosition().z)) <= ownerRadius + neighbor.getRadius()
+        Math.abs(
+          Math.round(this.#ownerZ) - Math.round(neighbor.getPosition().z),
+        ) <=
+        ownerRadius + neighbor.getRadius()
       );
     };
   }
@@ -204,12 +217,26 @@ export class FluidSolver {
 
     const fluidOptions = collisionsOptions.fluid,
       pixelRatio = container.retina.pixelRatio,
-      radius = getRangeValue(fluidOptions.radius, container.engine.getRandomFn()) * pixelRatio,
+      radius =
+        getRangeValue(fluidOptions.radius, container.engine.getRandomFn()) *
+        pixelRatio,
       radiusSq = radius * Math.abs(radius),
-      stiffness = getRangeValue(fluidOptions.stiffness, container.engine.getRandomFn()),
-      nearStiffness = getRangeValue(fluidOptions.nearStiffness, container.engine.getRandomFn()),
-      restDensity = getRangeValue(fluidOptions.restDensity, container.engine.getRandomFn()),
-      maxForce = getRangeValue(fluidOptions.maxForce, container.engine.getRandomFn()),
+      stiffness = getRangeValue(
+        fluidOptions.stiffness,
+        container.engine.getRandomFn(),
+      ),
+      nearStiffness = getRangeValue(
+        fluidOptions.nearStiffness,
+        container.engine.getRandomFn(),
+      ),
+      restDensity = getRangeValue(
+        fluidOptions.restDensity,
+        container.engine.getRandomFn(),
+      ),
+      maxForce = getRangeValue(
+        fluidOptions.maxForce,
+        container.engine.getRandomFn(),
+      ),
       maxNeighbors = fluidOptions.maxNeighbors,
       particleRadius = particle.getRadius(),
       position = particle.position,
@@ -278,7 +305,10 @@ export class FluidSolver {
           this.#dir.y = dy * inverseDist * push;
         } else {
           /* coincident particles have no direction, an alternating axis avoids a fixed bias */
-          this.#dir.x = (particle.id + neighbor.id) % double === minCount ? identity : -identity;
+          this.#dir.x =
+            (particle.id + neighbor.id) % double === minCount
+              ? identity
+              : -identity;
           this.#dir.y = defaultAngle;
 
           this.#dir.multTo(push);
@@ -299,7 +329,13 @@ export class FluidSolver {
     }
 
     /* project overlaps while enforcing the walls, so the final correction cannot eject the particle */
-    this.separateOverlaps(particle, position, hasBounds ? margin : undefined, maxX, maxY);
+    this.separateOverlaps(
+      particle,
+      position,
+      hasBounds ? margin : undefined,
+      maxX,
+      maxY,
+    );
 
     this.#dampContacts(particle);
 
@@ -316,7 +352,12 @@ export class FluidSolver {
    * @param maxX - the maximum allowed horizontal position
    * @param maxY - the maximum allowed vertical position
    */
-  #cancelWallVelocity(particle: CollisionParticle, margin: number, maxX: number, maxY: number): void {
+  #cancelWallVelocity(
+    particle: CollisionParticle,
+    margin: number,
+    maxX: number,
+    maxY: number,
+  ): void {
     const position = particle.position,
       velocity = particle.velocity;
 
@@ -360,7 +401,10 @@ export class FluidSolver {
         distanceSq = dx * dx + dy * dy,
         contactDistance = particle.getRadius() + neighbor.getRadius();
 
-      if (distanceSq >= contactDistance * contactDistance || distanceSq <= minNeighborDistance) {
+      if (
+        distanceSq >= contactDistance * contactDistance ||
+        distanceSq <= minNeighborDistance
+      ) {
         continue;
       }
 
@@ -406,7 +450,8 @@ export class FluidSolver {
       pos1.y += dy * inverseDistance * correction;
     } else {
       /* coincident particles have no direction, an alternating axis avoids a fixed bias */
-      const direction = (p1.id + p2.id) % double === minCount ? identity : -identity;
+      const direction =
+        (p1.id + p2.id) % double === minCount ? identity : -identity;
 
       pos1.x += direction * minDistance;
     }
@@ -434,6 +479,11 @@ export class FluidSolver {
       return;
     }
 
-    container.particles.grid.queryCircle(particle.getPosition(), radius, this.#isNeighbor, this.#neighbors);
+    container.particles.grid.queryCircle(
+      particle.getPosition(),
+      radius,
+      this.#isNeighbor,
+      this.#neighbors,
+    );
   }
 }

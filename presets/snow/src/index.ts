@@ -10,7 +10,7 @@ const presetName = "snow";
  * @param engine - The engine to load the shape in
  */
 export async function loadSnowPreset(engine: Engine): Promise<void> {
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     await Promise.all([
       loadBasic(e as Engine),
       loadWobbleUpdater(e as Engine),

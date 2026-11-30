@@ -1,4 +1,7 @@
-export type { BackgroundDrawContext, IBackground } from "./Background/IBackground.js";
+export type {
+  BackgroundDrawContext,
+  IBackground,
+} from "./Background/IBackground.js";
 export type { IFullScreen } from "./FullScreen/IFullScreen.js";
 export type { IAnimatable } from "./IAnimatable.js";
 export type { IHDROptions } from "./IHDROptions.js";

@@ -17,12 +17,20 @@ export class InteractivityPluginInstance implements InteractivityContainerPlugin
    * @param pluginManager - the plugin manager
    * @param container - the particles container
    */
-  constructor(pluginManager: InteractivityPluginManager, container: InteractivityContainer) {
-    container.addClickHandler = (callback: (evt: Event, particles?: Particle[]) => void): void => {
+  constructor(
+    pluginManager: InteractivityPluginManager,
+    container: InteractivityContainer,
+  ) {
+    container.addClickHandler = (
+      callback: (evt: Event, particles?: Particle[]) => void,
+    ): void => {
       container.interactionManager?.addClickHandler(callback);
     };
 
-    container.interactionManager = new InteractionManager(pluginManager, container);
+    container.interactionManager = new InteractionManager(
+      pluginManager,
+      container,
+    );
 
     this.#container = container;
   }
@@ -31,7 +39,9 @@ export class InteractivityPluginInstance implements InteractivityContainerPlugin
    * Adds a click handler to the container
    * @param callback - the callback to be called when the click event occurs
    */
-  addClickHandler(callback: (evt: Event, particles?: Particle[]) => void): void {
+  addClickHandler(
+    callback: (evt: Event, particles?: Particle[]) => void,
+  ): void {
     this.#container.interactionManager?.addClickHandler(callback);
   }
 
