@@ -20,7 +20,9 @@ const WINDOW_MS = 60_000,
 
 describe("normalizeOrigin", () => {
   it("lowercases and strips path/query from a valid origin", () => {
-    expect(normalizeOrigin("http://Localhost:3000/foo?bar=1")).toBe("http://localhost:3000");
+    expect(normalizeOrigin("http://Localhost:3000/foo?bar=1")).toBe(
+      "http://localhost:3000",
+    );
   });
 
   it("rejects non-http(s) protocols", () => {
@@ -56,7 +58,9 @@ describe("parseSessionIdHeader", () => {
   });
 
   it("rejects a session id over the max length", () => {
-    expect(parseSessionIdHeader("a".repeat(OVER_MAX_SESSION_ID_LENGTH)).error).toBeDefined();
+    expect(
+      parseSessionIdHeader("a".repeat(OVER_MAX_SESSION_ID_LENGTH)).error,
+    ).toBeDefined();
   });
 
   it("rejects multiple header values", () => {
@@ -103,11 +107,15 @@ describe("isOriginAllowed", () => {
   });
 
   it("allows an origin present in the explicit allow-list", () => {
-    expect(isOriginAllowed("https://app.example.com", ["https://app.example.com"])).toBe(true);
+    expect(
+      isOriginAllowed("https://app.example.com", ["https://app.example.com"]),
+    ).toBe(true);
   });
 
   it("rejects an origin not present in the explicit allow-list", () => {
-    expect(isOriginAllowed("https://other.example.com", ["https://app.example.com"])).toBe(false);
+    expect(
+      isOriginAllowed("https://other.example.com", ["https://app.example.com"]),
+    ).toBe(false);
   });
 });
 
@@ -129,7 +137,9 @@ describe("extractBearerToken", () => {
   });
 
   it("handles array header values by taking the first entry", () => {
-    expect(extractBearerToken(["Bearer abc123", "Bearer other"])).toBe("abc123");
+    expect(extractBearerToken(["Bearer abc123", "Bearer other"])).toBe(
+      "abc123",
+    );
   });
 });
 
@@ -202,7 +212,11 @@ describe("RateLimiter", () => {
   });
 
   it("enforces a global cap across distinct clients", () => {
-    const limiter = new RateLimiter(WINDOW_MS, PER_CLIENT_REQUEST_LIMIT, GLOBAL_REQUEST_LIMIT);
+    const limiter = new RateLimiter(
+      WINDOW_MS,
+      PER_CLIENT_REQUEST_LIMIT,
+      GLOBAL_REQUEST_LIMIT,
+    );
 
     expect(limiter.allow("client-a")).toBe(true);
     expect(limiter.allow("client-b")).toBe(true);
@@ -227,7 +241,11 @@ describe("RateLimiter", () => {
   it("resets the global cap after the window elapses", () => {
     vi.useFakeTimers();
 
-    const limiter = new RateLimiter(SHORT_WINDOW_MS, RESET_TEST_PER_CLIENT_LIMIT, 2);
+    const limiter = new RateLimiter(
+      SHORT_WINDOW_MS,
+      RESET_TEST_PER_CLIENT_LIMIT,
+      2,
+    );
 
     expect(limiter.allow("client-a")).toBe(true);
     expect(limiter.allow("client-b")).toBe(true);

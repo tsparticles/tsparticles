@@ -8,9 +8,11 @@ declare const __VERSION__: string;
 export async function loadSpiralShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const { SpiralDrawer } = await import("./SpiralDrawer.js");
 
-    e.pluginManager.addShape(["spiral"], () => Promise.resolve(new SpiralDrawer()));
+    e.pluginManager.addShape(["spiral"], () =>
+      Promise.resolve(new SpiralDrawer()),
+    );
   });
 }

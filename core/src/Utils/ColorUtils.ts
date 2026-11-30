@@ -56,10 +56,15 @@ const styleCache = new Map<string, string>(),
   defaultOpacity = 1;
 
 /** Returns an RGB color sampled with the same normalized random range as the engine. */
-export function getRandomRgbColor(min: number | undefined, hdr: boolean | undefined, random: () => number): IRgb {
+export function getRandomRgbColor(
+  min: number | undefined,
+  hdr: boolean | undefined,
+  random: () => number,
+): IRgb {
   const fixedMin = min ?? defaultRgbMin,
     sampleChannel = (channelMin: number, channelMax: number): number =>
-      getRangeValue({ min: 0, max: 1 }, random) * (channelMax - channelMin) + channelMin;
+      getRangeValue({ min: 0, max: 1 }, random) * (channelMax - channelMin) +
+      channelMin;
 
   if (hdr) {
     return {
@@ -70,7 +75,8 @@ export function getRandomRgbColor(min: number | undefined, hdr: boolean | undefi
   }
 
   const fixedMax = rgbMax + identity,
-    getRgbInRangeValue = (): number => Math.floor(sampleChannel(fixedMin, fixedMax));
+    getRgbInRangeValue = (): number =>
+      Math.floor(sampleChannel(fixedMin, fixedMax));
 
   return {
     b: getRgbInRangeValue(),
@@ -98,7 +104,13 @@ export function getLinkColor(
 ): IOklcha | undefined {
   if (linkColor === randomColorValue) {
     return {
-      ...rgbToOklch(getRandomRgbColor(undefined, undefined, p1.container.engine.getRandomFn())),
+      ...rgbToOklch(
+        getRandomRgbColor(
+          undefined,
+          undefined,
+          p1.container.engine.getRandomFn(),
+        ),
+      ),
       a: defaultAlpha,
     };
   } else if (linkColor === midColorValue) {
@@ -106,7 +118,12 @@ export function getLinkColor(
       destColor = p2?.getFillColor() ?? p2?.getStrokeColor();
 
     if (sourceColor && destColor && p2) {
-      return colorMixOklch(sourceColor, destColor, p1.getRadius(), p2.getRadius());
+      return colorMixOklch(
+        sourceColor,
+        destColor,
+        p1.getRadius(),
+        p2.getRadius(),
+      );
     }
 
     return sourceColor ?? destColor;
@@ -260,28 +277,44 @@ export function rangeColorToOklch(
 
     if (p3Match) {
       const parseChannel = (channel: string): number =>
-          (channel.endsWith("%") ? Number.parseFloat(channel) / percentDenominator : Number.parseFloat(channel)) *
-          rgbMax,
+          (channel.endsWith("%")
+            ? Number.parseFloat(channel) / percentDenominator
+            : Number.parseFloat(channel)) * rgbMax,
         r = parseChannel(p3Match[1] ?? "0"),
         g = parseChannel(p3Match[2] ?? "0"),
         b = parseChannel(p3Match[3] ?? "0"),
         alpha = parseAlpha(p3Match[4]);
 
-      if ([r, g, b, alpha].every(Number.isFinite) && alpha >= none && alpha <= identity) {
+      if (
+        [r, g, b, alpha].every(Number.isFinite) &&
+        alpha >= none &&
+        alpha <= identity
+      ) {
         return { ...displayP3ToOklch({ r, g, b }), a: alpha };
       }
     }
   } else if (isString(color.value)) {
     return rangeColorToOklch(provider, color.value, index, useIndex);
   } else if (Array.isArray(color.value)) {
-    const value = itemFromArray(color.value, index, useIndex, provider.getRandomFn());
+    const value = itemFromArray(
+      color.value,
+      index,
+      useIndex,
+      provider.getRandomFn(),
+    );
 
     return value
-      ? rangeColorToOklch(provider, isString(value) ? value : { value: value as IRangeColor["value"] })
+      ? rangeColorToOklch(
+          provider,
+          isString(value) ? value : { value: value as IRangeColor["value"] },
+        )
       : undefined;
   } else if (typeof color.value === "object") {
     const rawValue = color.value as { rgb?: unknown } | null,
-      sourceValue = rawValue?.rgb && typeof rawValue.rgb === "object" ? rawValue.rgb : color.value,
+      sourceValue =
+        rawValue?.rgb && typeof rawValue.rgb === "object"
+          ? rawValue.rgb
+          : color.value,
       source = sourceValue as
         | (Partial<ISpacedRgb & IRangeSpacedRgb> & {
             a?: number | RangeValue;
@@ -294,7 +327,11 @@ export function rangeColorToOklch(
           })
         | undefined;
 
-    if (source?.r !== undefined && source.g !== undefined && source.b !== undefined) {
+    if (
+      source?.r !== undefined &&
+      source.g !== undefined &&
+      source.b !== undefined
+    ) {
       // A boolean cannot describe an HDR source transfer function, scale, and reference white.
       // Reject it here instead of letting a legacy RGB manager silently treat it as sRGB.
       if ("hdr" in source) {
@@ -305,9 +342,13 @@ export function rangeColorToOklch(
         hasP3 = source.p3 !== undefined;
 
       if (
-        (hasColorSpace && source.colorSpace !== "srgb" && source.colorSpace !== "display-p3") ||
+        (hasColorSpace &&
+          source.colorSpace !== "srgb" &&
+          source.colorSpace !== "display-p3") ||
         (hasP3 && typeof source.p3 !== "boolean") ||
-        (hasColorSpace && hasP3 && (source.p3 ? "display-p3" : "srgb") !== source.colorSpace)
+        (hasColorSpace &&
+          hasP3 &&
+          (source.p3 ? "display-p3" : "srgb") !== source.colorSpace)
       ) {
         return;
       }
@@ -316,12 +357,23 @@ export function rangeColorToOklch(
         r = getRangeValue(source.r, random),
         g = getRangeValue(source.g, random),
         b = getRangeValue(source.b, random),
-        alpha = source.a === undefined ? defaultAlpha : getRangeValue(source.a, random);
+        alpha =
+          source.a === undefined
+            ? defaultAlpha
+            : getRangeValue(source.a, random);
 
-      if ([r, g, b, alpha].every(Number.isFinite) && alpha >= none && alpha <= identity) {
+      if (
+        [r, g, b, alpha].every(Number.isFinite) &&
+        alpha >= none &&
+        alpha <= identity
+      ) {
         const channels = { b, g, r },
-          sourceColorSpace = source.colorSpace ?? (source.p3 ? "display-p3" : "srgb"),
-          converted = sourceColorSpace === "display-p3" ? displayP3ToOklch(channels) : rgbToOklch(channels);
+          sourceColorSpace =
+            source.colorSpace ?? (source.p3 ? "display-p3" : "srgb"),
+          converted =
+            sourceColorSpace === "display-p3"
+              ? displayP3ToOklch(channels)
+              : rgbToOklch(channels);
 
         return { ...converted, a: alpha };
       }
@@ -330,8 +382,10 @@ export function rangeColorToOklch(
     }
 
     // Bare l/c/h values are canonical OKLCH; CIELCH objects use the lch field.
-    const value = color.value as IValueColor | IRangeValueColor | IOklch | IOklcha | IRangeOklch,
-      oklch = ("oklch" in value ? value.oklch : value) as IOklch | IRangeOklch | undefined;
+    const value = color.value as
+        IValueColor | IRangeValueColor | IOklch | IOklcha | IRangeOklch,
+      oklch = ("oklch" in value ? value.oklch : value) as
+        IOklch | IRangeOklch | undefined;
 
     if (oklch && "c" in oklch && "h" in oklch && "l" in oklch) {
       const random = provider.getRandomFn(),
@@ -373,12 +427,18 @@ export function rangeColorToOklch(
 }
 
 /** Formats a canonical OKLCH color at the output boundary. */
-export function getOklchStyle(color: IOklch | IOklcha, opacity = defaultOpacity): string {
+export function getOklchStyle(
+  color: IOklch | IOklcha,
+  opacity = defaultOpacity,
+): string {
   const alpha = opacity * ("a" in color ? color.a : defaultAlpha);
 
-  return getCachedStyle(`oklch-css-${color.l}-${color.c}-${color.h}-${alpha}`, () => {
-    return `oklch(${color.l.toString()}% ${color.c.toString()} ${color.h.toString()} / ${alpha.toString()})`;
-  });
+  return getCachedStyle(
+    `oklch-css-${color.l}-${color.c}-${color.h}-${alpha}`,
+    () => {
+      return `oklch(${color.l.toString()}% ${color.c.toString()} ${color.h.toString()} / ${alpha.toString()})`;
+    },
+  );
 }
 
 /**

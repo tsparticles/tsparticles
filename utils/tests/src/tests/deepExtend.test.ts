@@ -19,7 +19,10 @@ describe("deepExtend", () => {
       { arr: [TARGET_ARRAY_FIRST_VALUE, TARGET_ARRAY_SECOND_VALUE] },
     );
 
-    expect((res as { arr: number[] }).arr).toEqual([TARGET_ARRAY_FIRST_VALUE, TARGET_ARRAY_SECOND_VALUE]);
+    expect((res as { arr: number[] }).arr).toEqual([
+      TARGET_ARRAY_FIRST_VALUE,
+      TARGET_ARRAY_SECOND_VALUE,
+    ]);
   });
 
   it("does not copy dangerous keys like __proto__ or constructor", () => {
@@ -31,12 +34,17 @@ describe("deepExtend", () => {
     // @ts-ignore
     src.constructor = { evil: true };
 
-    const res = deepExtend({}, src) as { constructor?: { evil: boolean }; polluted: boolean };
+    const res = deepExtend({}, src) as {
+      constructor?: { evil: boolean };
+      polluted: boolean;
+    };
 
     expect(res.polluted).toBeUndefined();
     // constructor property should remain the native constructor or at least not carry our evil flag
     expect(res.constructor?.evil).toBeUndefined();
-    expect((Object.prototype as { polluted: boolean }).polluted).toBeUndefined();
+    expect(
+      (Object.prototype as { polluted: boolean }).polluted,
+    ).toBeUndefined();
   });
 
   it("handles null and undefined sources sensibly", () => {

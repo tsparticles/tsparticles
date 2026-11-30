@@ -22,7 +22,10 @@ import { normalizeOptionColor } from "../../../Utils/OptionsColors.js";
 /**
  * [[include:Options/Particles.md]]
  */
-export class ParticlesOptions extends OptionLoader<IParticlesOptions> implements IParticlesOptions {
+export class ParticlesOptions
+  extends OptionLoader<IParticlesOptions>
+  implements IParticlesOptions
+{
   [name: string]: unknown;
 
   readonly bounce = new ParticlesBounce();
@@ -67,7 +70,10 @@ export class ParticlesOptions extends OptionLoader<IParticlesOptions> implements
         const item = data.groups[group];
 
         if (item !== undefined) {
-          this.groups[group] = deepExtend(this.groups[group] ?? {}, item) as IParticlesOptions;
+          this.groups[group] = deepExtend(
+            this.groups[group] ?? {},
+            item,
+          ) as IParticlesOptions;
         }
       }
     }
@@ -84,7 +90,7 @@ export class ParticlesOptions extends OptionLoader<IParticlesOptions> implements
 
     if (paintToLoad) {
       if (isArray(paintToLoad)) {
-        this.paint = executeOnSingleOrMultiple(paintToLoad, t => {
+        this.paint = executeOnSingleOrMultiple(paintToLoad, (t) => {
           const tmp = new Paint();
 
           tmp.load(t);
@@ -102,7 +108,7 @@ export class ParticlesOptions extends OptionLoader<IParticlesOptions> implements
       if (!(data instanceof ParticlesOptions)) {
         const engine = this.#pluginManager.engine;
 
-        executeOnSingleOrMultiple(this.paint, paint => {
+        executeOnSingleOrMultiple(this.paint, (paint) => {
           normalizeOptionColor(engine, paint.color);
           normalizeOptionColor(engine, paint.fill?.color);
           normalizeOptionColor(engine, paint.stroke?.color);
@@ -143,7 +149,7 @@ export class ParticlesOptions extends OptionLoader<IParticlesOptions> implements
       firstPaintVariantIndex = 0,
       defaultPalettePaintVariant: IPaint = {},
       colorVariants = isArray(paletteColors) ? paletteColors : [paletteColors],
-      palettePaintVariants = colorVariants.flatMap<IPaint>(variant => {
+      palettePaintVariants = colorVariants.flatMap<IPaint>((variant) => {
         const paletteFill = variant.fill,
           paletteStroke = variant.stroke,
           fillPart: IPaint["fill"] = paletteFill
@@ -180,7 +186,8 @@ export class ParticlesOptions extends OptionLoader<IParticlesOptions> implements
       palettePaint: SingleOrMultiple<IPaint> =
         palettePaintVariants.length > defaultPaintVariantsLength
           ? palettePaintVariants
-          : (palettePaintVariants[firstPaintVariantIndex] ?? defaultPalettePaintVariant);
+          : (palettePaintVariants[firstPaintVariantIndex] ??
+            defaultPalettePaintVariant);
 
     this.load({
       paint: palettePaint,

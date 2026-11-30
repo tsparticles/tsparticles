@@ -11,16 +11,19 @@ export const levyPathName = "levyPathGenerator";
 export async function loadLevyPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const moveEngine = e as MoveEngine,
       { ensureBaseMoverLoaded } = await import("@tsparticles/plugin-move/lazy");
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(levyPathName, async container => {
-      const { LevyPathGenerator } = await import("./LevyPathGenerator.js");
+    moveEngine.pluginManager.addPathGenerator?.(
+      levyPathName,
+      async (container) => {
+        const { LevyPathGenerator } = await import("./LevyPathGenerator.js");
 
-      return new LevyPathGenerator(container);
-    });
+        return new LevyPathGenerator(container);
+      },
+    );
   });
 }

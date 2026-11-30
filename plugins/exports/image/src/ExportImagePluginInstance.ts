@@ -9,7 +9,10 @@ export class ExportImagePluginInstance implements IExportPluginInstance {
     this.#container = container;
   }
 
-  async export(type: string, data: Record<string, unknown>): Promise<{ blob?: Blob; supported: boolean }> {
+  async export(
+    type: string,
+    data: Record<string, unknown>,
+  ): Promise<{ blob?: Blob; supported: boolean }> {
     const res: { blob?: Blob; supported: boolean } = {
       supported: false,
     };
@@ -32,9 +35,9 @@ export class ExportImagePluginInstance implements IExportPluginInstance {
       return;
     }
 
-    return new Promise<Blob | undefined>(resolve => {
+    return new Promise<Blob | undefined>((resolve) => {
       element.toBlob(
-        blob => {
+        (blob) => {
           if (!blob) {
             resolve(undefined);
 

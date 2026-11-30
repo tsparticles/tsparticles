@@ -11,19 +11,25 @@ declare const __VERSION__: string;
  * Registers the cannon external interaction in the given engine.
  * @param engine - The engine to register the interaction into
  */
-export async function loadExternalCannonInteraction(engine: IEngine): Promise<void> {
+export async function loadExternalCannonInteraction(
+  engine: IEngine,
+): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async engine => {
+  await engine.pluginManager.register(async (engine) => {
     const e = engine as InteractivityEngine,
-      { ensureInteractivityPluginLoaded } = await import("@tsparticles/plugin-interactivity/lazy");
+      { ensureInteractivityPluginLoaded } =
+        await import("@tsparticles/plugin-interactivity/lazy");
 
     ensureInteractivityPluginLoaded(e);
 
-    e.pluginManager.addInteractor?.("externalCannon", async (container: CannonContainer) => {
-      const { Cannoner } = await import("./Cannoner.js");
+    e.pluginManager.addInteractor?.(
+      "externalCannon",
+      async (container: CannonContainer) => {
+        const { Cannoner } = await import("./Cannoner.js");
 
-      return new Cannoner(container);
-    });
+        return new Cannoner(container);
+      },
+    );
   });
 }

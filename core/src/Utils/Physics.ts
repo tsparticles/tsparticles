@@ -18,8 +18,14 @@ export function circleBounce(p1: ICircleBouncer, p2: ICircleBouncer): void {
     m2 = p2.mass,
     u1 = p1.velocity.rotate(angle),
     u2 = p2.velocity.rotate(angle),
-    v1 = Vector.create((u1.x * (m1 - m2)) / (m1 + m2) + (u2.x * 2 * m2) / (m1 + m2), u1.y),
-    v2 = Vector.create((u2.x * (m1 - m2)) / (m1 + m2) + (u1.x * 2 * m2) / (m1 + m2), u2.y),
+    v1 = Vector.create(
+      (u1.x * (m1 - m2)) / (m1 + m2) + (u2.x * 2 * m2) / (m1 + m2),
+      u1.y,
+    ),
+    v2 = Vector.create(
+      (u2.x * (m1 - m2)) / (m1 + m2) + (u1.x * 2 * m2) / (m1 + m2),
+      u2.y,
+    ),
     vFinal1 = v1.rotate(-angle),
     vFinal2 = v2.rotate(-angle);
 

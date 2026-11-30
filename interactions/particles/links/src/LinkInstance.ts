@@ -9,7 +9,11 @@ import {
   rangeColorToOklch,
 } from "@tsparticles/core";
 import type { ILink, IParticlesFrequencies, ITwinkle } from "./Interfaces.js";
-import type { LinkContainer, LinkParticle, ParticlesLinkOptions } from "./Types.js";
+import type {
+  LinkContainer,
+  LinkParticle,
+  ParticlesLinkOptions,
+} from "./Types.js";
 import { setLinkFrequency } from "./Utils.js";
 
 const minOpacity = 0,
@@ -35,7 +39,10 @@ export class LinkInstance {
     this.#freqs = { links: new Map(), triangles: new Map() };
   }
 
-  drawParticle(context: OffscreenCanvasRenderingContext2D, particle: LinkParticle): void {
+  drawParticle(
+    context: OffscreenCanvasRenderingContext2D,
+    particle: LinkParticle,
+  ): void {
     const { links, options } = particle;
 
     if (!links?.length || !options.links) {
@@ -47,7 +54,9 @@ export class LinkInstance {
       pos1 = particle.getPosition(),
       twinkle = (particle.options["twinkle"] as ITwinkle | undefined)?.links,
       trianglesEnabled = linkOpts.triangles.enable,
-      p1Destinations = trianglesEnabled ? new Set(links.map(l => l.destination.id)) : null,
+      p1Destinations = trianglesEnabled
+        ? new Set(links.map((l) => l.destination.id))
+        : null,
       originalAlpha = context.globalAlpha;
 
     let currentColorStyle = "",
@@ -66,7 +75,7 @@ export class LinkInstance {
         !twinkle?.enable &&
         typeof context.save === "function" &&
         typeof context.restore === "function" &&
-        links.every(link => !!link.color);
+        links.every((link) => !!link.color);
 
     // A stroke-only pass never uses fill paint; restore it natively without rounding its color.
     if (neutralFill) {
@@ -78,7 +87,8 @@ export class LinkInstance {
       for (const link of links) {
         if (
           linkOpts.frequency < maxFrequency &&
-          this.#getLinkFrequency(particle, link.destination) > linkOpts.frequency
+          this.#getLinkFrequency(particle, link.destination) >
+            linkOpts.frequency
         ) {
           continue;
         }
@@ -87,7 +97,15 @@ export class LinkInstance {
 
         if (trianglesEnabled && !link.isWarped && p1Destinations) {
           flushLines();
-          this.#drawTriangles(options, particle, link, p1Destinations, pos1, pos2, context);
+          this.#drawTriangles(
+            options,
+            particle,
+            link,
+            p1Destinations,
+            pos1,
+            pos2,
+            context,
+          );
         }
 
         if (link.opacity <= minOpacity || width <= minWidth) {
@@ -102,13 +120,17 @@ export class LinkInstance {
           colorLine = link.color;
 
         const twinkleRgb =
-          twinkle?.enable && this.#container.engine.getRandomFn()() < twinkle.frequency
+          twinkle?.enable &&
+          this.#container.engine.getRandomFn()() < twinkle.frequency
             ? rangeColorToOklch(this.#colorProvider, twinkle.color)
             : undefined;
 
         if (twinkle && twinkleRgb) {
           colorLine = twinkleRgb;
-          opacity = getRangeValue(twinkle.opacity, this.#container.engine.getRandomFn());
+          opacity = getRangeValue(
+            twinkle.opacity,
+            this.#container.engine.getRandomFn(),
+          );
         }
 
         if (!colorLine) {
@@ -126,7 +148,11 @@ export class LinkInstance {
 
         const colorStyle = this.#getCachedStyle(colorLine);
 
-        if (colorStyle !== currentColorStyle || width !== currentWidth || opacity !== currentAlpha) {
+        if (
+          colorStyle !== currentColorStyle ||
+          width !== currentWidth ||
+          opacity !== currentAlpha
+        ) {
           flushLines();
 
           if (colorStyle !== currentColorStyle) {
@@ -246,7 +272,8 @@ export class LinkInstance {
     for (const vertex of p2Links) {
       if (
         vertex.isWarped ||
-        this.#getLinkFrequency(p2, vertex.destination) > p2.options.links.frequency ||
+        this.#getLinkFrequency(p2, vertex.destination) >
+          p2.options.links.frequency ||
         !p1Destinations.has(vertex.destination.id)
       ) {
         continue;
@@ -254,12 +281,18 @@ export class LinkInstance {
 
       const p3 = vertex.destination;
 
-      if (this.#getTriangleFrequency(p1, p2, p3) > (options.links?.triangles.frequency ?? defaultFrequency)) {
+      if (
+        this.#getTriangleFrequency(p1, p2, p3) >
+        (options.links?.triangles.frequency ?? defaultFrequency)
+      ) {
         continue;
       }
 
-      const opacityTriangle = triangleOptions.opacity ?? (link.opacity + vertex.opacity) * half,
-        colorTriangle = rangeColorToOklch(this.#colorProvider, triangleOptions.color) ?? link.color;
+      const opacityTriangle =
+          triangleOptions.opacity ?? (link.opacity + vertex.opacity) * half,
+        colorTriangle =
+          rangeColorToOklch(this.#colorProvider, triangleOptions.color) ??
+          link.color;
 
       if (!colorTriangle || opacityTriangle <= minOpacity) {
         continue;
@@ -285,7 +318,12 @@ export class LinkInstance {
   #getCachedStyle(color: IOklcha): string {
     const last = this.#lastStyle;
 
-    if (last?.color.l === color.l && last.color.c === color.c && last.color.h === color.h && last.color.a === color.a) {
+    if (
+      last?.color.l === color.l &&
+      last.color.c === color.c &&
+      last.color.h === color.h &&
+      last.color.a === color.a
+    ) {
       return last.style;
     }
 
@@ -318,10 +356,22 @@ export class LinkInstance {
   }
 
   #getLinkFrequency(p1: LinkParticle, p2: LinkParticle): number {
-    return setLinkFrequency([p1, p2], this.#freqs.links, this.#container.engine.getRandomFn());
+    return setLinkFrequency(
+      [p1, p2],
+      this.#freqs.links,
+      this.#container.engine.getRandomFn(),
+    );
   }
 
-  #getTriangleFrequency(p1: LinkParticle, p2: LinkParticle, p3: LinkParticle): number {
-    return setLinkFrequency([p1, p2, p3], this.#freqs.triangles, this.#container.engine.getRandomFn());
+  #getTriangleFrequency(
+    p1: LinkParticle,
+    p2: LinkParticle,
+    p3: LinkParticle,
+  ): number {
+    return setLinkFrequency(
+      [p1, p2, p3],
+      this.#freqs.triangles,
+      this.#container.engine.getRandomFn(),
+    );
   }
 }

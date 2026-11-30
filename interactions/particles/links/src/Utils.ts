@@ -19,7 +19,7 @@ export function setLinkFrequency(
   dictionary: Map<string, number>,
   random: () => number,
 ): number {
-  const key = getLinkKey(particles.map(particle => particle.id));
+  const key = getLinkKey(particles.map((particle) => particle.id));
   let frequency = dictionary.get(key);
 
   if (frequency === undefined) {

@@ -1,4 +1,9 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { IDestroy } from "../Interfaces/IDestroy.js";
 
 /** Destroy mode options class */

@@ -9,7 +9,10 @@ import { BubbleBase } from "./BubbleBase.js";
 import type { IBubbleDiv } from "../Interfaces/IBubbleDiv.js";
 
 /** Bubble div options class */
-export class BubbleDiv extends BubbleBase implements IBubbleDiv, IOptionLoader<IBubbleDiv> {
+export class BubbleDiv
+  extends BubbleBase
+  implements IBubbleDiv, IOptionLoader<IBubbleDiv>
+{
   /** CSS selectors for the div elements */
   selectors: SingleOrMultiple<string> = [];
 

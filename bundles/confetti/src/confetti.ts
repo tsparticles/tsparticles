@@ -1,6 +1,11 @@
 import type { ConfettiApi, ConfettiFirstParam, ConfettiFunc } from "./types.js";
 
-import { type Container, type Engine, type RecursivePartial, isString } from "@tsparticles/engine";
+import {
+  type Container,
+  type Engine,
+  type RecursivePartial,
+  isString,
+} from "@tsparticles/engine";
 import type { EmittersEngine } from "@tsparticles/plugin-emitters";
 import type { IConfettiOptions } from "./IConfettiOptions.js";
 import { loadBasic } from "@tsparticles/basic";
@@ -38,7 +43,7 @@ export function createConfetti(tsParticles: Engine): ConfettiApi {
   async function doInitPlugins(engine: Engine): Promise<void> {
     engine.checkVersion(__VERSION__);
 
-    await engine.pluginManager.register(async e => {
+    await engine.pluginManager.register(async (e) => {
       await Promise.all([
         loadBasic(e as Engine),
         loadMotionPlugin(e as Engine),

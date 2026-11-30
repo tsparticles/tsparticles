@@ -5,10 +5,12 @@ declare const __VERSION__: string;
 /**
  * @param engine - The engine to add the plugin to
  */
-export async function loadPolygonMaskPlugin(engine: PolygonMaskEngine): Promise<void> {
+export async function loadPolygonMaskPlugin(
+  engine: PolygonMaskEngine,
+): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const { PolygonMaskPlugin } = await import("./PolygonMaskPlugin.js"),
       pluginManager = (e as PolygonMaskEngine).pluginManager;
 

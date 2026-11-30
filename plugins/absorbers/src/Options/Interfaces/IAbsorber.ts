@@ -1,4 +1,8 @@
-import type { IOptionsColor, RangeValue, RecursivePartial } from "@tsparticles/core";
+import type {
+  IOptionsColor,
+  RangeValue,
+  RecursivePartial,
+} from "@tsparticles/core";
 import type { IAbsorberLife } from "./IAbsorberLife.js";
 import type { IAbsorberSize } from "./IAbsorberSize.js";
 import type { IAbsorberSplit } from "./IAbsorberSplit.js";

@@ -31,10 +31,13 @@ const MILLISECONDS_PER_SECOND = 1000,
   FRONT_DEPTH = 99,
   delta = { value: MILLISECONDS_PER_SECOND / FRAMES_PER_SECOND, factor: 1 };
 
-async function loadPhaseContainer(factory: (container: Container) => IContainerPlugin, count = 2): Promise<Container> {
+async function loadPhaseContainer(
+  factory: (container: Container) => IContainerPlugin,
+  count = 2,
+): Promise<Container> {
   const engine = createEngine();
 
-  await engine.pluginManager.register(current => {
+  await engine.pluginManager.register((current) => {
     current.pluginManager.addPlugin({
       id: "e6-phase-contract",
       getPlugin: (container: Container) => Promise.resolve(factory(container)),
@@ -45,7 +48,10 @@ async function loadPhaseContainer(factory: (container: Container) => IContainerP
 
   const container = await engine.load({
     id: "e6-phase-contract",
-    element: createCustomCanvas(CANVAS_WIDTH, CANVAS_HEIGHT) as unknown as HTMLCanvasElement,
+    element: createCustomCanvas(
+      CANVAS_WIDTH,
+      CANVAS_HEIGHT,
+    ) as unknown as HTMLCanvasElement,
     options: {
       autoPlay: false,
       detectRetina: false,
@@ -129,7 +135,10 @@ describe("particle update phase contracts", () => {
       expect(removed).toBe(BULK_REMOVAL_COUNT);
       expect(container.particles.count).toBe(BULK_REMOVAL_COUNT);
     } finally {
-      container.engine.removeEventListener(EventType.particleRemoved, onRemoved);
+      container.engine.removeEventListener(
+        EventType.particleRemoved,
+        onRemoved,
+      );
       container.destroy(false);
     }
   });
@@ -154,7 +163,7 @@ describe("particle update phase contracts", () => {
   it("does not repeat destruction when clear follows an explicit destroy", async () => {
     const destroyed: number[] = [],
       container = await loadPhaseContainer(() => ({
-        particleDestroyed: particle => {
+        particleDestroyed: (particle) => {
           destroyed.push(particle.id);
         },
       })),
@@ -186,11 +195,16 @@ describe("particle update phase contracts", () => {
 
     try {
       expect(
-        container.particles.addParticle(undefined, undefined, undefined, particle => {
-          particle.destroy();
+        container.particles.addParticle(
+          undefined,
+          undefined,
+          undefined,
+          (particle) => {
+            particle.destroy();
 
-          return false;
-        }),
+            return false;
+          },
+        ),
       ).toBeUndefined();
       expect(destroyed).toBe(1);
     } finally {
@@ -201,7 +215,7 @@ describe("particle update phase contracts", () => {
   it("cleans up collision-immune particles before explicit removal and pool reuse", async () => {
     const destroyed: number[] = [],
       container = await loadPhaseContainer(() => ({
-        particleDestroyed: particle => {
+        particleDestroyed: (particle) => {
           destroyed.push(particle.id);
         },
       })),
@@ -227,8 +241,8 @@ describe("particle update phase contracts", () => {
     let armed = false,
       changed = false,
       replacement: Particle | undefined;
-    const container = await loadPhaseContainer(current => ({
-        particleUpdate: particle => {
+    const container = await loadPhaseContainer((current) => ({
+        particleUpdate: (particle) => {
           if (armed && !changed && particle === current.particles.get(1)) {
             changed = true;
             const first = current.particles.get(0);
@@ -250,7 +264,10 @@ describe("particle update phase contracts", () => {
       }
       armed = true;
       container.particles.update(delta);
-      const neighbors = container.particles.grid.queryRectangle({ x: -1000, y: -1000 }, { width: 2000, height: 2000 });
+      const neighbors = container.particles.grid.queryRectangle(
+        { x: -1000, y: -1000 },
+        { width: 2000, height: 2000 },
+      );
 
       expect(neighbors).toEqual([second, replacement]);
       expect(new Set(neighbors).size).toBe(2);
@@ -278,7 +295,10 @@ describe("particle update phase contracts", () => {
       container.particles.removeAt(1, 2);
       expect(container.particles.filter(() => true)).toEqual([particles[3]]);
     } finally {
-      container.engine.removeEventListener(EventType.particleRemoved, onRemoved);
+      container.engine.removeEventListener(
+        EventType.particleRemoved,
+        onRemoved,
+      );
       container.destroy(false);
     }
   });
@@ -305,7 +325,10 @@ describe("particle update phase contracts", () => {
       expect(entered).toBe(true);
       expect(container.particles.filter(() => true)).toEqual([replacement]);
     } finally {
-      container.engine.removeEventListener(EventType.particleRemoved, onRemoved);
+      container.engine.removeEventListener(
+        EventType.particleRemoved,
+        onRemoved,
+      );
       container.destroy(false);
     }
   });
@@ -314,7 +337,14 @@ describe("particle update phase contracts", () => {
     const container = await loadPhaseContainer(() => ({}), 0);
 
     try {
-      expect(container.particles.addParticle(undefined, undefined, undefined, () => false)).toBeUndefined();
+      expect(
+        container.particles.addParticle(
+          undefined,
+          undefined,
+          undefined,
+          () => false,
+        ),
+      ).toBeUndefined();
       expect(container.particles.addParticle()?.id).toBe(0);
     } finally {
       container.destroy(false);
@@ -323,19 +353,23 @@ describe("particle update phase contracts", () => {
 
   it("keeps insertion cells until the next update while query geometry stays live", async () => {
     let move = false;
-    const container = await loadPhaseContainer(current => ({
+    const container = await loadPhaseContainer((current) => ({
         postUpdate: () => {
           const particle = current.particles.get(1);
 
           if (move && particle) {
-            particle.position.x = current.particles.grid.cellSize * THREE_CELL_WIDTHS;
+            particle.position.x =
+              current.particles.grid.cellSize * THREE_CELL_WIDTHS;
             move = false;
           }
         },
       })),
       particles = container.particles.filter(() => true),
       moved = particles[1],
-      destination = { x: container.particles.grid.cellSize * THREE_CELL_WIDTHS, y: 0 };
+      destination = {
+        x: container.particles.grid.cellSize * THREE_CELL_WIDTHS,
+        y: 0,
+      };
 
     for (const particle of particles) {
       particle.position.x = particle.id;
@@ -344,8 +378,12 @@ describe("particle update phase contracts", () => {
     try {
       move = true;
       container.particles.update(delta);
-      expect(container.particles.grid.queryCircle(destination, 1)).not.toContain(moved);
-      expect(container.particles.grid.queryCircle({ x: 0, y: 0 }, destination.x + 1)).toContain(moved);
+      expect(
+        container.particles.grid.queryCircle(destination, 1),
+      ).not.toContain(moved);
+      expect(
+        container.particles.grid.queryCircle({ x: 0, y: 0 }, destination.x + 1),
+      ).toContain(moved);
       container.particles.update(delta);
       expect(container.particles.grid.queryCircle(destination, 1)).toEqual([
         moved,
@@ -356,7 +394,10 @@ describe("particle update phase contracts", () => {
   });
 
   it("draws the next particle after the current draw callback removes itself", async () => {
-    const container = await loadPhaseContainer(() => ({}), THREE_PARTICLE_COUNT),
+    const container = await loadPhaseContainer(
+        () => ({}),
+        THREE_PARTICLE_COUNT,
+      ),
       particles = container.particles.filter(() => true),
       drawn: number[] = [];
 
@@ -408,7 +449,10 @@ describe("particle update phase contracts", () => {
   });
 
   it("does not draw a recycled replacement in the old draw snapshot", async () => {
-    const container = await loadPhaseContainer(() => ({}), THREE_PARTICLE_COUNT),
+    const container = await loadPhaseContainer(
+        () => ({}),
+        THREE_PARTICLE_COUNT,
+      ),
       particles = container.particles.filter(() => true),
       drawn: number[] = [],
       removed = particles[1];
@@ -437,7 +481,10 @@ describe("particle update phase contracts", () => {
   });
 
   it("stops drawing the retired collection after clear and repopulation", async () => {
-    const container = await loadPhaseContainer(() => ({}), THREE_PARTICLE_COUNT),
+    const container = await loadPhaseContainer(
+        () => ({}),
+        THREE_PARTICLE_COUNT,
+      ),
       drawn: number[] = [];
     let cleared = false;
 
@@ -468,7 +515,10 @@ describe("particle update phase contracts", () => {
   });
 
   it("keeps the draw-start order when a draw callback migrates buckets", async () => {
-    const container = await loadPhaseContainer(() => ({}), THREE_PARTICLE_COUNT),
+    const container = await loadPhaseContainer(
+        () => ({}),
+        THREE_PARTICLE_COUNT,
+      ),
       particles = container.particles.filter(() => true),
       first = particles[0],
       second = particles[1],
@@ -532,7 +582,10 @@ describe("particle update phase contracts", () => {
   });
 
   it("preserves sorted draw order under repeated skewed depth changes", async () => {
-    const container = await loadPhaseContainer(() => ({}), SORTED_PARTICLE_COUNT),
+    const container = await loadPhaseContainer(
+        () => ({}),
+        SORTED_PARTICLE_COUNT,
+      ),
       particles = container.particles.filter(() => true),
       drawn: number[] = [];
 
@@ -544,12 +597,17 @@ describe("particle update phase contracts", () => {
     try {
       for (let frame = 0; frame < ORDERING_FRAME_COUNT; frame++) {
         for (const particle of particles) {
-          particle.position.z = particle.id < DEPTH_CHANGE_THRESHOLD && frame % 2 ? 0 : FRONT_DEPTH;
+          particle.position.z =
+            particle.id < DEPTH_CHANGE_THRESHOLD && frame % 2 ? 0 : FRONT_DEPTH;
         }
         container.particles.update(delta);
         drawn.length = 0;
         container.particles.drawParticles(delta);
-        expect(drawn).toEqual(particles.toSorted((a, b) => b.position.z - a.position.z || a.id - b.id).map(p => p.id));
+        expect(drawn).toEqual(
+          particles
+            .toSorted((a, b) => b.position.z - a.position.z || a.id - b.id)
+            .map((p) => p.id),
+        );
       }
     } finally {
       container.destroy(false);
@@ -561,11 +619,16 @@ describe("particle update phase contracts", () => {
     let child: Particle | undefined;
 
     try {
-      const parent = container.particles.addParticle(undefined, undefined, undefined, () => {
-        child = container.particles.addParticle();
+      const parent = container.particles.addParticle(
+        undefined,
+        undefined,
+        undefined,
+        () => {
+          child = container.particles.addParticle();
 
-        return true;
-      });
+          return true;
+        },
+      );
 
       expect(parent).toBeDefined();
       expect(child).toBeDefined();
@@ -623,11 +686,16 @@ describe("particle update phase contracts", () => {
       container.actualOptions.particles.number.limit.value = 1;
       container.actualOptions.particles.number.limit.mode = LimitMode.wait;
       container.particles.setDensity();
-      const parent = container.particles.addParticle(undefined, undefined, undefined, () => {
-        child = container.particles.addParticle();
+      const parent = container.particles.addParticle(
+        undefined,
+        undefined,
+        undefined,
+        () => {
+          child = container.particles.addParticle();
 
-        return true;
-      });
+          return true;
+        },
+      );
 
       expect(parent).toBeUndefined();
       expect(container.particles.filter(() => true)).toEqual([child]);
@@ -640,7 +708,7 @@ describe("particle update phase contracts", () => {
     it(`stops the old collection when a ${phase} callback clears and repopulates it`, async () => {
       let callback = (_particle: Particle): void => undefined;
       const container = await loadPhaseContainer(() => ({
-          particleUpdate: particle => {
+          particleUpdate: (particle) => {
             if (phase === "move") {
               callback(particle);
             }
@@ -656,7 +724,7 @@ describe("particle update phase contracts", () => {
       let cleared = false,
         replacement: Particle | undefined;
 
-      callback = particle => {
+      callback = (particle) => {
         visited.push(particle.id);
         if (!cleared) {
           cleared = true;
@@ -668,7 +736,7 @@ describe("particle update phase contracts", () => {
         container.particleUpdaters.push({
           init: () => undefined,
           isEnabled: () => true,
-          update: particle => {
+          update: (particle) => {
             callback(particle);
           },
         });
@@ -688,7 +756,7 @@ describe("particle update phase contracts", () => {
     it(`does not skip the next particle after current removal and reuse during ${phase}`, async () => {
       let callback = (_particle: Particle): void => undefined;
       const container = await loadPhaseContainer(() => ({
-          particleUpdate: particle => {
+          particleUpdate: (particle) => {
             if (phase === "move") {
               callback(particle);
             }
@@ -707,7 +775,7 @@ describe("particle update phase contracts", () => {
       let replacement: Particle | undefined,
         changed = false;
 
-      callback = particle => {
+      callback = (particle) => {
         visited.push(particle.id);
         if (!changed && particle === first) {
           changed = true;
@@ -719,7 +787,7 @@ describe("particle update phase contracts", () => {
         container.particleUpdaters.push({
           init: () => undefined,
           isEnabled: () => true,
-          update: particle => {
+          update: (particle) => {
             callback(particle);
           },
         });
@@ -739,7 +807,7 @@ describe("particle update phase contracts", () => {
       let callback = (_particle: Particle): void => undefined;
       const container = await loadPhaseContainer(
           () => ({
-            particleUpdate: particle => {
+            particleUpdate: (particle) => {
               if (phase === "move") {
                 callback(particle);
               }
@@ -750,7 +818,7 @@ describe("particle update phase contracts", () => {
         particles = container.particles.filter(() => true),
         visited: number[] = [];
 
-      callback = particle => {
+      callback = (particle) => {
         visited.push(particle.id);
         if (particle === particles[1]) {
           for (const removed of particles.slice(0, 2)) {
@@ -762,7 +830,7 @@ describe("particle update phase contracts", () => {
         container.particleUpdaters.push({
           init: () => undefined,
           isEnabled: () => true,
-          update: particle => {
+          update: (particle) => {
             callback(particle);
           },
         });
@@ -770,7 +838,7 @@ describe("particle update phase contracts", () => {
 
       try {
         container.particles.update(delta);
-        expect(visited).toEqual(particles.map(particle => particle.id));
+        expect(visited).toEqual(particles.map((particle) => particle.id));
         expect(container.particles.filter(() => true)).toEqual([particles[2]]);
       } finally {
         container.destroy(false);
@@ -783,15 +851,15 @@ describe("particle update phase contracts", () => {
       changed = false,
       replacement: Particle | undefined;
     const visited: number[] = [],
-      container = await loadPhaseContainer(current => ({
-        particleReset: particle => {
+      container = await loadPhaseContainer((current) => ({
+        particleReset: (particle) => {
           if (armed && !changed) {
             changed = true;
             current.particles.remove(particle, particle.group);
             replacement = current.particles.addParticle();
           }
         },
-        particleUpdate: particle => {
+        particleUpdate: (particle) => {
           if (armed) {
             visited.push(particle.id);
           }
@@ -813,7 +881,7 @@ describe("particle update phase contracts", () => {
       entered = false,
       replacement: Particle | undefined;
     const container = await loadPhaseContainer(() => ({
-        particleUpdate: particle => {
+        particleUpdate: (particle) => {
           if (armed) {
             particle.destroy();
           }
@@ -838,7 +906,10 @@ describe("particle update phase contracts", () => {
       expect(container.particles.filter(() => true)).toEqual([replacement]);
       expect(replacement?.destroyed).toBe(false);
     } finally {
-      container.engine.removeEventListener(EventType.particleRemoved, onRemoved);
+      container.engine.removeEventListener(
+        EventType.particleRemoved,
+        onRemoved,
+      );
       container.destroy(false);
     }
   });
@@ -846,8 +917,8 @@ describe("particle update phase contracts", () => {
   it("does not remove a recycled identity queued for deferred removal before postUpdate", async () => {
     let armed = false,
       replacement: Particle | undefined;
-    const container = await loadPhaseContainer(current => ({
-      particleUpdate: particle => {
+    const container = await loadPhaseContainer((current) => ({
+      particleUpdate: (particle) => {
         if (armed && particle === current.particles.get(0)) {
           particle.destroy();
         }
@@ -929,15 +1000,15 @@ describe("particle update phase contracts", () => {
     const order: string[] = [],
       container = await loadPhaseContainer(() => ({
         update: () => order.push("update"),
-        particleReset: particle => order.push(`reset:${particle.id}`),
-        particleUpdate: particle => order.push(`move:${particle.id}`),
+        particleReset: (particle) => order.push(`reset:${particle.id}`),
+        particleUpdate: (particle) => order.push(`move:${particle.id}`),
         postUpdate: () => order.push("postUpdate"),
-        postParticleUpdate: particle => order.push(`interact:${particle.id}`),
+        postParticleUpdate: (particle) => order.push(`interact:${particle.id}`),
       })),
       updater: IParticleUpdater = {
         init: () => undefined,
         isEnabled: () => true,
-        update: particle => {
+        update: (particle) => {
           order.push(`updater:${particle.id}`);
         },
       };
@@ -946,14 +1017,14 @@ describe("particle update phase contracts", () => {
     order.length = 0;
 
     try {
-      const ids = container.particles.filter(() => true).map(p => p.id);
+      const ids = container.particles.filter(() => true).map((p) => p.id);
 
       container.particles.update(delta);
       expect(order).toEqual([
         "update",
-        ...ids.flatMap(id => [`reset:${id}`, `move:${id}`]),
+        ...ids.flatMap((id) => [`reset:${id}`, `move:${id}`]),
         "postUpdate",
-        ...ids.flatMap(id => [`updater:${id}`, `interact:${id}`]),
+        ...ids.flatMap((id) => [`updater:${id}`, `interact:${id}`]),
       ]);
     } finally {
       container.destroy(false);
@@ -963,8 +1034,8 @@ describe("particle update phase contracts", () => {
   it("removes phase-one destruction once after phase two and omits it from the grid", async () => {
     const order: string[] = [];
     let armed = false;
-    const container = await loadPhaseContainer(current => ({
-      particleUpdate: particle => {
+    const container = await loadPhaseContainer((current) => ({
+      particleUpdate: (particle) => {
         if (armed && particle === current.particles.get(0)) {
           particle.destroy();
         }
@@ -976,11 +1047,14 @@ describe("particle update phase contracts", () => {
 
         order.push(`postUpdate:${current.particles.count}`);
         expect(
-          current.particles.grid.queryRectangle({ x: -1000, y: -1000 }, { width: 2000, height: 2000 }),
+          current.particles.grid.queryRectangle(
+            { x: -1000, y: -1000 },
+            { width: 2000, height: 2000 },
+          ),
         ).toHaveLength(1);
       },
-      postParticleUpdate: particle => order.push(`interact:${particle.id}`),
-      particleDestroyed: particle => order.push(`destroy:${particle.id}`),
+      postParticleUpdate: (particle) => order.push(`interact:${particle.id}`),
+      particleDestroyed: (particle) => order.push(`destroy:${particle.id}`),
     }));
 
     try {
@@ -1009,8 +1083,8 @@ describe("particle update phase contracts", () => {
     const failure = new Error("phase failure");
     let armed = false,
       fail = true;
-    const container = await loadPhaseContainer(current => ({
-      particleUpdate: particle => {
+    const container = await loadPhaseContainer((current) => ({
+      particleUpdate: (particle) => {
         if (!armed) {
           return;
         }
@@ -1051,7 +1125,7 @@ describe("particle update phase contracts", () => {
             throw failure;
           }
         },
-        particleUpdate: particle => {
+        particleUpdate: (particle) => {
           if (armed) {
             particle.destroy();
           }
@@ -1085,7 +1159,10 @@ describe("particle update phase contracts", () => {
       expect(container.particles.count).toBe(0);
       container.particles.update(delta);
     } finally {
-      container.engine.removeEventListener(EventType.particleRemoved, onRemoved);
+      container.engine.removeEventListener(
+        EventType.particleRemoved,
+        onRemoved,
+      );
       container.destroy(false);
     }
   });

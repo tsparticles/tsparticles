@@ -13,17 +13,24 @@ export class BlendPluginInstance {
     this.#container = container;
   }
 
-  drawParticleCleanup(context: OffscreenCanvasRenderingContext2D, particle: BlendParticle): void {
+  drawParticleCleanup(
+    context: OffscreenCanvasRenderingContext2D,
+    particle: BlendParticle,
+  ): void {
     if (!particle.options.blend?.enable) {
       return;
     }
 
-    context.globalCompositeOperation = particle.originalBlendMode ?? defaultCompositeValue;
+    context.globalCompositeOperation =
+      particle.originalBlendMode ?? defaultCompositeValue;
 
     particle.originalBlendMode = undefined;
   }
 
-  drawParticleSetup(context: OffscreenCanvasRenderingContext2D, particle: BlendParticle): void {
+  drawParticleSetup(
+    context: OffscreenCanvasRenderingContext2D,
+    particle: BlendParticle,
+  ): void {
     if (!particle.options.blend?.enable) {
       return;
     }
@@ -47,6 +54,8 @@ export class BlendPluginInstance {
 
     this.#defaultCompositeValue = previousComposite;
 
-    context.globalCompositeOperation = blend?.enable ? blend.mode : previousComposite;
+    context.globalCompositeOperation = blend?.enable
+      ? blend.mode
+      : previousComposite;
   }
 }

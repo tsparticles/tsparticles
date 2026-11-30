@@ -54,7 +54,9 @@ const minFilterValue = 30,
       scale: 5,
       pixels: {
         filter: (pixel: IRgba) =>
-          pixel.r < minFilterValue && pixel.g < minFilterValue && pixel.b < minFilterValue
+          pixel.r < minFilterValue &&
+          pixel.g < minFilterValue &&
+          pixel.b < minFilterValue
             ? false
             : pixel.a > minFilterAlpha,
       },

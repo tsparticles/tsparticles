@@ -1,7 +1,14 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { IFontTextMask } from "../Interfaces/IFontTextMask.js";
 
-export class FontTextMask implements IFontTextMask, IOptionLoader<IFontTextMask> {
+export class FontTextMask
+  implements IFontTextMask, IOptionLoader<IFontTextMask>
+{
   family = "sans-serif";
   size: string | number = 100;
   style = "";

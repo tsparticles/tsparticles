@@ -9,7 +9,9 @@ declare const __VERSION__: string;
 export async function loadArrowShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
-    e.pluginManager.addShape(["arrow"], () => Promise.resolve(new ArrowDrawer()));
+  await engine.pluginManager.register((e) => {
+    e.pluginManager.addShape(["arrow"], () =>
+      Promise.resolve(new ArrowDrawer()),
+    );
   });
 }

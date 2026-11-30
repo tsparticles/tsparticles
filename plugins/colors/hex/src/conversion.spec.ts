@@ -38,7 +38,9 @@ describe("HexColorManager", () => {
       g: 0,
       r: 255,
     });
-    expect(manager.parseString("#ff000080")?.a).toBe(partialAlphaByte / fullAlphaByte);
+    expect(manager.parseString("#ff000080")?.a).toBe(
+      partialAlphaByte / fullAlphaByte,
+    );
 
     for (const input of [
       "#12",

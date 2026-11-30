@@ -8,7 +8,7 @@ declare const __VERSION__: string;
 export async function loadAbsorbersInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const [
         { ensureInteractivityPluginLoaded },
         { getAbsorbersInstancesManager },
@@ -17,15 +17,23 @@ export async function loadAbsorbersInteraction(engine: IEngine): Promise<void> {
         import("./getAbsorbersInstancesManager.js"),
       ]),
       interactivityEngine = e as InteractivityEngine & AbsorberEngine,
-      instancesManager = await getAbsorbersInstancesManager(interactivityEngine);
+      instancesManager =
+        await getAbsorbersInstancesManager(interactivityEngine);
 
     ensureInteractivityPluginLoaded(interactivityEngine);
 
-    interactivityEngine.pluginManager.addInteractor?.("externalAbsorbers", async container => {
-      const { AbsorbersInteractor } = await import("./AbsorbersInteractor.js");
+    interactivityEngine.pluginManager.addInteractor?.(
+      "externalAbsorbers",
+      async (container) => {
+        const { AbsorbersInteractor } =
+          await import("./AbsorbersInteractor.js");
 
-      return new AbsorbersInteractor(container as unknown as AbsorberContainer, instancesManager);
-    });
+        return new AbsorbersInteractor(
+          container as unknown as AbsorberContainer,
+          instancesManager,
+        );
+      },
+    );
   });
 }
 

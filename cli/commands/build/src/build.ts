@@ -1,10 +1,28 @@
-import { type IDistStats, getDistStats } from "@tsparticles/cli-command-build-diststats";
-import { buildDistFiles, distFilesCommand } from "@tsparticles/cli-command-build-distfiles";
+import {
+  type IDistStats,
+  getDistStats,
+} from "@tsparticles/cli-command-build-diststats";
+import {
+  buildDistFiles,
+  distFilesCommand,
+} from "@tsparticles/cli-command-build-distfiles";
 import { buildTS, tscCommand } from "@tsparticles/cli-command-build-tsc";
-import { bundleRolldown, bundleRolldownCommand } from "@tsparticles/cli-command-build-bundle-rolldown";
-import { bundleRollup, bundleRollupCommand } from "@tsparticles/cli-command-build-bundle-rollup";
-import { bundleWebpack, bundleWebpackCommand } from "@tsparticles/cli-command-build-bundle-webpack";
-import { circularDeps as checkCircularDeps, circularDepsCommand } from "@tsparticles/cli-command-build-circular-deps";
+import {
+  bundleRolldown,
+  bundleRolldownCommand,
+} from "@tsparticles/cli-command-build-bundle-rolldown";
+import {
+  bundleRollup,
+  bundleRollupCommand,
+} from "@tsparticles/cli-command-build-bundle-rollup";
+import {
+  bundleWebpack,
+  bundleWebpackCommand,
+} from "@tsparticles/cli-command-build-bundle-webpack";
+import {
+  circularDeps as checkCircularDeps,
+  circularDepsCommand,
+} from "@tsparticles/cli-command-build-circular-deps";
 import { clearCommand, clearDist } from "@tsparticles/cli-command-build-clear";
 import { esLintCommand, lint } from "@tsparticles/cli-command-build-eslint";
 import {
@@ -66,16 +84,32 @@ buildCommand.option(
   "Do all build steps (default if no flags are specified) (same as -b -c -d -l -p -t)",
   false,
 );
-buildCommand.option("-b, --bundle-rollup", "Bundle the library using Rollup", false);
-buildCommand.option("--bundle-rolldown", "Bundle the library using Rolldown (opt-in, not part of --all)", false);
-buildCommand.option("--bundle-webpack", "Bundle the library using Webpack", false);
+buildCommand.option(
+  "-b, --bundle-rollup",
+  "Bundle the library using Rollup",
+  false,
+);
+buildCommand.option(
+  "--bundle-rolldown",
+  "Bundle the library using Rolldown (opt-in, not part of --all)",
+  false,
+);
+buildCommand.option(
+  "--bundle-webpack",
+  "Bundle the library using Webpack",
+  false,
+);
 buildCommand.option("-c, --clean", "Clean the dist folder", false);
 buildCommand.option(
   "--ci",
   "Do all build steps for CI, no fixing files, only checking if they are formatted correctly, sets silent to true by default",
   false,
 );
-buildCommand.option("-r, --circular-deps", "Check for circular dependencies", false);
+buildCommand.option(
+  "-r, --circular-deps",
+  "Check for circular dependencies",
+  false,
+);
 buildCommand.option("-d, --dist", "Build the dist files", false);
 buildCommand.option("-l, --lint", "Lint the source files", false);
 buildCommand.option("-p, --prettify", "Prettify the source files", false);
@@ -86,7 +120,11 @@ buildCommand.option(
 );
 buildCommand.option("-t, --tsc", "Build the library using TypeScript", false);
 
-buildCommand.argument("[path]", `Path to the project root folder, default is "src"`, "src");
+buildCommand.argument(
+  "[path]",
+  `Path to the project root folder, default is "src"`,
+  "src",
+);
 
 buildCommand.action(async (argPath: string) => {
   const opts = buildCommand.opts(),
@@ -123,7 +161,10 @@ buildCommand.action(async (argPath: string) => {
     throw new Error("Dist clear failed");
   }
 
-  if (options.prettier && !(await prettifySrc(basePath, sourcePath, ci, options.silent))) {
+  if (
+    options.prettier &&
+    !(await prettifySrc(basePath, sourcePath, ci, options.silent))
+  ) {
     throw new Error("Source prettify failed");
   }
 
@@ -135,19 +176,31 @@ buildCommand.action(async (argPath: string) => {
     throw new Error("TypeScript build failed");
   }
 
-  if (options.circularDeps && !(await checkCircularDeps(basePath, options.silent))) {
+  if (
+    options.circularDeps &&
+    !(await checkCircularDeps(basePath, options.silent))
+  ) {
     throw new Error("Circular dependencies check failed");
   }
 
-  if (options.doBundleWebpack && !(await bundleWebpack(basePath, options.silent))) {
+  if (
+    options.doBundleWebpack &&
+    !(await bundleWebpack(basePath, options.silent))
+  ) {
     throw new Error("Webpack bundling failed");
   }
 
-  if (options.doBundleRollup && !(await bundleRollup(basePath, options.silent))) {
+  if (
+    options.doBundleRollup &&
+    !(await bundleRollup(basePath, options.silent))
+  ) {
     throw new Error("Rollup bundling failed");
   }
 
-  if (options.doBundleRolldown && !(await bundleRolldown(basePath, options.silent))) {
+  if (
+    options.doBundleRolldown &&
+    !(await bundleRolldown(basePath, options.silent))
+  ) {
     throw new Error("Rolldown bundling failed");
   }
 
@@ -160,7 +213,10 @@ buildCommand.action(async (argPath: string) => {
     throw new Error("Project prettify failed");
   }
 
-  if (options.distfiles && !(await buildDistFiles(basePath, options.silent, ci))) {
+  if (
+    options.distfiles &&
+    !(await buildDistFiles(basePath, options.silent, ci))
+  ) {
     throw new Error("Dist files build failed");
   }
 

@@ -10,10 +10,13 @@ declare const __VERSION__: string;
 export async function loadOklchColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const colorEngine = e as IColorPluginEngine,
       { OklchColorManager } = await import("./OklchColorManager.js");
 
-    colorEngine.addColorManager("oklch", new OklchColorManager(colorEngine.getRandomFn()));
+    colorEngine.addColorManager(
+      "oklch",
+      new OklchColorManager(colorEngine.getRandomFn()),
+    );
   });
 }

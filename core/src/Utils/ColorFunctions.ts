@@ -20,7 +20,9 @@ export function parseAlpha(input?: string): number {
     return defaultAlpha;
   }
 
-  return input.endsWith("%") ? Number.parseFloat(input) / percentDenominator : Number.parseFloat(input);
+  return input.endsWith("%")
+    ? Number.parseFloat(input) / percentDenominator
+    : Number.parseFloat(input);
 }
 
 function hslChannel(temp1: number, temp2: number, temp3: number): number {
@@ -73,9 +75,15 @@ export function hslToRgb(hsl: IHsl): IRgb {
         : lNormalized + sNormalized - lNormalized * sNormalized,
     temp1 = double * lNormalized - temp2,
     phaseThird = phaseNumerator / triple,
-    red = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized + phaseThird)),
+    red = Math.min(
+      rgbMax,
+      rgbMax * hslChannel(temp1, temp2, hNormalized + phaseThird),
+    ),
     green = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized)),
-    blue = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized - phaseThird));
+    blue = Math.min(
+      rgbMax,
+      rgbMax * hslChannel(temp1, temp2, hNormalized - phaseThird),
+    );
 
   return { r: Math.round(red), g: Math.round(green), b: Math.round(blue) };
 }
@@ -101,9 +109,15 @@ export function hslToRgbFloat(hsl: IHsl): IRgb {
         : lNormalized + sNormalized - lNormalized * sNormalized,
     temp1 = double * lNormalized - temp2,
     phaseThird = phaseNumerator / triple,
-    red = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized + phaseThird)),
+    red = Math.min(
+      rgbMax,
+      rgbMax * hslChannel(temp1, temp2, hNormalized + phaseThird),
+    ),
     green = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized)),
-    blue = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized - phaseThird));
+    blue = Math.min(
+      rgbMax,
+      rgbMax * hslChannel(temp1, temp2, hNormalized - phaseThird),
+    );
 
   return { r: red, g: green, b: blue };
 }

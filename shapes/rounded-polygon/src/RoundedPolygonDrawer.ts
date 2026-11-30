@@ -1,4 +1,8 @@
-import { type IShapeDrawData, type IShapeDrawer, getRangeValue } from "@tsparticles/core";
+import {
+  type IShapeDrawData,
+  type IShapeDrawer,
+  getRangeValue,
+} from "@tsparticles/core";
 import type { RoundedContainer, RoundedParticle } from "./RoundedParticle.js";
 import { polygon, roundedPath } from "./Utils.js";
 
@@ -15,7 +19,11 @@ export class RoundedPolygonDrawer implements IShapeDrawer {
     const { context, radius } = data,
       particle = data.particle as RoundedParticle;
 
-    roundedPath(context, polygon(particle.sides, radius), particle.borderRadius ?? defaultRadius);
+    roundedPath(
+      context,
+      polygon(particle.sides, radius),
+      particle.borderRadius ?? defaultRadius,
+    );
   }
 
   /**
@@ -28,7 +36,10 @@ export class RoundedPolygonDrawer implements IShapeDrawer {
       roundedPolygon = roundedParticle.shapeData;
 
     return Math.round(
-      getRangeValue(roundedPolygon?.sides ?? defaultSides, roundedParticle.container.engine.getRandomFn()),
+      getRangeValue(
+        roundedPolygon?.sides ?? defaultSides,
+        roundedParticle.container.engine.getRandomFn(),
+      ),
     );
   }
 
@@ -41,7 +52,11 @@ export class RoundedPolygonDrawer implements IShapeDrawer {
     const shapeData = particle.shapeData;
 
     particle.borderRadius =
-      Math.round(getRangeValue(shapeData?.radius ?? defaultSides, container.engine.getRandomFn())) *
-      container.retina.pixelRatio;
+      Math.round(
+        getRangeValue(
+          shapeData?.radius ?? defaultSides,
+          container.engine.getRandomFn(),
+        ),
+      ) * container.retina.pixelRatio;
   }
 }

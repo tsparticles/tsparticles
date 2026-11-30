@@ -55,14 +55,16 @@ export class GifDrawer implements IShapeDrawer<GifParticle> {
     this.#failedGifs.delete(src);
 
     void decodeGIF(src, { colorSpace: "srgb" })
-      .then(gifData => {
+      .then((gifData) => {
         this.#gifCache.set(src, gifData);
         this.#resumeWaitingParticles(src, gifData);
       })
       .catch((error: unknown) => {
         this.#failedGifs.add(src);
 
-        this.#container.engine.getLogger().error(`Error decoding GIF "${src}"`, error);
+        this.#container.engine
+          .getLogger()
+          .error(`Error decoding GIF "${src}"`, error);
       })
       .finally(() => {
         this.#loadingGifs.delete(src);
@@ -96,7 +98,11 @@ export class GifDrawer implements IShapeDrawer<GifParticle> {
       gifData = this.#gifCache.get(src);
 
     if (!gifData) {
-      if (this.#failedGifs.has(src) || container.destroyed || particle.destroyed) {
+      if (
+        this.#failedGifs.has(src) ||
+        container.destroyed ||
+        particle.destroyed
+      ) {
         return;
       }
 
@@ -121,7 +127,11 @@ export class GifDrawer implements IShapeDrawer<GifParticle> {
     this.#applyGifData(particle, shapeData, gifData);
   }
 
-  #applyGifData(particle: GifParticle, shapeData: IGifShape, gifData: GIF): void {
+  #applyGifData(
+    particle: GifParticle,
+    shapeData: IGifShape,
+    gifData: GIF,
+  ): void {
     particle.gifData = gifData;
     particle.gifFrame = 0;
     particle.gifTime = 0;
@@ -153,7 +163,7 @@ export class GifDrawer implements IShapeDrawer<GifParticle> {
       return;
     }
 
-    const waitingParticles = container.particles.filter(particle => {
+    const waitingParticles = container.particles.filter((particle) => {
       const shape = particle.shape;
 
       return (

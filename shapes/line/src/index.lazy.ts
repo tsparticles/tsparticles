@@ -8,7 +8,7 @@ declare const __VERSION__: string;
 export async function loadLineShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const { LineDrawer } = await import("./LineDrawer.js");
 
     e.pluginManager.addShape(["line"], () => Promise.resolve(new LineDrawer()));

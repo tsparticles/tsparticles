@@ -1,4 +1,10 @@
-import { type IOptionLoader, OptionsColor, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  OptionsColor,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { ITrailFill } from "../Interfaces/ITrailFill.js";
 
 export class TrailFill implements ITrailFill, IOptionLoader<ITrailFill> {

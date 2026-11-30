@@ -12,7 +12,12 @@ import {
   loadOptionProperty,
   minIndex,
 } from "@tsparticles/core";
-import type { IRotateParticlesOptions, RotateContainer, RotateParticle, RotateParticlesOptions } from "./Types.js";
+import type {
+  IRotateParticlesOptions,
+  RotateContainer,
+  RotateParticle,
+  RotateParticlesOptions,
+} from "./Types.js";
 import { Rotate } from "./Options/Classes/Rotate.js";
 import { updateAnimation } from "@tsparticles/animation-utils";
 
@@ -44,7 +49,12 @@ export class RotateUpdater {
 
     particle.rotate = {
       enable: rotateOptions.animation.enable,
-      value: degToRad(getRangeValue(rotateOptions.value, this.#container.engine.getRandomFn())),
+      value: degToRad(
+        getRangeValue(
+          rotateOptions.value,
+          this.#container.engine.getRandomFn(),
+        ),
+      ),
       min: 0,
       max: doublePI,
     };
@@ -56,7 +66,10 @@ export class RotateUpdater {
     if (rotateDirection === RotateDirection.random) {
       const index = Math.floor(this.#container.engine.getRandom() * double);
 
-      rotateDirection = index > minIndex ? RotateDirection.counterClockwise : RotateDirection.clockwise;
+      rotateDirection =
+        index > minIndex
+          ? RotateDirection.counterClockwise
+          : RotateDirection.clockwise;
     }
 
     switch (rotateDirection) {
@@ -75,9 +88,18 @@ export class RotateUpdater {
     const rotateAnimation = rotateOptions.animation;
 
     if (rotateAnimation.enable) {
-      particle.rotate.decay = identity - getRangeValue(rotateAnimation.decay, this.#container.engine.getRandomFn());
+      particle.rotate.decay =
+        identity -
+        getRangeValue(
+          rotateAnimation.decay,
+          this.#container.engine.getRandomFn(),
+        );
       particle.rotate.velocity =
-        (getRangeValue(rotateAnimation.speed, this.#container.engine.getRandomFn()) / doublePIDeg) *
+        (getRangeValue(
+          rotateAnimation.speed,
+          this.#container.engine.getRandomFn(),
+        ) /
+          doublePIDeg) *
         this.#container.retina.reduceFactor;
 
       if (!rotateAnimation.sync) {
@@ -100,7 +122,11 @@ export class RotateUpdater {
       return false;
     }
 
-    return !particle.destroyed && !particle.spawning && (!!rotate.value || rotate.animation.enable || rotate.path);
+    return (
+      !particle.destroyed &&
+      !particle.spawning &&
+      (!!rotate.value || rotate.animation.enable || rotate.path)
+    );
   }
 
   /**

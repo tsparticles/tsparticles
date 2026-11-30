@@ -35,11 +35,14 @@ const ensureRegisteredMessages = (): Map<string, string> => {
    * @returns the formatted message
    */
   format = (template: string, args: readonly unknown[]): string => {
-    return template.replace(/\{(\d+)\}/g, (match: string, index: string): string => {
-      const arg = args[Number(index)];
+    return template.replace(
+      /\{(\d+)\}/g,
+      (match: string, index: string): string => {
+        const arg = args[Number(index)];
 
-      return arg === undefined ? match : toStringValue(arg);
-    });
+        return arg === undefined ? match : toStringValue(arg);
+      },
+    );
   };
 
 /**
@@ -53,8 +56,14 @@ const ensureRegisteredMessages = (): Map<string, string> => {
  * can drop the entire message table (constant-folded through `process.env.NODE_ENV`).
  * @param extraMessages - the code → message template entries to add
  */
-export function addErrorMessages(extraMessages: Partial<Record<string, string>>): void {
-  if (typeof process === "undefined" ? false : process.env.NODE_ENV === "production") {
+export function addErrorMessages(
+  extraMessages: Partial<Record<string, string>>,
+): void {
+  if (
+    typeof process === "undefined"
+      ? false
+      : process.env.NODE_ENV === "production"
+  ) {
     return;
   }
 
@@ -79,11 +88,16 @@ export function addErrorMessages(extraMessages: Partial<Record<string, string>>)
  * @returns the error message to surface
  */
 export function getErrorMessage(code: ErrorCode, ...args: unknown[]): string {
-  if (typeof process === "undefined" ? false : process.env.NODE_ENV === "production") {
+  if (
+    typeof process === "undefined"
+      ? false
+      : process.env.NODE_ENV === "production"
+  ) {
     return `[tsParticles Error ${code}] https://particles.js.org/errors/#${code}`;
   }
 
-  const template = ensureRegisteredMessages().get(code) ?? `Unknown error code ${code}`;
+  const template =
+    ensureRegisteredMessages().get(code) ?? `Unknown error code ${code}`;
 
   return format(template, args);
 }

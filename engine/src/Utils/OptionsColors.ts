@@ -1,4 +1,10 @@
-import { type IColorProvider, type IOptionsColor, OptionsColor, isNull, rangeColorToOklch } from "@tsparticles/core";
+import {
+  type IColorProvider,
+  type IOptionsColor,
+  OptionsColor,
+  isNull,
+  rangeColorToOklch,
+} from "@tsparticles/core";
 import { midColorValue, randomColorValue } from "../Core/Utils/Constants.js";
 
 type ColorValue = IOptionsColor["value"];
@@ -7,18 +13,24 @@ function hasRange(value: object): boolean {
   return (
     "min" in value ||
     "max" in value ||
-    Object.values(value).some((channel: unknown) => !!channel && typeof channel === "object" && hasRange(channel))
+    Object.values(value).some(
+      (channel: unknown) =>
+        !!channel && typeof channel === "object" && hasRange(channel),
+    )
   );
 }
 
-function normalizeValue(provider: IColorProvider, value: ColorValue): ColorValue {
+function normalizeValue(
+  provider: IColorProvider,
+  value: ColorValue,
+): ColorValue {
   if (value === "" || value === midColorValue || value === randomColorValue) {
     return value;
   }
 
   if (Array.isArray(value)) {
     // Keep palette selection, including nested palettes, at the point where the color is used.
-    return value.map(entry => normalizeValue(provider, entry)) as ColorValue;
+    return value.map((entry) => normalizeValue(provider, entry)) as ColorValue;
   }
 
   if (
@@ -40,14 +52,20 @@ function normalizeValue(provider: IColorProvider, value: ColorValue): ColorValue
   return rangeColorToOklch(provider, { value }) ?? value;
 }
 
-export function normalizeOptionColor(provider: IColorProvider, color: OptionsColor | undefined): void {
+export function normalizeOptionColor(
+  provider: IColorProvider,
+  color: OptionsColor | undefined,
+): void {
   if (color) {
     color.value = normalizeValue(provider, color.value);
   }
 }
 
 /** Normalizes concrete colors owned by the option loaders after their source options have been applied. */
-export function normalizeOptionsColors(provider: IColorProvider, options: object): void {
+export function normalizeOptionsColors(
+  provider: IColorProvider,
+  options: object,
+): void {
   const visited = new WeakSet<object>();
 
   function visit(value: unknown): void {

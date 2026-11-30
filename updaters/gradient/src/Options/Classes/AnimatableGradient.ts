@@ -1,4 +1,9 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import { AnimatableGradientColor } from "./AnimatableGradientColor.js";
 import { GradientAngle } from "./GradientAngle.js";
 import { GradientType } from "../../Enums/GradientType.js";
@@ -8,7 +13,9 @@ import type { IAnimatableGradient } from "../Interfaces/IAnimatableGradient.js";
  * Animatable gradient options class
  * [[include:Options/Particles/Gradient.md]]
  */
-export class AnimatableGradient implements IAnimatableGradient, IOptionLoader<IAnimatableGradient> {
+export class AnimatableGradient
+  implements IAnimatableGradient, IOptionLoader<IAnimatableGradient>
+{
   /** Gradient angle */
   readonly angle: GradientAngle = new GradientAngle();
   /** Gradient colors */
@@ -29,7 +36,7 @@ export class AnimatableGradient implements IAnimatableGradient, IOptionLoader<IA
     this.angle.load(data.angle);
 
     if (data.colors !== undefined) {
-      this.colors = data.colors.map(s => {
+      this.colors = data.colors.map((s) => {
         const tmp = new AnimatableGradientColor();
 
         tmp.load(s);

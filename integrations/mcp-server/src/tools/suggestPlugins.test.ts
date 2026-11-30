@@ -21,7 +21,9 @@ const MIN_ABSORBER_IMPORTS = 1,
  *
  * @param loader - Shape loader to run against the registration fixture.
  */
-async function getRegisteredShapeNames(loader: (engine: never) => Promise<void>): Promise<string[]> {
+async function getRegisteredShapeNames(
+  loader: (engine: never) => Promise<void>,
+): Promise<string[]> {
   vi.stubGlobal("__VERSION__", "test");
 
   const registeredNames: string[] = [],
@@ -31,7 +33,9 @@ async function getRegisteredShapeNames(loader: (engine: never) => Promise<void>)
         addShape: (names: string[]): void => {
           registeredNames.push(...names);
         },
-        register: async (loader: (engine: typeof engine) => Promise<void> | void): Promise<void> => {
+        register: async (
+          loader: (engine: typeof engine) => Promise<void> | void,
+        ): Promise<void> => {
           await loader(engine);
         },
       },
@@ -52,25 +56,30 @@ describe("suggestPlugins", () => {
     { rgb: { r: { min: 0, max: 255 }, g: 0, b: 0 } },
     { h: 120, s: 50, l: 50 },
     { hsl: { h: 120, s: 50, l: 50 } },
-  ])("detects structured paint %j", value => {
+  ])("detects structured paint %j", (value) => {
     const result = suggestPlugins({
       particles: { paint: { fill: { color: { value } } } },
     });
 
     expect(result.npmPackages).toContain(
-      "r" in value || "rgb" in value ? "@tsparticles/plugin-rgb-color" : "@tsparticles/plugin-hsl-color",
+      "r" in value || "rgb" in value
+        ? "@tsparticles/plugin-rgb-color"
+        : "@tsparticles/plugin-hsl-color",
     );
   });
 
-  it.each(["#000", { value: "#000" }])("detects background color %j alongside RGB paint", color => {
-    const result = suggestPlugins({
-      background: { color },
-      particles: { paint: { fill: { color: { value: "rgb(1,2,3)" } } } },
-    });
+  it.each(["#000", { value: "#000" }])(
+    "detects background color %j alongside RGB paint",
+    (color) => {
+      const result = suggestPlugins({
+        background: { color },
+        particles: { paint: { fill: { color: { value: "rgb(1,2,3)" } } } },
+      });
 
-    expect(result.npmPackages).toContain("@tsparticles/plugin-hex-color");
-    expect(result.npmPackages).toContain("@tsparticles/plugin-rgb-color");
-  });
+      expect(result.npmPackages).toContain("@tsparticles/plugin-hex-color");
+      expect(result.npmPackages).toContain("@tsparticles/plugin-rgb-color");
+    },
+  );
 
   it("should return empty result for empty options", () => {
     const result = suggestPlugins({});
@@ -87,7 +96,9 @@ describe("suggestPlugins", () => {
       },
     });
 
-    expect(result.npmPackages).toContain("@tsparticles/interaction-particles-links");
+    expect(result.npmPackages).toContain(
+      "@tsparticles/interaction-particles-links",
+    );
   });
 
   it("should detect collision interaction", () => {
@@ -97,7 +108,9 @@ describe("suggestPlugins", () => {
       },
     });
 
-    expect(result.npmPackages).toContain("@tsparticles/interaction-particles-collisions");
+    expect(result.npmPackages).toContain(
+      "@tsparticles/interaction-particles-collisions",
+    );
   });
 
   it("should load interactivity before particle interaction loaders", () => {
@@ -111,16 +124,30 @@ describe("suggestPlugins", () => {
           },
         },
       }),
-      interactivityIndex = result.imports.findIndex(item => item.from === "@tsparticles/plugin-interactivity"),
+      interactivityIndex = result.imports.findIndex(
+        (item) => item.from === "@tsparticles/plugin-interactivity",
+      ),
       particleInteractionIndexes = result.imports
-        .map((item, index) => (item.from.startsWith("@tsparticles/interaction-particles-") ? index : -1))
-        .filter(index => index >= 0);
+        .map((item, index) =>
+          item.from.startsWith("@tsparticles/interaction-particles-")
+            ? index
+            : -1,
+        )
+        .filter((index) => index >= 0);
 
     expect(result.npmPackages).toContain("@tsparticles/plugin-interactivity");
-    expect(result.npmPackages).toContain("@tsparticles/interaction-particles-repulse");
+    expect(result.npmPackages).toContain(
+      "@tsparticles/interaction-particles-repulse",
+    );
     expect(interactivityIndex).toBeGreaterThanOrEqual(0);
-    expect(particleInteractionIndexes.every(index => interactivityIndex < index)).toBe(true);
-    expect(result.imports.some(item => item.function === "loadParticlesRepulseInteraction")).toBe(true);
+    expect(
+      particleInteractionIndexes.every((index) => interactivityIndex < index),
+    ).toBe(true);
+    expect(
+      result.imports.some(
+        (item) => item.function === "loadParticlesRepulseInteraction",
+      ),
+    ).toBe(true);
   });
 
   it("should detect core movement and paint loaders", () => {
@@ -138,9 +165,15 @@ describe("suggestPlugins", () => {
     expect(result.npmPackages).toContain("@tsparticles/shape-circle");
     expect(result.npmPackages).toContain("@tsparticles/updater-size");
     expect(result.npmPackages).toContain("@tsparticles/plugin-hex-color");
-    expect(result.imports.some(item => item.function === "loadMovePlugin")).toBe(true);
-    expect(result.imports.some(item => item.function === "loadPaintUpdater")).toBe(true);
-    expect(result.imports.some(item => item.function === "loadHexColorPlugin")).toBe(true);
+    expect(
+      result.imports.some((item) => item.function === "loadMovePlugin"),
+    ).toBe(true);
+    expect(
+      result.imports.some((item) => item.function === "loadPaintUpdater"),
+    ).toBe(true);
+    expect(
+      result.imports.some((item) => item.function === "loadHexColorPlugin"),
+    ).toBe(true);
   });
 
   it("should detect multiple effect types", () => {
@@ -178,12 +211,21 @@ describe("suggestPlugins", () => {
       emitters: [{ shape: { type: "circle" } }, { shape: {} }],
       hasCircle: true,
     },
-  ])("should resolve the default square shape for each emitter ($emitters)", ({ emitters, hasCircle }) => {
-    const result = suggestPlugins({ emitters });
+  ])(
+    "should resolve the default square shape for each emitter ($emitters)",
+    ({ emitters, hasCircle }) => {
+      const result = suggestPlugins({ emitters });
 
-    expect(result.npmPackages).toContain("@tsparticles/plugin-emitters-shape-square");
-    expect(result.npmPackages.includes("@tsparticles/plugin-emitters-shape-circle")).toBe(hasCircle);
-  });
+      expect(result.npmPackages).toContain(
+        "@tsparticles/plugin-emitters-shape-square",
+      );
+      expect(
+        result.npmPackages.includes(
+          "@tsparticles/plugin-emitters-shape-circle",
+        ),
+      ).toBe(hasCircle);
+    },
+  );
 
   it("should load interactivity before emitter and absorber loaders", () => {
     const cases = [
@@ -199,8 +241,12 @@ describe("suggestPlugins", () => {
 
     for (const { options, packageName } of cases) {
       const result = suggestPlugins(options),
-        interactivityIndex = result.imports.findIndex(item => item.from === "@tsparticles/plugin-interactivity"),
-        pluginIndex = result.imports.findIndex(item => item.from === packageName);
+        interactivityIndex = result.imports.findIndex(
+          (item) => item.from === "@tsparticles/plugin-interactivity",
+        ),
+        pluginIndex = result.imports.findIndex(
+          (item) => item.from === packageName,
+        );
 
       expect(result.npmPackages).toContain("@tsparticles/plugin-interactivity");
       expect(interactivityIndex).toBeGreaterThanOrEqual(0);
@@ -225,15 +271,21 @@ describe("suggestPlugins", () => {
     expect(result.npmPackages).not.toContain("@tsparticles/shape-triangle");
 
     const polygonLoader = result.imports.find(
-        item => item.from === "@tsparticles/shape-polygon" && item.function === "loadPolygonShape",
+        (item) =>
+          item.from === "@tsparticles/shape-polygon" &&
+          item.function === "loadPolygonShape",
       ),
       squareLoader = result.imports.find(
-        item => item.from === "@tsparticles/shape-square" && item.function === "loadSquareShape",
+        (item) =>
+          item.from === "@tsparticles/shape-square" &&
+          item.function === "loadSquareShape",
       );
 
     expect(polygonLoader).toBeDefined();
     expect(squareLoader).toBeDefined();
-    expect(await getRegisteredShapeNames(loadPolygonShape)).toContain("triangle");
+    expect(await getRegisteredShapeNames(loadPolygonShape)).toContain(
+      "triangle",
+    );
     expect(await getRegisteredShapeNames(loadSquareShape)).toContain("edge");
   });
 
@@ -254,9 +306,13 @@ describe("suggestPlugins", () => {
     });
 
     expect(result.npmPackages).toContain("@tsparticles/plugin-move");
-    expect(result.npmPackages.some(pkg => pkg.startsWith("@tsparticles/shape-"))).toBe(false);
+    expect(
+      result.npmPackages.some((pkg) => pkg.startsWith("@tsparticles/shape-")),
+    ).toBe(false);
     expect(result.npmPackages).toContain("@tsparticles/plugin-emitters");
-    expect(result.npmPackages.every(pkg => typeof pkg === "string")).toBe(true);
+    expect(result.npmPackages.every((pkg) => typeof pkg === "string")).toBe(
+      true,
+    );
   });
 
   it("should detect loaders required by emitter particle overrides", () => {
@@ -310,7 +366,9 @@ describe("suggestPlugins", () => {
     });
 
     expect(result.npmPackages).toContain("@tsparticles/shape-heart");
-    expect(result.imports.some(item => item.from === "@tsparticles/shape-heart")).toBe(true);
+    expect(
+      result.imports.some((item) => item.from === "@tsparticles/shape-heart"),
+    ).toBe(true);
   });
 
   it("should detect loaders required by emitter split particles", () => {
@@ -331,8 +389,12 @@ describe("suggestPlugins", () => {
 
     expect(result.npmPackages).toContain("@tsparticles/shape-heart");
     expect(result.npmPackages).toContain("@tsparticles/effect-trail");
-    expect(result.imports.some(item => item.from === "@tsparticles/shape-heart")).toBe(true);
-    expect(result.imports.some(item => item.from === "@tsparticles/effect-trail")).toBe(true);
+    expect(
+      result.imports.some((item) => item.from === "@tsparticles/shape-heart"),
+    ).toBe(true);
+    expect(
+      result.imports.some((item) => item.from === "@tsparticles/effect-trail"),
+    ).toBe(true);
   });
 
   it("should detect loaders required by particle split overrides in object and array forms", () => {
@@ -364,8 +426,14 @@ describe("suggestPlugins", () => {
     for (const result of [objectResult, arrayResult]) {
       expect(result.npmPackages).toContain("@tsparticles/shape-heart");
       expect(result.npmPackages).toContain("@tsparticles/effect-trail");
-      expect(result.imports.some(item => item.from === "@tsparticles/shape-heart")).toBe(true);
-      expect(result.imports.some(item => item.from === "@tsparticles/effect-trail")).toBe(true);
+      expect(
+        result.imports.some((item) => item.from === "@tsparticles/shape-heart"),
+      ).toBe(true);
+      expect(
+        result.imports.some(
+          (item) => item.from === "@tsparticles/effect-trail",
+        ),
+      ).toBe(true);
     }
   });
 
@@ -443,7 +511,9 @@ describe("suggestPlugins", () => {
       manualParticles: [{ position: { x: 50, y: 50 } }],
     });
 
-    expect(result.npmPackages).toContain("@tsparticles/plugin-manual-particles");
+    expect(result.npmPackages).toContain(
+      "@tsparticles/plugin-manual-particles",
+    );
   });
 
   it("should detect responsive", () => {
@@ -505,9 +575,19 @@ describe("suggestPlugins", () => {
 
     expect(result.npmPackages).toContain("@tsparticles/plugin-emitters");
     expect(result.npmPackages).toContain("@tsparticles/plugin-interactivity");
-    expect(result.npmPackages).toContain("@tsparticles/interaction-external-repulse");
-    expect(result.imports.some(item => item.from === "@tsparticles/plugin-emitters")).toBe(true);
-    expect(result.imports.some(item => item.from === "@tsparticles/interaction-external-repulse")).toBe(true);
+    expect(result.npmPackages).toContain(
+      "@tsparticles/interaction-external-repulse",
+    );
+    expect(
+      result.imports.some(
+        (item) => item.from === "@tsparticles/plugin-emitters",
+      ),
+    ).toBe(true);
+    expect(
+      result.imports.some(
+        (item) => item.from === "@tsparticles/interaction-external-repulse",
+      ),
+    ).toBe(true);
   });
 
   it("should detect shape types", () => {
@@ -541,8 +621,12 @@ describe("suggestPlugins", () => {
       },
     });
 
-    expect(result.npmPackages).toContain("@tsparticles/interaction-external-grab");
-    expect(result.npmPackages).toContain("@tsparticles/interaction-external-bubble");
+    expect(result.npmPackages).toContain(
+      "@tsparticles/interaction-external-grab",
+    );
+    expect(result.npmPackages).toContain(
+      "@tsparticles/interaction-external-bubble",
+    );
   });
 
   it("should detect interactivity mode from events.onClick.mode", () => {
@@ -557,7 +641,9 @@ describe("suggestPlugins", () => {
     });
 
     expect(result.npmPackages).toContain("@tsparticles/plugin-interactivity");
-    expect(result.npmPackages).toContain("@tsparticles/interaction-external-push");
+    expect(result.npmPackages).toContain(
+      "@tsparticles/interaction-external-push",
+    );
   });
 
   it("should detect interactivity modes from single and array events.onDiv entries", () => {
@@ -578,7 +664,9 @@ describe("suggestPlugins", () => {
 
     for (const result of [singleEntryResult, arrayEntryResult]) {
       expect(result.npmPackages).toContain("@tsparticles/plugin-interactivity");
-      expect(result.npmPackages).toContain("@tsparticles/interaction-external-repulse");
+      expect(result.npmPackages).toContain(
+        "@tsparticles/interaction-external-repulse",
+      );
     }
   });
 
@@ -589,7 +677,9 @@ describe("suggestPlugins", () => {
       },
     });
 
-    expect(result.npmPackages).toContain("@tsparticles/plugin-emitters-shape-square");
+    expect(result.npmPackages).toContain(
+      "@tsparticles/plugin-emitters-shape-square",
+    );
   });
 
   it("should detect particle attract", () => {
@@ -599,14 +689,18 @@ describe("suggestPlugins", () => {
       },
     });
 
-    expect(result.npmPackages).toContain("@tsparticles/interaction-particles-attract");
+    expect(result.npmPackages).toContain(
+      "@tsparticles/interaction-particles-attract",
+    );
   });
 
   it("should return imports with function names", () => {
     const result = suggestPlugins({
         absorbers: [{ position: { x: 50, y: 50 } }],
       }),
-      absImports = result.imports.filter(i => i.from === "@tsparticles/plugin-absorbers");
+      absImports = result.imports.filter(
+        (i) => i.from === "@tsparticles/plugin-absorbers",
+      );
 
     expect(absImports.length).toBeGreaterThanOrEqual(MIN_ABSORBER_IMPORTS);
   });
@@ -645,6 +739,8 @@ describe("suggestPlugins", () => {
     expect(result.npmPackages).toContain("@tsparticles/plugin-background-mask");
     const suggestedBundle: unknown = result.suggestedBundle;
 
-    expect(typeof suggestedBundle === "string" || suggestedBundle === undefined).toBe(true);
+    expect(
+      typeof suggestedBundle === "string" || suggestedBundle === undefined,
+    ).toBe(true);
   });
 });

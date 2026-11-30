@@ -10,7 +10,21 @@ export function drawInfinity(data: IShapeDrawData): void {
     loopControl = radius * loopSizeFactor;
 
   context.moveTo(originPoint.x, originPoint.y);
-  context.bezierCurveTo(loopControl, -radius, loopControl, radius, originPoint.x, originPoint.y);
+  context.bezierCurveTo(
+    loopControl,
+    -radius,
+    loopControl,
+    radius,
+    originPoint.x,
+    originPoint.y,
+  );
   context.moveTo(originPoint.x, originPoint.y);
-  context.bezierCurveTo(-loopControl, -radius, originPoint.x - loopControl, radius, originPoint.x, originPoint.y);
+  context.bezierCurveTo(
+    -loopControl,
+    -radius,
+    originPoint.x - loopControl,
+    radius,
+    originPoint.x,
+    originPoint.y,
+  );
 }

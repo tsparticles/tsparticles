@@ -8,7 +8,9 @@ describe("getPackageCatalogResource", () => {
     const result = getPackageCatalogResource();
 
     expect(typeof result).toBe("string");
-    expect(result.length).toBeGreaterThan(MINIMUM_EXPECTED_PACKAGE_CATALOG_LENGTH);
+    expect(result.length).toBeGreaterThan(
+      MINIMUM_EXPECTED_PACKAGE_CATALOG_LENGTH,
+    );
     expect(result).toContain("## Bundles");
     expect(result).toContain("## Plugins");
     expect(result).toContain("## Shapes");

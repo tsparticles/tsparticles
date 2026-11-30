@@ -27,7 +27,9 @@ export function getGifErrorMessage(code: string, ...args: unknown[]): string {
       return arg.message;
     }
 
-    return typeof arg === "string" || typeof arg === "number" || typeof arg === "boolean"
+    return typeof arg === "string" ||
+      typeof arg === "number" ||
+      typeof arg === "boolean"
       ? String(arg)
       : Object.prototype.toString.call(arg);
   });

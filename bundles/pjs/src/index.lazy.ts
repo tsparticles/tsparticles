@@ -21,7 +21,7 @@ export async function initPjs(engine: Engine): Promise<{
 }> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const [{ loadFull }, { loadResponsivePlugin }] = await Promise.all([
       import("tsparticles/lazy"),
       import("@tsparticles/plugin-responsive/lazy"),
@@ -37,6 +37,6 @@ export async function initPjs(engine: Engine): Promise<{
   return {
     particlesJS,
     pJSDom,
-    Particles: { init: options => MBParticles.init(engine, options) },
+    Particles: { init: (options) => MBParticles.init(engine, options) },
   };
 }

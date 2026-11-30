@@ -7,7 +7,7 @@ const presetName = "fountain";
  * @param engine - The engine to load the shape in
  */
 export async function loadFountainPreset(engine: Engine): Promise<void> {
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     const [
       { loadBasic },
       { loadDestroyUpdater },

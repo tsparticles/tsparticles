@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getStyleFromOklch, mapOklchToDisplayP3, mapOklchToSrgb } from "@tsparticles/engine";
+import {
+  getStyleFromOklch,
+  mapOklchToDisplayP3,
+  mapOklchToSrgb,
+} from "@tsparticles/engine";
 import { createCanvas } from "@napi-rs/canvas";
 
 const max8BitChannel = 255,
@@ -26,7 +30,14 @@ describe("OKLCH canvas pixel readback", () => {
 
       expect(context.getContextAttributes().colorSpace).toBe(colorSpace);
 
-      const style = getStyleFromOklch(source, false, opacity, undefined, undefined, colorSpace);
+      const style = getStyleFromOklch(
+        source,
+        false,
+        opacity,
+        undefined,
+        undefined,
+        colorSpace,
+      );
 
       expect(style.startsWith("oklch(")).toBe(true);
       context.fillStyle = style;
@@ -40,12 +51,14 @@ describe("OKLCH canvas pixel readback", () => {
           .concat(Math.round(max8BitChannel * source.a * opacity));
 
       for (let channel = 0; channel < rgbChannelCount; channel++) {
-        expect(Math.abs(actual[channel] - expected[channel])).toBeLessThanOrEqual(maxRgbRoundingDifference);
+        expect(
+          Math.abs(actual[channel] - expected[channel]),
+        ).toBeLessThanOrEqual(maxRgbRoundingDifference);
       }
 
-      expect(Math.abs(actual[rgbChannelCount] - expected[rgbChannelCount])).toBeLessThanOrEqual(
-        maxAlphaRoundingDifference,
-      );
+      expect(
+        Math.abs(actual[rgbChannelCount] - expected[rgbChannelCount]),
+      ).toBeLessThanOrEqual(maxAlphaRoundingDifference);
       expect(source).toEqual({ a: 0.5, c: 0.1, h: 60, l: 76 });
     });
   }

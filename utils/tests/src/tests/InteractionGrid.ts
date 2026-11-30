@@ -12,16 +12,22 @@ const GRID_CELL_SIZE = 64,
   PIXEL_RATIO = 2,
   SCALED_GRID_CELL_SIZE = 160;
 
-function fixture(distances: number[], pixelRatio = 1): { grid: SpatialHashGrid; manager: InteractionManager } {
+function fixture(
+  distances: number[],
+  pixelRatio = 1,
+): { grid: SpatialHashGrid; manager: InteractionManager } {
   const grid = new SpatialHashGrid(GRID_CELL_SIZE),
     container = {
       particles: { grid },
       plugins: [],
       retina: { pixelRatio },
     } as unknown as Container,
-    manager = new InteractionManager({} as InteractivityPluginManager, container);
+    manager = new InteractionManager(
+      {} as InteractivityPluginManager,
+      container,
+    );
 
-  manager.interactors = distances.map(maxDistance => ({
+  manager.interactors = distances.map((maxDistance) => ({
     maxDistance,
     type: InteractorType.particles,
     init: () => undefined,
@@ -66,11 +72,14 @@ describe("interactivity grid sizing", () => {
 
     stateful.isEnabled.mockReturnValue(true);
     manager.reset(particle);
-    expect(reset).toHaveBeenCalledExactlyOnceWith(manager.interactivityData, particle);
+    expect(reset).toHaveBeenCalledExactlyOnceWith(
+      manager.interactivityData,
+      particle,
+    );
   });
 
   it.each(
-    [[], [0], [-1], [NaN], [Infinity], [-Infinity]].map(distances => ({
+    [[], [0], [-1], [NaN], [Infinity], [-Infinity]].map((distances) => ({
       distances,
     })),
   )("retains valid cell size for distances $distances", ({ distances }) => {
@@ -85,7 +94,13 @@ describe("interactivity grid sizing", () => {
 
   it("ignores nonfinite interactors and defers the largest valid Retina-scaled distance", () => {
     const { grid, manager } = fixture(
-      [Infinity, CLOSEST_INTERACTOR_DISTANCE, NaN, MAXIMUM_INTERACTOR_DISTANCE, -1],
+      [
+        Infinity,
+        CLOSEST_INTERACTOR_DISTANCE,
+        NaN,
+        MAXIMUM_INTERACTOR_DISTANCE,
+        -1,
+      ],
       PIXEL_RATIO,
     );
 
@@ -102,8 +117,11 @@ describe("interactivity grid sizing", () => {
 
   it.each([0, -1, NaN, Infinity, Number.MAX_VALUE])(
     "retains cell size for invalid or overflowing pixel ratio %s",
-    pixelRatio => {
-      const { grid, manager } = fixture([MAXIMUM_INTERACTOR_DISTANCE], pixelRatio);
+    (pixelRatio) => {
+      const { grid, manager } = fixture(
+        [MAXIMUM_INTERACTOR_DISTANCE],
+        pixelRatio,
+      );
 
       expect(() => {
         manager.updateMaxDistance();

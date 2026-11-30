@@ -9,7 +9,9 @@ declare const __VERSION__: string;
 export async function loadSquareShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
-    e.pluginManager.addShape(["edge", "square"], () => Promise.resolve(new SquareDrawer()));
+  await engine.pluginManager.register((e) => {
+    e.pluginManager.addShape(["edge", "square"], () =>
+      Promise.resolve(new SquareDrawer()),
+    );
   });
 }

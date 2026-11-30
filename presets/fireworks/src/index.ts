@@ -16,10 +16,12 @@ const presetName = "fireworks";
  * @param engine - The engine to load the shape in
  */
 export async function loadFireworksPreset(engine: Engine): Promise<void> {
-  await engine.pluginManager.register(async e => {
+  await engine.pluginManager.register(async (e) => {
     // The callback uses this live Engine instance, though register types it as IEngine.
     const loadEmittersForFireworks = async (e: Engine): Promise<void> => {
-      await loadEmittersPluginSimple(e as unknown as Parameters<typeof loadEmittersPluginSimple>[0]);
+      await loadEmittersPluginSimple(
+        e as unknown as Parameters<typeof loadEmittersPluginSimple>[0],
+      );
 
       await loadEmittersShapeSquare(e);
     };

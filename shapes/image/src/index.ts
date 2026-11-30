@@ -1,4 +1,9 @@
-import { type IImage, downloadSvgImage, loadImage, shapeTypes } from "./Utils.js";
+import {
+  type IImage,
+  downloadSvgImage,
+  loadImage,
+  shapeTypes,
+} from "./Utils.js";
 import type { ILogger, ImageContainer, ImageEngine } from "./types.js";
 import { ErrorCodes } from "./ErrorCodes.js";
 import type { IPreload } from "./Options/Interfaces/IPreload.js";
@@ -27,7 +32,10 @@ function addLoadImageToEngine(engine: ImageEngine): void {
     return images;
   };
 
-  engine.loadImage ??= async (container: ImageContainer, data: IPreload): Promise<void> => {
+  engine.loadImage ??= async (
+    container: ImageContainer,
+    data: IPreload,
+  ): Promise<void> => {
     if (!engine.getImages) {
       throw new Error(getErrorMessage(ErrorCodes.imageCollectionNotFound));
     }
@@ -40,7 +48,11 @@ function addLoadImageToEngine(engine: ImageEngine): void {
 
     const containerImages = engine.getImages(container);
 
-    if (containerImages.some((t: IImage) => t.name === data.name || t.source === data.src)) {
+    if (
+      containerImages.some(
+        (t: IImage) => t.name === data.name || t.source === data.src,
+      )
+    ) {
       return;
     }
 
@@ -69,7 +81,9 @@ function addLoadImageToEngine(engine: ImageEngine): void {
 
       await imageFunc(image, container.engine.getLogger());
     } catch {
-      throw new Error(getErrorMessage(ErrorCodes.imageNotFound, data.name ?? data.src));
+      throw new Error(
+        getErrorMessage(ErrorCodes.imageNotFound, data.name ?? data.src),
+      );
     }
   };
 }
@@ -83,14 +97,16 @@ declare const __VERSION__: string;
 export async function loadImageShape(engine: ImageEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(e => {
+  await engine.pluginManager.register((e) => {
     const imageEngine = e as ImageEngine;
 
     addLoadImageToEngine(imageEngine);
 
     e.pluginManager.addPlugin(new ImagePreloaderPlugin(imageEngine));
-    e.pluginManager.addShape(shapeTypes, container =>
-      Promise.resolve(new ImageDrawer(imageEngine, container as ImageContainer)),
+    e.pluginManager.addShape(shapeTypes, (container) =>
+      Promise.resolve(
+        new ImageDrawer(imageEngine, container as ImageContainer),
+      ),
     );
   });
 }

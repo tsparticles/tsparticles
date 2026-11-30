@@ -57,14 +57,18 @@ export function listPackages(filters?: { category?: string; query?: string }): {
   if (filters?.query) {
     const q = filters.query.toLowerCase();
 
-    results = results.filter(p => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q));
+    results = results.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q),
+    );
   }
 
   results.sort((a, b) => a.name.localeCompare(b.name));
 
   return {
     categories,
-    packages: results.map(p => ({
+    packages: results.map((p) => ({
       category: p.category,
       description: p.description,
       loadFunction: p.loadFunction,

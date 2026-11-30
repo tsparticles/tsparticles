@@ -1,4 +1,7 @@
-import type { BackgroundDrawContext, IBackgroundMaskCover } from "../Interfaces/IBackgroundMaskCover.js";
+import type {
+  BackgroundDrawContext,
+  IBackgroundMaskCover,
+} from "../Interfaces/IBackgroundMaskCover.js";
 import {
   type IDelta,
   type IOptionLoader,
@@ -11,7 +14,9 @@ import {
 /**
  * The background mask cover options
  */
-export class BackgroundMaskCover implements IBackgroundMaskCover, IOptionLoader<IBackgroundMaskCover> {
+export class BackgroundMaskCover
+  implements IBackgroundMaskCover, IOptionLoader<IBackgroundMaskCover>
+{
   /**
    * The background color hiding all elements behind
    */
@@ -23,7 +28,12 @@ export class BackgroundMaskCover implements IBackgroundMaskCover, IOptionLoader<
   /**
    * External element or CSS selector for dynamic mask source
    */
-  element?: string | HTMLCanvasElement | OffscreenCanvas | HTMLVideoElement | HTMLImageElement;
+  element?:
+    | string
+    | HTMLCanvasElement
+    | OffscreenCanvas
+    | HTMLVideoElement
+    | HTMLImageElement;
 
   /**
    * The background image hiding all elements behind

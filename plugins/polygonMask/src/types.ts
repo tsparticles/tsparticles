@@ -99,8 +99,15 @@ export interface PolygonMaskContainer {
 export interface PolygonMaskContainerPlugin {
   clickPositionValid(position: ICoordinates): boolean;
   draw(context: OffscreenCanvasRenderingContext2D, delta?: IDelta): void;
-  particleBounce(particle: PolygonMaskParticle, delta: IDelta, direction: PolygonMaskOutDirection): boolean;
-  particlePosition(position?: ICoordinates, particle?: PolygonMaskParticle): ICoordinates | undefined;
+  particleBounce(
+    particle: PolygonMaskParticle,
+    delta: IDelta,
+    direction: PolygonMaskOutDirection,
+  ): boolean;
+  particlePosition(
+    position?: ICoordinates,
+    particle?: PolygonMaskParticle,
+  ): ICoordinates | undefined;
   particlesInitialization(): boolean;
   resize(): void;
   stop(): void;

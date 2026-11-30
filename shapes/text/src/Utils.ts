@@ -1,4 +1,9 @@
-import { type IShapeDrawData, double, half, itemFromSingleOrMultiple } from "@tsparticles/core";
+import {
+  type IShapeDrawData,
+  double,
+  half,
+  itemFromSingleOrMultiple,
+} from "@tsparticles/core";
 import type { TextParticle } from "./TextParticle.js";
 
 export const validTypes = ["text", "character", "char", "multiline-text"];
@@ -28,7 +33,7 @@ export function drawText(data: IShapeDrawData<TextParticle>): void {
       particle.container.engine.getRandomFn(),
     )?.split("\n") ?? [];
   particle.maxTextLength ??= particle.textLines.length
-    ? Math.max(...particle.textLines.map(t => t.length))
+    ? Math.max(...particle.textLines.map((t) => t.length))
     : (particle.textLines[firstIndex]?.length ?? minLength);
 
   if (!particle.textLines.length || !particle.maxTextLength) {
@@ -39,7 +44,8 @@ export function drawText(data: IShapeDrawData<TextParticle>): void {
     style = character.style ?? "",
     weight = character.weight ?? "400",
     font = character.font ?? "Verdana",
-    size = (Math.round(radius) * double) / (lines.length * particle.maxTextLength);
+    size =
+      (Math.round(radius) * double) / (lines.length * particle.maxTextLength);
 
   context.font = `${style} ${weight} ${size.toString()}px "${font}"`;
 

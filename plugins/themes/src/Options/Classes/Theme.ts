@@ -1,9 +1,23 @@
-import { type IOptionLoader, type RecursivePartial, deepExtend, isNull, loadProperty } from "@tsparticles/core";
+import {
+  type IOptionLoader,
+  type RecursivePartial,
+  deepExtend,
+  isNull,
+  loadProperty,
+} from "@tsparticles/core";
 import type { ITheme } from "../Interfaces/ITheme.js";
 import { ThemeDefault } from "./ThemeDefault.js";
 
-const preserveElementReference = (source: unknown, destination: unknown): void => {
-  if (typeof source !== "object" || source === null || typeof destination !== "object" || destination === null) {
+const preserveElementReference = (
+  source: unknown,
+  destination: unknown,
+): void => {
+  if (
+    typeof source !== "object" ||
+    source === null ||
+    typeof destination !== "object" ||
+    destination === null
+  ) {
     return;
   }
 
@@ -34,12 +48,20 @@ export class Theme implements ITheme, IOptionLoader<ITheme> {
     if (data.options !== undefined) {
       const sourceOptions = data.options as Record<string, unknown>,
         options = deepExtend({}, data.options) as object,
-        sourceBackgroundMask = sourceOptions["backgroundMask"] as { cover?: unknown } | undefined,
-        copiedBackgroundMask = (options as Record<string, unknown>)["backgroundMask"] as
-          { cover?: unknown } | undefined;
+        sourceBackgroundMask = sourceOptions["backgroundMask"] as
+          { cover?: unknown } | undefined,
+        copiedBackgroundMask = (options as Record<string, unknown>)[
+          "backgroundMask"
+        ] as { cover?: unknown } | undefined;
 
-      preserveElementReference(sourceOptions["background"], (options as Record<string, unknown>)["background"]);
-      preserveElementReference(sourceBackgroundMask?.cover, copiedBackgroundMask?.cover);
+      preserveElementReference(
+        sourceOptions["background"],
+        (options as Record<string, unknown>)["background"],
+      );
+      preserveElementReference(
+        sourceBackgroundMask?.cover,
+        copiedBackgroundMask?.cover,
+      );
 
       this.options = options;
     }
