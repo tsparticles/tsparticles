@@ -1,8 +1,5 @@
 import { type OutputOptions, rolldown } from "rolldown";
-import {
-  type RolldownConfig,
-  loadParticlesBundle,
-} from "@tsparticles/rolldown-plugin";
+import { type RolldownConfig, loadParticlesBundle } from "@tsparticles/rolldown-plugin";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -19,9 +16,7 @@ const rolldownConfigCandidates = [
  * @param configData - The configData
  * @returns -
  */
-function normalizeRolldownConfigs(
-  configData: RolldownConfig | RolldownConfig[],
-): RolldownConfig[] {
+function normalizeRolldownConfigs(configData: RolldownConfig | RolldownConfig[]): RolldownConfig[] {
   return Array.isArray(configData) ? configData : [configData];
 }
 
@@ -49,9 +44,7 @@ async function loadRolldownConfig(basePath: string): Promise<RolldownConfig[]> {
   const packageJsonPath = path.join(basePath, "package.json");
 
   if (!existsSync(packageJsonPath)) {
-    throw new Error(
-      "No rolldown config file found and package.json is missing",
-    );
+    throw new Error("No rolldown config file found and package.json is missing");
   }
 
   const packageJson = JSON.parse(await readFile(packageJsonPath, "utf8")) as {
@@ -88,10 +81,7 @@ async function writeRolldownOutput(
  * @param silent - The silent
  * @returns true if the bundle was created
  */
-export async function bundleRolldown(
-  basePath: string,
-  silent: boolean,
-): Promise<boolean> {
+export async function bundleRolldown(basePath: string, silent: boolean): Promise<boolean> {
   if (!silent) {
     console.info("Rolldown bundling started");
   }

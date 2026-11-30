@@ -7,17 +7,14 @@ import { readFileSync } from "node:fs";
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url)),
   repoRoot = path.resolve(currentDir, "..", "..", "..", ".."),
-  readDist = (relativePath: string): string =>
-    readFileSync(path.join(repoRoot, relativePath), "utf8"),
+  readDist = (relativePath: string): string => readFileSync(path.join(repoRoot, relativePath), "utf8"),
   coreBundle = readDist("core/dist/tsparticles.core.js"),
   engineBundle = readDist("engine/dist/tsparticles.engine.js"),
   slimBundle = readDist("bundles/slim/dist/tsparticles.slim.js"),
   emojiBundle = readDist("shapes/emoji/dist/tsparticles.shape.emoji.js"),
   paintBundle = readDist("updaters/paint/dist/tsparticles.updater.paint.js"),
   evalInWindow = (window: Window, code: string): void => {
-    (window as typeof window & { eval?: (code: string) => unknown }).eval?.(
-      code,
-    );
+    (window as typeof window & { eval?: (code: string) => unknown }).eval?.(code);
   };
 
 type EngineBundleWindow = Window & {
@@ -34,8 +31,7 @@ describe("Browser IIFE bundles", () => {
   let window: EngineBundleWindow;
 
   beforeEach(() => {
-    window = new JSDOM("", { runScripts: "outside-only" })
-      .window as EngineBundleWindow;
+    window = new JSDOM("", { runScripts: "outside-only" }).window as EngineBundleWindow;
   });
 
   afterEach(() => {
@@ -48,10 +44,7 @@ describe("Browser IIFE bundles", () => {
 
     expect(window.tsParticles).toBeDefined();
     expect(window.tsParticles?.createEngine).toBeTypeOf("function");
-    expect(
-      (window.__tsParticlesInternals?.core as { double?: unknown } | undefined)
-        ?.double,
-    ).toBeTypeOf("number");
+    expect((window.__tsParticlesInternals?.core as { double?: unknown } | undefined)?.double).toBeTypeOf("number");
   });
 
   it("loads core before engine, merges slim into the shared namespace, and exposes loadSlim on window", () => {
@@ -63,13 +56,10 @@ describe("Browser IIFE bundles", () => {
 
     expect(window.loadSlim).toBeTypeOf("function");
     expect(internals).toBeDefined();
-    expect(
-      (internals?.bundles as Record<string, unknown> | undefined)?.slim,
-    ).toBeDefined();
-    expect(
-      (internals?.engine as { createEngine?: unknown } | undefined)
-        ?.createEngine,
-    ).toBe(window.tsParticles?.createEngine);
+    expect((internals?.bundles as Record<string, unknown> | undefined)?.slim).toBeDefined();
+    expect((internals?.engine as { createEngine?: unknown } | undefined)?.createEngine).toBe(
+      window.tsParticles?.createEngine,
+    );
   });
 
   it("reuses plain dependency namespaces across classic scripts", () => {

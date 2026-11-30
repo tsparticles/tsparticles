@@ -11,7 +11,7 @@ declare const __VERSION__: string;
 export async function loadNamedColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
+  await engine.pluginManager.register(e => {
     const colorEngine = e as IColorPluginEngine;
 
     colorEngine.addColorManager("named", new NamedColorManager(colorEngine));

@@ -8,7 +8,7 @@ const paletteName = "apple-green";
  * @param engine - The engine to load the shape in
  */
 export async function loadAppleGreenPalette(engine: IEngine): Promise<void> {
-  await engine.pluginManager.register((e) => {
+  await engine.pluginManager.register(e => {
     e.pluginManager.addPalette(paletteName, options);
   });
 }

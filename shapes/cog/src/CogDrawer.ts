@@ -1,9 +1,5 @@
 import type { CogContainer, CogParticle } from "./CogParticle.js";
-import {
-  type IShapeDrawData,
-  type IShapeDrawer,
-  getRangeValue,
-} from "@tsparticles/core";
+import { type IShapeDrawData, type IShapeDrawer, getRangeValue } from "@tsparticles/core";
 import { drawCog, drawCogHole } from "./Utils.js";
 
 const defaultHoleRadius = 44,
@@ -39,25 +35,10 @@ export class CogDrawer implements IShapeDrawer {
     const shapeData = particle.shapeData,
       random = container.engine.getRandomFn();
 
-    particle.cogHoleRadius = getRangeValue(
-      shapeData?.holeRadius ?? defaultHoleRadius,
-      random,
-    );
-    particle.cogInnerRadius = getRangeValue(
-      shapeData?.innerRadius ?? defaultInnerRadius,
-      random,
-    );
-    particle.cogInnerTaper = getRangeValue(
-      shapeData?.innerTaper ?? defaultInnerTaper,
-      random,
-    );
-    particle.cogNotches = getRangeValue(
-      shapeData?.notches ?? defaultNotches,
-      random,
-    );
-    particle.cogOuterTaper = getRangeValue(
-      shapeData?.outerTaper ?? defaultOuterTaper,
-      random,
-    );
+    particle.cogHoleRadius = getRangeValue(shapeData?.holeRadius ?? defaultHoleRadius, random);
+    particle.cogInnerRadius = getRangeValue(shapeData?.innerRadius ?? defaultInnerRadius, random);
+    particle.cogInnerTaper = getRangeValue(shapeData?.innerTaper ?? defaultInnerTaper, random);
+    particle.cogNotches = getRangeValue(shapeData?.notches ?? defaultNotches, random);
+    particle.cogOuterTaper = getRangeValue(shapeData?.outerTaper ?? defaultOuterTaper, random);
   }
 }

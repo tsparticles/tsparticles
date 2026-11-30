@@ -9,9 +9,7 @@ declare const __VERSION__: string;
 export async function loadMatrixShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
-    e.pluginManager.addShape(["matrix"], () =>
-      Promise.resolve(new MatrixDrawer()),
-    );
+  await engine.pluginManager.register(e => {
+    e.pluginManager.addShape(["matrix"], () => Promise.resolve(new MatrixDrawer()));
   });
 }

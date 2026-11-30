@@ -1,18 +1,10 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  deepExtend,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, deepExtend, isNull, loadProperty } from "@tsparticles/core";
 import type { IInteractivityParticleOptions } from "../Interfaces/IInteractivityParticleOptions.js";
 import type { IInteractivityParticlesOptions } from "@tsparticles/plugin-interactivity";
 
 /** Interactivity particle options class */
 export class InteractivityParticleOptions
-  implements
-    IInteractivityParticleOptions,
-    IOptionLoader<IInteractivityParticleOptions>
+  implements IInteractivityParticleOptions, IOptionLoader<IInteractivityParticleOptions>
 {
   /** The particle options applied to the interactivity particle */
   options?: RecursivePartial<IInteractivityParticlesOptions>;
@@ -30,10 +22,7 @@ export class InteractivityParticleOptions
     }
 
     if (data.options !== undefined) {
-      this.options = deepExtend(
-        {},
-        data.options,
-      ) as RecursivePartial<IInteractivityParticlesOptions>;
+      this.options = deepExtend({}, data.options) as RecursivePartial<IInteractivityParticlesOptions>;
     }
 
     loadProperty(this, "replaceCursor", data.replaceCursor);

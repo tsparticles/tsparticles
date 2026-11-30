@@ -18,9 +18,7 @@ export class Push implements IPush, IOptionLoader<IPush> {
   /** Groups to push particles from */
   groups: string[] = [];
   /** Particles options for pushed particles */
-  particles?: SingleOrMultiple<
-    RecursivePartial<IInteractivityParticlesOptions>
-  >;
+  particles?: SingleOrMultiple<RecursivePartial<IInteractivityParticlesOptions>>;
 
   /** Number of particles to push */
   quantity: RangeValue = 4;
@@ -35,7 +33,7 @@ export class Push implements IPush, IOptionLoader<IPush> {
     }
 
     if (data.groups !== undefined) {
-      this.groups = data.groups.map((t) => t);
+      this.groups = data.groups.map(t => t);
     }
 
     if (!this.groups.length) {
@@ -44,11 +42,8 @@ export class Push implements IPush, IOptionLoader<IPush> {
 
     loadRangeProperty(this, "quantity", data.quantity);
 
-    this.particles = executeOnSingleOrMultiple(data.particles, (particles) => {
-      return deepExtend(
-        {},
-        particles,
-      ) as RecursivePartial<IInteractivityParticlesOptions>;
+    this.particles = executeOnSingleOrMultiple(data.particles, particles => {
+      return deepExtend({}, particles) as RecursivePartial<IInteractivityParticlesOptions>;
     });
   }
 }

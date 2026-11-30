@@ -2,10 +2,7 @@ import type { Framework, UseCase } from "./prompts.js";
 import type { ScaffoldResult, UserOptions } from "./types.js";
 import { dash, runInstall } from "@tsparticles/cli-create-utils";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import {
-  resolveEngineVersion,
-  resolveTemplateRoot,
-} from "./template-resolver.js";
+import { resolveEngineVersion, resolveTemplateRoot } from "./template-resolver.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
@@ -80,10 +77,7 @@ export async function createAppProject(
 
   if (mergedDeps.dependencies || mergedDeps.devDependencies) {
     const pkgJsonPath = path.join(targetDir, "package.json"),
-      pkg = JSON.parse(await readFile(pkgJsonPath, "utf-8")) as Record<
-        string,
-        unknown
-      >;
+      pkg = JSON.parse(await readFile(pkgJsonPath, "utf-8")) as Record<string, unknown>;
 
     if (mergedDeps.dependencies) {
       const existingDeps = (pkg.dependencies ?? {}) as Record<string, string>;
@@ -92,10 +86,7 @@ export async function createAppProject(
     }
 
     if (mergedDeps.devDependencies) {
-      const existingDevDeps = (pkg.devDependencies ?? {}) as Record<
-        string,
-        string
-      >;
+      const existingDevDeps = (pkg.devDependencies ?? {}) as Record<string, string>;
 
       pkg.devDependencies = {
         ...mergedDeps.devDependencies,
@@ -103,10 +94,7 @@ export async function createAppProject(
       };
     }
 
-    await writeFile(
-      pkgJsonPath,
-      `${JSON.stringify(pkg, undefined, jsonIndentation)}\n`,
-    );
+    await writeFile(pkgJsonPath, `${JSON.stringify(pkg, undefined, jsonIndentation)}\n`);
   }
 
   if (!skipInstall) {
@@ -130,9 +118,7 @@ interface ITemplateDeps {
  * @param templateRoot - The templateRoot
  * @returns A promise
  */
-async function readTemplateJson(
-  templateRoot: string,
-): Promise<ITemplateDeps | null> {
+async function readTemplateJson(templateRoot: string): Promise<ITemplateDeps | null> {
   const templateJsonPath = path.join(templateRoot, "template.json");
 
   if (!existsSync(templateJsonPath)) {
@@ -152,11 +138,7 @@ async function readTemplateJson(
  * @param dest - The dest
  * @param replacements - The replacements
  */
-async function copyAndReplace(
-  src: string,
-  dest: string,
-  replacements: Record<string, string>,
-): Promise<void> {
+async function copyAndReplace(src: string, dest: string, replacements: Record<string, string>): Promise<void> {
   const entries = await readdir(src, { withFileTypes: true });
 
   for (const entry of entries) {
@@ -190,10 +172,7 @@ async function copyAndReplace(
  * @param source - The source
  * @returns The result
  */
-function deepMergeDeps(
-  target: ITemplateDeps,
-  source: ITemplateDeps,
-): ITemplateDeps {
+function deepMergeDeps(target: ITemplateDeps, source: ITemplateDeps): ITemplateDeps {
   return {
     dependencies: {
       ...(target.dependencies ?? {}),

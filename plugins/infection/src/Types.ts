@@ -36,9 +36,7 @@ export type InfectableContainer = InteractivityContainer & {
   };
   infecter?: IInfecter;
   particles: InteractivityContainer["particles"] & {
-    filter(
-      predicate: (particle: InfectableParticle) => boolean,
-    ): InfectableParticle[];
+    filter(predicate: (particle: InfectableParticle) => boolean): InfectableParticle[];
   };
 };
 
@@ -66,11 +64,7 @@ export type InfectableParticle = InteractivityParticle & {
 /** Container plugin hooks implemented by the infection plugin. */
 export interface InfectionContainerPlugin {
   particleCreated(particle: InfectableParticle): void;
-  particleFillColor(
-    particle: InfectableParticle,
-  ): string | IOptionsColor | undefined;
+  particleFillColor(particle: InfectableParticle): string | IOptionsColor | undefined;
   particlesSetup(): void;
-  particleStrokeColor(
-    particle: InfectableParticle,
-  ): string | IOptionsColor | undefined;
+  particleStrokeColor(particle: InfectableParticle): string | IOptionsColor | undefined;
 }

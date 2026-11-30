@@ -7,11 +7,7 @@ export interface IResponsiveOptions {
 
 export interface ResponsiveOptions {
   responsive?: Responsive[];
-  setResponsive?: (
-    width: number,
-    pxRatio: number,
-    defaultOptions: object,
-  ) => number | undefined;
+  setResponsive?: (width: number, pxRatio: number, defaultOptions: object) => number | undefined;
   load(data?: object): void;
 }
 

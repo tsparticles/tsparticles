@@ -9,14 +9,11 @@ declare const __VERSION__: string;
 export async function loadGradientUpdater(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
-    e.pluginManager.addParticleUpdater("gradient", async (container) => {
+  await engine.pluginManager.register(e => {
+    e.pluginManager.addParticleUpdater("gradient", async container => {
       const { GradientUpdater } = await import("./GradientUpdater.js");
 
-      return new GradientUpdater(
-        e as unknown as IColorProvider,
-        container as GradientContainer,
-      );
+      return new GradientUpdater(e as unknown as IColorProvider, container as GradientContainer);
     });
   });
 }

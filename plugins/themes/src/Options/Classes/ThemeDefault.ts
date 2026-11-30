@@ -1,15 +1,8 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { IThemeDefault } from "../Interfaces/IThemeDefault.js";
 import { ThemeMode } from "../../ThemeMode.js";
 
-export class ThemeDefault
-  implements IThemeDefault, IOptionLoader<IThemeDefault>
-{
+export class ThemeDefault implements IThemeDefault, IOptionLoader<IThemeDefault> {
   /** If set to true, this theme will be switched when the mode matches the user OS theme */
   auto = false;
   /** Default theme mode */

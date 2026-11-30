@@ -21,10 +21,7 @@ describe("BackgroundMask integration", () => {
         actualOptions: { backgroundMask: { cover: { element: "[" } } },
         engine,
       },
-      plugin = new BackgroundMaskPluginInstance(
-        colorProvider,
-        container as unknown as BackgroundMaskContainer,
-      );
+      plugin = new BackgroundMaskPluginInstance(colorProvider, container as unknown as BackgroundMaskContainer);
 
     await plugin.init();
     expect(warning).toHaveBeenCalledExactlyOnceWith(

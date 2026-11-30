@@ -1,7 +1,4 @@
-import {
-  Circle,
-  Rectangle,
-} from "../../../../engine/src/Core/Particles/Ranges.js";
+import { Circle, Rectangle } from "../../../../engine/src/Core/Particles/Ranges.js";
 import { describe, expect, it } from "vitest";
 
 const FAR_COORDINATE = 1000,
@@ -81,18 +78,8 @@ describe("spatial range intersection geometry", () => {
   it("is translation invariant for separated and tangent shapes", () => {
     for (const offset of [NEGATIVE_TRANSLATION_OFFSET, 0, TRANSLATION_OFFSET]) {
       const circle = new Circle(offset, offset, OUTER_RADIUS),
-        tangent = new Rectangle(
-          offset + RECTANGLE_OFFSET_X,
-          offset + RECTANGLE_OFFSET_Y,
-          1,
-          1,
-        ),
-        outside = new Rectangle(
-          offset + RECTANGLE_OFFSET_Y,
-          offset + RECTANGLE_OFFSET_Y,
-          1,
-          1,
-        );
+        tangent = new Rectangle(offset + RECTANGLE_OFFSET_X, offset + RECTANGLE_OFFSET_Y, 1, 1),
+        outside = new Rectangle(offset + RECTANGLE_OFFSET_Y, offset + RECTANGLE_OFFSET_Y, 1, 1);
 
       expect(circle.intersects(tangent)).toBe(true);
       expect(circle.intersects(outside)).toBe(false);
@@ -102,11 +89,7 @@ describe("spatial range intersection geometry", () => {
   it("retains strict overlap for circle/circle and rectangle/rectangle", () => {
     expect(new Circle(0, 0, 1).intersects(new Circle(2, 0, 1))).toBe(false);
     expect(new Circle(0, 0, 1).intersects(new Circle(1, 0, 1))).toBe(true);
-    expect(
-      new Rectangle(0, 0, 1, 1).intersects(new Rectangle(1, 0, 1, 1)),
-    ).toBe(false);
-    expect(
-      new Rectangle(0, 0, 2, 2).intersects(new Rectangle(1, 0, 1, 1)),
-    ).toBe(true);
+    expect(new Rectangle(0, 0, 1, 1).intersects(new Rectangle(1, 0, 1, 1))).toBe(false);
+    expect(new Rectangle(0, 0, 2, 2).intersects(new Rectangle(1, 0, 1, 1))).toBe(true);
   });
 });

@@ -10,13 +10,10 @@ declare const __VERSION__: string;
 export async function loadHslColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const colorEngine = e as IColorPluginEngine,
       { HslColorManager } = await import("./HslColorManager.js");
 
-    colorEngine.addColorManager(
-      "hsl",
-      new HslColorManager(colorEngine.getRandomFn()),
-    );
+    colorEngine.addColorManager("hsl", new HslColorManager(colorEngine.getRandomFn()));
   });
 }

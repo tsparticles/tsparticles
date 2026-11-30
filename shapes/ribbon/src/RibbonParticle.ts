@@ -1,10 +1,4 @@
-import type {
-  HdrMode,
-  IDimension,
-  RangeValue,
-  Vector,
-  Vector3d,
-} from "@tsparticles/core";
+import type { HdrMode, IDimension, RangeValue, Vector, Vector3d } from "@tsparticles/core";
 import type { IRibbonData } from "./IRibbonData.js";
 
 export interface IRibbonContainer {

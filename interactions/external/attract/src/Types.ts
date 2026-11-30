@@ -1,7 +1,4 @@
-import type {
-  InteractivityRuntimeContainer,
-  InteractivityRuntimeParticle,
-} from "@tsparticles/plugin-interactivity";
+import type { InteractivityRuntimeContainer, InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import type { Attract } from "./Options/Classes/Attract.js";
 import type { AttractOptions } from "./Options/Classes/AttractOptions.js";
 import type { IAttract } from "./Options/Interfaces/IAttract.js";

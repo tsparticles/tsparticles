@@ -238,9 +238,7 @@ export default defineConfig([
   },
 
   // --- No tsconfig.json found: type-aware rules cannot run, so turn them off for TS files too ---
-  ...(hasTsconfig
-    ? []
-    : [{ files: tsFiles, extends: [tseslint.configs.disableTypeChecked] }]),
+  ...(hasTsconfig ? [] : [{ files: tsFiles, extends: [tseslint.configs.disableTypeChecked] }]),
 
   // --- Tests, scripts and config files ---
   {

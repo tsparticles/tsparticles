@@ -6,7 +6,7 @@ const presetNames = ["confettiCannon", "confetti-cannon"];
  * @param engine - The engine to load the shape in
  */
 export async function loadConfettiCannonPreset(engine: Engine): Promise<void> {
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const [
       { loadBasic },
       { loadExternalCannonInteraction },
@@ -51,7 +51,7 @@ export async function loadConfettiCannonPreset(engine: Engine): Promise<void> {
       loadLifeUpdater(e as Engine),
     ]);
 
-    presetNames.forEach((name) => {
+    presetNames.forEach(name => {
       e.pluginManager.addPreset(name, options, false);
     });
   });

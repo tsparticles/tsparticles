@@ -8,9 +8,7 @@ import {
 import type { IDestroyBounds } from "../Interfaces/IDestroyBounds.js";
 
 /** Destroy bounds options class */
-export class DestroyBounds
-  implements IDestroyBounds, IOptionLoader<IDestroyBounds>
-{
+export class DestroyBounds implements IDestroyBounds, IOptionLoader<IDestroyBounds> {
   /** Bottom bound */
   bottom?: RangeValue;
   /** Left bound */

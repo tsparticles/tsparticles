@@ -1,7 +1,4 @@
-import type {
-  InteractivityRuntimeContainer,
-  InteractivityRuntimeParticle,
-} from "@tsparticles/plugin-interactivity";
+import type { InteractivityRuntimeContainer, InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import type { IRepulse } from "./Options/Interfaces/IRepulse.js";
 import type { Repulse } from "./Options/Classes/Repulse.js";
 import type { RepulseOptions } from "./Options/Classes/RepulseOptions.js";

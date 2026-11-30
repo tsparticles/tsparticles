@@ -9,19 +9,14 @@ declare const __VERSION__: string;
 export async function loadEmittersShapePolygon(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const emittersEngine = e as EmittersEngine,
-      { ensureEmittersPluginLoaded } =
-        await import("@tsparticles/plugin-emitters/lazy");
+      { ensureEmittersPluginLoaded } = await import("@tsparticles/plugin-emitters/lazy");
 
     ensureEmittersPluginLoaded(emittersEngine);
 
-    const { EmittersPolygonShapeGenerator } =
-      await import("./EmittersPolygonShapeGenerator.js");
+    const { EmittersPolygonShapeGenerator } = await import("./EmittersPolygonShapeGenerator.js");
 
-    emittersEngine.pluginManager.addEmitterShapeGenerator?.(
-      "polygon",
-      new EmittersPolygonShapeGenerator(),
-    );
+    emittersEngine.pluginManager.addEmitterShapeGenerator?.("polygon", new EmittersPolygonShapeGenerator());
   });
 }

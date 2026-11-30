@@ -119,7 +119,7 @@ export class Emitter implements IEmitter, IOptionLoader<IEmitter> {
 
     loadProperty(this, "name", data.name);
 
-    this.particles = executeOnSingleOrMultiple(data.particles, (particles) => {
+    this.particles = executeOnSingleOrMultiple(data.particles, particles => {
       return deepExtend({}, particles) as object;
     });
 

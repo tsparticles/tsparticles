@@ -1,13 +1,4 @@
-import type {
-  IColor,
-  IHsl,
-  IHsla,
-  IOklch,
-  IOklcha,
-  IRangeColor,
-  IRgb,
-  IRgba,
-} from "../Core/Interfaces/Colors.js";
+import type { IColor, IHsl, IHsla, IOklch, IOklcha, IRangeColor, IRgb, IRgba } from "../Core/Interfaces/Colors.js";
 import {
   type IColorProvider,
   getOklchStyle,
@@ -50,11 +41,7 @@ import { clamp } from "./MathUtils.js";
 import { itemFromArray } from "./Utils.js";
 
 export { getOklchStyle, getStyleFromOklch };
-export {
-  getOklchAnimationFromOklch,
-  updateColor,
-  updateColorValue,
-} from "@tsparticles/core";
+export { getOklchAnimationFromOklch, updateColor, updateColorValue } from "@tsparticles/core";
 
 const rgbNoiseThreshold = 0.001;
 
@@ -74,10 +61,7 @@ function cleanSrgbRoundoff(color: IRgb): IRgb {
  * @param input - A string that represents a color.
  * @returns the converted color from string to {@link IRgba} interfaec
  */
-function stringToRgba(
-  pluginManager: PluginManager,
-  input: string,
-): IRgba | undefined {
+function stringToRgba(pluginManager: PluginManager, input: string): IRgba | undefined {
   if (!input) {
     return;
   }
@@ -85,9 +69,7 @@ function stringToRgba(
   const color = rangeColorToOklch(pluginManager, input),
     mapped = color ? mapOklchToSrgb(color).rgb : undefined;
 
-  return color && mapped
-    ? { ...cleanSrgbRoundoff(mapped), a: color.a }
-    : undefined;
+  return color && mapped ? { ...cleanSrgbRoundoff(mapped), a: color.a } : undefined;
 }
 
 /**
@@ -107,16 +89,10 @@ export function rangeColorToRgb(
   const raw = isString(input) ? input : input?.value;
 
   if (raw === randomColorValue) {
-    return getRandomRgbColor(
-      undefined,
-      undefined,
-      pluginManager.engine.getRandomFn(),
-    );
+    return getRandomRgbColor(undefined, undefined, pluginManager.engine.getRandomFn());
   }
 
-  const color = input
-    ? rangeColorToOklch(pluginManager, input, index, useIndex)
-    : undefined;
+  const color = input ? rangeColorToOklch(pluginManager, input, index, useIndex) : undefined;
 
   return color ? mapOklchToSrgb(color).rgb : undefined;
 }
@@ -148,11 +124,7 @@ export function colorToRgb(
   }
 
   if (raw === randomColorValue) {
-    return getRandomRgbColor(
-      undefined,
-      undefined,
-      pluginManager.engine.getRandomFn(),
-    );
+    return getRandomRgbColor(undefined, undefined, pluginManager.engine.getRandomFn());
   }
 
   if (isString(input) || raw !== undefined) {
@@ -160,12 +132,7 @@ export function colorToRgb(
   }
 
   if (isArray(input.value)) {
-    const value = itemFromArray(
-      input.value,
-      index,
-      useIndex,
-      pluginManager.engine.getRandomFn(),
-    );
+    const value = itemFromArray(input.value, index, useIndex, pluginManager.engine.getRandomFn());
 
     return value ? colorToRgb(pluginManager, { value }) : undefined;
   }
@@ -239,10 +206,7 @@ export function rgbToHsl(color: IRgb): IHsl {
 
   if (max !== min) {
     // Calculate S:
-    res.s =
-      res.l < half
-        ? (max - min) / (max + min)
-        : (max - min) / (double - max - min);
+    res.s = res.l < half ? (max - min) / (max + min) : (max - min) / (double - max - min);
     // Calculate H:
     if (r1 === max) {
       res.h = (g1 - b1) / (max - min);
@@ -274,10 +238,7 @@ export function rgbToHsl(color: IRgb): IHsl {
  * @param input - the input color to convert in alpha value
  * @returns the alpha value
  */
-export function stringToAlpha(
-  pluginManager: PluginManager,
-  input: string,
-): number | undefined {
+export function stringToAlpha(pluginManager: PluginManager, input: string): number | undefined {
   return stringToRgba(pluginManager, input)?.a;
 }
 
@@ -287,10 +248,7 @@ export function stringToAlpha(
  * @param input - the hexadecimal string (#f70 or #ff7700)
  * @returns the {@link IRgb} object
  */
-export function stringToRgb(
-  pluginManager: PluginManager,
-  input: string,
-): IRgb | undefined {
+export function stringToRgb(pluginManager: PluginManager, input: string): IRgb | undefined {
   return stringToRgba(pluginManager, input);
 }
 
@@ -358,15 +316,9 @@ export function hslToRgb(hsl: IHsl): IRgb {
         : lNormalized + sNormalized - lNormalized * sNormalized,
     temp1 = double * lNormalized - temp2,
     phaseThird = phaseNumerator / triple,
-    red = Math.min(
-      rgbMax,
-      rgbMax * hslChannel(temp1, temp2, hNormalized + phaseThird),
-    ),
+    red = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized + phaseThird)),
     green = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized)),
-    blue = Math.min(
-      rgbMax,
-      rgbMax * hslChannel(temp1, temp2, hNormalized - phaseThird),
-    );
+    blue = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized - phaseThird));
 
   return { r: Math.round(red), g: Math.round(green), b: Math.round(blue) };
 }
@@ -396,15 +348,9 @@ export function hslToRgbFloat(hsl: IHsl): IRgb {
         : lNormalized + sNormalized - lNormalized * sNormalized,
     temp1 = double * lNormalized - temp2,
     phaseThird = phaseNumerator / triple,
-    red = Math.min(
-      rgbMax,
-      rgbMax * hslChannel(temp1, temp2, hNormalized + phaseThird),
-    ),
+    red = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized + phaseThird)),
     green = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized)),
-    blue = Math.min(
-      rgbMax,
-      rgbMax * hslChannel(temp1, temp2, hNormalized - phaseThird),
-    );
+    blue = Math.min(rgbMax, rgbMax * hslChannel(temp1, temp2, hNormalized - phaseThird));
 
   return { r: red, g: green, b: blue };
 }
@@ -483,9 +429,7 @@ export function getLinkRandomColor(
 }
 
 /** Gets the canonical OKLCH value from particle channel state. */
-export function getOklchFromAnimation(
-  animation?: IParticleOklchAnimation,
-): IOklcha | undefined {
+export function getOklchFromAnimation(animation?: IParticleOklchAnimation): IOklcha | undefined {
   return animation === undefined
     ? undefined
     : {
@@ -512,18 +456,10 @@ export function alterHsl(color: IHsl, type: AlterType, value: number): IHsl {
 }
 
 /** Alters OKLCH lightness while preserving chroma and hue. */
-export function alterOklch(
-  color: IOklch | IOklcha,
-  type: AlterType,
-  value: number,
-): IOklcha {
+export function alterOklch(color: IOklch | IOklcha, type: AlterType, value: number): IOklcha {
   return {
     ...color,
     a: "a" in color ? color.a : defaultAlpha,
-    l: clamp(
-      color.l + (type === AlterType.darken ? -1 : 1) * value,
-      none,
-      percentDenominator,
-    ),
+    l: clamp(color.l + (type === AlterType.darken ? -1 : 1) * value, none, percentDenominator),
   };
 }

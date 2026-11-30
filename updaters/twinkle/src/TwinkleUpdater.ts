@@ -6,12 +6,7 @@ import {
   loadOptionProperty,
   rangeColorToOklch,
 } from "@tsparticles/core";
-import type {
-  ITwinkleParticlesOptions,
-  TwinkeParticle,
-  TwinkleContainer,
-  TwinkleParticlesOptions,
-} from "./Types.js";
+import type { ITwinkleParticlesOptions, TwinkeParticle, TwinkleContainer, TwinkleParticlesOptions } from "./Types.js";
 import { Twinkle } from "./Options/Classes/Twinkle.js";
 
 interface IParticleColorStyle {
@@ -59,25 +54,15 @@ export class TwinkleUpdater {
     }
 
     const twinkle = twinkleOptions.particles,
-      twinkling =
-        twinkle.enable &&
-        this.#container.engine.getRandom() < twinkle.frequency,
+      twinkling = twinkle.enable && this.#container.engine.getRandom() < twinkle.frequency,
       zIndexOptions = particle.options.zIndex,
       zOffset = 1,
-      zOpacityFactor =
-        (zOffset - particle.zIndexFactor) ** zIndexOptions.opacityRate,
+      zOpacityFactor = (zOffset - particle.zIndexFactor) ** zIndexOptions.opacityRate,
       twinklingOpacity = twinkling
-        ? getRangeValue(twinkle.opacity, this.#container.engine.getRandomFn()) *
-          zOpacityFactor
+        ? getRangeValue(twinkle.opacity, this.#container.engine.getRandomFn()) * zOpacityFactor
         : opacity,
-      twinkleFillRgb = rangeColorToOklch(
-        this.#pluginManager,
-        twinkle.fillColor,
-      ),
-      twinkleStrokeRgb = rangeColorToOklch(
-        this.#pluginManager,
-        twinkle.strokeColor,
-      ),
+      twinkleFillRgb = rangeColorToOklch(this.#pluginManager, twinkle.fillColor),
+      twinkleStrokeRgb = rangeColorToOklch(this.#pluginManager, twinkle.strokeColor),
       getTwinkleFillStyle = (): string | undefined => {
         if (!twinkleFillRgb) {
           return undefined;

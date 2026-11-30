@@ -1,23 +1,6 @@
-import {
-  type IDelta,
-  getRangeValue,
-  half,
-  identity,
-  millisecondsToSeconds,
-} from "@tsparticles/core";
-import type {
-  IMoveContainerPlugin,
-  MoveContainer,
-  MoveParticle,
-  MovePluginManager,
-} from "./Types.js";
-import {
-  applyDistance,
-  getProximitySpeedFactor,
-  initSpin,
-  move,
-  spin,
-} from "./Utils.js";
+import { type IDelta, getRangeValue, half, identity, millisecondsToSeconds } from "@tsparticles/core";
+import type { IMoveContainerPlugin, MoveContainer, MoveParticle, MovePluginManager } from "./Types.js";
+import { applyDistance, getProximitySpeedFactor, initSpin, move, spin } from "./Utils.js";
 import type { IMovePathGenerator } from "./IMovePathGenerator.js";
 
 const defaultSizeFactor = 1,
@@ -28,9 +11,7 @@ async function getItemMapFromInitializer<TItem>(
   initializers: Map<string, (container: MoveContainer) => Promise<TItem>>,
 ): Promise<Map<string, TItem>> {
   const entries = await Promise.all(
-    [...initializers.entries()].map(([key, initializer]) =>
-      initializer(container).then((item) => [key, item] as const),
-    ),
+    [...initializers.entries()].map(([key, initializer]) => initializer(container).then(item => [key, item] as const)),
   );
 
   return new Map(entries);
@@ -83,14 +64,9 @@ export class MovePluginInstance implements IMoveContainerPlugin {
     particle.spin = undefined;
     particle.retina.spinAcceleration = undefined;
 
-    particle.moveDecay =
-      decayOffset -
-      getRangeValue(moveOptions.decay, this.#container.engine.getRandomFn());
+    particle.moveDecay = decayOffset - getRangeValue(moveOptions.decay, this.#container.engine.getRandomFn());
     particle.pathDelay =
-      getRangeValue(
-        pathOptions.delay.value,
-        this.#container.engine.getRandomFn(),
-      ) * millisecondsToSeconds;
+      getRangeValue(pathOptions.delay.value, this.#container.engine.getRandomFn()) * millisecondsToSeconds;
 
     if (pathOptions.generator) {
       let pathGenerator = this.pathGenerators.get(pathOptions.generator);
@@ -110,10 +86,7 @@ export class MovePluginInstance implements IMoveContainerPlugin {
 
     particle.gravity = {
       enable: gravityOptions.enable,
-      acceleration: getRangeValue(
-        gravityOptions.acceleration,
-        this.#container.engine.getRandomFn(),
-      ),
+      acceleration: getRangeValue(gravityOptions.acceleration, this.#container.engine.getRandomFn()),
       inverse: gravityOptions.inverse,
     };
 
@@ -140,29 +113,14 @@ export class MovePluginInstance implements IMoveContainerPlugin {
       baseSpeed = particle.retina.moveSpeed,
       moveDrift = particle.retina.moveDrift,
       maxSize = particle.size.max,
-      sizeFactor = moveOptions.size
-        ? particle.getRadius() / maxSize
-        : defaultSizeFactor,
+      sizeFactor = moveOptions.size ? particle.getRadius() / maxSize : defaultSizeFactor,
       moveSpeed = baseSpeed * sizeFactor * slowFactor * half,
       maxSpeed = particle.retina.maxSpeed;
 
     if (moveOptions.spin.enable) {
-      spin(
-        container,
-        particle,
-        moveSpeed * (delta.factor || identity),
-        reduceFactor,
-      );
+      spin(container, particle, moveSpeed * (delta.factor || identity), reduceFactor);
     } else {
-      move(
-        particle,
-        moveOptions,
-        moveSpeed,
-        maxSpeed,
-        moveDrift,
-        reduceFactor,
-        delta,
-      );
+      move(particle, moveOptions, moveSpeed, maxSpeed, moveDrift, reduceFactor, delta);
     }
 
     applyDistance(particle);
@@ -207,11 +165,10 @@ export class MovePluginInstance implements IMoveContainerPlugin {
       return;
     }
 
-    const availablePathGenerators =
-      await getItemMapFromInitializer<IMovePathGenerator>(
-        this.#container,
-        pluginManager.initializers.pathGenerators,
-      );
+    const availablePathGenerators = await getItemMapFromInitializer<IMovePathGenerator>(
+      this.#container,
+      pluginManager.initializers.pathGenerators,
+    );
 
     if (generation !== this.#generation || this.#container.destroyed) {
       for (const generator of availablePathGenerators.values()) {

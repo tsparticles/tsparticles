@@ -24,7 +24,7 @@ export {
 export async function loadZoomPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const { ZoomPlugin } = await import("./ZoomPlugin.js");
 
     e.pluginManager.addPlugin(new ZoomPlugin());

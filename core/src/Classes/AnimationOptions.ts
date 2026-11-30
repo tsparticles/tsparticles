@@ -7,10 +7,7 @@ import type { RecursivePartial } from "../Types/RecursivePartial.js";
 import { StartValueType } from "../Enums/Types/StartValueType.js";
 
 /** Base animation option values. */
-export class AnimationOptions
-  extends OptionLoader<IAnimation>
-  implements IAnimation
-{
+export class AnimationOptions extends OptionLoader<IAnimation> implements IAnimation {
   count: RangeValue = 0;
   decay: RangeValue = 0;
   delay: RangeValue = 0;
@@ -29,13 +26,9 @@ export class AnimationOptions
 }
 
 /** Animation options with mode and start-value settings. */
-export class RangedAnimationOptions
-  extends AnimationOptions
-  implements IRangedAnimation
-{
+export class RangedAnimationOptions extends AnimationOptions implements IRangedAnimation {
   mode: AnimationMode | keyof typeof AnimationMode = AnimationMode.auto;
-  startValue: StartValueType | keyof typeof StartValueType =
-    StartValueType.random;
+  startValue: StartValueType | keyof typeof StartValueType = StartValueType.random;
 
   protected override doLoad(data: RecursivePartial<IRangedAnimation>): void {
     super.doLoad(data);

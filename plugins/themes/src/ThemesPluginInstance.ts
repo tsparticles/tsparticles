@@ -49,16 +49,9 @@ export class ThemesPluginInstance {
       }
 
       if (add) {
-        container.themeMatchMedia.addEventListener(
-          "change",
-          handlers.themeChange,
-          { passive: true },
-        );
+        container.themeMatchMedia.addEventListener("change", handlers.themeChange, { passive: true });
       } else {
-        container.themeMatchMedia.removeEventListener(
-          "change",
-          handlers.themeChange,
-        );
+        container.themeMatchMedia.removeEventListener("change", handlers.themeChange);
       }
     };
 
@@ -106,7 +99,7 @@ export class ThemesPluginInstance {
       options = container.options,
       defaultThemes = options.defaultThemes,
       themeName = mediaEvent.matches ? defaultThemes.dark : defaultThemes.light,
-      theme = options.themes?.find((theme) => theme.name === themeName);
+      theme = options.themes?.find(theme => theme.name === themeName);
 
     if (theme?.default.auto) {
       void container.loadTheme?.(themeName);

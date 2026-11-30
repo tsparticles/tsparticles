@@ -25,6 +25,4 @@ const getPaletteOptions = (key: string, palette: IPalette): ISourceOptions => ({
   palette: key,
 });
 
-export default Object.entries(palettes).map(([k, value]) =>
-  getPaletteOptions(k, value),
-) satisfies ISourceOptions[];
+export default Object.entries(palettes).map(([k, value]) => getPaletteOptions(k, value)) satisfies ISourceOptions[];

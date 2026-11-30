@@ -1,8 +1,4 @@
-import type {
-  IPoissonOptions,
-  PoissonContainer,
-  PoissonOptions,
-} from "./types.js";
+import type { IPoissonOptions, PoissonContainer, PoissonOptions } from "./types.js";
 import { Poisson } from "./Options/Classes/Poisson.js";
 import type { PoissonDiscPluginInstance } from "./PoissonDiscPluginInstance.js";
 import type { RecursivePartial } from "@tsparticles/core";
@@ -12,20 +8,13 @@ import type { RecursivePartial } from "@tsparticles/core";
 export class PoissonDiscPlugin {
   readonly id = "poisson";
 
-  async getPlugin(
-    container: PoissonContainer,
-  ): Promise<PoissonDiscPluginInstance> {
-    const { PoissonDiscPluginInstance } =
-      await import("./PoissonDiscPluginInstance.js");
+  async getPlugin(container: PoissonContainer): Promise<PoissonDiscPluginInstance> {
+    const { PoissonDiscPluginInstance } = await import("./PoissonDiscPluginInstance.js");
 
     return new PoissonDiscPluginInstance(container);
   }
 
-  loadOptions(
-    _container: unknown,
-    options: PoissonOptions,
-    source?: RecursivePartial<IPoissonOptions>,
-  ): void {
+  loadOptions(_container: unknown, options: PoissonOptions, source?: RecursivePartial<IPoissonOptions>): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }

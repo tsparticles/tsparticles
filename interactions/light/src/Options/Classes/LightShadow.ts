@@ -1,10 +1,4 @@
-import {
-  type IOptionLoader,
-  type IRangeColor,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, type IRangeColor, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { ILightShadow } from "../Interfaces/ILightShadow.js";
 import { loadColorOption } from "../ColorOption.js";
 

@@ -17,8 +17,5 @@ export interface IExportVideoContainer {
 /** Container plugin contract for video export. */
 export interface IExportVideoPluginInstance {
   destroy(): void;
-  export(
-    type: string,
-    data: Record<string, unknown>,
-  ): Promise<{ blob?: Blob; supported: boolean }>;
+  export(type: string, data: Record<string, unknown>): Promise<{ blob?: Blob; supported: boolean }>;
 }

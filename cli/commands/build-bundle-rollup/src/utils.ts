@@ -16,9 +16,7 @@ const rollupConfigCandidates = [
  * @param configData - The configData
  * @returns -
  */
-function normalizeRollupConfigs(
-  configData: RollupOptions | RollupOptions[],
-): RollupOptions[] {
+function normalizeRollupConfigs(configData: RollupOptions | RollupOptions[]): RollupOptions[] {
   return Array.isArray(configData) ? configData : [configData];
 }
 
@@ -83,10 +81,7 @@ async function writeRollupOutput(
  * @param silent - The silent
  * @returns true if the bundle was created
  */
-export async function bundleRollup(
-  basePath: string,
-  silent: boolean,
-): Promise<boolean> {
+export async function bundleRollup(basePath: string, silent: boolean): Promise<boolean> {
   if (!silent) {
     console.info("Rollup bundling started");
   }
@@ -99,9 +94,7 @@ export async function bundleRollup(
       let outputs: OutputOptions[] = [];
 
       if (config.output) {
-        outputs = Array.isArray(config.output)
-          ? config.output
-          : [config.output];
+        outputs = Array.isArray(config.output) ? config.output : [config.output];
       }
 
       if (outputs.length === emptyCount) {

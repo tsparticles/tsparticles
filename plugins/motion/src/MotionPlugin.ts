@@ -1,8 +1,4 @@
-import type {
-  IMotionOptions,
-  MotionContainer,
-  MotionOptions,
-} from "./types.js";
+import type { IMotionOptions, MotionContainer, MotionOptions } from "./types.js";
 import { Motion } from "./Options/Classes/Motion.js";
 import type { MotionPluginInstance } from "./MotionPluginInstance.js";
 import type { RecursivePartial } from "@tsparticles/core";
@@ -18,11 +14,7 @@ export class MotionPlugin {
     return new MotionPluginInstance(container);
   }
 
-  loadOptions(
-    _container: unknown,
-    options: MotionOptions,
-    source?: RecursivePartial<IMotionOptions>,
-  ): void {
+  loadOptions(_container: unknown, options: MotionOptions, source?: RecursivePartial<IMotionOptions>): void {
     if (!this.needsPlugin()) {
       return;
     }

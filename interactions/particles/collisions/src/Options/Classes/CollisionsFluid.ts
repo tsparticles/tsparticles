@@ -11,9 +11,7 @@ import type { ICollisionsFluid } from "../Interfaces/ICollisionsFluid.js";
 /**
  * The collisions fluid options, used by the `fluid` collision mode
  */
-export class CollisionsFluid
-  implements ICollisionsFluid, IOptionLoader<ICollisionsFluid>
-{
+export class CollisionsFluid implements ICollisionsFluid, IOptionLoader<ICollisionsFluid> {
   /** The maximum pressure force applied to a single neighbor pair */
   maxForce: RangeValue = 2.5;
   /** The maximum number of neighbors used by the density calculation */

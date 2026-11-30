@@ -42,9 +42,7 @@ describe("deepExtend", () => {
     expect(res.polluted).toBeUndefined();
     // constructor property should remain the native constructor or at least not carry our evil flag
     expect(res.constructor?.evil).toBeUndefined();
-    expect(
-      (Object.prototype as { polluted: boolean }).polluted,
-    ).toBeUndefined();
+    expect((Object.prototype as { polluted: boolean }).polluted).toBeUndefined();
   });
 
   it("handles null and undefined sources sensibly", () => {

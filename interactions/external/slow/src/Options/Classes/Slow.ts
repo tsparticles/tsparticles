@@ -1,8 +1,4 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
 import type { ISlow } from "../Interfaces/ISlow.js";
 
 /** Slow mode options class */

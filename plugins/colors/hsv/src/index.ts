@@ -11,12 +11,9 @@ declare const __VERSION__: string;
 export async function loadHsvColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
+  await engine.pluginManager.register(e => {
     const colorEngine = e as IColorPluginEngine;
 
-    colorEngine.addColorManager(
-      "hsv",
-      new HsvColorManager(colorEngine.getRandomFn()),
-    );
+    colorEngine.addColorManager("hsv", new HsvColorManager(colorEngine.getRandomFn()));
   });
 }

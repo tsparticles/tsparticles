@@ -1,7 +1,4 @@
-import {
-  type MoveEngine,
-  ensureBaseMoverLoaded,
-} from "@tsparticles/plugin-move";
+import { type MoveEngine, ensureBaseMoverLoaded } from "@tsparticles/plugin-move";
 import type { IEngine } from "@tsparticles/core";
 import type { INoiseFieldContainer } from "@tsparticles/noise-field";
 import { SimplexNoiseGenerator } from "./SimplexNoiseGenerator.js";
@@ -16,20 +13,13 @@ export const simplexNoisePathName = "simplexNoise";
 export async function loadSimplexNoisePath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
+  await engine.pluginManager.register(e => {
     const moveEngine = e as MoveEngine;
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(
-      simplexNoisePathName,
-      (container) => {
-        return Promise.resolve(
-          new SimplexNoiseGenerator(
-            container as INoiseFieldContainer & typeof container,
-          ),
-        );
-      },
-    );
+    moveEngine.pluginManager.addPathGenerator?.(simplexNoisePathName, container => {
+      return Promise.resolve(new SimplexNoiseGenerator(container as INoiseFieldContainer & typeof container));
+    });
   });
 }

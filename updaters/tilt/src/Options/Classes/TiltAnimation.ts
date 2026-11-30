@@ -9,9 +9,7 @@ import {
 import type { ITiltAnimation } from "../Interfaces/ITiltAnimation.js";
 
 /** Tilt animation options class */
-export class TiltAnimation
-  implements ITiltAnimation, IOptionLoader<ITiltAnimation>
-{
+export class TiltAnimation implements ITiltAnimation, IOptionLoader<ITiltAnimation> {
   /** Animation decay */
   decay: RangeValue = 0;
   /** Enables the animation */

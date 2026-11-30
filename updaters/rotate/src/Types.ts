@@ -1,7 +1,4 @@
-import type {
-  IAnimationParticle,
-  IParticleNumericValueAnimation,
-} from "@tsparticles/core";
+import type { IAnimationParticle, IParticleNumericValueAnimation } from "@tsparticles/core";
 import type { IRotate } from "./Options/Interfaces/IRotate.js";
 import type { Rotate } from "./Options/Classes/Rotate.js";
 

@@ -1,10 +1,4 @@
-import type {
-  ILab,
-  ILch,
-  IOklch,
-  IOklcha,
-  IRgb,
-} from "../Interfaces/ColorTypes.js";
+import type { ILab, ILch, IOklch, IOklcha, IRgb } from "../Interfaces/ColorTypes.js";
 
 const colorConversionConstants = {
   displayP3ToLinearSrgb: {
@@ -145,8 +139,7 @@ const colorConversionConstants = {
 function srgbToLinear(value: number): number {
   const channel = value / colorConversionConstants.rgbScale;
 
-  return Math.abs(channel) <=
-    colorConversionConstants.sRgb.encodedToLinearThreshold
+  return Math.abs(channel) <= colorConversionConstants.sRgb.encodedToLinearThreshold
     ? channel / colorConversionConstants.sRgb.linearScale
     : Math.sign(channel) *
         ((Math.abs(channel) + colorConversionConstants.sRgb.encodedOffset) /
@@ -161,8 +154,7 @@ function linearToSrgb(value: number): number {
       ? colorConversionConstants.sRgb.linearScale * value
       : Math.sign(value) *
         (colorConversionConstants.sRgb.encodedScale *
-          Math.abs(value) **
-            (1 / colorConversionConstants.sRgb.transferExponent) -
+          Math.abs(value) ** (1 / colorConversionConstants.sRgb.transferExponent) -
           colorConversionConstants.sRgb.encodedOffset);
 
   return channel * colorConversionConstants.rgbScale;
@@ -171,33 +163,12 @@ function linearToSrgb(value: number): number {
 /** Converts linear-light sRGB channels to OKLCH without quantizing intermediates. */
 function linearSrgbToOklch(r: number, g: number, b: number): IOklch {
   const coefficients = colorConversionConstants.linearSrgbToOklab,
-    l = Math.cbrt(
-      coefficients.lmsFromRed.l * r +
-        coefficients.lmsFromGreen.l * g +
-        coefficients.lmsFromBlue.l * b,
-    ),
-    m = Math.cbrt(
-      coefficients.lmsFromRed.m * r +
-        coefficients.lmsFromGreen.m * g +
-        coefficients.lmsFromBlue.m * b,
-    ),
-    s = Math.cbrt(
-      coefficients.lmsFromRed.s * r +
-        coefficients.lmsFromGreen.s * g +
-        coefficients.lmsFromBlue.s * b,
-    ),
-    lightness =
-      coefficients.lightnessFromL * l +
-      coefficients.lightnessFromM * m +
-      coefficients.lightnessFromS * s,
-    a =
-      coefficients.aFromL * l +
-      coefficients.aFromM * m +
-      coefficients.aFromS * s,
-    bAxis =
-      coefficients.bFromL * l +
-      coefficients.bFromM * m +
-      coefficients.bFromS * s,
+    l = Math.cbrt(coefficients.lmsFromRed.l * r + coefficients.lmsFromGreen.l * g + coefficients.lmsFromBlue.l * b),
+    m = Math.cbrt(coefficients.lmsFromRed.m * r + coefficients.lmsFromGreen.m * g + coefficients.lmsFromBlue.m * b),
+    s = Math.cbrt(coefficients.lmsFromRed.s * r + coefficients.lmsFromGreen.s * g + coefficients.lmsFromBlue.s * b),
+    lightness = coefficients.lightnessFromL * l + coefficients.lightnessFromM * m + coefficients.lightnessFromS * s,
+    a = coefficients.aFromL * l + coefficients.aFromM * m + coefficients.aFromS * s,
+    bAxis = coefficients.bFromL * l + coefficients.bFromM * m + coefficients.bFromS * s,
     chroma = Math.hypot(a, bAxis);
 
   return {
@@ -205,8 +176,7 @@ function linearSrgbToOklch(r: number, g: number, b: number): IOklch {
     h:
       chroma < colorConversionConstants.achromaticThreshold
         ? 0
-        : (Math.atan2(bAxis, a) *
-            (colorConversionConstants.hue.halfTurnDegrees / Math.PI) +
+        : (Math.atan2(bAxis, a) * (colorConversionConstants.hue.halfTurnDegrees / Math.PI) +
             colorConversionConstants.hue.fullTurnDegrees) %
           colorConversionConstants.hue.fullTurnDegrees,
     l: lightness * colorConversionConstants.oklabToOklch.lightnessScale,
@@ -215,11 +185,7 @@ function linearSrgbToOklch(r: number, g: number, b: number): IOklch {
 
 /** Converts an sRGB color to OKLCH without quantizing intermediate values. */
 export function rgbToOklch(color: IRgb): IOklch {
-  return linearSrgbToOklch(
-    srgbToLinear(color.r),
-    srgbToLinear(color.g),
-    srgbToLinear(color.b),
-  );
+  return linearSrgbToOklch(srgbToLinear(color.r), srgbToLinear(color.g), srgbToLinear(color.b));
 }
 
 /** Converts CSS CIELAB (D50) directly to OKLCH (D65), without an sRGB round trip. */
@@ -235,10 +201,7 @@ export function labToOklch(color: ILab): IOklch {
       fx ** labConstants.cubeRootPower > epsilon
         ? fx ** labConstants.cubeRootPower
         : (labConstants.fScale * fx - labConstants.fOffset) / kappa,
-    yr =
-      color.l > kappa * epsilon
-        ? fy ** labConstants.cubeRootPower
-        : color.l / kappa,
+    yr = color.l > kappa * epsilon ? fy ** labConstants.cubeRootPower : color.l / kappa,
     zr =
       fz ** labConstants.cubeRootPower > epsilon
         ? fz ** labConstants.cubeRootPower
@@ -251,19 +214,10 @@ export function labToOklch(color: ILab): IOklch {
     y = d50ToD65.yFromX * x50 + d50ToD65.yFromY * y50 + d50ToD65.yFromZ * z50,
     z = d50ToD65.zFromX * x50 + d50ToD65.zFromY * y50 + d50ToD65.zFromZ * z50,
     oklab = d65Constants.oklab,
-    l = Math.cbrt(
-      oklab.lmsFromX.l * x + oklab.lmsFromY.l * y + oklab.lmsFromZ.l * z,
-    ),
-    m = Math.cbrt(
-      oklab.lmsFromX.m * x + oklab.lmsFromY.m * y + oklab.lmsFromZ.m * z,
-    ),
-    s = Math.cbrt(
-      oklab.lmsFromX.s * x + oklab.lmsFromY.s * y + oklab.lmsFromZ.s * z,
-    ),
-    lightness =
-      oklab.lightnessFromL * l +
-      oklab.lightnessFromM * m +
-      oklab.lightnessFromS * s,
+    l = Math.cbrt(oklab.lmsFromX.l * x + oklab.lmsFromY.l * y + oklab.lmsFromZ.l * z),
+    m = Math.cbrt(oklab.lmsFromX.m * x + oklab.lmsFromY.m * y + oklab.lmsFromZ.m * z),
+    s = Math.cbrt(oklab.lmsFromX.s * x + oklab.lmsFromY.s * y + oklab.lmsFromZ.s * z),
+    lightness = oklab.lightnessFromL * l + oklab.lightnessFromM * m + oklab.lightnessFromS * s,
     a = oklab.aFromL * l + oklab.aFromM * m + oklab.aFromS * s,
     b = oklab.bFromL * l + oklab.bFromM * m + oklab.bFromS * s,
     chroma = Math.hypot(a, b);
@@ -273,8 +227,7 @@ export function labToOklch(color: ILab): IOklch {
     h:
       chroma < colorConversionConstants.achromaticThreshold
         ? 0
-        : (Math.atan2(b, a) *
-            (colorConversionConstants.hue.halfTurnDegrees / Math.PI) +
+        : (Math.atan2(b, a) * (colorConversionConstants.hue.halfTurnDegrees / Math.PI) +
             colorConversionConstants.hue.fullTurnDegrees) %
           colorConversionConstants.hue.fullTurnDegrees,
     l: lightness * colorConversionConstants.labToOklab.lightnessScale,
@@ -283,8 +236,7 @@ export function labToOklch(color: ILab): IOklch {
 
 /** Converts CSS CIELCH (D50) directly to OKLCH (D65), without an sRGB round trip. */
 export function lchToOklch(color: ILch): IOklch {
-  const angle =
-    color.h * (Math.PI / colorConversionConstants.hue.halfTurnDegrees);
+  const angle = color.h * (Math.PI / colorConversionConstants.hue.halfTurnDegrees);
 
   return labToOklch({
     aAxis: color.c * Math.cos(angle),
@@ -303,9 +255,7 @@ export function displayP3ToOklch(color: IRgb): IOklch {
   return linearSrgbToOklch(
     coefficients.redFromRed * r + coefficients.redFromGreen * g,
     coefficients.greenFromRed * r + coefficients.greenFromGreen * g,
-    coefficients.blueFromRed * r +
-      coefficients.blueFromGreen * g +
-      coefficients.blueFromBlue * b,
+    coefficients.blueFromRed * r + coefficients.blueFromGreen * g + coefficients.blueFromBlue * b,
   );
 }
 
@@ -317,17 +267,9 @@ export function rgbToDisplayP3Float(color: IRgb): IRgb {
     coefficients = colorConversionConstants.displayP3ToSrgb;
 
   return {
-    b: linearToSrgb(
-      coefficients.blueFromRed * r +
-        coefficients.blueFromGreen * g +
-        coefficients.blueFromBlue * b,
-    ),
-    g: linearToSrgb(
-      coefficients.greenFromRed * r + coefficients.greenFromGreen * g,
-    ),
-    r: linearToSrgb(
-      coefficients.redFromRed * r + coefficients.redFromGreen * g,
-    ),
+    b: linearToSrgb(coefficients.blueFromRed * r + coefficients.blueFromGreen * g + coefficients.blueFromBlue * b),
+    g: linearToSrgb(coefficients.greenFromRed * r + coefficients.greenFromGreen * g),
+    r: linearToSrgb(coefficients.redFromRed * r + coefficients.redFromGreen * g),
   };
 }
 
@@ -337,8 +279,7 @@ export function oklchToRgbFloat(color: IOklch): IRgb {
     angle = color.h * (Math.PI / colorConversionConstants.hue.halfTurnDegrees),
     a = color.c * Math.cos(angle),
     b = color.c * Math.sin(angle),
-    normalizedLightness =
-      color.l / colorConversionConstants.oklabToOklch.lightnessScale,
+    normalizedLightness = color.l / colorConversionConstants.oklabToOklch.lightnessScale,
     l = normalizedLightness + coefficients.lFromA * a + coefficients.lFromB * b,
     m = normalizedLightness + coefficients.mFromA * a + coefficients.mFromB * b,
     s = normalizedLightness + coefficients.sFromA * a + coefficients.sFromB * b,
@@ -347,34 +288,16 @@ export function oklchToRgbFloat(color: IOklch): IRgb {
     s3 = s ** colorConversionConstants.labToOklab.cubeRootPower;
 
   return {
-    b: linearToSrgb(
-      coefficients.blueFromL * l3 +
-        coefficients.blueFromM * m3 +
-        coefficients.blueFromS * s3,
-    ),
-    g: linearToSrgb(
-      coefficients.greenFromL * l3 +
-        coefficients.greenFromM * m3 +
-        coefficients.greenFromS * s3,
-    ),
-    r: linearToSrgb(
-      coefficients.rFromL * l3 +
-        coefficients.rFromM * m3 +
-        coefficients.rFromS * s3,
-    ),
+    b: linearToSrgb(coefficients.blueFromL * l3 + coefficients.blueFromM * m3 + coefficients.blueFromS * s3),
+    g: linearToSrgb(coefficients.greenFromL * l3 + coefficients.greenFromM * m3 + coefficients.greenFromS * s3),
+    r: linearToSrgb(coefficients.rFromL * l3 + coefficients.rFromM * m3 + coefficients.rFromS * s3),
   };
 }
 
-function mapOklchToGamut(
-  color: IOklch,
-  convert: (color: IOklch) => IRgb,
-): { color: IOklch; rgb: IRgb } {
+function mapOklchToGamut(color: IOklch, convert: (color: IOklch) => IRgb): { color: IOklch; rgb: IRgb } {
   const candidate = {
       ...color,
-      l: Math.min(
-        colorConversionConstants.gamut.maximumLightness,
-        Math.max(0, color.l),
-      ),
+      l: Math.min(colorConversionConstants.gamut.maximumLightness, Math.max(0, color.l)),
     },
     candidateRgb = convert(candidate),
     inGamut = (rgb: IRgb): boolean =>
@@ -395,11 +318,7 @@ function mapOklchToGamut(
 
   const probe = { ...candidate, c: 0 };
 
-  for (
-    let iteration = 0;
-    iteration < colorConversionConstants.gamut.maxIterations;
-    iteration++
-  ) {
+  for (let iteration = 0; iteration < colorConversionConstants.gamut.maxIterations; iteration++) {
     const chroma = (low + high) / 2;
 
     probe.c = chroma;
@@ -445,31 +364,17 @@ export function mixOklch(
   weight2: number,
 ): IOklcha {
   const totalWeight = weight1 + weight2,
-    firstWeight =
-      totalWeight > 0
-        ? weight1 / totalWeight
-        : colorConversionConstants.hue.halfWeight,
-    secondWeight =
-      totalWeight > 0
-        ? weight2 / totalWeight
-        : colorConversionConstants.hue.halfWeight,
+    firstWeight = totalWeight > 0 ? weight1 / totalWeight : colorConversionConstants.hue.halfWeight,
+    secondWeight = totalWeight > 0 ? weight2 / totalWeight : colorConversionConstants.hue.halfWeight,
     firstAlpha = "a" in color1 ? color1.a : 1,
     secondAlpha = "a" in color2 ? color2.a : 1,
     alpha = firstAlpha * firstWeight + secondAlpha * secondWeight,
-    firstColorWeight =
-      alpha > 0 ? (firstAlpha * firstWeight) / alpha : firstWeight,
-    secondColorWeight =
-      alpha > 0 ? (secondAlpha * secondWeight) / alpha : secondWeight,
-    firstAngle =
-      color1.h * (Math.PI / colorConversionConstants.hue.halfTurnDegrees),
-    secondAngle =
-      color2.h * (Math.PI / colorConversionConstants.hue.halfTurnDegrees),
-    a =
-      color1.c * Math.cos(firstAngle) * firstColorWeight +
-      color2.c * Math.cos(secondAngle) * secondColorWeight,
-    b =
-      color1.c * Math.sin(firstAngle) * firstColorWeight +
-      color2.c * Math.sin(secondAngle) * secondColorWeight,
+    firstColorWeight = alpha > 0 ? (firstAlpha * firstWeight) / alpha : firstWeight,
+    secondColorWeight = alpha > 0 ? (secondAlpha * secondWeight) / alpha : secondWeight,
+    firstAngle = color1.h * (Math.PI / colorConversionConstants.hue.halfTurnDegrees),
+    secondAngle = color2.h * (Math.PI / colorConversionConstants.hue.halfTurnDegrees),
+    a = color1.c * Math.cos(firstAngle) * firstColorWeight + color2.c * Math.cos(secondAngle) * secondColorWeight,
+    b = color1.c * Math.sin(firstAngle) * firstColorWeight + color2.c * Math.sin(secondAngle) * secondColorWeight,
     chroma = Math.hypot(a, b);
 
   return {
@@ -478,8 +383,7 @@ export function mixOklch(
     h:
       chroma < colorConversionConstants.achromaticThreshold
         ? 0
-        : (Math.atan2(b, a) *
-            (colorConversionConstants.hue.halfTurnDegrees / Math.PI) +
+        : (Math.atan2(b, a) * (colorConversionConstants.hue.halfTurnDegrees / Math.PI) +
             colorConversionConstants.hue.fullTurnDegrees) %
           colorConversionConstants.hue.fullTurnDegrees,
     l: color1.l * firstColorWeight + color2.l * secondColorWeight,

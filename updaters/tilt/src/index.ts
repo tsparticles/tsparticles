@@ -10,8 +10,8 @@ declare const __VERSION__: string;
 export async function loadTiltUpdater(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
-    e.pluginManager.addParticleUpdater("tilt", (container) => {
+  await engine.pluginManager.register(e => {
+    e.pluginManager.addParticleUpdater("tilt", container => {
       return Promise.resolve(new TiltUpdater(container as TiltContainer));
     });
   });

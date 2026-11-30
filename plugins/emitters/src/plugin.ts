@@ -8,20 +8,16 @@ declare const __VERSION__: string;
 /**
  * @param engine - The [[EmittersEngine]] instance to load the plugin into
  */
-export async function loadEmittersPluginSimple(
-  engine: EmittersEngine,
-): Promise<void> {
+export async function loadEmittersPluginSimple(engine: EmittersEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const emittersEngine = e as EmittersEngine,
       instancesManager = await getEmittersInstancesManager(emittersEngine);
 
     await addEmittersShapesManager(emittersEngine);
 
-    emittersEngine.pluginManager.addPlugin(
-      new EmittersPlugin(instancesManager),
-    );
+    emittersEngine.pluginManager.addPlugin(new EmittersPlugin(instancesManager));
   });
 }
 

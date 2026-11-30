@@ -6,7 +6,7 @@ const presetName = "party";
  * @param engine - The engine to load the shape in
  */
 export async function loadPartyPreset(engine: Engine): Promise<void> {
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     // The callback uses this live Engine instance, though register types it as IEngine.
     const [
         { loadBasic },
@@ -36,9 +36,7 @@ export async function loadPartyPreset(engine: Engine): Promise<void> {
         import("./options.js"),
       ]),
       loadEmittersCustom = async (eng: Engine): Promise<void> => {
-        await loadEmittersPluginSimple(
-          eng as unknown as Parameters<typeof loadEmittersPluginSimple>[0],
-        );
+        await loadEmittersPluginSimple(eng as unknown as Parameters<typeof loadEmittersPluginSimple>[0]);
         await loadEmittersShapeSquare(eng);
       };
 

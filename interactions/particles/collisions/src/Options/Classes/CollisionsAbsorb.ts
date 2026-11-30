@@ -1,14 +1,7 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { ICollisionsAbsorb } from "../Interfaces/ICollisionsAbsorb.js";
 
-export class CollisionsAbsorb
-  implements ICollisionsAbsorb, IOptionLoader<ICollisionsAbsorb>
-{
+export class CollisionsAbsorb implements ICollisionsAbsorb, IOptionLoader<ICollisionsAbsorb> {
   /** The absorb speed */
   speed = 2;
 

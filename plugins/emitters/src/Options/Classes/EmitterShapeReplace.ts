@@ -1,14 +1,7 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { IEmitterShapeReplace } from "../Interfaces/IEmitterShapeReplace.js";
 
-export class EmitterShapeReplace
-  implements IEmitterShapeReplace, IOptionLoader<IEmitterShapeReplace>
-{
+export class EmitterShapeReplace implements IEmitterShapeReplace, IOptionLoader<IEmitterShapeReplace> {
   color = false;
   opacity = false;
 

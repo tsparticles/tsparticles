@@ -8,11 +8,9 @@ declare const __VERSION__: string;
 export async function loadMatrixShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const { MatrixDrawer } = await import("./MatrixDrawer.js");
 
-    e.pluginManager.addShape(["matrix"], () =>
-      Promise.resolve(new MatrixDrawer()),
-    );
+    e.pluginManager.addShape(["matrix"], () => Promise.resolve(new MatrixDrawer()));
   });
 }

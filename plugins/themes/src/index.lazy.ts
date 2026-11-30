@@ -8,7 +8,7 @@ declare const __VERSION__: string;
 export async function loadThemesPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const { ThemesPlugin } = await import("./ThemesPlugin.js");
 
     e.pluginManager.addPlugin(new ThemesPlugin());

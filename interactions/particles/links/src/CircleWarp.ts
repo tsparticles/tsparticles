@@ -1,11 +1,4 @@
-import {
-  type BaseRange,
-  Circle,
-  type ICoordinates,
-  type IDimension,
-  Rectangle,
-  originPoint,
-} from "@tsparticles/core";
+import { type BaseRange, Circle, type ICoordinates, type IDimension, Rectangle, originPoint } from "@tsparticles/core";
 
 /**
  * Specialized Circle for Warp effect, checks for points across canvas edges
@@ -43,11 +36,7 @@ export class CircleWarp extends Circle {
       bottom = point.y + height - center.y;
 
     // Each axis wraps independently, including when the shortest path crosses a corner.
-    return (
-      Math.min(dxSq, left * left, right * right) +
-        Math.min(dySq, top * top, bottom * bottom) <=
-      radiusSq
-    );
+    return Math.min(dxSq, left * left, right * right) + Math.min(dySq, top * top, bottom * bottom) <= radiusSq;
   }
 
   /**
@@ -87,12 +76,7 @@ export class CircleWarp extends Circle {
         /* Instantiate a proper Rectangle if range is a Rectangle */
         const rect = range;
 
-        shiftedRange = new Rectangle(
-          shiftedPos.x,
-          shiftedPos.y,
-          rect.size.width,
-          rect.size.height,
-        );
+        shiftedRange = new Rectangle(shiftedPos.x, shiftedPos.y, rect.size.width, rect.size.height);
       } else {
         continue;
       }
@@ -146,10 +130,7 @@ export class CircleWarp extends Circle {
 
     for (const dx of xShifts) {
       for (const dy of yShifts) {
-        for (const particle of grid.queryCircle(
-          { x: x + dx, y: y + dy },
-          radius,
-        )) {
+        for (const particle of grid.queryCircle({ x: x + dx, y: y + dy }, radius)) {
           particles.add(particle);
         }
       }

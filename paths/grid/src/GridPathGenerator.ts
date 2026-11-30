@@ -1,14 +1,5 @@
-import {
-  type ICoordinates,
-  type IDimension,
-  Vector,
-  identity,
-  originPoint,
-} from "@tsparticles/core";
-import type {
-  IMovePathGenerator,
-  MoveContainer,
-} from "@tsparticles/plugin-move";
+import { type ICoordinates, type IDimension, Vector, identity, originPoint } from "@tsparticles/core";
+import type { IMovePathGenerator, MoveContainer } from "@tsparticles/plugin-move";
 
 import { GridDirection } from "./GridPathParticle.js";
 import type { GridPathParticle } from "./GridPathParticle.js";
@@ -83,9 +74,7 @@ export class GridPathGenerator implements IMovePathGenerator {
     const size = this.options.cellSize;
 
     p.grid ??= {
-      direction: toGridDirection(
-        Math.trunc(this.#container.engine.getRandom() * directionCount),
-      ),
+      direction: toGridDirection(Math.trunc(this.#container.engine.getRandom() * directionCount)),
       speed: p.velocity.length,
       cellPosition: {
         x: Math.floor(p.position.x / size),
@@ -107,9 +96,7 @@ export class GridPathGenerator implements IMovePathGenerator {
         allowed = this.options.graph?.[key];
 
       if (allowed && allowed.length > minLength) {
-        const randomIndex = Math.trunc(
-            this.#container.engine.getRandom() * allowed.length,
-          ),
+        const randomIndex = Math.trunc(this.#container.engine.getRandom() * allowed.length),
           allowedDirection = allowed[randomIndex];
 
         if (allowedDirection !== undefined) {
@@ -117,13 +104,9 @@ export class GridPathGenerator implements IMovePathGenerator {
         }
       } else if (!this.options.graph) {
         // free grid fallback
-        const turn =
-          Math.trunc(this.#container.engine.getRandom() * randomTurnCount) -
-          turnOffset;
+        const turn = Math.trunc(this.#container.engine.getRandom() * randomTurnCount) - turnOffset;
 
-        grid.direction = toGridDirection(
-          (grid.direction + turn + directionCount) % directionCount,
-        );
+        grid.direction = toGridDirection((grid.direction + turn + directionCount) % directionCount);
       }
     }
 
@@ -144,12 +127,9 @@ export class GridPathGenerator implements IMovePathGenerator {
   init(): void {
     const source = this.#container.actualOptions.particles.move.path.options;
 
-    this.options.cellSize =
-      (source["cellSize"] as number | undefined) ?? this.options.cellSize;
-    this.options.autoMaze =
-      (source["autoMaze"] as boolean | undefined) ?? this.options.autoMaze;
-    this.options.graph = source["graph"] as
-      Record<string, number[]> | undefined;
+    this.options.cellSize = (source["cellSize"] as number | undefined) ?? this.options.cellSize;
+    this.options.autoMaze = (source["autoMaze"] as boolean | undefined) ?? this.options.autoMaze;
+    this.options.graph = source["graph"] as Record<string, number[]> | undefined;
 
     // AUTO MAZE = FULL CANVAS
     if (this.options.autoMaze) {
@@ -198,9 +178,7 @@ export class GridPathGenerator implements IMovePathGenerator {
       const dirsOrder = [...directionOrder];
 
       for (let index = dirsOrder.length - 1; index > minLength; index--) {
-        const randomIndex = Math.trunc(
-            this.#container.engine.getRandom() * (index + turnOffset),
-          ),
+        const randomIndex = Math.trunc(this.#container.engine.getRandom() * (index + turnOffset)),
           current = dirsOrder[index],
           random = dirsOrder[randomIndex];
 

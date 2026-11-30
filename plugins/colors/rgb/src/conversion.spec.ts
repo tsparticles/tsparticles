@@ -76,9 +76,7 @@ describe("RgbColorManager", () => {
       g: 0,
       r: 128.775,
     });
-    expect(manager.parseString("rgba(255, 0, 0, 0.25)")?.a).toBe(
-      quarterOpacity,
-    );
+    expect(manager.parseString("rgba(255, 0, 0, 0.25)")?.a).toBe(quarterOpacity);
     expect(manager.parseString("rgba(255 0 0 0.25)")?.a).toBe(quarterOpacity);
   });
 

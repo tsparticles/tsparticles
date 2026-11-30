@@ -1,10 +1,4 @@
-import {
-  type CustomEventArgs,
-  EventType,
-  type IParticle,
-  type ISourceOptions,
-  identity,
-} from "@tsparticles/core";
+import { type CustomEventArgs, EventType, type IParticle, type ISourceOptions, identity } from "@tsparticles/core";
 
 const thirdFactor = 3,
   third = identity / thirdFactor,
@@ -204,8 +198,7 @@ const thirdFactor = 3,
         {
           event: EventType.particleRemoved,
           filter: (args: CustomEventArgs): boolean => {
-            const particle = (args.data as { particle?: IParticle } | undefined)
-              ?.particle;
+            const particle = (args.data as { particle?: IParticle } | undefined)?.particle;
 
             return particle?.options.move.gravity.enable ?? false;
           },
