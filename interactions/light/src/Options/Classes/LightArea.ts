@@ -1,9 +1,4 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { ILightArea } from "../Interfaces/ILightArea.js";
 import { LightGradient } from "./LightGradient.js";
 

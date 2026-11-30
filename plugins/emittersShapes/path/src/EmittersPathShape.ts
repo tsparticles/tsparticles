@@ -1,18 +1,6 @@
-import {
-  EmitterShapeBase,
-  type IRandomPositionData,
-} from "@tsparticles/plugin-emitters";
-import {
-  type ICoordinates,
-  type IDimension,
-  half,
-  percentDenominator,
-  safeDocument,
-} from "@tsparticles/core";
-import {
-  generateRandomPointOnPathPerimeter,
-  generateRandomPointWithinPath,
-} from "./utils.js";
+import { EmitterShapeBase, type IRandomPositionData } from "@tsparticles/plugin-emitters";
+import { type ICoordinates, type IDimension, half, percentDenominator, safeDocument } from "@tsparticles/core";
+import { generateRandomPointOnPathPerimeter, generateRandomPointWithinPath } from "./utils.js";
 import type { EmittersPathShapeOptions } from "./Options/Classes/EmittersPathShapeOptions.js";
 import { ErrorCodes } from "./ErrorCodes.js";
 import { getPathErrorMessage } from "./ErrorUtils.js";
@@ -31,9 +19,7 @@ export class EmittersPathShape extends EmitterShapeBase<EmittersPathShapeOptions
   ) {
     super(position, size, fill, options);
 
-    const ctx = safeDocument()
-      .createElement("canvas")
-      .getContext("2d", contextSettings);
+    const ctx = safeDocument().createElement("canvas").getContext("2d", contextSettings);
 
     if (!ctx) {
       throw new Error(getPathErrorMessage(ErrorCodes.emittersPathNo2dContext));

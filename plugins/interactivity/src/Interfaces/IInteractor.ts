@@ -4,10 +4,7 @@ import type { InteractorType } from "../Enums/InteractorType.js";
 /** Interactor base interface */
 export interface IInteractor {
   /** Loads interactor options from source options */
-  loadOptions?: (
-    options: InteractivityOptions,
-    ...sources: (IInteractivityOptions | undefined)[]
-  ) => void;
+  loadOptions?: (options: InteractivityOptions, ...sources: (IInteractivityOptions | undefined)[]) => void;
 
   /** The maximum distance for this interactor */
   maxDistance: number;

@@ -1,7 +1,4 @@
-import {
-  type MoveEngine,
-  ensureBaseMoverLoaded,
-} from "@tsparticles/plugin-move";
+import { type MoveEngine, ensureBaseMoverLoaded } from "@tsparticles/plugin-move";
 import type { IEngine } from "@tsparticles/core";
 import { LevyPathGenerator } from "./LevyPathGenerator.js";
 
@@ -15,12 +12,12 @@ export const levyPathName = "levyPathGenerator";
 export async function loadLevyPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
+  await engine.pluginManager.register(e => {
     const moveEngine = e as MoveEngine;
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(levyPathName, (container) => {
+    moveEngine.pluginManager.addPathGenerator?.(levyPathName, container => {
       return Promise.resolve(new LevyPathGenerator(container));
     });
   });

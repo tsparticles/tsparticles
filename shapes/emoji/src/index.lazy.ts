@@ -10,11 +10,9 @@ declare const __VERSION__: string;
 export async function loadEmojiShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const { EmojiDrawer } = await import("./EmojiDrawer.js");
 
-    e.pluginManager.addShape(validTypes, () =>
-      Promise.resolve(new EmojiDrawer()),
-    );
+    e.pluginManager.addShape(validTypes, () => Promise.resolve(new EmojiDrawer()));
   });
 }

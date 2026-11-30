@@ -1,10 +1,4 @@
-import {
-  type IOptionLoader,
-  PixelMode,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, PixelMode, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { IEmitterSize } from "../Interfaces/IEmitterSize.js";
 
 /**

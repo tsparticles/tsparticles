@@ -25,9 +25,7 @@ export interface OrbitRetina {
 export interface OrbitContainer {
   canvas: {
     render: {
-      draw(
-        callback: (context: OffscreenCanvasRenderingContext2D) => void,
-      ): void;
+      draw(callback: (context: OffscreenCanvasRenderingContext2D) => void): void;
     };
   };
   engine: { getRandomFn(): () => number };

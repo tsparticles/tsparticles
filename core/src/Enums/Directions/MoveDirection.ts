@@ -25,5 +25,4 @@ export enum MoveDirection {
 }
 
 /** Alternative move direction type as a string literal union */
-export type MoveDirectionAlt =
-  "bottom-left" | "bottom-right" | "top-left" | "top-right";
+export type MoveDirectionAlt = "bottom-left" | "bottom-right" | "top-left" | "top-right";

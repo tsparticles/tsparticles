@@ -1,9 +1,4 @@
-import {
-  type IOptionsColor,
-  OklchAnimation,
-  OptionsColor,
-  type RecursivePartial,
-} from "@tsparticles/core";
+import { type IOptionsColor, OklchAnimation, OptionsColor, type RecursivePartial } from "@tsparticles/core";
 import type { IEmitterAnimatableColor } from "../Interfaces/IEmitter.js";
 
 /** Animatable color options owned by the emitters package. */

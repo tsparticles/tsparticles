@@ -1,10 +1,4 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  deepExtend,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, deepExtend, isNull, loadProperty } from "@tsparticles/core";
 import type { IInteractivityParticlesOptions } from "@tsparticles/plugin-interactivity";
 import type { ITrail } from "../Interfaces/ITrail.js";
 import { TrailColorCoords } from "./TrailColorCoords.js";
@@ -32,10 +26,7 @@ export class Trail implements ITrail, IOptionLoader<ITrail> {
     loadProperty(this, "pauseOnStop", data.pauseOnStop);
 
     if (data.particles !== undefined) {
-      this.particles = deepExtend(
-        {},
-        data.particles,
-      ) as RecursivePartial<IInteractivityParticlesOptions>;
+      this.particles = deepExtend({}, data.particles) as RecursivePartial<IInteractivityParticlesOptions>;
     }
 
     // Use the dedicated loader for color coordinates

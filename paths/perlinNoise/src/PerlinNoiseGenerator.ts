@@ -9,7 +9,7 @@ export class PerlinNoiseGenerator extends NoiseFieldGenerator {
 
     super(container, {
       noise4d: (x, y, z, w) => perlinNoise.noise4d(x, y, z, w),
-      seed: (seed) => {
+      seed: seed => {
         perlinNoise.seed(seed);
       },
     });

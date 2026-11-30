@@ -1,13 +1,5 @@
-import type {
-  ICoordinates,
-  IDelta,
-  RecursivePartial,
-  SingleOrMultiple,
-} from "@tsparticles/core";
-import type {
-  IInteractivityOptions,
-  InteractivityOptions,
-} from "@tsparticles/plugin-interactivity";
+import type { ICoordinates, IDelta, RecursivePartial, SingleOrMultiple } from "@tsparticles/core";
+import type { IInteractivityOptions, InteractivityOptions } from "@tsparticles/plugin-interactivity";
 import type { Absorber } from "./Options/Classes/Absorber.js";
 import type { AbsorberContainer } from "./AbsorberContainer.js";
 import type { IAbsorber } from "./Options/Interfaces/IAbsorber.js";
@@ -65,9 +57,7 @@ export interface IAbsorbersPlugin {
     options: AbsorberOptions,
     source?: RecursivePartial<IAbsorberOptions>,
   ): void;
-  needsPlugin(
-    options?: RecursivePartial<IAbsorberOptions | AbsorberOptions>,
-  ): boolean;
+  needsPlugin(options?: RecursivePartial<IAbsorberOptions | AbsorberOptions>): boolean;
 }
 
 /** Position payload accepted by the public container absorber helpers. */

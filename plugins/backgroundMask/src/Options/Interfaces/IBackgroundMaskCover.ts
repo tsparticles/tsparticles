@@ -1,7 +1,6 @@
 import type { IDelta, IOptionsColor } from "@tsparticles/core";
 
-export type BackgroundDrawContext =
-  OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
+export type BackgroundDrawContext = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 
 /**
  * The background cover customization
@@ -22,12 +21,7 @@ export interface IBackgroundMaskCover {
    * External element or CSS selector for dynamic mask source.
    * Auto-drawn via ctx.drawImage() every frame before composite mode is applied.
    */
-  element?:
-    | string
-    | HTMLCanvasElement
-    | OffscreenCanvas
-    | HTMLVideoElement
-    | HTMLImageElement;
+  element?: string | HTMLCanvasElement | OffscreenCanvas | HTMLVideoElement | HTMLImageElement;
 
   /**
    * The background image hiding all elements behind

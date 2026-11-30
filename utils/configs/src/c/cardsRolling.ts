@@ -16,8 +16,8 @@ const cardSuits = ["spades", "hearts", "diamonds", "clubs"] as const,
     "Q",
     "K",
   ] as const,
-  allCards = cardSuits.flatMap((suit) =>
-    cardValues.map((value) => ({
+  allCards = cardSuits.flatMap(suit =>
+    cardValues.map(value => ({
       suit,
       value,
     })),

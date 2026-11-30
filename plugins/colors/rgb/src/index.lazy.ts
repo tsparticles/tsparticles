@@ -10,13 +10,10 @@ declare const __VERSION__: string;
 export async function loadRgbColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const colorEngine = e as IColorPluginEngine,
       { RgbColorManager } = await import("./RgbColorManager.js");
 
-    colorEngine.addColorManager(
-      "rgb",
-      new RgbColorManager(colorEngine.getRandomFn()),
-    );
+    colorEngine.addColorManager("rgb", new RgbColorManager(colorEngine.getRandomFn()));
   });
 }

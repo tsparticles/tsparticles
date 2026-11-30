@@ -1,9 +1,4 @@
-import {
-  type ICircleBouncer,
-  Vector,
-  circleBounce,
-  getRangeValue,
-} from "@tsparticles/core";
+import { type ICircleBouncer, Vector, circleBounce, getRangeValue } from "@tsparticles/core";
 import type { CollisionParticle } from "./Types.js";
 
 /**
@@ -14,23 +9,15 @@ export type BounceParticle = CollisionParticle & {
   collisionMaxSpeed?: number;
 };
 
-function circleBounceDataFromCollisionParticle(
-  particle: BounceParticle,
-): ICircleBouncer {
+function circleBounceDataFromCollisionParticle(particle: BounceParticle): ICircleBouncer {
   return {
     position: particle.getPosition(),
     radius: particle.getRadius(),
     mass: particle.getMass(),
     velocity: particle.velocity,
     factor: Vector.create(
-      getRangeValue(
-        particle.options.bounce.horizontal.value,
-        particle.container.engine.getRandomFn(),
-      ),
-      getRangeValue(
-        particle.options.bounce.vertical.value,
-        particle.container.engine.getRandomFn(),
-      ),
+      getRangeValue(particle.options.bounce.horizontal.value, particle.container.engine.getRandomFn()),
+      getRangeValue(particle.options.bounce.vertical.value, particle.container.engine.getRandomFn()),
     ),
   };
 }
@@ -43,10 +30,7 @@ const energyCorrectionMinRatio = 1e-6,
       return;
     }
 
-    p.collisionMaxSpeed ??= getRangeValue(
-      p.options.collisions.maxSpeed,
-      p.container.engine.getRandomFn(),
-    );
+    p.collisionMaxSpeed ??= getRangeValue(p.options.collisions.maxSpeed, p.container.engine.getRandomFn());
 
     const maxSpeed = p.collisionMaxSpeed;
 
@@ -64,10 +48,7 @@ export function bounce(p1: BounceParticle, p2: BounceParticle): void {
     m2 = p2.getMass(),
     keBefore = m1 * p1.velocity.getLengthSq() + m2 * p2.velocity.getLengthSq();
 
-  circleBounce(
-    circleBounceDataFromCollisionParticle(p1),
-    circleBounceDataFromCollisionParticle(p2),
-  );
+  circleBounce(circleBounceDataFromCollisionParticle(p1), circleBounceDataFromCollisionParticle(p2));
 
   const speed1SqAfter = p1.velocity.getLengthSq(),
     speed2SqAfter = p2.velocity.getLengthSq(),
@@ -76,10 +57,7 @@ export function bounce(p1: BounceParticle, p2: BounceParticle): void {
   if (keAfter > keBefore * energyCorrectionMinRatio) {
     const correctionFactor = Math.sqrt(keBefore / keAfter);
 
-    if (
-      Math.abs(correctionFactor - correctionFactorNeutral) >
-      energyDriftThreshold
-    ) {
+    if (Math.abs(correctionFactor - correctionFactorNeutral) > energyDriftThreshold) {
       p1.velocity.length = Math.sqrt(speed1SqAfter) * correctionFactor;
       p2.velocity.length = Math.sqrt(speed2SqAfter) * correctionFactor;
     }

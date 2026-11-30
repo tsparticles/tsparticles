@@ -1,7 +1,4 @@
-import {
-  type InteractivityEngine,
-  ensureInteractivityPluginLoaded,
-} from "@tsparticles/plugin-interactivity";
+import { type InteractivityEngine, ensureInteractivityPluginLoaded } from "@tsparticles/plugin-interactivity";
 import { Bubbler } from "./Bubbler.js";
 import type { IEngine } from "@tsparticles/core";
 
@@ -11,17 +8,15 @@ declare const __VERSION__: string;
  * Loads the external bubble interaction plugin
  * @param engine - The engine instance to register the plugin with
  */
-export async function loadExternalBubbleInteraction(
-  engine: IEngine,
-): Promise<void> {
+export async function loadExternalBubbleInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((engine) => {
+  await engine.pluginManager.register(engine => {
     const e = engine as InteractivityEngine;
 
     ensureInteractivityPluginLoaded(e);
 
-    e.pluginManager.addInteractor?.("externalBubble", (container) => {
+    e.pluginManager.addInteractor?.("externalBubble", container => {
       return Promise.resolve(new Bubbler(container));
     });
   });

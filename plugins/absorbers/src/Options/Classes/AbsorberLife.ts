@@ -10,9 +10,7 @@ import type { IAbsorberLife } from "../Interfaces/IAbsorberLife.js";
 
 /**
  */
-export class AbsorberLife
-  implements IAbsorberLife, IOptionLoader<IAbsorberLife>
-{
+export class AbsorberLife implements IAbsorberLife, IOptionLoader<IAbsorberLife> {
   count?: number;
   delay?: RangeValue;
   duration?: RangeValue;

@@ -1,16 +1,8 @@
-import {
-  type IOptionLoader,
-  OptionsColor,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, OptionsColor, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { IInfectionStage } from "../Interfaces/IInfectionStage.js";
 
 /** Infection stage options */
-export class InfectionStage
-  implements IInfectionStage, IOptionLoader<IInfectionStage>
-{
+export class InfectionStage implements IInfectionStage, IOptionLoader<IInfectionStage> {
   /** Infection stage particle color */
   color = new OptionsColor();
   /** Infection stage duration, after this time has passed it will go to the next stage */

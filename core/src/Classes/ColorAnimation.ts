@@ -5,10 +5,7 @@ import type { RangeValue } from "../Types/RangeValue.js";
 import type { RecursivePartial } from "../Types/RecursivePartial.js";
 
 /** Color channel animation options. */
-export class ColorAnimation
-  extends AnimationOptions
-  implements IColorAnimation
-{
+export class ColorAnimation extends AnimationOptions implements IColorAnimation {
   max: number;
   min: number;
   offset: RangeValue = 0;

@@ -1,20 +1,10 @@
-import {
-  type IColorProvider,
-  isInArray,
-  rangeColorToOklch,
-} from "@tsparticles/core";
-import {
-  type IInteractivityData,
-  ParticlesInteractorBase,
-} from "@tsparticles/plugin-interactivity";
+import { type IColorProvider, isInArray, rangeColorToOklch } from "@tsparticles/core";
+import { type IInteractivityData, ParticlesInteractorBase } from "@tsparticles/plugin-interactivity";
 import type { LightContainer, LightParticle } from "./Types.js";
 import { drawParticleShadow, lightMode } from "./Utils.js";
 
 /** Particles lighter interactor */
-export class ParticlesLighter extends ParticlesInteractorBase<
-  LightContainer,
-  LightParticle
-> {
+export class ParticlesLighter extends ParticlesInteractorBase<LightContainer, LightParticle> {
   readonly maxDistance;
 
   readonly #pluginManager: IColorProvider;
@@ -34,17 +24,11 @@ export class ParticlesLighter extends ParticlesInteractorBase<
     // do nothing
   }
 
-  interact(
-    particle: LightParticle,
-    interactivityData: IInteractivityData,
-  ): void {
+  interact(particle: LightParticle, interactivityData: IInteractivityData): void {
     const container = this.container,
       options = container.actualOptions;
 
-    if (
-      !options.interactivity?.events.onHover.enable ||
-      interactivityData.status !== "pointermove"
-    ) {
+    if (!options.interactivity?.events.onHover.enable || interactivityData.status !== "pointermove") {
       return;
     }
 
@@ -54,15 +38,12 @@ export class ParticlesLighter extends ParticlesInteractorBase<
       return;
     }
 
-    container.canvas.render.draw((ctx) => {
+    container.canvas.render.draw(ctx => {
       drawParticleShadow(container, ctx, particle, mousePos);
     });
   }
 
-  isEnabled(
-    particle: LightParticle,
-    interactivityData: IInteractivityData,
-  ): boolean {
+  isEnabled(particle: LightParticle, interactivityData: IInteractivityData): boolean {
     const interactivity = particle.interactivity,
       mouse = interactivityData.mouse,
       events = interactivity.events;
@@ -76,10 +57,7 @@ export class ParticlesLighter extends ParticlesInteractorBase<
     if (res && interactivity.modes.light) {
       const shadowOptions = interactivity.modes.light.shadow;
 
-      particle.lightShadow = rangeColorToOklch(
-        this.#pluginManager,
-        shadowOptions.color,
-      );
+      particle.lightShadow = rangeColorToOklch(this.#pluginManager, shadowOptions.color);
     }
 
     return res;

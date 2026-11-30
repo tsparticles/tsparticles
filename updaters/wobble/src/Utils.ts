@@ -1,8 +1,4 @@
-import {
-  type IDelta,
-  doublePI,
-  millisecondsToSeconds,
-} from "@tsparticles/core";
+import { type IDelta, doublePI, millisecondsToSeconds } from "@tsparticles/core";
 import type { WobbleContainer, WobbleParticle } from "./Types.js";
 
 const defaultDistance = 0,
@@ -14,11 +10,7 @@ const defaultDistance = 0,
  * @param particle - the particle to update
  * @param delta - this variable contains the delta between the current frame and the previous frame
  */
-export function updateWobble(
-  container: WobbleContainer,
-  particle: WobbleParticle,
-  delta: IDelta,
-): void {
+export function updateWobble(container: WobbleContainer, particle: WobbleParticle, delta: IDelta): void {
   const { wobble: wobbleOptions } = particle.options,
     { wobble } = particle;
 
@@ -30,8 +22,7 @@ export function updateWobble(
     angleSpeed = wobble.angleSpeed * delta.factor * reduceFactor,
     moveSpeed = wobble.moveSpeed * delta.factor * reduceFactor,
     distance =
-      (moveSpeed * (particle.retina.wobbleDistance ?? defaultDistance)) /
-      (millisecondsToSeconds / distanceFactor),
+      (moveSpeed * (particle.retina.wobbleDistance ?? defaultDistance)) / (millisecondsToSeconds / distanceFactor),
     max = doublePI,
     { position } = particle;
 

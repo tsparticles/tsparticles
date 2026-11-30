@@ -9,10 +9,7 @@ import {
   identity,
   minRadius,
 } from "@tsparticles/core";
-import type {
-  IInteractivityData,
-  InteractivityRuntimeParticle,
-} from "@tsparticles/plugin-interactivity";
+import type { IInteractivityData, InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import type { AttractContainer } from "./Types.js";
 
 const minFactor = 1,
@@ -51,9 +48,7 @@ function processAttract(
       distance = getDistance({ x: 0, y: 0 }, { x: dx, y: dy }),
       velocity = attractOptions.speed * attractOptions.factor,
       attractFactor = clamp(
-        pluginManager.getEasing(attractOptions.easing)(
-          identity - distance / attractRadius,
-        ) * velocity,
+        pluginManager.getEasing(attractOptions.easing)(identity - distance / attractRadius) * velocity,
         minFactor,
         attractOptions.maxSpeed,
       );

@@ -1,10 +1,4 @@
-import type {
-  IOklchAnimation,
-  IOptionsColor,
-  RangeValue,
-  RecursivePartial,
-  SingleOrMultiple,
-} from "@tsparticles/core";
+import type { IOklchAnimation, IOptionsColor, RangeValue, RecursivePartial, SingleOrMultiple } from "@tsparticles/core";
 import type { IEmitterLife } from "./IEmitterLife.js";
 import type { IEmitterRate } from "./IEmitterRate.js";
 import type { IEmitterShape } from "./IEmitterShape.js";

@@ -1,11 +1,5 @@
-import type {
-  InteractivityRuntimeContainer,
-  InteractivityRuntimeParticle,
-} from "@tsparticles/plugin-interactivity";
-import type {
-  LightOptions,
-  LightParticlesOptions,
-} from "./Options/Classes/LightOptions.js";
+import type { InteractivityRuntimeContainer, InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
+import type { LightOptions, LightParticlesOptions } from "./Options/Classes/LightOptions.js";
 import type { ILight } from "./Options/Interfaces/ILight.js";
 import type { IOklcha } from "@tsparticles/core";
 import type { Light } from "./Options/Classes/Light.js";

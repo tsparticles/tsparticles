@@ -83,8 +83,7 @@ const options: ISourceOptions = {
   },
   background: {
     color: "#232741",
-    image:
-      "url('http://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/NASA_logo.svg/1237px-NASA_logo.svg.png')",
+    image: "url('http://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/NASA_logo.svg/1237px-NASA_logo.svg.png')",
     position: "50% 50%",
     repeat: "no-repeat",
     size: "20%",

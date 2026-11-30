@@ -20,11 +20,7 @@ export class TrailPlugin {
     return new TrailPluginInstance(this.#colorProvider, container);
   }
 
-  loadOptions(
-    _container: unknown,
-    options: TrailOptions,
-    source?: RecursivePartial<ITrailOptions>,
-  ): void {
+  loadOptions(_container: unknown, options: TrailOptions, source?: RecursivePartial<ITrailOptions>): void {
     if (!this.needsPlugin()) {
       return;
     }

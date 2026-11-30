@@ -1,8 +1,5 @@
 import type { AbsorberContainer, AbsorberEngine } from "./AbsorberContainer.js";
-import {
-  type InteractivityEngine,
-  ensureInteractivityPluginLoaded,
-} from "@tsparticles/plugin-interactivity";
+import { type InteractivityEngine, ensureInteractivityPluginLoaded } from "@tsparticles/plugin-interactivity";
 import { AbsorbersInteractor } from "./AbsorbersInteractor.js";
 import type { IEngine } from "@tsparticles/core";
 import { getAbsorbersInstancesManager } from "./getAbsorbersInstancesManager.js";
@@ -13,24 +10,15 @@ declare const __VERSION__: string;
 export async function loadAbsorbersInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const interactivityEngine = e as InteractivityEngine & AbsorberEngine,
-      instancesManager =
-        await getAbsorbersInstancesManager(interactivityEngine);
+      instancesManager = await getAbsorbersInstancesManager(interactivityEngine);
 
     ensureInteractivityPluginLoaded(interactivityEngine);
 
-    interactivityEngine.pluginManager.addInteractor?.(
-      "externalAbsorbers",
-      (container) => {
-        return Promise.resolve(
-          new AbsorbersInteractor(
-            container as unknown as AbsorberContainer,
-            instancesManager,
-          ),
-        );
-      },
-    );
+    interactivityEngine.pluginManager.addInteractor?.("externalAbsorbers", container => {
+      return Promise.resolve(new AbsorbersInteractor(container as unknown as AbsorberContainer, instancesManager));
+    });
   });
 }
 

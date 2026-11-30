@@ -40,11 +40,7 @@ export class PoissonDiscPluginInstance {
     const container = this.#container,
       options = container.actualOptions.poisson;
 
-    if (
-      !this.poissonDisc ||
-      !(options?.enable ?? false) ||
-      this.#currentIndex >= this.poissonDisc.points.length
-    ) {
+    if (!this.poissonDisc || !(options?.enable ?? false) || this.#currentIndex >= this.poissonDisc.points.length) {
       return;
     }
 
@@ -122,14 +118,8 @@ export class PoissonDiscPluginInstance {
         poissonOptions.radius
           ? poissonOptions.radius * pixelRatio
           : Math.max(
-              getRangeMax(
-                (particlesOptions["size.value"] as number | undefined) ??
-                  defaultSize,
-              ) * pixelRatio,
-              Math.sqrt(
-                (canvasSize.width * canvasSize.height) /
-                  particlesOptions.number.value,
-              ),
+              getRangeMax((particlesOptions["size.value"] as number | undefined) ?? defaultSize) * pixelRatio,
+              Math.sqrt((canvasSize.width * canvasSize.height) / particlesOptions.number.value),
             ),
         poissonOptions.retries,
         poissonOptions.dimensions,

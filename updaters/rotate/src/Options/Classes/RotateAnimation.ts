@@ -9,9 +9,7 @@ import {
 import type { IRotateAnimation } from "../Interfaces/IRotateAnimation.js";
 
 /** Rotate animation options class */
-export class RotateAnimation
-  implements IRotateAnimation, IOptionLoader<IRotateAnimation>
-{
+export class RotateAnimation implements IRotateAnimation, IOptionLoader<IRotateAnimation> {
   /** Animation decay */
   decay: RangeValue = 0;
   /** Enables the animation */

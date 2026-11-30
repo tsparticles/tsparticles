@@ -9,9 +9,7 @@ declare const __VERSION__: string;
 export async function loadFullCardsShape(engine: Engine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
-    e.pluginManager.addShape(["card"], (container) =>
-      Promise.resolve(new CardDrawer(container)),
-    );
+  await engine.pluginManager.register(e => {
+    e.pluginManager.addShape(["card"], container => Promise.resolve(new CardDrawer(container)));
   });
 }

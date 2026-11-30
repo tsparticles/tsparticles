@@ -1,17 +1,8 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  ValueWithRandom,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, ValueWithRandom, isNull, loadProperty } from "@tsparticles/core";
 import type { ILifeDelay } from "../Interfaces/ILifeDelay.js";
 
 /** Life delay options class */
-export class LifeDelay
-  extends ValueWithRandom
-  implements ILifeDelay, IOptionLoader<ILifeDelay>
-{
+export class LifeDelay extends ValueWithRandom implements ILifeDelay, IOptionLoader<ILifeDelay> {
   /** Enables the life delay sync */
   sync = false;
   /**

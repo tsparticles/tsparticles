@@ -19,8 +19,7 @@ export class OverlapPlugin implements IPlugin {
   id = "overlap";
 
   async getPlugin(container: ICollisionContainer): Promise<IContainerPlugin> {
-    const { OverlapPluginInstance } =
-      await import("./OverlapPluginInstance.js");
+    const { OverlapPluginInstance } = await import("./OverlapPluginInstance.js");
 
     return new OverlapPluginInstance(container);
   }

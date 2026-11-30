@@ -7,19 +7,16 @@ declare const __VERSION__: string;
  * Registers the connect external interaction in the given engine.
  * @param engine - The engine to register the interaction into
  */
-export async function loadExternalConnectInteraction(
-  engine: IEngine,
-): Promise<void> {
+export async function loadExternalConnectInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (engine) => {
+  await engine.pluginManager.register(async engine => {
     const e = engine as InteractivityEngine,
-      { ensureInteractivityPluginLoaded } =
-        await import("@tsparticles/plugin-interactivity/lazy");
+      { ensureInteractivityPluginLoaded } = await import("@tsparticles/plugin-interactivity/lazy");
 
     ensureInteractivityPluginLoaded(e);
 
-    e.pluginManager.addInteractor?.("externalConnect", async (container) => {
+    e.pluginManager.addInteractor?.("externalConnect", async container => {
       const { Connector } = await import("./Connector.js");
 
       return new Connector(container);

@@ -9,9 +9,7 @@ declare const __VERSION__: string;
 export async function loadDiamondsSuitShape(engine: Engine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
-    e.pluginManager.addShape(["diamond", "diamonds"], () =>
-      Promise.resolve(new DiamondDrawer()),
-    );
+  await engine.pluginManager.register(e => {
+    e.pluginManager.addShape(["diamond", "diamonds"], () => Promise.resolve(new DiamondDrawer()));
   });
 }

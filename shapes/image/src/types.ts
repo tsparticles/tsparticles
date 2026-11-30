@@ -1,9 +1,4 @@
-import type {
-  HdrMode,
-  IEngine,
-  IOklcha,
-  RecursivePartial,
-} from "@tsparticles/core";
+import type { HdrMode, IEngine, IOklcha, RecursivePartial } from "@tsparticles/core";
 import type { IImage, IParticleImage } from "./Utils.js";
 import type { IPreload } from "./Options/Interfaces/IPreload.js";
 import type { Preload } from "./Options/Classes/Preload.js";
@@ -59,10 +54,6 @@ export interface IImageContainerPlugin {
 export interface IImagePlugin {
   readonly id: string;
   getPlugin(container: ImageContainer): Promise<IImageContainerPlugin>;
-  loadOptions(
-    container: ImageContainer,
-    options: PreloadOptions,
-    source?: RecursivePartial<IPreloadOptions>,
-  ): void;
+  loadOptions(container: ImageContainer, options: PreloadOptions, source?: RecursivePartial<IPreloadOptions>): void;
   needsPlugin(): boolean;
 }

@@ -1,10 +1,4 @@
-import {
-  type Container,
-  type Engine,
-  type ISourceOptions,
-  defaultFps,
-  percentDenominator,
-} from "@tsparticles/engine";
+import { type Container, type Engine, type ISourceOptions, defaultFps, percentDenominator } from "@tsparticles/engine";
 import { ConfettiOptions } from "./ConfettiOptions.js";
 import type { ConfettiParams } from "./ConfettiParams.js";
 import type { EmitterContainer } from "@tsparticles/plugin-emitters";
@@ -16,10 +10,7 @@ const defaultGravity = 9.81,
   disableRotate = 0,
   disableTilt = 0,
   noOpacityChange = 0,
-  ids = new Map<
-    string,
-    Container | Promise<Container | undefined> | undefined
-  >(),
+  ids = new Map<string, Container | Promise<Container | undefined> | undefined>(),
   minTicks = 0;
 
 /**
@@ -144,12 +135,8 @@ export async function addEmitter(
   });
 }
 
-function isEmitterContainer(
-  container: Container,
-): container is Container & Pick<EmitterContainer, "addEmitter"> {
-  return (
-    "addEmitter" in container && typeof container.addEmitter === "function"
-  );
+function isEmitterContainer(container: Container): container is Container & Pick<EmitterContainer, "addEmitter"> {
+  return "addEmitter" in container && typeof container.addEmitter === "function";
 }
 
 /**
@@ -305,23 +292,16 @@ export function convertOptions(
  * @param params - the parameters object used for the confetti animation
  * @returns the tsParticles Container for more customizations
  */
-export async function setConfetti(
-  engine: Engine,
-  params: ConfettiParams,
-): Promise<Container | undefined> {
+export async function setConfetti(engine: Engine, params: ConfettiParams): Promise<Container | undefined> {
   const actualOptions = new ConfettiOptions();
 
   actualOptions.load(params.options);
 
   const fpsLimit = 120,
     safeTicks =
-      Number.isFinite(actualOptions.ticks) && actualOptions.ticks > minTicks
-        ? actualOptions.ticks
-        : undefined,
+      Number.isFinite(actualOptions.ticks) && actualOptions.ticks > minTicks ? actualOptions.ticks : undefined,
     opacitySpeed =
-      safeTicks === undefined
-        ? noOpacityChange
-        : (fpsLimit * percentDenominator) / (defaultFps * safeTicks);
+      safeTicks === undefined ? noOpacityChange : (fpsLimit * percentDenominator) / (defaultFps * safeTicks);
 
   /* Check if there is already an entry for this ID */
   let containerOrPromise = ids.get(params.id);
@@ -345,11 +325,7 @@ export async function setConfetti(
 
   /* If no container exists, we create a initialization promise to lock other calls */
   const create = async (): Promise<Container | undefined> => {
-      const particlesOptions = convertOptions(
-          actualOptions,
-          params,
-          opacitySpeed,
-        ),
+      const particlesOptions = convertOptions(actualOptions, params, opacitySpeed),
         newContainer = await engine.load({
           id: params.id,
           element: params.canvas,

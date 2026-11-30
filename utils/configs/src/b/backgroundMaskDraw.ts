@@ -61,10 +61,7 @@ const saturation = 70,
     backgroundMask: {
       enable: true,
       cover: {
-        draw: (
-          ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
-          _delta: IDelta,
-        ): void => {
+        draw: (ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, _delta: IDelta): void => {
           const t = performance.now() * toSeconds,
             w = ctx.canvas.width,
             h = ctx.canvas.height,

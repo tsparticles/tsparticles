@@ -23,7 +23,7 @@ export class ManualParticlesPluginInstance {
     const container = this.#container,
       options = container.actualOptions;
 
-    options.manualParticles?.forEach((p) =>
+    options.manualParticles?.forEach(p =>
       container.particles.addParticle(
         p.position ? getPosition(p.position, container.canvas.size) : undefined,
         p.options,

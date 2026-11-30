@@ -10,13 +10,10 @@ declare const __VERSION__: string;
 export async function loadLchColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const colorEngine = e as IColorPluginEngine,
       { LchColorManager } = await import("./LchColorManager.js");
 
-    colorEngine.addColorManager(
-      "lch",
-      new LchColorManager(colorEngine.getRandomFn()),
-    );
+    colorEngine.addColorManager("lch", new LchColorManager(colorEngine.getRandomFn()));
   });
 }

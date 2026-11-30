@@ -103,15 +103,10 @@ let hdrCacheMisses = 0,
     | undefined;
 
 /** Returns an RGB color sampled with the same normalized random range as the engine. */
-export function getRandomRgbColor(
-  min: number | undefined,
-  hdr: boolean | undefined,
-  random: () => number,
-): IRgb {
+export function getRandomRgbColor(min: number | undefined, hdr: boolean | undefined, random: () => number): IRgb {
   const fixedMin = min ?? defaultRgbMin,
     sampleChannel = (channelMin: number, channelMax: number): number =>
-      getRangeValue({ min: 0, max: 1 }, random) * (channelMax - channelMin) +
-      channelMin;
+      getRangeValue({ min: 0, max: 1 }, random) * (channelMax - channelMin) + channelMin;
 
   if (hdr) {
     return {
@@ -122,8 +117,7 @@ export function getRandomRgbColor(
   }
 
   const fixedMax = rgbMax + identity,
-    getRgbInRangeValue = (): number =>
-      Math.floor(sampleChannel(fixedMin, fixedMax));
+    getRgbInRangeValue = (): number => Math.floor(sampleChannel(fixedMin, fixedMax));
 
   return {
     b: getRgbInRangeValue(),
@@ -151,13 +145,7 @@ export function getLinkColor(
 ): IOklcha | undefined {
   if (linkColor === randomColorValue) {
     return {
-      ...rgbToOklch(
-        getRandomRgbColor(
-          undefined,
-          undefined,
-          p1.container.engine.getRandomFn(),
-        ),
-      ),
+      ...rgbToOklch(getRandomRgbColor(undefined, undefined, p1.container.engine.getRandomFn())),
       a: defaultAlpha,
     };
   } else if (linkColor === midColorValue) {
@@ -165,12 +153,7 @@ export function getLinkColor(
       destColor = p2?.getFillColor() ?? p2?.getStrokeColor();
 
     if (sourceColor && destColor && p2) {
-      return colorMixOklch(
-        sourceColor,
-        destColor,
-        p1.getRadius(),
-        p2.getRadius(),
-      );
+      return colorMixOklch(sourceColor, destColor, p1.getRadius(), p2.getRadius());
     }
 
     return sourceColor ?? destColor;
@@ -231,21 +214,11 @@ function cacheStyle(key: string, style: string): void {
 }
 
 /** Rechecks the HDR map periodically when a stream has little reuse. */
-function getCachedOklchHdrStyle(
-  color: IOklch,
-  alpha: number,
-  peakNits?: number,
-  mode?: HdrMode,
-): string {
+function getCachedOklchHdrStyle(color: IOklch, alpha: number, peakNits?: number, mode?: HdrMode): string {
   if (hdrCacheCooldown > 0) {
     hdrCacheCooldown--;
 
-    return getHdrStyleFromRgb(
-      oklchToDisplayP3Float(color),
-      alpha,
-      peakNits,
-      mode,
-    );
+    return getHdrStyleFromRgb(oklchToDisplayP3Float(color), alpha, peakNits, mode);
   }
 
   const key = `oklch-hdr-${color.l}-${color.c}-${color.h}-${alpha}-${peakNits ?? maxNits}-${mode ?? HdrMode.standard}`,
@@ -263,12 +236,7 @@ function getCachedOklchHdrStyle(
     hdrCacheCooldown = hdrCacheProbeInterval;
   }
 
-  const style = getHdrStyleFromRgb(
-    oklchToDisplayP3Float(color),
-    alpha,
-    peakNits,
-    mode,
-  );
+  const style = getHdrStyleFromRgb(oklchToDisplayP3Float(color), alpha, peakNits, mode);
 
   cacheStyle(key, style);
 
@@ -288,22 +256,12 @@ function getHdrStyleFromRgb(
   return `color(display-p3 ${mapped.r.toString()} ${mapped.g.toString()} ${mapped.b.toString()} / ${(opacity ?? defaultOpacity).toString()})`;
 }
 
-function hdrToneMapColor(
-  color: IRgb,
-  headroom: number,
-  middleGray: number,
-  mode: HdrMode,
-): IRgb {
+function hdrToneMapColor(color: IRgb, headroom: number, middleGray: number, mode: HdrMode): IRgb {
   const rNorm = color.r / rgbMax,
     gNorm = color.g / rgbMax,
     bNorm = color.b / rgbMax;
 
-  if (
-    mode !== HdrMode.natural &&
-    mode !== HdrMode.vivid &&
-    mode !== HdrMode.cinematic &&
-    mode !== HdrMode.dynamic
-  ) {
+  if (mode !== HdrMode.natural && mode !== HdrMode.vivid && mode !== HdrMode.cinematic && mode !== HdrMode.dynamic) {
     return { b: bNorm, g: gNorm, r: rNorm };
   }
 
@@ -311,10 +269,7 @@ function hdrToneMapColor(
     rLinear = srgbToLinear(rNorm),
     gLinear = srgbToLinear(gNorm),
     bLinear = srgbToLinear(bNorm),
-    luminance =
-      displayP3LuminanceR * rLinear +
-      displayP3LuminanceG * gLinear +
-      displayP3LuminanceB * bLinear,
+    luminance = displayP3LuminanceR * rLinear + displayP3LuminanceG * gLinear + displayP3LuminanceB * bLinear,
     mappedLuminance = hdrToneMap(luminance, headroom, middleGray),
     scale = luminance > none ? mappedLuminance / luminance : identity,
     adjusted = applyHdrModeAdjustments(
@@ -332,17 +287,12 @@ function hdrToneMapColor(
   };
 }
 
-function hdrToneMap(
-  normalized: number,
-  headroom: number,
-  middleGray: number,
-): number {
+function hdrToneMap(normalized: number, headroom: number, middleGray: number): number {
   if (normalized <= middleGray) {
     return acesFilmic(normalized);
   }
 
-  const expanded =
-    normalized + (normalized - middleGray) * (headroom - identity);
+  const expanded = normalized + (normalized - middleGray) * (headroom - identity);
 
   return acesFilmic(expanded);
 }
@@ -353,11 +303,7 @@ function hdrToneMap(
  * @returns the tone-mapped value in [0, 1]
  */
 function acesFilmic(x: number): number {
-  return clamp(
-    (x * (acesA * x + acesB)) / (x * (acesC * x + acesD) + acesE),
-    none,
-    identity,
-  );
+  return clamp((x * (acesA * x + acesB)) / (x * (acesC * x + acesD) + acesE), none, identity);
 }
 
 /**
@@ -368,8 +314,7 @@ function acesFilmic(x: number): number {
 function srgbToLinear(c: number): number {
   return Math.abs(c) <= srgbThreshold
     ? c / srgbDivisor
-    : Math.sign(c) *
-        Math.pow((Math.abs(c) + srgbOffset) / srgbScale, srgbExponent);
+    : Math.sign(c) * Math.pow((Math.abs(c) + srgbOffset) / srgbScale, srgbExponent);
 }
 
 /**
@@ -380,9 +325,7 @@ function srgbToLinear(c: number): number {
 function linearToSrgb(c: number): number {
   return Math.abs(c) <= linearThreshold
     ? c * linearScale
-    : Math.sign(c) *
-        (srgbScale * Math.pow(Math.abs(c), identity / srgbExponent) -
-          srgbOffset);
+    : Math.sign(c) * (srgbScale * Math.pow(Math.abs(c), identity / srgbExponent) - srgbOffset);
 }
 
 /**
@@ -406,24 +349,9 @@ function applyHdrModeAdjustments(
       const avg = (r + g + b) / channelCount;
 
       return {
-        b: clamp(
-          clamp(avg + (b - avg) * saturationBoost, none, maxChannel) *
-            lightnessBoost,
-          none,
-          maxChannel,
-        ),
-        g: clamp(
-          clamp(avg + (g - avg) * saturationBoost, none, maxChannel) *
-            lightnessBoost,
-          none,
-          maxChannel,
-        ),
-        r: clamp(
-          clamp(avg + (r - avg) * saturationBoost, none, maxChannel) *
-            lightnessBoost,
-          none,
-          maxChannel,
-        ),
+        b: clamp(clamp(avg + (b - avg) * saturationBoost, none, maxChannel) * lightnessBoost, none, maxChannel),
+        g: clamp(clamp(avg + (g - avg) * saturationBoost, none, maxChannel) * lightnessBoost, none, maxChannel),
+        r: clamp(clamp(avg + (r - avg) * saturationBoost, none, maxChannel) * lightnessBoost, none, maxChannel),
       };
     }
 
@@ -440,22 +368,13 @@ function applyHdrModeAdjustments(
     }
 
     case HdrMode.dynamic: {
-      const luminance =
-          displayP3LuminanceR * r +
-          displayP3LuminanceG * g +
-          displayP3LuminanceB * b,
+      const luminance = displayP3LuminanceR * r + displayP3LuminanceG * g + displayP3LuminanceB * b,
         vividWeight = Math.min(identity, luminance * dynamicLuminanceFactor),
         naturalWeight = identity - vividWeight,
         avg = (r + g + b) / channelCount,
-        vividR =
-          clamp(avg + (r - avg) * saturationBoost, none, maxChannel) *
-          lightnessBoost,
-        vividG =
-          clamp(avg + (g - avg) * saturationBoost, none, maxChannel) *
-          lightnessBoost,
-        vividB =
-          clamp(avg + (b - avg) * saturationBoost, none, maxChannel) *
-          lightnessBoost;
+        vividR = clamp(avg + (r - avg) * saturationBoost, none, maxChannel) * lightnessBoost,
+        vividG = clamp(avg + (g - avg) * saturationBoost, none, maxChannel) * lightnessBoost,
+        vividB = clamp(avg + (b - avg) * saturationBoost, none, maxChannel) * lightnessBoost;
 
       return {
         b: clamp(b * naturalWeight + vividB * vividWeight, none, maxChannel),
@@ -567,44 +486,28 @@ export function rangeColorToOklch(
 
     if (p3Match) {
       const parseChannel = (channel: string): number =>
-          (channel.endsWith("%")
-            ? Number.parseFloat(channel) / percentDenominator
-            : Number.parseFloat(channel)) * rgbMax,
+          (channel.endsWith("%") ? Number.parseFloat(channel) / percentDenominator : Number.parseFloat(channel)) *
+          rgbMax,
         r = parseChannel(p3Match[1] ?? "0"),
         g = parseChannel(p3Match[2] ?? "0"),
         b = parseChannel(p3Match[3] ?? "0"),
         alpha = parseAlpha(p3Match[4]);
 
-      if (
-        [r, g, b, alpha].every(Number.isFinite) &&
-        alpha >= none &&
-        alpha <= identity
-      ) {
+      if ([r, g, b, alpha].every(Number.isFinite) && alpha >= none && alpha <= identity) {
         return { ...displayP3ToOklch({ r, g, b }), a: alpha };
       }
     }
   } else if (isString(color.value)) {
     return rangeColorToOklch(provider, color.value, index, useIndex);
   } else if (Array.isArray(color.value)) {
-    const value = itemFromArray(
-      color.value,
-      index,
-      useIndex,
-      provider.getRandomFn(),
-    );
+    const value = itemFromArray(color.value, index, useIndex, provider.getRandomFn());
 
     return value
-      ? rangeColorToOklch(
-          provider,
-          isString(value) ? value : { value: value as IRangeColor["value"] },
-        )
+      ? rangeColorToOklch(provider, isString(value) ? value : { value: value as IRangeColor["value"] })
       : undefined;
   } else if (typeof color.value === "object") {
     const rawValue = color.value as { rgb?: unknown } | null,
-      sourceValue =
-        rawValue?.rgb && typeof rawValue.rgb === "object"
-          ? rawValue.rgb
-          : color.value,
+      sourceValue = rawValue?.rgb && typeof rawValue.rgb === "object" ? rawValue.rgb : color.value,
       source = sourceValue as
         | (Partial<ISpacedRgb & IRangeSpacedRgb> & {
             a?: number | RangeValue;
@@ -617,11 +520,7 @@ export function rangeColorToOklch(
           })
         | undefined;
 
-    if (
-      source?.r !== undefined &&
-      source.g !== undefined &&
-      source.b !== undefined
-    ) {
+    if (source?.r !== undefined && source.g !== undefined && source.b !== undefined) {
       // A boolean cannot describe an HDR source transfer function, scale, and reference white.
       // Reject it here instead of letting a legacy RGB manager silently treat it as sRGB.
       if ("hdr" in source) {
@@ -632,13 +531,9 @@ export function rangeColorToOklch(
         hasP3 = source.p3 !== undefined;
 
       if (
-        (hasColorSpace &&
-          source.colorSpace !== "srgb" &&
-          source.colorSpace !== "display-p3") ||
+        (hasColorSpace && source.colorSpace !== "srgb" && source.colorSpace !== "display-p3") ||
         (hasP3 && typeof source.p3 !== "boolean") ||
-        (hasColorSpace &&
-          hasP3 &&
-          (source.p3 ? "display-p3" : "srgb") !== source.colorSpace)
+        (hasColorSpace && hasP3 && (source.p3 ? "display-p3" : "srgb") !== source.colorSpace)
       ) {
         return;
       }
@@ -647,23 +542,12 @@ export function rangeColorToOklch(
         r = getRangeValue(source.r, random),
         g = getRangeValue(source.g, random),
         b = getRangeValue(source.b, random),
-        alpha =
-          source.a === undefined
-            ? defaultAlpha
-            : getRangeValue(source.a, random);
+        alpha = source.a === undefined ? defaultAlpha : getRangeValue(source.a, random);
 
-      if (
-        [r, g, b, alpha].every(Number.isFinite) &&
-        alpha >= none &&
-        alpha <= identity
-      ) {
+      if ([r, g, b, alpha].every(Number.isFinite) && alpha >= none && alpha <= identity) {
         const channels = { b, g, r },
-          sourceColorSpace =
-            source.colorSpace ?? (source.p3 ? "display-p3" : "srgb"),
-          converted =
-            sourceColorSpace === "display-p3"
-              ? displayP3ToOklch(channels)
-              : rgbToOklch(channels);
+          sourceColorSpace = source.colorSpace ?? (source.p3 ? "display-p3" : "srgb"),
+          converted = sourceColorSpace === "display-p3" ? displayP3ToOklch(channels) : rgbToOklch(channels);
 
         return { ...converted, a: alpha };
       }
@@ -680,10 +564,8 @@ export function rangeColorToOklch(
       }
     }
 
-    const value = color.value as
-        IValueColor | IRangeValueColor | IOklch | IOklcha | IRangeOklch,
-      oklch = ("oklch" in value ? value.oklch : value) as
-        IOklch | IRangeOklch | undefined;
+    const value = color.value as IValueColor | IRangeValueColor | IOklch | IOklcha | IRangeOklch,
+      oklch = ("oklch" in value ? value.oklch : value) as IOklch | IRangeOklch | undefined;
 
     if (oklch && "c" in oklch && "h" in oklch && "l" in oklch) {
       const random = provider.getRandomFn(),
@@ -722,8 +604,7 @@ export function getStyleFromOklch(
   mode?: HdrMode,
   outputColorSpace: PredefinedColorSpace = "srgb",
 ): string {
-  const alpha =
-      (opacity ?? defaultOpacity) * ("a" in color ? color.a : defaultAlpha),
+  const alpha = (opacity ?? defaultOpacity) * ("a" in color ? color.a : defaultAlpha),
     last = lastOklchStyle;
 
   if (
@@ -741,17 +622,12 @@ export function getStyleFromOklch(
 
   const style = hdr
     ? getCachedOklchHdrStyle(color, alpha, peakNits, mode)
-    : getCachedStyle(
-        `oklch-css-${color.l}-${color.c}-${color.h}-${alpha}-${outputColorSpace}`,
-        () => {
-          const mappedColor =
-            outputColorSpace === "display-p3"
-              ? mapOklchToDisplayP3(color).color
-              : mapOklchToSrgb(color).color;
+    : getCachedStyle(`oklch-css-${color.l}-${color.c}-${color.h}-${alpha}-${outputColorSpace}`, () => {
+        const mappedColor =
+          outputColorSpace === "display-p3" ? mapOklchToDisplayP3(color).color : mapOklchToSrgb(color).color;
 
-          return `oklch(${mappedColor.l.toString()}% ${mappedColor.c.toString()} ${mappedColor.h.toString()} / ${alpha.toString()})`;
-        },
-      );
+        return `oklch(${mappedColor.l.toString()}% ${mappedColor.c.toString()} ${mappedColor.h.toString()} / ${alpha.toString()})`;
+      });
 
   if (last) {
     last.alpha = alpha;

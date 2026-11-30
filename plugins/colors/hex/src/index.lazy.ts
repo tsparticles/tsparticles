@@ -10,7 +10,7 @@ declare const __VERSION__: string;
 export async function loadHexColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const colorEngine = e as IColorPluginEngine,
       { HexColorManager } = await import("./HexColorManager.js");
 

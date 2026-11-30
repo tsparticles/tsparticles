@@ -1,8 +1,4 @@
-import type {
-  BackgroundMaskContainer,
-  BackgroundMaskOptions,
-  IBackgroundMaskOptions,
-} from "./types.js";
+import type { BackgroundMaskContainer, BackgroundMaskOptions, IBackgroundMaskOptions } from "./types.js";
 import type { IColorProvider, RecursivePartial } from "@tsparticles/core";
 import { BackgroundMask } from "./Options/Classes/BackgroundMask.js";
 import type { BackgroundMaskPluginInstance } from "./BackgroundMaskPluginInstance.js";
@@ -18,11 +14,8 @@ export class BackgroundMaskPlugin {
     this.#colorProvider = colorProvider;
   }
 
-  async getPlugin(
-    container: BackgroundMaskContainer,
-  ): Promise<BackgroundMaskPluginInstance> {
-    const { BackgroundMaskPluginInstance } =
-      await import("./BackgroundMaskPluginInstance.js");
+  async getPlugin(container: BackgroundMaskContainer): Promise<BackgroundMaskPluginInstance> {
+    const { BackgroundMaskPluginInstance } = await import("./BackgroundMaskPluginInstance.js");
 
     return new BackgroundMaskPluginInstance(this.#colorProvider, container);
   }

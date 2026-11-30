@@ -1,8 +1,4 @@
-import {
-  type RecursivePartial,
-  ValueWithRandom,
-  isNull,
-} from "@tsparticles/core";
+import { type RecursivePartial, ValueWithRandom, isNull } from "@tsparticles/core";
 import type { IParticlesBounce } from "../../Types.js";
 
 class ParticlesBounceFactor extends ValueWithRandom {

@@ -24,10 +24,7 @@ export function getErrorMessage(code: string, ...args: unknown[]): string {
       return arg.message;
     }
 
-    return typeof arg === "string" ||
-      typeof arg === "number" ||
-      typeof arg === "boolean" ||
-      typeof arg === "bigint"
+    return typeof arg === "string" || typeof arg === "number" || typeof arg === "boolean" || typeof arg === "bigint"
       ? String(arg)
       : Object.prototype.toString.call(arg);
   });

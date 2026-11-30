@@ -8,12 +8,10 @@ declare const __VERSION__: string;
 export async function loadGenericPolygonShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const { PolygonDrawer } = await import("./PolygonDrawer.js");
 
-    e.pluginManager.addShape(["polygon"], () =>
-      Promise.resolve(new PolygonDrawer()),
-    );
+    e.pluginManager.addShape(["polygon"], () => Promise.resolve(new PolygonDrawer()));
   });
 }
 
@@ -23,12 +21,10 @@ export async function loadGenericPolygonShape(engine: IEngine): Promise<void> {
 export async function loadTriangleShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const { TriangleDrawer } = await import("./TriangleDrawer.js");
 
-    e.pluginManager.addShape(["triangle"], () =>
-      Promise.resolve(new TriangleDrawer()),
-    );
+    e.pluginManager.addShape(["triangle"], () => Promise.resolve(new TriangleDrawer()));
   });
 }
 

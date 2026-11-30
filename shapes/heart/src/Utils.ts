@@ -17,12 +17,7 @@ export function drawHeart(data: IShapeDrawData): void {
   context.quadraticCurveTo(x + radius, y, x + radius, y + halfRadius);
   context.quadraticCurveTo(x + radius, y, x + radiusAndHalf, y);
   context.quadraticCurveTo(x + diameter, y, x + diameter, y + halfRadius);
-  context.quadraticCurveTo(
-    x + diameter,
-    y + radius,
-    x + radiusAndHalf,
-    y + radiusAndHalf,
-  );
+  context.quadraticCurveTo(x + diameter, y + radius, x + radiusAndHalf, y + radiusAndHalf);
   context.lineTo(x + radius, y + diameter);
   context.lineTo(x + halfRadius, y + radiusAndHalf);
   context.quadraticCurveTo(x, y + radius, x, y + halfRadius);

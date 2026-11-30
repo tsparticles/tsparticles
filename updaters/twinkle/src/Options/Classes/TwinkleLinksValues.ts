@@ -10,9 +10,7 @@ import {
 import type { ITwinkleLinksValues } from "../Interfaces/ITwinkleLinksValues.js";
 
 /** Twinkle links values options class */
-export class TwinkleLinksValues
-  implements ITwinkleLinksValues, IOptionLoader<ITwinkleLinksValues>
-{
+export class TwinkleLinksValues implements ITwinkleLinksValues, IOptionLoader<ITwinkleLinksValues> {
   /** Twinkle links color */
   color?: OptionsColor;
   /** Enables the twinkle links */

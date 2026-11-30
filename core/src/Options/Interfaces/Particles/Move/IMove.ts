@@ -1,7 +1,4 @@
-import type {
-  MoveDirection,
-  MoveDirectionAlt,
-} from "../../../../Enums/Directions/MoveDirection.js";
+import type { MoveDirection, MoveDirectionAlt } from "../../../../Enums/Directions/MoveDirection.js";
 import type { IDistance } from "../../../../Interfaces/IDistance.js";
 import type { IMoveAngle } from "./IMoveAngle.js";
 import type { IMoveCenter } from "./IMoveCenter.js";
@@ -34,8 +31,7 @@ export interface IMove {
   /**
    * The particles movement direction, if using a number, it refers to the angle, in degrees.
    */
-  direction:
-    MoveDirection | keyof typeof MoveDirection | MoveDirectionAlt | number;
+  direction: MoveDirection | keyof typeof MoveDirection | MoveDirectionAlt | number;
 
   /**
    * The particles movement distance.

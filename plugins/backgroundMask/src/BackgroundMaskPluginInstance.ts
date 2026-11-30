@@ -13,18 +13,10 @@ export class BackgroundMaskPluginInstance {
   #coverColorStyle?: string;
   #coverImage?: { image: HTMLImageElement; opacity: number };
   #defaultCompositeValue?: GlobalCompositeOperation;
-  #maskElement?:
-    | HTMLCanvasElement
-    | OffscreenCanvas
-    | HTMLVideoElement
-    | HTMLImageElement
-    | null;
+  #maskElement?: HTMLCanvasElement | OffscreenCanvas | HTMLVideoElement | HTMLImageElement | null;
 
   readonly #maskWarnings = new Set<string>();
-  constructor(
-    colorProvider: IColorProvider,
-    container: BackgroundMaskContainer,
-  ) {
+  constructor(colorProvider: IColorProvider, container: BackgroundMaskContainer) {
     this.#colorProvider = colorProvider;
     this.#container = container;
   }
@@ -57,24 +49,15 @@ export class BackgroundMaskPluginInstance {
     if (maskElement) {
       dynamicUsed = true;
 
-      canvas.render.draw((ctx) => {
+      canvas.render.draw(ctx => {
         const previousAlpha = ctx.globalAlpha;
 
         ctx.globalAlpha = cover.opacity;
 
         try {
-          ctx.drawImage(
-            maskElement,
-            originPoint.x,
-            originPoint.y,
-            canvas.size.width,
-            canvas.size.height,
-          );
+          ctx.drawImage(maskElement, originPoint.x, originPoint.y, canvas.size.width, canvas.size.height);
         } catch {
-          this.#maskWarnOnce(
-            "mask-element-draw-error",
-            "Error drawing background mask cover element onto canvas",
-          );
+          this.#maskWarnOnce("mask-element-draw-error", "Error drawing background mask cover element onto canvas");
         }
 
         ctx.globalAlpha = previousAlpha;
@@ -87,14 +70,11 @@ export class BackgroundMaskPluginInstance {
 
       const drawFn = cover.draw;
 
-      canvas.render.draw((ctx) => {
+      canvas.render.draw(ctx => {
         try {
           drawFn(ctx, { value: 0, factor: 1 });
         } catch {
-          this.#maskWarnOnce(
-            "mask-draw-error",
-            "Error in mask cover.draw callback",
-          );
+          this.#maskWarnOnce("mask-draw-error", "Error in mask cover.draw callback");
         }
       });
     }
@@ -102,10 +82,7 @@ export class BackgroundMaskPluginInstance {
     /* fallback: static cover (legacy behavior, unchanged) */
     if (!dynamicUsed) {
       if (this.#coverImage) {
-        canvas.render.paintImage(
-          this.#coverImage.image,
-          this.#coverImage.opacity,
-        );
+        canvas.render.paintImage(this.#coverImage.image, this.#coverImage.opacity);
       } else {
         canvas.render.paintBase(this.#coverColorStyle);
       }
@@ -133,9 +110,7 @@ export class BackgroundMaskPluginInstance {
 
     this.#defaultCompositeValue = previousComposite;
 
-    context.globalCompositeOperation = backgroundMask?.enable
-      ? backgroundMask.composite
-      : previousComposite;
+    context.globalCompositeOperation = backgroundMask?.enable ? backgroundMask.composite : previousComposite;
   }
 
   async init(): Promise<void> {
@@ -189,16 +164,11 @@ export class BackgroundMaskPluginInstance {
 
   readonly #isSupportedMaskElement = (
     element: unknown,
-  ): element is
-    HTMLCanvasElement | OffscreenCanvas | HTMLVideoElement | HTMLImageElement =>
-    (typeof HTMLCanvasElement !== "undefined" &&
-      element instanceof HTMLCanvasElement) ||
-    (typeof OffscreenCanvas !== "undefined" &&
-      element instanceof OffscreenCanvas) ||
-    (typeof HTMLVideoElement !== "undefined" &&
-      element instanceof HTMLVideoElement) ||
-    (typeof HTMLImageElement !== "undefined" &&
-      element instanceof HTMLImageElement);
+  ): element is HTMLCanvasElement | OffscreenCanvas | HTMLVideoElement | HTMLImageElement =>
+    (typeof HTMLCanvasElement !== "undefined" && element instanceof HTMLCanvasElement) ||
+    (typeof OffscreenCanvas !== "undefined" && element instanceof OffscreenCanvas) ||
+    (typeof HTMLVideoElement !== "undefined" && element instanceof HTMLVideoElement) ||
+    (typeof HTMLImageElement !== "undefined" && element instanceof HTMLImageElement);
 
   readonly #maskWarnOnce = (key: string, message: string): void => {
     if (this.#maskWarnings.has(key)) {
@@ -206,9 +176,7 @@ export class BackgroundMaskPluginInstance {
     }
 
     this.#maskWarnings.add(key);
-    this.#container.engine
-      .getLogger()
-      .warning(`[tsParticles BackgroundMask] ${message}`);
+    this.#container.engine.getLogger().warning(`[tsParticles BackgroundMask] ${message}`);
   };
 
   readonly #resolveMaskElement = (): void => {

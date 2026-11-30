@@ -12,19 +12,11 @@ export type {
 } from "./Interfaces/IParticleValueAnimation.js";
 export type { IParticleOklchAnimation } from "./Interfaces/IParticleOklchAnimation.js";
 export type { IParticleColorStyle } from "./Interfaces/IParticleColorStyle.js";
-export type {
-  IAnimationValueWithRandom,
-  IValueWithRandom,
-} from "./Interfaces/IValueWithRandom.js";
+export type { IAnimationValueWithRandom, IValueWithRandom } from "./Interfaces/IValueWithRandom.js";
 export type { IEnginePluginLoader } from "./Interfaces/IEnginePluginLoader.js";
 export type { IEffectDrawer } from "./Interfaces/IEffectDrawer.js";
 export type { ICircleBouncer } from "./Interfaces/ICircleBouncer.js";
-export type {
-  IPalette,
-  IPaletteColors,
-  IPaletteColorsFill,
-  IPaletteColorsStroke,
-} from "./Interfaces/IPalette.js";
+export type { IPalette, IPaletteColors, IPaletteColorsFill, IPaletteColorsStroke } from "./Interfaces/IPalette.js";
 export type { IPluginManager } from "./Interfaces/IPluginManager.js";
 export type { EasingFunction } from "./Types/EasingFunction.js";
 export type { IRangeValue } from "./Types/IRangeValue.js";
@@ -104,21 +96,9 @@ export {
   triple,
 } from "./Utils/Constants.js";
 export { hMax, rgbMax } from "./Utils/ColorConstants.js";
-export {
-  hslToRgb,
-  hslToRgbFloat,
-  hslaToRgba,
-  parseAlpha,
-} from "./Utils/ColorFunctions.js";
-export {
-  getOklchAnimationFromOklch,
-  updateColor,
-  updateColorValue,
-} from "./Utils/ColorAnimationUtils.js";
-export type {
-  IColorProvider,
-  ILinkColorParticleSource,
-} from "./Utils/ColorUtils.js";
+export { hslToRgb, hslToRgbFloat, hslaToRgba, parseAlpha } from "./Utils/ColorFunctions.js";
+export { getOklchAnimationFromOklch, updateColor, updateColorValue } from "./Utils/ColorAnimationUtils.js";
+export type { IColorProvider, ILinkColorParticleSource } from "./Utils/ColorUtils.js";
 export {
   getLinkColor,
   getLinkRandomColor,
@@ -140,54 +120,25 @@ export {
   rgbToDisplayP3Float,
   rgbToOklch,
 } from "./Utils/OklchUtils.js";
-export {
-  executeOnSingleOrMultiple,
-  isInArray,
-  itemFromArray,
-  itemFromSingleOrMultiple,
-} from "./Utils/ArrayUtils.js";
-export {
-  clamp,
-  getRangeMax,
-  getRangeMin,
-  getRangeValue,
-  setRangeValue,
-} from "./Utils/RangeUtils.js";
+export { executeOnSingleOrMultiple, isInArray, itemFromArray, itemFromSingleOrMultiple } from "./Utils/ArrayUtils.js";
+export { clamp, getRangeMax, getRangeMin, getRangeValue, setRangeValue } from "./Utils/RangeUtils.js";
 export { deepExtend } from "./Utils/ObjectUtils.js";
-export {
-  loadOptionProperty,
-  loadProperty,
-  loadRangeProperty,
-} from "./Utils/OptionUtils.js";
-export {
-  isFunction,
-  isNull,
-  isNumber,
-  isString,
-  toEnumValue,
-} from "./Utils/TypeUtils.js";
+export { loadOptionProperty, loadProperty, loadRangeProperty } from "./Utils/OptionUtils.js";
+export { isFunction, isNull, isNumber, isString, toEnumValue } from "./Utils/TypeUtils.js";
 export { degToRad } from "./Utils/MathUtils.js";
 export { safeDocument, safeMatchMedia } from "./Utils/Environment.js";
 export { getPosition } from "./Utils/CoordinateUtils.js";
 export { Vector, Vector3d } from "./Utils/Vectors.js";
 export { BaseRange, Circle, Rectangle } from "./Classes/Ranges.js";
 export { RangeType } from "./Enums/RangeType.js";
-export {
-  checkDistance,
-  getDistance,
-  getDistances,
-  getDistanceSq,
-} from "./Utils/Geometry.js";
+export { checkDistance, getDistance, getDistances, getDistanceSq } from "./Utils/Geometry.js";
 export { circleBounce } from "./Utils/Physics.js";
 export { OptionLoader } from "./Classes/OptionLoader.js";
 export { OptionsColor } from "./Classes/OptionsColor.js";
 export { AnimatableColor } from "./Classes/AnimatableColor.js";
 export { ColorAnimation } from "./Classes/ColorAnimation.js";
 export { OklchAnimation } from "./Classes/OklchAnimation.js";
-export {
-  AnimationOptions,
-  RangedAnimationOptions,
-} from "./Classes/AnimationOptions.js";
+export { AnimationOptions, RangedAnimationOptions } from "./Classes/AnimationOptions.js";
 export {
   AnimationValueWithRandom,
   RangedAnimationValueWithRandom,

@@ -1,10 +1,4 @@
-import {
-  type ICoordinates,
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type ICoordinates, type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import { CanvasMaskOverride } from "./CanvasMaskOverride.js";
 import { CanvasMaskPixels } from "./CanvasMaskPixels.js";
 import type { ICanvasMask } from "../Interfaces/ICanvasMask.js";
@@ -68,10 +62,7 @@ export class CanvasMask implements ICanvasMask, IOptionLoader<ICanvasMask> {
       return;
     }
 
-    if (
-      data.element !== undefined &&
-      data.element instanceof HTMLCanvasElement
-    ) {
+    if (data.element !== undefined && data.element instanceof HTMLCanvasElement) {
       this.element = data.element;
     }
 

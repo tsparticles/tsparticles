@@ -5,17 +5,8 @@ import {
   type InteractivityRuntimeParticle,
   type Modes,
 } from "@tsparticles/plugin-interactivity";
-import type {
-  IParallaxMode,
-  ParallaxContainer,
-  ParallaxMode,
-} from "./Types.js";
-import {
-  type RecursivePartial,
-  half,
-  isInArray,
-  loadOptionProperty,
-} from "@tsparticles/core";
+import type { IParallaxMode, ParallaxContainer, ParallaxMode } from "./Types.js";
+import { type RecursivePartial, half, isInArray, loadOptionProperty } from "@tsparticles/core";
 import { Parallax } from "./Options/Classes/Parallax.js";
 
 const parallaxMode = "parallax";
@@ -23,10 +14,7 @@ const parallaxMode = "parallax";
 /**
  * Particle parallax manager
  */
-export class Parallaxer extends ExternalInteractorBase<
-  ParallaxContainer,
-  InteractivityRuntimeParticle
-> {
+export class Parallaxer extends ExternalInteractorBase<ParallaxContainer, InteractivityRuntimeParticle> {
   readonly maxDistance = 0;
 
   // eslint-disable-next-line @typescript-eslint/no-useless-constructor
@@ -39,28 +27,17 @@ export class Parallaxer extends ExternalInteractorBase<
   }
 
   interact(interactivityData: IInteractivityData): void {
-    for (const particle of this.container.particles.filter((p) =>
-      this.isEnabled(interactivityData, p),
-    )) {
+    for (const particle of this.container.particles.filter(p => this.isEnabled(interactivityData, p))) {
       this.#parallaxInteract(interactivityData, particle);
     }
   }
 
-  isEnabled(
-    interactivityData: IInteractivityData,
-    particle?: InteractivityRuntimeParticle,
-  ): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       mouse = interactivityData.mouse,
-      events = (
-        particle?.interactivity ?? container.actualOptions.interactivity
-      )?.events;
+      events = (particle?.interactivity ?? container.actualOptions.interactivity)?.events;
 
-    return (
-      !!events?.onHover.enable &&
-      !!mouse.position &&
-      isInArray(parallaxMode, events.onHover.mode)
-    );
+    return !!events?.onHover.enable && !!mouse.position && isInArray(parallaxMode, events.onHover.mode);
   }
 
   loadModeOptions(
@@ -70,10 +47,7 @@ export class Parallaxer extends ExternalInteractorBase<
     loadOptionProperty(options, "parallax", Parallax, ...sources);
   }
 
-  #parallaxInteract(
-    interactivityData: IInteractivityData,
-    particle: InteractivityRuntimeParticle,
-  ): void {
+  #parallaxInteract(interactivityData: IInteractivityData, particle: InteractivityRuntimeParticle): void {
     if (!this.isEnabled(interactivityData, particle)) {
       return;
     }

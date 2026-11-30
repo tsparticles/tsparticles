@@ -10,8 +10,8 @@ declare const __VERSION__: string;
 export async function loadDestroyUpdater(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
-    e.pluginManager.addParticleUpdater("destroy", (container) => {
+  await engine.pluginManager.register(e => {
+    e.pluginManager.addParticleUpdater("destroy", container => {
       return Promise.resolve(new DestroyUpdater(container as DestroyContainer));
     });
   });
