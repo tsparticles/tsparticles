@@ -1,9 +1,4 @@
-import type {
-  IContainer,
-  IContainerPlugin,
-  IParticle,
-  OutModeDirection,
-} from "./Types.js";
+import type { IContainer, IContainerPlugin, IParticle, OutModeDirection } from "./Types.js";
 import { bounce, calculateBounds } from "./Utils.js";
 import type { IDelta } from "@tsparticles/core";
 import type { IOutModeManager } from "./IOutModeManager.js";
@@ -25,9 +20,7 @@ export class BounceOutMode implements IOutModeManager {
   constructor(container: IContainer) {
     this.#container = container;
     this.modes = [OutMode.bounce, OutMode.split];
-    this.#particleBouncePlugins = container.plugins.filter(
-      (p) => !!p.particleBounce,
-    );
+    this.#particleBouncePlugins = container.plugins.filter(p => !!p.particleBounce);
   }
 
   /**

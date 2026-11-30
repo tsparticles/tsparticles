@@ -1,10 +1,4 @@
-import type {
-  HdrMode,
-  IColorProvider,
-  ICoordinates,
-  IDimension,
-  RecursivePartial,
-} from "@tsparticles/core";
+import type { HdrMode, IColorProvider, ICoordinates, IDimension, RecursivePartial } from "@tsparticles/core";
 import type { EmitterInstance } from "./EmitterInstance.js";
 import type { EmitterOptions } from "./types.js";
 import type { IEmitter } from "./Options/Interfaces/IEmitter.js";
@@ -12,10 +6,7 @@ import type { InteractivityContainer } from "@tsparticles/plugin-interactivity";
 
 export type EmitterContainer = InteractivityContainer & {
   actualOptions: EmitterOptions;
-  addEmitter?: (
-    options: RecursivePartial<IEmitter>,
-    position?: ICoordinates,
-  ) => Promise<EmitterInstance | undefined>;
+  addEmitter?: (options: RecursivePartial<IEmitter>, position?: ICoordinates) => Promise<EmitterInstance | undefined>;
   addEmitters?: (
     emitters: {
       options: RecursivePartial<IEmitter>;

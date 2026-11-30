@@ -14,7 +14,7 @@ const presetName = "squares";
  * @param engine - the engine instance to load the preset into
  */
 export async function loadSquaresPreset(engine: Engine): Promise<void> {
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     await Promise.all([
       loadHexColorPlugin(e as Engine),
       loadEmittersPluginSimple(e as EmittersEngine),

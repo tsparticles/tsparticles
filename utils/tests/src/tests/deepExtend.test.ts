@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { deepExtend } from "@tsparticles/engine";
 
+const SOURCE_ARRAY_FIRST_VALUE = 1,
+  TARGET_ARRAY_FIRST_VALUE = 2,
+  TARGET_ARRAY_SECOND_VALUE = 3;
+
 describe("deepExtend", () => {
   it("merges nested objects predictably", () => {
     const a = { x: { y: 1 } },
@@ -10,9 +14,12 @@ describe("deepExtend", () => {
   });
 
   it("replaces arrays with source arrays mapped", () => {
-    const res = deepExtend({ arr: [1] }, { arr: [2, 3] });
+    const res = deepExtend(
+      { arr: [SOURCE_ARRAY_FIRST_VALUE] },
+      { arr: [TARGET_ARRAY_FIRST_VALUE, TARGET_ARRAY_SECOND_VALUE] },
+    );
 
-    expect((res as { arr: number[] }).arr).toEqual([2, 3]);
+    expect((res as { arr: number[] }).arr).toEqual([TARGET_ARRAY_FIRST_VALUE, TARGET_ARRAY_SECOND_VALUE]);
   });
 
   it("does not copy dangerous keys like __proto__ or constructor", () => {

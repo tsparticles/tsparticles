@@ -9,8 +9,8 @@ declare const __VERSION__: string;
 export async function loadParticlesEffect(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
-    e.pluginManager.addEffect("particles", (container) =>
+  await engine.pluginManager.register(e => {
+    e.pluginManager.addEffect("particles", container =>
       Promise.resolve(new ParticlesDrawer(container as ParticlesContainer)),
     );
   });

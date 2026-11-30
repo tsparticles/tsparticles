@@ -55,8 +55,8 @@
     "@tsparticles/eslint-config": "workspace:*",
     "@tsparticles/prettier-config": "workspace:*",
     "@tsparticles/rollup-plugin": "workspace:*",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-tsdoc": "^0.5.4",
     "prettier": "^3.10.1",
     "prettier-plugin-multiline-arrays": "^4.1.11",
@@ -65,10 +65,10 @@
   },
   "devDependencies": {
     "@rollup/plugin-typescript": "^12.3.1",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "rimraf": "^6.1.4",
     "rolldown": "^1.2.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.2"
+    "typescript-eslint": "^8.74.0"
   }
 }

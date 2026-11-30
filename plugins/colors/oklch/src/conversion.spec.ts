@@ -3,8 +3,13 @@ import { describe, expect, it } from "vitest";
 import { OklchColorManager } from "./OklchColorManager.js";
 import { oklchToRgb } from "./utils.js";
 
+const deterministicRandomValue = 0.5,
+  expectedAlpha = 0.37,
+  halfTurnDegrees = 180,
+  huePrecision = 10;
+
 describe("OKLCH conversion", () => {
-  const manager = new OklchColorManager(() => 0.5);
+  const manager = new OklchColorManager(() => deterministicRandomValue);
 
   describe("oklchToRgb (programmatic API)", () => {
     const testCases: {
@@ -121,10 +126,10 @@ describe("OKLCH conversion", () => {
     }
 
     it("preserves alpha and rejects trailing input or out-of-range alpha", () => {
-      expect(manager.parseString("oklch(70% 0.2 30 / 37%)")?.a).toBe(0.37);
+      expect(manager.parseString("oklch(70% 0.2 30 / 37%)")?.a).toBe(expectedAlpha);
       expect(manager.parseString("oklch(70% 0.2 30) trailing")).toBeUndefined();
       expect(manager.parseString("oklch(70% 0.2 30 / 101%)")).toBeUndefined();
-      expect(manager.parseString("OKLCH(70% 0.2 30 / 37%)")?.a).toBe(0.37);
+      expect(manager.parseString("OKLCH(70% 0.2 30 / 37%)")?.a).toBe(expectedAlpha);
     });
   });
 
@@ -152,7 +157,7 @@ describe("OKLCH conversion", () => {
         "3.141592653589793rad",
         ".5turn",
       ]) {
-        expect(manager.parseStringOklch(`oklch(70% 0.2 ${hue})`)?.h).toBeCloseTo(180, 10);
+        expect(manager.parseStringOklch(`oklch(70% 0.2 ${hue})`)?.h).toBeCloseTo(halfTurnDegrees, huePrecision);
       }
 
       expect(manager.parseStringOklch("oklch(70% 0.2 none)")).toBeUndefined();

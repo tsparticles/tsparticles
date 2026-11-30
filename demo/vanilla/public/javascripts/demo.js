@@ -131,7 +131,6 @@
     };
 
     editor.update(transform(particles.options));
-    editor.expandAll();
   };
 
   const omit = (obj, keys) => {

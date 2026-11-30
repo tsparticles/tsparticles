@@ -23,11 +23,8 @@ export class InteractivityPlugin implements InteractivityPluginContract {
     this.#pluginManager = pluginManager;
   }
 
-  async getPlugin(
-    container: InteractivityContainer,
-  ): Promise<InteractivityContainerPluginInstance> {
-    const { InteractivityPluginInstance } =
-      await import("./InteractivityPluginInstance.js");
+  async getPlugin(container: InteractivityContainer): Promise<InteractivityContainerPluginInstance> {
+    const { InteractivityPluginInstance } = await import("./InteractivityPluginInstance.js");
 
     return new InteractivityPluginInstance(this.#pluginManager, container);
   }
@@ -44,9 +41,7 @@ export class InteractivityPlugin implements InteractivityPluginContract {
     let interactivityOptions = options.interactivity;
 
     if (!interactivityOptions?.load) {
-      options.interactivity = interactivityOptions = new Interactivity(
-        container,
-      );
+      options.interactivity = interactivityOptions = new Interactivity(container);
     }
 
     interactivityOptions.load(source?.interactivity);
@@ -70,14 +65,10 @@ export class InteractivityPlugin implements InteractivityPluginContract {
     source?: RecursivePartial<IInteractivityParticlesOptions>,
   ): void {
     if (source?.interactivity) {
-      options.interactivity = deepExtend(
-        {},
-        source.interactivity,
-      ) as RecursivePartial<IInteractivity>;
+      options.interactivity = deepExtend({}, source.interactivity) as RecursivePartial<IInteractivity>;
     }
 
-    const interactors = container.interactionManager?.interactors as
-      IParticleInteractorBase[] | undefined;
+    const interactors = container.interactionManager?.interactors as IParticleInteractorBase[] | undefined;
 
     if (!interactors) {
       return;

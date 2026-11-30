@@ -18,7 +18,7 @@ export interface PackageInfoResult {
 
 /**
  *
- * @param packageName
+ * @param packageName - The packageName parameter.
  */
 export function getPackageInfo(packageName: string): PackageInfoResult | null {
   const pkg = packageCatalog.byName[packageName] as PackageInfo | undefined;
@@ -27,9 +27,7 @@ export function getPackageInfo(packageName: string): PackageInfoResult | null {
     return null;
   }
 
-  const relatedOptions = optionToPlugin.filter(
-      (m) => m.packageName === packageName,
-    ),
+  const relatedOptions = optionToPlugin.filter(m => m.packageName === packageName),
     // A package can legitimately appear in multiple bundles (e.g.
     // @tsparticles/plugin-move is in slim, full, and all). List every
     // bundle that includes it here.
@@ -40,13 +38,11 @@ export function getPackageInfo(packageName: string): PackageInfoResult | null {
     // choice that duplicated (and could contradict) this list. It's been
     // removed; `includedInBundles` is the single source of truth.
     includedInBundles = bundles
-      .filter((b) => b.packages.some((bp) => bp === packageName))
-      .map((b) => ({ name: b.name, description: b.description })),
+      .filter(b => b.packages.some(bp => bp === packageName))
+      .map(b => ({ name: b.name, description: b.description })),
     subPackages =
       pkg.category === "bundle"
-        ? (bundles
-            .find((b) => b.name === packageName)
-            ?.packages.filter((bp) => bp !== packageName) ?? [])
+        ? (bundles.find(b => b.name === packageName)?.packages.filter(bp => bp !== packageName) ?? [])
         : undefined;
 
   return {
@@ -57,7 +53,7 @@ export function getPackageInfo(packageName: string): PackageInfoResult | null {
     optionKeys: pkg.optionKeys,
     needsPluginCheck: pkg.needsPluginCheck,
     alwaysNeeded: pkg.alwaysNeeded,
-    relatedOptions: relatedOptions.map((ro) => ({
+    relatedOptions: relatedOptions.map(ro => ({
       optionPath: ro.optionPath,
       description: ro.description,
     })),

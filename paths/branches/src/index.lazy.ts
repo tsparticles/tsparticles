@@ -11,20 +11,16 @@ export const branchingPathName = "branchesPathGenerator";
 export async function loadBranchesPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const moveEngine = e as MoveEngine,
       { ensureBaseMoverLoaded } = await import("@tsparticles/plugin-move/lazy");
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(
-      branchingPathName,
-      async (container) => {
-        const { BranchesPathGenerator } =
-          await import("./BranchesPathGenerator.js");
+    moveEngine.pluginManager.addPathGenerator?.(branchingPathName, async container => {
+      const { BranchesPathGenerator } = await import("./BranchesPathGenerator.js");
 
-        return new BranchesPathGenerator(container);
-      },
-    );
+      return new BranchesPathGenerator(container);
+    });
   });
 }

@@ -154,6 +154,8 @@ export default defineConfig([
         },
       ],
       // intentional downgrade from "error" (strictTypeChecked)
+      // PluginManager exposes its engine proxy as IEngine; loader APIs intentionally accept the concrete Engine type.
+      "@typescript-eslint/no-unsafe-class-instance-assignment": "off",
       "@typescript-eslint/no-empty-object-type": "warn",
       "@typescript-eslint/no-wrapper-object-types": "warn",
       "@typescript-eslint/no-unnecessary-type-arguments": "off",
@@ -226,7 +228,6 @@ export default defineConfig([
     files: ["**/*.{test,spec}.{ts,tsx}", "scripts/**", "**/*.config.{ts,js,mjs,cjs}"],
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
-      "@typescript-eslint/no-magic-numbers": "off",
       "@typescript-eslint/no-non-null-assertion": "off",
       "no-console": "off",
     },

@@ -1,10 +1,9 @@
-/* eslint-disable sort-imports */
+import { type OutputOptions, rolldown } from "rolldown";
+import { type RolldownConfig, loadParticlesBundle } from "@tsparticles/rolldown-plugin";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { loadParticlesBundle, type RolldownConfig } from "@tsparticles/rolldown-plugin";
-import { type OutputOptions, rolldown } from "rolldown";
+import { readFile } from "node:fs/promises";
 
 const rolldownConfigCandidates = ["rolldown.config.mjs", "rolldown.config.js", "rolldown.config.cjs"] as const,
   emptyCount = 0;

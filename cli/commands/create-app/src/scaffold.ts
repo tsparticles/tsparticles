@@ -1,11 +1,10 @@
-/* eslint-disable sort-imports */
-import { runInstall, dash } from "@tsparticles/cli-create-utils";
+import type { Framework, UseCase } from "./prompts.js";
+import type { ScaffoldResult, UserOptions } from "./types.js";
+import { dash, runInstall } from "@tsparticles/cli-create-utils";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { resolveEngineVersion, resolveTemplateRoot } from "./template-resolver.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { resolveEngineVersion, resolveTemplateRoot } from "./template-resolver.js";
-import type { ScaffoldResult, UserOptions } from "./types.js";
-import type { Framework, UseCase } from "./prompts.js";
 
 const jsonIndentation = 2,
   useCaseTemplateNames: Record<UseCase, string | undefined> = {

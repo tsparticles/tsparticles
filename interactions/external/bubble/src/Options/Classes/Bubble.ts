@@ -10,10 +10,7 @@ import { BubbleDiv } from "./BubbleDiv.js";
 import type { IBubble } from "../Interfaces/IBubble.js";
 
 /** Bubble mode options class */
-export class Bubble
-  extends BubbleBase
-  implements IBubble, IOptionLoader<IBubble>
-{
+export class Bubble extends BubbleBase implements IBubble, IOptionLoader<IBubble> {
   /** Bubble divs to apply the mode to */
   divs?: SingleOrMultiple<BubbleDiv>;
 
@@ -24,7 +21,7 @@ export class Bubble
       return;
     }
 
-    this.divs = executeOnSingleOrMultiple(data.divs, (div) => {
+    this.divs = executeOnSingleOrMultiple(data.divs, div => {
       const tmp = new BubbleDiv();
 
       tmp.load(div);

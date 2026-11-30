@@ -19,17 +19,12 @@ export class ImagePreloaderPlugin implements IImagePlugin {
   }
 
   async getPlugin(container: ImageContainer): Promise<IImageContainerPlugin> {
-    const { ImagePreloaderInstance } =
-      await import("./ImagePreloaderInstance.js");
+    const { ImagePreloaderInstance } = await import("./ImagePreloaderInstance.js");
 
     return new ImagePreloaderInstance(this.#engine, container);
   }
 
-  loadOptions(
-    _container: ImageContainer,
-    options: PreloadOptions,
-    source?: RecursivePartial<IPreloadOptions>,
-  ): void {
+  loadOptions(_container: ImageContainer, options: PreloadOptions, source?: RecursivePartial<IPreloadOptions>): void {
     if (!source?.preload) {
       return;
     }
@@ -39,9 +34,7 @@ export class ImagePreloaderPlugin implements IImagePlugin {
     const preloadOptions = options.preload;
 
     for (const item of source.preload) {
-      const existing = preloadOptions.find(
-        (t) => t.name === item.name || t.src === item.src,
-      );
+      const existing = preloadOptions.find(t => t.name === item.name || t.src === item.src);
 
       if (existing) {
         existing.load(item);

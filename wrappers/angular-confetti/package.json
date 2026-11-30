@@ -104,7 +104,7 @@
     "@angular/compiler-cli": "~22.2.4",
     "@tsparticles/prettier-config": "workspace:*",
     "@types/jasmine": "~7.0.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "jasmine-core": "~7.0.2",
     "jsdom": "^31.0.0",
     "karma": "~6.4.4",

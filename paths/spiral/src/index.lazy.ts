@@ -11,20 +11,16 @@ export const spiralPathName = "spiralPathGenerator";
 export async function loadSpiralPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const moveEngine = e as MoveEngine,
       { ensureBaseMoverLoaded } = await import("@tsparticles/plugin-move/lazy");
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(
-      spiralPathName,
-      async (container) => {
-        const { SpiralPathGenerator } =
-          await import("./SpiralPathGenerator.js");
+    moveEngine.pluginManager.addPathGenerator?.(spiralPathName, async container => {
+      const { SpiralPathGenerator } = await import("./SpiralPathGenerator.js");
 
-        return new SpiralPathGenerator(container);
-      },
-    );
+      return new SpiralPathGenerator(container);
+    });
   });
 }

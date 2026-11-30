@@ -1,10 +1,4 @@
-import {
-  type IDelta,
-  type IDimension,
-  getRangeValue,
-  millisecondsToSeconds,
-  setRangeValue,
-} from "@tsparticles/core";
+import { type IDelta, type IDimension, getRangeValue, millisecondsToSeconds, setRangeValue } from "@tsparticles/core";
 import type { LifeParticle } from "./Types.js";
 
 const noTime = 0,
@@ -17,11 +11,7 @@ const noTime = 0,
  * @param delta - The delta time
  * @param canvasSize - The canvasSize
  */
-export function updateLife(
-  particle: LifeParticle,
-  delta: IDelta,
-  canvasSize: IDimension,
-): void {
+export function updateLife(particle: LifeParticle, delta: IDelta, canvasSize: IDimension): void {
   if (!particle.life) {
     return;
   }
@@ -72,14 +62,8 @@ export function updateLife(
   const widthRange = setRangeValue(minCanvasSize, canvasSize.width),
     heightRange = setRangeValue(minCanvasSize, canvasSize.height);
 
-  particle.position.x = getRangeValue(
-    widthRange,
-    particle.container.engine.getRandomFn(),
-  );
-  particle.position.y = getRangeValue(
-    heightRange,
-    particle.container.engine.getRandomFn(),
-  );
+  particle.position.x = getRangeValue(widthRange, particle.container.engine.getRandomFn());
+  particle.position.y = getRangeValue(heightRange, particle.container.engine.getRandomFn());
   particle.spawning = true;
   life.delayTime = noTime;
   life.time = noTime;
@@ -89,14 +73,8 @@ export function updateLife(
 
   if (lifeOptions) {
     life.delay =
-      getRangeValue(
-        lifeOptions.delay.value,
-        particle.container.engine.getRandomFn(),
-      ) * millisecondsToSeconds;
+      getRangeValue(lifeOptions.delay.value, particle.container.engine.getRandomFn()) * millisecondsToSeconds;
     life.duration =
-      getRangeValue(
-        lifeOptions.duration.value,
-        particle.container.engine.getRandomFn(),
-      ) * millisecondsToSeconds;
+      getRangeValue(lifeOptions.duration.value, particle.container.engine.getRandomFn()) * millisecondsToSeconds;
   }
 }

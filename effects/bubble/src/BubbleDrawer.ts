@@ -19,9 +19,10 @@ interface BubbleParticle {
 
 const defaultAngle = 0,
   bubbleFactor = 3,
+  bubbleHighlightAlphaByte = 0x99,
+  fullAlphaByte = 0xff,
   // Alpha from the previous #RGBA highlight style, retained exactly.
-  // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-  bubbleHighlightAlpha = 0x99 / 0xff,
+  bubbleHighlightAlpha = bubbleHighlightAlphaByte / fullAlphaByte,
   bubbleHighlightColor: IOklcha = {
     a: bubbleHighlightAlpha,
     c: 0,

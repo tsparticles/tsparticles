@@ -67,10 +67,7 @@ export class Infecter {
     if (infection.stage !== undefined && infection.time !== undefined) {
       const infectionStage = stages[infection.stage];
 
-      if (
-        infectionStage?.duration !== undefined &&
-        infectionStage.duration >= minDuration
-      ) {
+      if (infectionStage?.duration !== undefined && infectionStage.duration >= minDuration) {
         if (infection.time > infectionStage.duration * millisecondsToSeconds) {
           this.#nextInfectionStage(particle);
         } else {
@@ -95,11 +92,7 @@ export class Infecter {
 
     const stagesCount = options.infection.stages.length;
 
-    if (
-      stage > stagesCount ||
-      stage < minStage ||
-      (infection.stage !== undefined && infection.stage > stage)
-    ) {
+    if (stage > stagesCount || stage < minStage || (infection.stage !== undefined && infection.stage > stage)) {
       return;
     }
 

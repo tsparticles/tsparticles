@@ -2,8 +2,11 @@ import type { IHsv, IRgb } from "@tsparticles/core";
 import { describe, expect, it } from "vitest";
 import { HsvColorManager } from "./HsvColorManager.js";
 
+const deterministicRandomValue = 0.5,
+  expectedAlpha = 0.37;
+
 describe("HsvColorManager", () => {
-  const manager = new HsvColorManager(() => 0.5),
+  const manager = new HsvColorManager(() => deterministicRandomValue),
     testCases: {
       expected: IRgb;
       input: IHsv;
@@ -63,8 +66,8 @@ describe("HsvColorManager", () => {
     const rgba = manager.parseString("hsva(210°, 35%, 42%, 37%)"),
       oklch = manager.parseStringOklch("hsva(210°, 35%, 42%, 37%)");
 
-    expect(rgba?.a).toBe(0.37);
-    expect(oklch?.a).toBe(0.37);
+    expect(rgba?.a).toBe(expectedAlpha);
+    expect(oklch?.a).toBe(expectedAlpha);
     expect(manager.parseString("hsv(210° 35% 42%)")?.a).toBe(1);
   });
 

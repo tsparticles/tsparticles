@@ -1,16 +1,5 @@
-import {
-  type IDelta,
-  type RecursivePartial,
-  doublePI,
-  getRangeValue,
-  loadOptionProperty,
-} from "@tsparticles/core";
-import type {
-  IWobbleParticlesOptions,
-  WobbleContainer,
-  WobbleParticle,
-  WobbleParticlesOptions,
-} from "./Types.js";
+import { type IDelta, type RecursivePartial, doublePI, getRangeValue, loadOptionProperty } from "@tsparticles/core";
+import type { IWobbleParticlesOptions, WobbleContainer, WobbleParticle, WobbleParticlesOptions } from "./Types.js";
 import { Wobble } from "./Options/Classes/Wobble.js";
 import { updateWobble } from "./Utils.js";
 
@@ -42,16 +31,8 @@ export class WobbleUpdater {
     if (wobbleOpt?.enable) {
       particle.wobble = {
         angle: this.#container.engine.getRandom() * doublePI,
-        angleSpeed:
-          getRangeValue(
-            wobbleOpt.speed.angle,
-            this.#container.engine.getRandomFn(),
-          ) / maxAngle,
-        moveSpeed:
-          getRangeValue(
-            wobbleOpt.speed.move,
-            this.#container.engine.getRandomFn(),
-          ) / moveSpeedFactor,
+        angleSpeed: getRangeValue(wobbleOpt.speed.angle, this.#container.engine.getRandomFn()) / maxAngle,
+        moveSpeed: getRangeValue(wobbleOpt.speed.move, this.#container.engine.getRandomFn()) / moveSpeedFactor,
       };
     } else {
       particle.wobble = {
@@ -62,10 +43,8 @@ export class WobbleUpdater {
     }
 
     particle.retina.wobbleDistance =
-      getRangeValue(
-        wobbleOpt?.distance ?? defaultDistance,
-        this.#container.engine.getRandomFn(),
-      ) * this.#container.retina.pixelRatio;
+      getRangeValue(wobbleOpt?.distance ?? defaultDistance, this.#container.engine.getRandomFn()) *
+      this.#container.retina.pixelRatio;
   }
 
   /**
@@ -74,11 +53,7 @@ export class WobbleUpdater {
    * @returns true if the particle needs the wobble animation, false otherwise
    */
   isEnabled(particle: WobbleParticle): boolean {
-    return (
-      !particle.destroyed &&
-      !particle.spawning &&
-      !!particle.options.wobble?.enable
-    );
+    return !particle.destroyed && !particle.spawning && !!particle.options.wobble?.enable;
   }
 
   loadOptions(

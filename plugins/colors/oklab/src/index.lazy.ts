@@ -10,13 +10,10 @@ declare const __VERSION__: string;
 export async function loadOklabColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const colorEngine = e as IColorPluginEngine,
       { OklabColorManager } = await import("./OklabColorManager.js");
 
-    colorEngine.addColorManager(
-      "oklab",
-      new OklabColorManager(colorEngine.getRandomFn()),
-    );
+    colorEngine.addColorManager("oklab", new OklabColorManager(colorEngine.getRandomFn()));
   });
 }

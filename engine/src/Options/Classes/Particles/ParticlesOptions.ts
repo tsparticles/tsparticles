@@ -17,6 +17,7 @@ import { Shape } from "./Shape/Shape.js";
 import type { SingleOrMultiple } from "../../../Types/SingleOrMultiple.js";
 import { ZIndex } from "./ZIndex/ZIndex.js";
 import { isArray } from "../../../Utils/TypeUtils.js";
+import { normalizeOptionColor } from "../../../Utils/OptionsColors.js";
 
 /**
  * [[include:Options/Particles.md]]
@@ -45,7 +46,7 @@ export class ParticlesOptions extends OptionLoader<IParticlesOptions> implements
 
     this.paint = new Paint();
     this.paint.color = new AnimatableColor();
-    this.paint.color.value = "#fff";
+    this.paint.color.value = { l: 100, c: 0, h: 0 };
     this.paint.fill = new Fill();
     this.paint.fill.enable = true;
   }
@@ -96,6 +97,16 @@ export class ParticlesOptions extends OptionLoader<IParticlesOptions> implements
         this.paint.load(paintToLoad);
       } else {
         this.paint.load(paintToLoad);
+      }
+
+      if (!(data instanceof ParticlesOptions)) {
+        const engine = this.#pluginManager.engine;
+
+        executeOnSingleOrMultiple(this.paint, paint => {
+          normalizeOptionColor(engine, paint.color);
+          normalizeOptionColor(engine, paint.fill?.color);
+          normalizeOptionColor(engine, paint.stroke?.color);
+        });
       }
     }
 

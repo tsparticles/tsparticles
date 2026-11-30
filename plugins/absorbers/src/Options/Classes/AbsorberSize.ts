@@ -12,10 +12,7 @@ import type { IAbsorberSize } from "../Interfaces/IAbsorberSize.js";
 /**
  * The absorber size options
  */
-export class AbsorberSize
-  extends ValueWithRandom
-  implements IAbsorberSize, IOptionLoader<IAbsorberSize>
-{
+export class AbsorberSize extends ValueWithRandom implements IAbsorberSize, IOptionLoader<IAbsorberSize> {
   /**
    * The absorber size density, affects the attraction force
    */

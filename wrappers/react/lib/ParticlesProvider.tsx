@@ -42,11 +42,6 @@ export const ParticlesProvider: FC<IParticlesProviderProps> = ({ children, engin
 
   useEffect(() => {
     let cancelled = false;
-    if (states.get(engine)?.loaded) {
-      setReadyEngine(engine);
-      return;
-    }
-    setReadyEngine(undefined);
 
     void (async () => {
       await initializeEngine(engine, init);

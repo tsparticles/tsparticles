@@ -3,6 +3,15 @@ import { describe, expect, it } from "vitest";
 import { LchColorManager } from "./LchColorManager.js";
 import { lchToRgb } from "./utils.js";
 
+const deterministicRandomValue = 0.5,
+  expectedOklchLightness = 62.8,
+  expectedOklchChroma = 0.2577,
+  expectedOklchHue = 29.23,
+  preciseDecimalPlaces = 3,
+  oneDecimalPlace = 1,
+  angleComparisonPrecision = 10,
+  quarterOpacity = 0.25;
+
 describe("LCH conversion", () => {
   const testCases: {
     expected: IRgb;
@@ -62,67 +71,52 @@ describe("LCH conversion", () => {
 
 describe("CSS LCH to OKLCH conversion", () => {
   it("converts the D50 CSS LCH red reference directly to D65 OKLCH", () => {
-    const result = new LchColorManager(() => 0.5).parseStringOklch(
+    const result = new LchColorManager(() => deterministicRandomValue).parseStringOklch(
       "lch(54.2943% 106.8519 40.855 / 25%)",
     );
 
-    expect(result?.l).toBeCloseTo(62.8, 1);
-    expect(result?.c).toBeCloseTo(0.2577, 3);
-    expect(result?.h).toBeCloseTo(29.23, 1);
-    expect(result?.a).toBe(0.25);
+    expect(result?.l).toBeCloseTo(expectedOklchLightness, oneDecimalPlace);
+    expect(result?.c).toBeCloseTo(expectedOklchChroma, preciseDecimalPlaces);
+    expect(result?.h).toBeCloseTo(expectedOklchHue, oneDecimalPlace);
+    expect(result?.a).toBe(quarterOpacity);
   });
 
   it("accepts signed hue and rejects incomplete or invalid CSS input", () => {
-    const manager = new LchColorManager(() => 0.5),
+    const manager = new LchColorManager(() => deterministicRandomValue),
       resolved = manager.parseStringOklch("LCH(50% 20 -30 / 25%)");
 
-    expect(resolved?.a).toBe(0.25);
-    expect([resolved?.l, resolved?.c, resolved?.h].every(Number.isFinite)).toBe(
-      true,
-    );
-    expect(
-      manager.parseStringOklch("lch(50% 20 -30) trailing"),
-    ).toBeUndefined();
+    expect(resolved?.a).toBe(quarterOpacity);
+    expect([resolved?.l, resolved?.c, resolved?.h].every(Number.isFinite)).toBe(true);
+    expect(manager.parseStringOklch("lch(50% 20 -30) trailing")).toBeUndefined();
     expect(manager.parseStringOklch("lch(50% 20 -30 / 101%)")).toBeUndefined();
     expect(manager.parseString("lch(101% 20 -30)")).toBeUndefined();
   });
 
   it("parses CSS hue units and rejects an unsupported missing hue", () => {
-    const manager = new LchColorManager(() => 0.5),
+    const manager = new LchColorManager(() => deterministicRandomValue),
       expectedHue = manager.parseStringOklch("lch(50% 20 180)")?.h;
 
     for (const hue of ["180deg", "200grad", "3.141592653589793rad", ".5turn"]) {
-      expect(manager.parseStringOklch(`lch(50% 20 ${hue})`)?.h).toBeCloseTo(
-        expectedHue ?? 0,
-        10,
-      );
+      expect(manager.parseStringOklch(`lch(50% 20 ${hue})`)?.h).toBeCloseTo(expectedHue ?? 0, angleComparisonPrecision);
     }
 
     expect(manager.parseStringOklch("lch(50% 20 none)")).toBeUndefined();
   });
 
   it("accepts unitless lightness and percentage chroma using CSS reference scales", () => {
-    const manager = new LchColorManager(() => 0.5),
+    const manager = new LchColorManager(() => deterministicRandomValue),
       numeric = "lch(52.2345 72.2 56.2 / 25%)",
       percentChroma = "lch(52.2345% 48.13333333333333% 56.2 / 25%)",
       percentage = "lch(52.2345% 72.2 56.2 / 25%)";
 
-    expect(manager.parseString(numeric)).toEqual(
-      manager.parseString(percentage),
-    );
-    expect(manager.parseString(percentChroma)).toEqual(
-      manager.parseString(percentage),
-    );
-    expect(manager.parseStringOklch(numeric)).toEqual(
-      manager.parseStringOklch(percentage),
-    );
-    expect(manager.parseStringOklch(percentChroma)).toEqual(
-      manager.parseStringOklch(percentage),
-    );
+    expect(manager.parseString(numeric)).toEqual(manager.parseString(percentage));
+    expect(manager.parseString(percentChroma)).toEqual(manager.parseString(percentage));
+    expect(manager.parseStringOklch(numeric)).toEqual(manager.parseStringOklch(percentage));
+    expect(manager.parseStringOklch(percentChroma)).toEqual(manager.parseStringOklch(percentage));
   });
 
   it("rejects calc() and exponent notation", () => {
-    const manager = new LchColorManager(() => 0.5);
+    const manager = new LchColorManager(() => deterministicRandomValue);
 
     expect(manager.parseString("lch(calc(50) 20 30)")).toBeUndefined();
     expect(manager.parseString("lch(5e1 20 30)")).toBeUndefined();

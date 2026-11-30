@@ -16,8 +16,7 @@ export function drawSpiral(data: IShapeDrawData<SpiralParticle>): void {
     return;
   }
 
-  const realWidth =
-      (radius - particle.spiralInnerRadius) / particle.spiralLineSpacing,
+  const realWidth = (radius - particle.spiralInnerRadius) / particle.spiralLineSpacing,
     widthFactor = 10;
 
   for (let i = 0; i < realWidth * widthFactor; i++) {

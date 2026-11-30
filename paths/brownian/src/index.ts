@@ -1,7 +1,4 @@
-import {
-  type MoveEngine,
-  ensureBaseMoverLoaded,
-} from "@tsparticles/plugin-move";
+import { type MoveEngine, ensureBaseMoverLoaded } from "@tsparticles/plugin-move";
 import { BrownianPathGenerator } from "./BrownianPathGenerator.js";
 import type { IEngine } from "@tsparticles/core";
 
@@ -15,16 +12,13 @@ export const brownianPathName = "brownianPathGenerator";
 export async function loadBrownianPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
+  await engine.pluginManager.register(e => {
     const moveEngine = e as MoveEngine;
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(
-      brownianPathName,
-      (container) => {
-        return Promise.resolve(new BrownianPathGenerator(container));
-      },
-    );
+    moveEngine.pluginManager.addPathGenerator?.(brownianPathName, container => {
+      return Promise.resolve(new BrownianPathGenerator(container));
+    });
   });
 }

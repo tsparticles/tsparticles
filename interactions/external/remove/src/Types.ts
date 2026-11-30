@@ -1,7 +1,4 @@
-import type {
-  InteractivityOptions,
-  InteractivityRuntimeContainer,
-} from "@tsparticles/plugin-interactivity";
+import type { InteractivityOptions, InteractivityRuntimeContainer } from "@tsparticles/plugin-interactivity";
 import type { IRemove } from "./Options/Interfaces/IRemove.js";
 import type { Remove } from "./Options/Classes/Remove.js";
 

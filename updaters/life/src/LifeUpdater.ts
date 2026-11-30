@@ -5,12 +5,7 @@ import {
   loadOptionProperty,
   millisecondsToSeconds,
 } from "@tsparticles/core";
-import type {
-  ILifeParticlesOptions,
-  LifeContainer,
-  LifeParticle,
-  LifeParticlesOptions,
-} from "./Types.js";
+import type { ILifeParticlesOptions, LifeContainer, LifeParticle, LifeParticlesOptions } from "./Types.js";
 import { Life } from "./Options/Classes/Life.js";
 import { updateLife } from "./Utils.js";
 
@@ -44,30 +39,18 @@ export class LifeUpdater {
       return;
     }
 
-    const delayFactor = lifeOptions.delay.sync
-        ? identity
-        : this.#container.engine.getRandom(),
-      durationFactor = lifeOptions.duration.sync
-        ? identity
-        : this.#container.engine.getRandom();
+    const delayFactor = lifeOptions.delay.sync ? identity : this.#container.engine.getRandom(),
+      durationFactor = lifeOptions.duration.sync ? identity : this.#container.engine.getRandom();
 
     particle.life = {
       delay: container.retina.reduceFactor
-        ? ((getRangeValue(
-            lifeOptions.delay.value,
-            this.#container.engine.getRandomFn(),
-          ) *
-            delayFactor) /
+        ? ((getRangeValue(lifeOptions.delay.value, this.#container.engine.getRandomFn()) * delayFactor) /
             container.retina.reduceFactor) *
           millisecondsToSeconds
         : noTime,
       delayTime: noTime,
       duration: container.retina.reduceFactor
-        ? ((getRangeValue(
-            lifeOptions.duration.value,
-            this.#container.engine.getRandomFn(),
-          ) *
-            durationFactor) /
+        ? ((getRangeValue(lifeOptions.duration.value, this.#container.engine.getRandomFn()) * durationFactor) /
             container.retina.reduceFactor) *
           millisecondsToSeconds
         : noTime,

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-magic-numbers, @typescript-eslint/unbound-method -- context methods are Vitest spies in these fixtures. */
+/* eslint-disable @typescript-eslint/unbound-method -- context methods are Vitest spies in these fixtures. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CanvasManager } from "../../../../engine/src/Core/Canvas/CanvasManager.js";
 import type { Container } from "../../../../engine/src/Core/Container/Container.js";
@@ -7,6 +7,17 @@ import type { IShapeDrawData } from "../../../../engine/src/Core/Interfaces/ISha
 import type { Particle } from "../../../../engine/src/Core/Particles/Particle.js";
 import type { PluginManager } from "../../../../engine/src/Core/Engine/PluginManager.js";
 import { RenderManager } from "../../../../engine/src/Core/Rendering/RenderManager.js";
+
+const IMAGE_ALPHA_BEFORE_FAILURE = 0.25,
+  IMAGE_ALPHA_AFTER_FAILURE = 0.75,
+  REMOVED_HANDLER_COUNT = 4,
+  TEST_PARTICLE_RADIUS = 3,
+  PARTICLE_HUE_STEP = 60,
+  PARTICLE_X_STEP = 10,
+  PARTICLE_Y_POSITION = 20,
+  TRIPLE_TRANSFORM_SCALE = 3,
+  TEST_PARTICLE_X_POSITION = 10,
+  SECOND_PARTICLE_X_POSITION = 20;
 
 /** Builds a renderer with controllable hooks and no DOM dependencies. */
 function setup(plugins: IContainerPlugin[] = []): {
@@ -235,9 +246,9 @@ describe("render hook contracts", () => {
       throw new Error("image unavailable");
     });
     expect(() => {
-      render.paintImage({} as HTMLImageElement, 0.25);
+      render.paintImage({} as HTMLImageElement, IMAGE_ALPHA_BEFORE_FAILURE);
     }).toThrow("image unavailable");
-    expect(context.globalAlpha).toBe(0.75);
+    expect(context.globalAlpha).toBe(IMAGE_ALPHA_AFTER_FAILURE);
   });
 
   it("releases the rendering context on destroy", () => {
@@ -301,7 +312,7 @@ it("ignores HDR callbacks captured before stop or replacement", () => {
   handlers[2]();
   expect(getContext).toHaveBeenCalledOnce();
   manager.destroy();
-  expect(remove).toHaveBeenCalledTimes(4);
+  expect(remove).toHaveBeenCalledTimes(REMOVED_HANDLER_COUNT);
 });
 
 /** Makes a minimal particle whose draw inputs remain observable. */
@@ -312,11 +323,11 @@ function drawingParticle(id: number): Particle {
     zIndexFactor: 0,
     shape: "test",
     fillEnabled: true,
-    getRadius: () => 3,
-    getFillColor: () => ({ l: 0.5, c: 0.1, h: id * 60 }),
+    getRadius: () => TEST_PARTICLE_RADIUS,
+    getFillColor: () => ({ l: 0.5, c: 0.1, h: id * PARTICLE_HUE_STEP }),
     getStrokeColor: () => undefined,
     getOpacity: () => ({ fillOpacity: 1, opacity: 1, strokeOpacity: 1 }),
-    getPosition: () => ({ x: id * 10, y: 20 }),
+    getPosition: () => ({ x: id * PARTICLE_X_STEP, y: PARTICLE_Y_POSITION }),
     getTransformData: (transform: { a?: number }) => ({
       a: transform.a ?? 1,
       b: 0,
@@ -362,7 +373,7 @@ it("isolates reusable styles and transforms during nested particle drawing", () 
     restore: vi.fn(),
   });
   container.shapeDrawers.set("test", {
-    draw: (data) => {
+    draw: data => {
       colors.push(data.context.fillStyle);
       transforms.push(data.transformData.a);
     },
@@ -371,11 +382,11 @@ it("isolates reusable styles and transforms during nested particle drawing", () 
     init: () => undefined,
     isEnabled: () => true,
     update: () => undefined,
-    getColorStyles: (particle) => ({
+    getColorStyles: particle => ({
       fill: particle === first ? "red" : "blue",
     }),
-    getTransformValues: (particle) => ({ a: particle === first ? 2 : 3 }),
-    beforeDraw: (particle) => {
+    getTransformValues: particle => ({ a: particle === first ? 2 : TRIPLE_TRANSFORM_SCALE }),
+    beforeDraw: particle => {
       if (particle === first) {
         render.drawParticle(second, { factor: 1, value: 16 });
       }
@@ -384,7 +395,7 @@ it("isolates reusable styles and transforms during nested particle drawing", () 
   render.initUpdaters();
   render.drawParticle(first, { factor: 1, value: 16 });
   expect(colors).toEqual(["blue", "red"]);
-  expect(transforms).toEqual([3, 2]);
+  expect(transforms).toEqual([TRIPLE_TRANSFORM_SCALE, 2]);
   expect(context.save).toHaveBeenCalledOnce();
   expect(context.restore).toHaveBeenCalledOnce();
 });
@@ -455,7 +466,7 @@ it("reapplies styles after external drawers mutate the context and preserves esc
     second = drawingParticle(2),
     plugins: IContainerPlugin[] = [
       {
-        drawParticleTransform: (value) => {
+        drawParticleTransform: value => {
           data.push(value);
         },
       },
@@ -470,7 +481,7 @@ it("reapplies styles after external drawers mutate the context and preserves esc
   Object.assign(container, { plugins });
   render.initPlugins();
   container.shapeDrawers.set("test", {
-    draw: (value) => {
+    draw: value => {
       styles.push(value.context.fillStyle);
       value.context.fillStyle = "green";
     },
@@ -487,32 +498,29 @@ it("reapplies styles after external drawers mutate the context and preserves esc
   expect(styles).toEqual(["red", "red"]);
   expect(data[0]).not.toBe(data[1]);
   expect(data[0].particle).toBe(first);
-  expect(data[0].position.x).toBe(10);
+  expect(data[0].position.x).toBe(TEST_PARTICLE_X_POSITION);
   expect(data[1].particle).toBe(second);
-  expect(data[1].position.x).toBe(20);
+  expect(data[1].position.x).toBe(SECOND_PARTICLE_X_POSITION);
 });
 
 it.each([
   ["unsupported", "TSP-1101"],
   ["failed", "TSP-1102"],
-])(
-  "reports the stable production code for an %s canvas transfer",
-  (mode, code) => {
-    vi.stubEnv("NODE_ENV", "production");
-    const element = document.createElement("canvas"),
-      container = { retina: { pixelRatio: 1 } } as Container,
-      manager = new CanvasManager({} as PluginManager, container);
+])("reports the stable production code for an %s canvas transfer", (mode, code) => {
+  vi.stubEnv("NODE_ENV", "production");
+  const element = document.createElement("canvas"),
+    container = { retina: { pixelRatio: 1 } } as Container,
+    manager = new CanvasManager({} as PluginManager, container);
 
-    Object.defineProperty(element, "transferControlToOffscreen", {
-      value:
-        mode === "unsupported"
-          ? undefined
-          : () => {
-              throw new Error("transfer rejected");
-            },
-    });
-    expect(() => {
-      manager.loadCanvas(element);
-    }).toThrow(`[tsParticles Error ${code}]`);
-  },
-);
+  Object.defineProperty(element, "transferControlToOffscreen", {
+    value:
+      mode === "unsupported"
+        ? undefined
+        : () => {
+            throw new Error("transfer rejected");
+          },
+  });
+  expect(() => {
+    manager.loadCanvas(element);
+  }).toThrow(`[tsParticles Error ${code}]`);
+});

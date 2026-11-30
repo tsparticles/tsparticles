@@ -1,9 +1,4 @@
-import type {
-  IOptionsColor,
-  RangeValue,
-  RotateDirection,
-  RotateDirectionAlt,
-} from "@tsparticles/core";
+import type { IOptionsColor, RangeValue, RotateDirection, RotateDirectionAlt } from "@tsparticles/core";
 import type { GradientType } from "../../Enums/GradientType.js";
 
 /** The gradient color opacity options */
@@ -25,8 +20,7 @@ export interface IGradientColor {
 /** The gradient angle options */
 export interface IGradientAngle {
   /** The gradient angle direction */
-  direction:
-    RotateDirection | keyof typeof RotateDirection | RotateDirectionAlt;
+  direction: RotateDirection | keyof typeof RotateDirection | RotateDirectionAlt;
   /** The gradient angle value */
   value: RangeValue;
 }

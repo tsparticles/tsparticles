@@ -19,12 +19,7 @@ export function getErrorMessage(code: string, ...args: unknown[]): string {
       return arg;
     }
 
-    if (
-      typeof arg === "number" ||
-      typeof arg === "boolean" ||
-      typeof arg === "bigint" ||
-      typeof arg === "symbol"
-    ) {
+    if (typeof arg === "number" || typeof arg === "boolean" || typeof arg === "bigint" || typeof arg === "symbol") {
       return String(arg);
     }
 

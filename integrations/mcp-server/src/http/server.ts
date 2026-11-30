@@ -8,12 +8,7 @@ import {
   SESSION_IDLE_TIMEOUT_MS,
   SESSION_SWEEP_INTERVAL_MS,
 } from "./constants.js";
-import {
-  type Server as HttpServer,
-  type IncomingMessage,
-  type ServerResponse,
-  createServer,
-} from "node:http";
+import { type Server as HttpServer, type IncomingMessage, type ServerResponse, createServer } from "node:http";
 import {
   RateLimiter,
   extractBearerToken,
@@ -61,13 +56,7 @@ class RequestBodyTooLargeError extends Error {
 
 /**
  *
- * @param root0
- * @param root0.port
- * @param root0.host
- * @param root0.allowedOrigins
- * @param root0.authToken
- * @param root0.trustedProxies
- * @param root0.createMcpServer
+ * @param root0 - The root0 parameter.
  */
 export async function startHttpServer({
   port,
@@ -84,14 +73,11 @@ export async function startHttpServer({
     normalizedHost = host.toLowerCase(),
     isLoopbackHost =
       normalizedHost === "localhost" ||
-      (isIP(normalizedHost) === IPV4_VERSION &&
-        normalizedHost.split(".")[FIRST_HEADER_VALUE_INDEX] === "127") ||
+      (isIP(normalizedHost) === IPV4_VERSION && normalizedHost.split(".")[FIRST_HEADER_VALUE_INDEX] === "127") ||
       (isIP(normalizedHost) === IPV6_VERSION && normalizedHost === "::1");
 
   if (!authToken && !isLoopbackHost) {
-    throw new Error(
-      `An auth token is required when binding the MCP HTTP server to non-loopback host "${host}".`,
-    );
+    throw new Error(`An auth token is required when binding the MCP HTTP server to non-loopback host "${host}".`);
   }
 
   if (!authToken) {
@@ -104,7 +90,7 @@ export async function startHttpServer({
 
   /**
    *
-   * @param sessionId
+   * @param sessionId - The sessionId parameter.
    */
   function touchSession(sessionId: string): void {
     const entry = sessions.get(sessionId);
@@ -116,7 +102,7 @@ export async function startHttpServer({
 
   /**
    *
-   * @param sessionId
+   * @param sessionId - The sessionId parameter.
    */
   async function closeSession(sessionId: string): Promise<void> {
     const entry = sessions.get(sessionId);
@@ -156,28 +142,18 @@ export async function startHttpServer({
   function resolveClientIp(req: IncomingMessage): string {
     const remoteAddress = req.socket.remoteAddress;
 
-    if (
-      trustedProxies?.length &&
-      remoteAddress &&
-      trustedProxies.includes(remoteAddress)
-    ) {
+    if (trustedProxies?.length && remoteAddress && trustedProxies.includes(remoteAddress)) {
       const forwardedFor = req.headers["x-forwarded-for"],
-        forwardedAddresses = (
-          Array.isArray(forwardedFor) ? forwardedFor.join(",") : forwardedFor
-        )
+        forwardedAddresses = (Array.isArray(forwardedFor) ? forwardedFor.join(",") : forwardedFor)
           ?.split(",")
-          .map((address) => address.trim())
+          .map(address => address.trim())
           .filter(Boolean)
           .reverse();
 
       // Walk from the directly connected peer toward the original client.
       // This skips trusted proxies appended to X-Forwarded-For and avoids
       // trusting a client-supplied leftmost value when the proxy appends.
-      return (
-        forwardedAddresses?.find(
-          (address) => !trustedProxies.includes(address),
-        ) ?? remoteAddress
-      );
+      return forwardedAddresses?.find(address => !trustedProxies.includes(address)) ?? remoteAddress;
     }
 
     return remoteAddress ?? "unknown";
@@ -273,9 +249,7 @@ export async function startHttpServer({
       return false;
     }
 
-    const { error: sessionIdError } = parseSessionIdHeader(
-      req.headers["mcp-session-id"],
-    );
+    const { error: sessionIdError } = parseSessionIdHeader(req.headers["mcp-session-id"]);
 
     if (sessionIdError) {
       res.writeHead(HttpStatusCode.BadRequest, {
@@ -300,10 +274,7 @@ export async function startHttpServer({
     res: ServerResponse,
   ): Promise<{ parsedBody?: unknown; rejected: boolean }> {
     const contentTypeHeader = req.headers["content-type"],
-      contentType = contentTypeHeader
-        ?.split(";")
-        [FIRST_HEADER_VALUE_INDEX]?.trim()
-        .toLowerCase();
+      contentType = contentTypeHeader?.split(";")[FIRST_HEADER_VALUE_INDEX]?.trim().toLowerCase();
 
     if (contentType !== "application/json") {
       res.writeHead(HttpStatusCode.UnsupportedMediaType, {
@@ -383,7 +354,7 @@ export async function startHttpServer({
   }
 
   /**
-   * Serves the server->client SSE stream for an existing session (GET).
+   * Serves the server-\>client SSE stream for an existing session (GET).
    * @param req - the incoming request
    * @param res - the server response
    * @param sessionId - the session id
@@ -493,29 +464,19 @@ export async function startHttpServer({
       return;
     }
 
-    const clientSessionCount = [...sessions.values()].filter(
-        (entry) => entry.clientIp === clientIp,
-      ).length,
+    const clientSessionCount = [...sessions.values()].filter(entry => entry.clientIp === clientIp).length,
       clientPendingCount = pendingInitializations.get(clientIp) ?? 0;
 
-    if (
-      clientSessionCount + clientPendingCount >=
-      MAX_HTTP_SESSIONS_PER_CLIENT
-    ) {
+    if (clientSessionCount + clientPendingCount >= MAX_HTTP_SESSIONS_PER_CLIENT) {
       res.writeHead(HttpStatusCode.TooManyRequests, {
         "Content-Type": "application/json",
       });
-      res.end(
-        JSON.stringify({ error: "Too many active sessions for this client" }),
-      );
+      res.end(JSON.stringify({ error: "Too many active sessions for this client" }));
 
       return;
     }
 
-    const totalPendingCount = [...pendingInitializations.values()].reduce(
-      (total, count) => total + count,
-      0,
-    );
+    const totalPendingCount = [...pendingInitializations.values()].reduce((total, count) => total + count, 0);
 
     if (sessions.size + totalPendingCount >= MAX_CONCURRENT_HTTP_SESSIONS) {
       res.writeHead(HttpStatusCode.ServiceUnavailable, {
@@ -581,15 +542,10 @@ export async function startHttpServer({
    * @param req - the incoming request
    * @param res - the server response
    */
-  async function dispatchRequest(
-    req: IncomingMessage,
-    res: ServerResponse,
-  ): Promise<void> {
-    const { value: sessionId } = parseSessionIdHeader(
-      req.headers["mcp-session-id"],
-    );
+  async function dispatchRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const { value: sessionId } = parseSessionIdHeader(req.headers["mcp-session-id"]);
 
-    // GET is used by clients to open the server->client SSE stream on an
+    // GET is used by clients to open the server-\>client SSE stream on an
     // existing session.
     if (req.method === "GET") {
       await handleSessionStream(req, res, sessionId);
@@ -634,10 +590,7 @@ export async function startHttpServer({
    * @param req - the incoming request
    * @param res - the server response
    */
-  async function handleRequest(
-    req: IncomingMessage,
-    res: ServerResponse,
-  ): Promise<void> {
+  async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
       if (!admitRequest(req, res)) {
         return;
@@ -659,11 +612,9 @@ export async function startHttpServer({
     }
   }
 
-  const httpServer = createServer(
-    (req: IncomingMessage, res: ServerResponse) => {
-      void handleRequest(req, res);
-    },
-  );
+  const httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
+    void handleRequest(req, res);
+  });
 
   httpServer.on("close", () => {
     clearInterval(sweepInterval);
@@ -684,9 +635,7 @@ export async function startHttpServer({
     httpServer.once("error", reject);
     httpServer.listen(port, host, () => {
       httpServer.off("error", reject);
-      console.error(
-        `tsParticles MCP server running on http://${urlHost}:${port}/mcp`,
-      );
+      console.error(`tsParticles MCP server running on http://${urlHost}:${port}/mcp`);
       console.error(`Health check: http://${urlHost}:${port}/health`);
       resolve();
     });
@@ -706,9 +655,7 @@ export async function startHttpServer({
 
       clearInterval(sweepInterval);
 
-      const closeSessions = Promise.all(
-          [...sessions.keys()].map((id) => closeSession(id)),
-        ),
+      const closeSessions = Promise.all([...sessions.keys()].map(id => closeSession(id))),
         forceExitTimer = setTimeout(() => {
           console.error("Graceful shutdown timed out, forcing exit.");
           process.exit(EXIT_CODE_FAILURE);
@@ -717,7 +664,7 @@ export async function startHttpServer({
       forceExitTimer.unref();
 
       void closeSessions.finally(() => {
-        httpServer.close((err) => {
+        httpServer.close(err => {
           clearTimeout(forceExitTimer);
           if (err) {
             console.error("Error closing HTTP server:", err);

@@ -3,6 +3,4 @@ import type { IParticlesOptions } from "../../Options/Interfaces/Particles/IPart
 import type { RecursivePartial } from "../../Types/RecursivePartial.js";
 
 /** Shape values interface for custom particle shapes */
-export interface IShapeValues extends ICoreShapeValues<
-  RecursivePartial<IParticlesOptions>
-> {}
+export interface IShapeValues extends ICoreShapeValues<RecursivePartial<IParticlesOptions>> {}

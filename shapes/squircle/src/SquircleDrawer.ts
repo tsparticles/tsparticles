@@ -1,12 +1,5 @@
-import {
-  type IShapeDrawData,
-  type IShapeDrawer,
-  getRangeValue,
-} from "@tsparticles/core";
-import type {
-  SquircleContainer,
-  SquircleParticle,
-} from "./SquircleParticle.js";
+import { type IShapeDrawData, type IShapeDrawer, getRangeValue } from "@tsparticles/core";
+import type { SquircleContainer, SquircleParticle } from "./SquircleParticle.js";
 import { defaultExponent, defaultSteps, drawSquircle } from "./Utils.js";
 
 /** Squircle shape drawer plugin */
@@ -27,13 +20,7 @@ export class SquircleDrawer implements IShapeDrawer {
   particleInit(container: SquircleContainer, particle: SquircleParticle): void {
     const shapeData = particle.shapeData;
 
-    particle.squircleExponent = getRangeValue(
-      shapeData?.exponent ?? defaultExponent,
-      container.engine.getRandomFn(),
-    );
-    particle.squircleSteps = getRangeValue(
-      shapeData?.steps ?? defaultSteps,
-      container.engine.getRandomFn(),
-    );
+    particle.squircleExponent = getRangeValue(shapeData?.exponent ?? defaultExponent, container.engine.getRandomFn());
+    particle.squircleSteps = getRangeValue(shapeData?.steps ?? defaultSteps, container.engine.getRandomFn());
   }
 }

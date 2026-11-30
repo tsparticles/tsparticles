@@ -1,8 +1,4 @@
-import type {
-  IMovePathGenerator,
-  MoveContainer,
-  MoveParticle,
-} from "@tsparticles/plugin-move";
+import type { IMovePathGenerator, MoveContainer, MoveParticle } from "@tsparticles/plugin-move";
 import { Vector, deepExtend, double } from "@tsparticles/core";
 
 import type { ICurlOptions } from "./ICurlOptions.js";
@@ -66,10 +62,8 @@ export class CurlNoiseGenerator implements IMovePathGenerator {
 
     this.options.seed = sourceOptions["seed"] as number | undefined;
     this.options.speed =
-      ((sourceOptions["speed"] as number | undefined) ?? defaultOptions.speed) *
-      container.retina.pixelRatio;
-    this.options.step =
-      (sourceOptions["step"] as number | undefined) ?? defaultOptions.step;
+      ((sourceOptions["speed"] as number | undefined) ?? defaultOptions.speed) * container.retina.pixelRatio;
+    this.options.step = (sourceOptions["step"] as number | undefined) ?? defaultOptions.step;
 
     this.#simplex.seed(this.options.seed ?? this.#container.engine.getRandom());
   }

@@ -1,10 +1,9 @@
-/* eslint-disable sort-imports */
+import { type OutputOptions, type RollupOptions, rollup } from "rollup";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { loadParticlesBundle } from "@tsparticles/rollup-plugin";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { loadParticlesBundle } from "@tsparticles/rollup-plugin";
-import { type OutputOptions, type RollupOptions, rollup } from "rollup";
+import { readFile } from "node:fs/promises";
 
 const rollupConfigCandidates = ["rollup.config.mjs", "rollup.config.js", "rollup.config.cjs"] as const,
   emptyCount = 0;

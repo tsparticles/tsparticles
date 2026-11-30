@@ -15,16 +15,13 @@ describe("BackgroundMask integration", () => {
       engine = { getLogger: () => ({ warning }) },
       colorProvider: IColorProvider = {
         getColorManagers: () => [],
-        getRandomFn: () => () => 0.5,
+        getRandomFn: () => () => half,
       },
       container = {
         actualOptions: { backgroundMask: { cover: { element: "[" } } },
         engine,
       },
-      plugin = new BackgroundMaskPluginInstance(
-        colorProvider,
-        container as unknown as BackgroundMaskContainer,
-      );
+      plugin = new BackgroundMaskPluginInstance(colorProvider, container as unknown as BackgroundMaskContainer);
 
     await plugin.init();
     expect(warning).toHaveBeenCalledExactlyOnceWith(

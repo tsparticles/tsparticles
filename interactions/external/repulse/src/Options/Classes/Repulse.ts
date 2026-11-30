@@ -10,10 +10,7 @@ import { RepulseBase } from "./RepulseBase.js";
 import { RepulseDiv } from "./RepulseDiv.js";
 
 /** Repulse mode options class */
-export class Repulse
-  extends RepulseBase
-  implements IRepulse, IOptionLoader<IRepulse>
-{
+export class Repulse extends RepulseBase implements IRepulse, IOptionLoader<IRepulse> {
   /** Repulse divs to apply the mode to */
   divs?: SingleOrMultiple<RepulseDiv>;
 
@@ -24,7 +21,7 @@ export class Repulse
       return;
     }
 
-    this.divs = executeOnSingleOrMultiple(data.divs, (div) => {
+    this.divs = executeOnSingleOrMultiple(data.divs, div => {
       const tmp = new RepulseDiv();
 
       tmp.load(div);

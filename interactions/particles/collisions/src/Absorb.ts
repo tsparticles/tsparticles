@@ -41,12 +41,7 @@ function updateAbsorb(
  * @param delta - The delta time
  * @param pixelRatio - The pixel ratio
  */
-export function absorb(
-  p1: CollisionParticle,
-  p2: CollisionParticle,
-  delta: IDelta,
-  pixelRatio: number,
-): void {
+export function absorb(p1: CollisionParticle, p2: CollisionParticle, delta: IDelta, pixelRatio: number): void {
   const r1 = p1.getRadius(),
     r2 = p2.getRadius();
 

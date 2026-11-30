@@ -2,8 +2,10 @@ import type { IColor, IHwb, IRgb } from "@tsparticles/core";
 import { describe, expect, it } from "vitest";
 import { HwbColorManager } from "./HwbColorManager.js";
 
+const deterministicRandomValue = 0.5;
+
 describe("HwbColorManager", () => {
-  const manager = new HwbColorManager(() => 0.5),
+  const manager = new HwbColorManager(() => deterministicRandomValue),
     testCases: {
       expected: IRgb;
       input: IHwb;

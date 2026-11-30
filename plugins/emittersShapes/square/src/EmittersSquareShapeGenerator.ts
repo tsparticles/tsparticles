@@ -1,8 +1,5 @@
 import type { ICoordinates, IDimension } from "@tsparticles/core";
-import type {
-  IEmitterShape,
-  IEmitterShapeGenerator,
-} from "@tsparticles/plugin-emitters";
+import type { IEmitterShape, IEmitterShapeGenerator } from "@tsparticles/plugin-emitters";
 import { EmittersSquareShape } from "./EmittersSquareShape.js";
 
 export class EmittersSquareShapeGenerator implements IEmitterShapeGenerator {

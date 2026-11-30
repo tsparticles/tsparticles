@@ -7,19 +7,16 @@ declare const __VERSION__: string;
  * Loads the external attract interaction plugin (lazy version)
  * @param engine - The engine instance to register the plugin with
  */
-export async function loadExternalAttractInteraction(
-  engine: IEngine,
-): Promise<void> {
+export async function loadExternalAttractInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (engine) => {
+  await engine.pluginManager.register(async engine => {
     const e = engine as InteractivityEngine,
-      { ensureInteractivityPluginLoaded } =
-        await import("@tsparticles/plugin-interactivity/lazy");
+      { ensureInteractivityPluginLoaded } = await import("@tsparticles/plugin-interactivity/lazy");
 
     ensureInteractivityPluginLoaded(e);
 
-    e.pluginManager.addInteractor?.("externalAttract", async (container) => {
+    e.pluginManager.addInteractor?.("externalAttract", async container => {
       const { Attractor } = await import("./Attractor.js");
 
       return new Attractor(e.pluginManager, container);

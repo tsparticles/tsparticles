@@ -14,19 +14,12 @@ import {
   loadOptionProperty,
   safeDocument,
 } from "@tsparticles/core";
-import type {
-  IParticleMode,
-  InteractivityParticleContainer,
-  ParticleMode,
-} from "./Types.js";
+import type { IParticleMode, InteractivityParticleContainer, ParticleMode } from "./Types.js";
 import { InteractivityParticleOptions } from "./Options/Classes/InteractivityParticleOptions.js";
 
 const particleMode = "particle";
 
-type CursorParticle = Pick<
-  InteractivityRuntimeParticle,
-  "destroy" | "position"
->;
+type CursorParticle = Pick<InteractivityRuntimeParticle, "destroy" | "position">;
 
 /** Interactivity particle maker interactor */
 export class InteractivityParticleMaker extends ExternalInteractorBase<
@@ -38,11 +31,6 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<
   #clearTimeout?: number;
   #lastPosition?: ICoordinates;
   #particle?: CursorParticle;
-
-  // eslint-disable-next-line @typescript-eslint/no-useless-constructor
-  constructor(container: InteractivityParticleContainer) {
-    super(container);
-  }
 
   init(): void {
     // do nothing
@@ -91,8 +79,7 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<
         }
 
         if (interactivityParticleOptions.replaceCursor) {
-          const element = interactivityData.element as
-            HTMLElement | Window | Document | undefined;
+          const element = interactivityData.element as HTMLElement | Window | Document | undefined;
 
           if (element) {
             if (element instanceof Window || element instanceof Document) {
@@ -124,14 +111,10 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<
         },
       }) as RecursivePartial<InteractivityParticlesOptions>;
 
-      this.#particle = container.particles.addParticle(
-        this.#lastPosition,
-        particleOptions,
-      );
+      this.#particle = container.particles.addParticle(this.#lastPosition, particleOptions);
 
       if (interactivityParticleOptions.replaceCursor) {
-        const element = interactivityData.element as
-          HTMLElement | Window | Document | undefined;
+        const element = interactivityData.element as HTMLElement | Window | Document | undefined;
 
         if (element) {
           if (element instanceof Window || element instanceof Document) {
@@ -151,10 +134,7 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<
     this.#particle.position.y = this.#lastPosition.y;
   }
 
-  isEnabled(
-    interactivityData: IInteractivityData,
-    particle?: InteractivityRuntimeParticle,
-  ): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       options = container.actualOptions,
       mouse = interactivityData.mouse,
@@ -162,13 +142,8 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<
 
     return (
       !!events &&
-      ((mouse.clicking &&
-        mouse.inside &&
-        !!mouse.position &&
-        isInArray(particleMode, events.onClick.mode)) ||
-        (mouse.inside &&
-          !!mouse.position &&
-          isInArray(particleMode, events.onHover.mode)))
+      ((mouse.clicking && mouse.inside && !!mouse.position && isInArray(particleMode, events.onClick.mode)) ||
+        (mouse.inside && !!mouse.position && isInArray(particleMode, events.onHover.mode)))
     );
   }
 
@@ -176,11 +151,6 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<
     options: Modes & ParticleMode,
     ...sources: RecursivePartial<(IModes & IParticleMode) | undefined>[]
   ): void {
-    loadOptionProperty(
-      options,
-      "particle",
-      InteractivityParticleOptions,
-      ...sources,
-    );
+    loadOptionProperty(options, "particle", InteractivityParticleOptions, ...sources);
   }
 }

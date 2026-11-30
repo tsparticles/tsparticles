@@ -7,8 +7,5 @@ export interface IExportImageContainer {
 
 /** Shared result contract used by image export plugins. */
 export interface IExportPluginInstance {
-  export(
-    type: string,
-    data: Record<string, unknown>,
-  ): Promise<{ blob?: Blob; supported: boolean }>;
+  export(type: string, data: Record<string, unknown>): Promise<{ blob?: Blob; supported: boolean }>;
 }

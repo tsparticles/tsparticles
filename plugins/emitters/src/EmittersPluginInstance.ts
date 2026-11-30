@@ -9,10 +9,7 @@ export class EmittersPluginInstance implements EmittersContainerPlugin {
   readonly #container: EmitterContainer;
   readonly #instancesManager;
 
-  constructor(
-    instancesManager: EmittersInstancesManager,
-    container: EmitterContainer,
-  ) {
+  constructor(instancesManager: EmittersInstancesManager, container: EmitterContainer) {
     this.#instancesManager = instancesManager;
     this.#container = container;
 
@@ -34,10 +31,7 @@ export class EmittersPluginInstance implements EmittersContainerPlugin {
 
     if (Array.isArray(emittersOptions)) {
       for (const emitterOptions of emittersOptions) {
-        await this.#instancesManager.addEmitter(
-          this.#container,
-          emitterOptions,
-        );
+        await this.#instancesManager.addEmitter(this.#container, emitterOptions);
       }
     } else {
       await this.#instancesManager.addEmitter(this.#container, emittersOptions);
@@ -67,7 +61,7 @@ export class EmittersPluginInstance implements EmittersContainerPlugin {
   }
 
   update(delta: IDelta): void {
-    this.#instancesManager.getArray(this.#container).forEach((emitter) => {
+    this.#instancesManager.getArray(this.#container).forEach(emitter => {
       emitter.update(delta);
     });
   }

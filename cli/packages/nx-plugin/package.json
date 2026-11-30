@@ -31,24 +31,24 @@
     "nx": "^24"
   },
   "dependencies": {
-    "@nx/devkit": "^24.0.6",
+    "@nx/devkit": "^24.1.0",
     "@tsparticles/eslint-config": "workspace:*",
     "@tsparticles/prettier-config": "workspace:*",
     "@tsparticles/tsconfig": "workspace:*",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-tsdoc": "^0.5.4",
     "prettier": "^3.10.1",
     "prettier-plugin-multiline-arrays": "^4.1.11",
     "rimraf": "^6.1.4",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.2",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "nx": "^24.0.6"
+    "@types/node": "^26.6.11",
+    "nx": "^24.1.0"
   },
   "description": "tsParticles Nx plugin",
   "main": "src/index.ts",

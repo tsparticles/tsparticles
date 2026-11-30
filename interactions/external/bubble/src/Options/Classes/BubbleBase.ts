@@ -11,9 +11,7 @@ import {
 import type { IBubbleBase } from "../Interfaces/IBubbleBase.js";
 
 /** Bubble base options class */
-export abstract class BubbleBase
-  implements IBubbleBase, IOptionLoader<IBubbleBase>
-{
+export abstract class BubbleBase implements IBubbleBase, IOptionLoader<IBubbleBase> {
   /** Bubble color */
   color?: SingleOrMultiple<OptionsColor>;
 
@@ -42,7 +40,7 @@ export abstract class BubbleBase
     if (data.color !== undefined) {
       const sourceColor = Array.isArray(this.color) ? undefined : this.color;
 
-      this.color = executeOnSingleOrMultiple(data.color, (color) => {
+      this.color = executeOnSingleOrMultiple(data.color, color => {
         return OptionsColor.create(sourceColor, color);
       });
     }

@@ -1,8 +1,4 @@
-import type {
-  InteractivityEngine,
-  InteractorInitializer,
-  Particle,
-} from "./types.js";
+import type { InteractivityEngine, InteractorInitializer, Particle } from "./types.js";
 import { ErrorCodes } from "./ErrorCodes.js";
 import { ErrorMessages } from "./ErrorMessages.js";
 import type { IEngine } from "@tsparticles/core";
@@ -20,59 +16,41 @@ declare const __VERSION__: string;
 export async function loadInteractivityPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
+  await engine.pluginManager.register(e => {
     const interactivityEngine = e as InteractivityEngine,
       interactivityPluginManager = interactivityEngine.pluginManager;
 
-    interactivityPluginManager.addPlugin(
-      new InteractivityPlugin(interactivityPluginManager),
-    );
+    interactivityPluginManager.addPlugin(new InteractivityPlugin(interactivityPluginManager));
 
-    interactivityPluginManager.initializers.interactors ??= new Map<
-      string,
-      InteractorInitializer
-    >();
+    interactivityPluginManager.initializers.interactors ??= new Map<string, InteractorInitializer>();
 
     /**
      * Adds an interaction manager to the current collection
      * @param name - the interaction manager name
      * @param interactorInitializer - the interaction manager initializer
      */
-    interactivityPluginManager.addInteractor = (
-      name: string,
-      interactorInitializer: InteractorInitializer,
-    ): void => {
+    interactivityPluginManager.addInteractor = (name: string, interactorInitializer: InteractorInitializer): void => {
       if (interactivityPluginManager.initialized) {
         return;
       }
 
-      interactivityPluginManager.initializers.interactors ??= new Map<
-        string,
-        InteractorInitializer
-      >();
+      interactivityPluginManager.initializers.interactors ??= new Map<string, InteractorInitializer>();
 
-      interactivityPluginManager.initializers.interactors.set(
-        name,
-        interactorInitializer,
-      );
+      interactivityPluginManager.initializers.interactors.set(name, interactorInitializer);
     };
 
     /**
      * Adds another click handler to all the loaded containers.
      * @param callback - The function called after the click event is fired
      */
-    interactivityPluginManager.setOnClickHandler = (
-      callback: (e: Event, particles?: Particle[]) => void,
-    ): void => {
+    interactivityPluginManager.setOnClickHandler = (callback: (e: Event, particles?: Particle[]) => void): void => {
       const { items } = interactivityEngine;
 
       if (!items.length) {
-        throw new Error(
-          getErrorMessage(ErrorCodes.interactivityClickHandlerNotSet),
-        );
+        throw new Error(getErrorMessage(ErrorCodes.interactivityClickHandlerNotSet));
       }
 
-      items.forEach((item) => {
+      items.forEach(item => {
         const interactivityContainer = item;
 
         interactivityContainer.addClickHandler?.(callback);

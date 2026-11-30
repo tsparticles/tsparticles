@@ -1,9 +1,5 @@
 import { type IBounds, OutMode, OutModeDirection } from "./Types.js";
-import {
-  type ICoordinates,
-  type IDimension,
-  getRangeValue,
-} from "@tsparticles/core";
+import { type ICoordinates, type IDimension, getRangeValue } from "@tsparticles/core";
 import type { IBounceData } from "./IBounceData.js";
 
 export const minDistance = 0,
@@ -96,10 +92,7 @@ const bounceAxisConfigs: Record<OutModeDirection, BounceAxisConfig> = {
  * @param data - The data to handle
  */
 export function bounce(data: IBounceData): void {
-  if (
-    (data.outMode !== OutMode.bounce && data.outMode !== OutMode.split) ||
-    !(data.direction in bounceAxisConfigs)
-  ) {
+  if ((data.outMode !== OutMode.bounce && data.outMode !== OutMode.split) || !(data.direction in bounceAxisConfigs)) {
     return;
   }
 
@@ -117,8 +110,7 @@ export function bounce(data: IBounceData): void {
 
   if (
     data.outOfCanvas &&
-    ((config.negative && velocity < minVelocity) ||
-      (!config.negative && velocity > minVelocity))
+    ((config.negative && velocity < minVelocity) || (!config.negative && velocity > minVelocity))
   ) {
     data.particle.velocity[config.axis] *= -getRangeValue(
       data.particle.options.bounce[config.bounce].value,

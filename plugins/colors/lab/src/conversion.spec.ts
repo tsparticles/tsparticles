@@ -4,6 +4,14 @@ import { describe, expect, it } from "vitest";
 import { LabColorManager } from "./LabColorManager.js";
 import { labToRgb } from "./utils.js";
 
+const deterministicRandomValue = 0.5,
+  expectedOklchLightness = 62.8,
+  expectedOklchChroma = 0.2577,
+  expectedOklchHue = 29.23,
+  preciseDecimalPlaces = 3,
+  oneDecimalPlace = 1,
+  quarterOpacity = 0.25;
+
 describe("lab conversion", () => {
   const testCases: {
     expected: IRgb;
@@ -63,55 +71,41 @@ describe("lab conversion", () => {
 
 describe("CSS Lab to OKLCH conversion", () => {
   it("converts the D50 CSS Lab red reference directly to D65 OKLCH", () => {
-    const result = new LabColorManager(() => 0.5).parseStringOklch(
+    const result = new LabColorManager(() => deterministicRandomValue).parseStringOklch(
       "lab(54.2943% 80.8192 69.8969 / 25%)",
     );
 
-    expect(result?.l).toBeCloseTo(62.8, 1);
-    expect(result?.c).toBeCloseTo(0.2577, 3);
-    expect(result?.h).toBeCloseTo(29.23, 1);
-    expect(result?.a).toBe(0.25);
+    expect(result?.l).toBeCloseTo(expectedOklchLightness, oneDecimalPlace);
+    expect(result?.c).toBeCloseTo(expectedOklchChroma, preciseDecimalPlaces);
+    expect(result?.h).toBeCloseTo(expectedOklchHue, oneDecimalPlace);
+    expect(result?.a).toBe(quarterOpacity);
   });
 
   it("accepts signed Lab axes and rejects incomplete or invalid CSS input", () => {
-    const manager = new LabColorManager(() => 0.5),
+    const manager = new LabColorManager(() => deterministicRandomValue),
       resolved = manager.parseStringOklch("LAB(50% -12.5 +8 / 25%)");
 
-    expect(resolved?.a).toBe(0.25);
-    expect([resolved?.l, resolved?.c, resolved?.h].every(Number.isFinite)).toBe(
-      true,
-    );
-    expect(
-      manager.parseStringOklch("lab(50% -12.5 +8) trailing"),
-    ).toBeUndefined();
-    expect(
-      manager.parseStringOklch("lab(50% -12.5 +8 / 101%)"),
-    ).toBeUndefined();
+    expect(resolved?.a).toBe(quarterOpacity);
+    expect([resolved?.l, resolved?.c, resolved?.h].every(Number.isFinite)).toBe(true);
+    expect(manager.parseStringOklch("lab(50% -12.5 +8) trailing")).toBeUndefined();
+    expect(manager.parseStringOklch("lab(50% -12.5 +8 / 101%)")).toBeUndefined();
     expect(manager.parseString("lab(101% -12.5 +8)")).toBeUndefined();
   });
 
   it("accepts unitless lightness and percentage a/b axes using CSS reference scales", () => {
-    const manager = new LabColorManager(() => 0.5),
+    const manager = new LabColorManager(() => deterministicRandomValue),
       numeric = "lab(52.2345 40.1645 59.9971 / 25%)",
       percentAxes = "lab(52.2345% 32.1316% 47.99768% / 25%)",
       percentage = "lab(52.2345% 40.1645 59.9971 / 25%)";
 
-    expect(manager.parseString(numeric)).toEqual(
-      manager.parseString(percentage),
-    );
-    expect(manager.parseString(percentAxes)).toEqual(
-      manager.parseString(percentage),
-    );
-    expect(manager.parseStringOklch(numeric)).toEqual(
-      manager.parseStringOklch(percentage),
-    );
-    expect(manager.parseStringOklch(percentAxes)).toEqual(
-      manager.parseStringOklch(percentage),
-    );
+    expect(manager.parseString(numeric)).toEqual(manager.parseString(percentage));
+    expect(manager.parseString(percentAxes)).toEqual(manager.parseString(percentage));
+    expect(manager.parseStringOklch(numeric)).toEqual(manager.parseStringOklch(percentage));
+    expect(manager.parseStringOklch(percentAxes)).toEqual(manager.parseStringOklch(percentage));
   });
 
   it("rejects calc() and exponent notation", () => {
-    const manager = new LabColorManager(() => 0.5);
+    const manager = new LabColorManager(() => deterministicRandomValue);
 
     expect(manager.parseString("lab(calc(50) 0 0)")).toBeUndefined();
     expect(manager.parseString("lab(5e1 0 0)")).toBeUndefined();

@@ -20,19 +20,13 @@ export class PolygonMaskPlugin {
     this.#pluginManager = pluginManager;
   }
 
-  async getPlugin(
-    container: PolygonMaskContainer,
-  ): Promise<PolygonMaskContainerPlugin> {
+  async getPlugin(container: PolygonMaskContainer): Promise<PolygonMaskContainerPlugin> {
     const { PolygonMaskInstance } = await import("./PolygonMaskInstance.js");
 
     return new PolygonMaskInstance(this.#pluginManager, container);
   }
 
-  loadOptions(
-    _container: unknown,
-    options: PolygonMaskOptions,
-    source?: RecursivePartial<IPolygonMaskOptions>,
-  ): void {
+  loadOptions(_container: unknown, options: PolygonMaskOptions, source?: RecursivePartial<IPolygonMaskOptions>): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }
@@ -49,8 +43,7 @@ export class PolygonMaskPlugin {
   needsPlugin(options?: RecursivePartial<IPolygonMaskOptions>): boolean {
     return (
       options?.polygon?.enable ??
-      (options?.polygon?.type !== undefined &&
-        options.polygon.type !== PolygonMaskType.none)
+      (options?.polygon?.type !== undefined && options.polygon.type !== PolygonMaskType.none)
     );
   }
 }

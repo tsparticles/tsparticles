@@ -9,8 +9,7 @@ const ErrorMessages: Record<string, string> = {
   [ErrorCodes.gifNotSupported]: "not a supported GIF file",
   [ErrorCodes.gifFrameSizeTooLarge]: "GIF frame size is to large",
   [ErrorCodes.gifFrameParseError]: 'error while parsing frame {0} "{1}"',
-  [ErrorCodes.gifOffscreenCanvasUnsupported]:
-    "could not create offscreen canvas context",
+  [ErrorCodes.gifOffscreenCanvasUnsupported]: "could not create offscreen canvas context",
 };
 
 export { ErrorMessages };

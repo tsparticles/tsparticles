@@ -1,9 +1,4 @@
-import type {
-  ICoordinates,
-  IDelta,
-  IDimension,
-  RangeValue,
-} from "@tsparticles/core";
+import type { ICoordinates, IDelta, IDimension, RangeValue } from "@tsparticles/core";
 
 export enum OutMode {
   bounce = "bounce",
@@ -68,18 +63,11 @@ export interface IParticle {
   destroy(split?: boolean): void;
   getPosition(): ICoordinates;
   getRadius(): number;
-  isInsideCanvasForOutMode(
-    outMode: OutMode | keyof typeof OutMode,
-    direction: OutModeDirection,
-  ): boolean;
+  isInsideCanvasForOutMode(outMode: OutMode | keyof typeof OutMode, direction: OutModeDirection): boolean;
 }
 
 export interface IContainerPlugin {
-  particleBounce?(
-    particle: IParticle,
-    delta: IDelta,
-    direction: OutModeDirection,
-  ): boolean;
+  particleBounce?(particle: IParticle, delta: IDelta, direction: OutModeDirection): boolean;
 }
 
 export interface IContainer {

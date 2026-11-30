@@ -1,7 +1,4 @@
-import type {
-  InteractivityRuntimeContainer,
-  InteractivityRuntimeParticle,
-} from "@tsparticles/plugin-interactivity";
+import type { InteractivityRuntimeContainer, InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import type { Connect } from "./Options/Classes/Connect.js";
 import type { ConnectOptions } from "./Options/Classes/ConnectOptions.js";
 import type { IConnect } from "./Options/Interfaces/IConnect.js";

@@ -14,9 +14,7 @@ const FIRST_INDEX = 0,
       .split("-")
       .filter(Boolean)
       .map((segment, index) =>
-        index === FIRST_INDEX
-          ? segment
-          : `${segment[FIRST_INDEX].toUpperCase()}${segment.slice(INDEX_AFTER_FIRST)}`,
+        index === FIRST_INDEX ? segment : `${segment[FIRST_INDEX].toUpperCase()}${segment.slice(INDEX_AFTER_FIRST)}`,
       )
       .join("");
   },
@@ -42,10 +40,7 @@ const FIRST_INDEX = 0,
 
     return "bundle";
   },
-  buildTypePrefix: Record<
-    Exclude<ParticlesBuildType, "bundle" | "engine" | "util">,
-    string
-  > = {
+  buildTypePrefix: Record<Exclude<ParticlesBuildType, "bundle" | "engine" | "util">, string> = {
     effect: "effects",
     interaction: "interactions",
     interactionExternal: "interactions",
@@ -79,10 +74,7 @@ const FIRST_INDEX = 0,
     return prefix ? `${prefix}${rawLeaf}` : rawLeaf;
   };
 
-export const getIifePolicyData = (
-  type: ParticlesBuildType,
-  moduleName?: string,
-): IifePolicyData => {
+export const getIifePolicyData = (type: ParticlesBuildType, moduleName?: string): IifePolicyData => {
   if (type === "engine") {
     return {
       kind: "engine",
@@ -124,7 +116,7 @@ const buildScopedPath = (prefix: string, rawLeaf: string): string => {
     return `${internalRoot}.${prefix}.${leaf}`;
   },
   bundleLeafGlobals = new Map(
-    ["all", "basic", "confetti", "fireworks", "pjs", "slim"].map((leaf) => [
+    ["all", "basic", "confetti", "fireworks", "pjs", "slim"].map(leaf => [
       leaf,
       `${internalRoot}.bundles.${leaf}`,
     ]),
@@ -150,12 +142,12 @@ const buildScopedPath = (prefix: string, rawLeaf: string): string => {
     {
       prefix: "interaction-external-",
       scope: "interactions",
-      transform: (segment) => `external-${segment}`,
+      transform: segment => `external-${segment}`,
     },
     {
       prefix: "interaction-particles-",
       scope: "interactions",
-      transform: (segment) => `particles-${segment}`,
+      transform: segment => `particles-${segment}`,
     },
     {
       prefix: "interaction-",
@@ -194,10 +186,7 @@ const buildScopedPath = (prefix: string, rawLeaf: string): string => {
 
       const segment = leaf.slice(rule.prefix.length);
 
-      return buildScopedPath(
-        rule.scope,
-        rule.transform ? rule.transform(segment) : segment,
-      );
+      return buildScopedPath(rule.scope, rule.transform ? rule.transform(segment) : segment);
     }
 
     return undefined;
@@ -205,6 +194,8 @@ const buildScopedPath = (prefix: string, rawLeaf: string): string => {
   getScopedGlobalForLeaf = (leaf: string): string => {
     const directLeafMap = new Map([
         ["engine", `${internalRoot}.engine`],
+        ["plugin-emitters/plugin", `${internalRoot}.plugins.emitters`],
+        ["shape-cards/suits", `${internalRoot}.shapes.cards`],
         // Util packages: not "path plugins" but helper utilities; map to their actual scope
         ["path-utils", `${internalRoot}.path.utils`],
         ["animation-utils", `${internalRoot}.animation.utils`],
@@ -246,86 +237,26 @@ export const getIifeGlobalForExternal = (id: string): string | undefined => {
   return getScopedGlobalForLeaf(id.slice("@tsparticles/".length));
 };
 
-export const getIifeGlobalsBootstrap = (): string => {
-  const // Pre-create namespaces (including nested ones) to avoid eager IIFE external lookups
-    // crashing on missing branches like plugins.emittersShapes.circle.
-    namespaces = [
-      "bundles",
-      "core",
-      "effects",
-      "engine",
-      "interactions",
-      "fractal",
-      "fractal.noise",
-      "noise",
-      "noise.field",
-      "perlin",
-      "perlin.noise",
-      "palettes",
-      "paths",
-      "paths.curl",
-      "paths.curl.noise",
-      "paths.fractal",
-      "paths.fractal.noise",
-      "paths.perlin",
-      "paths.perlin.noise",
-      "paths.simplex",
-      "paths.simplex.noise",
-      "plugins",
-      "plugins.emittersShapes",
-      "presets",
-      "configs",
-      "shapes",
-      "simplex",
-      "simplex.noise",
-      "smooth",
-      "smooth.value",
-      "smooth.value.noise",
-      "updaters",
-      "utils",
-      "animation",
-      "animation.utils",
-      "canvas",
-      "canvas.utils",
-      "path",
-      "path.utils",
-    ],
-    namespacesBootstrap = namespaces
-      .map((namespace) => {
-        const segments = namespace.split(".");
-        let currentPath = "g.__tsParticlesInternals";
+export const getIifeGlobalsBootstrap = (scope: string, imports: readonly string[]): string => {
+  const paths = new Set<string>(),
+    namespaces = [`${internalRoot}.engine`, scope, ...imports.map(getIifeGlobalForExternal)];
 
-        return segments
-          .map((segment) => {
-            currentPath += `.${segment}`;
+  // Allocate the actual dependency objects before the IIFE captures them. A later script
+  // fills the same objects, so script ordering never requires a proxy in the runtime path.
+  for (const namespace of namespaces) {
+    if (!namespace) {
+      continue;
+    }
 
-            return `${currentPath}=${currentPath}||{};`;
-          })
-          .join("");
-      })
-      .join("");
+    let currentPath = "g";
 
-  return (
-    `(function(g){g.__tsParticlesInternals=g.__tsParticlesInternals||{};${namespacesBootstrap}` +
-    `var __tsProxyFactory=typeof Proxy!=="undefined"?function(obj){return new Proxy(obj,{get:function(target,key){if(!(key in target)){target[key]={};}return target[key];}});}:function(obj){return obj;};` +
-    `g.__tsParticlesInternals.bundles=__tsProxyFactory(g.__tsParticlesInternals.bundles);` +
-    `g.__tsParticlesInternals.core=__tsProxyFactory(g.__tsParticlesInternals.core);` +
-    `g.__tsParticlesInternals.effects=__tsProxyFactory(g.__tsParticlesInternals.effects);` +
-    `g.__tsParticlesInternals.interactions=__tsProxyFactory(g.__tsParticlesInternals.interactions);` +
-    `g.__tsParticlesInternals.noise=__tsProxyFactory(g.__tsParticlesInternals.noise);` +
-    `g.__tsParticlesInternals.palettes=__tsProxyFactory(g.__tsParticlesInternals.palettes);` +
-    `g.__tsParticlesInternals.paths=__tsProxyFactory(g.__tsParticlesInternals.paths);` +
-    `g.__tsParticlesInternals.plugins=__tsProxyFactory(g.__tsParticlesInternals.plugins);` +
-    `g.__tsParticlesInternals.plugins.emittersShapes=__tsProxyFactory(g.__tsParticlesInternals.plugins.emittersShapes);` +
-    `g.__tsParticlesInternals.presets=__tsProxyFactory(g.__tsParticlesInternals.presets);` +
-    `g.__tsParticlesInternals.shapes=__tsProxyFactory(g.__tsParticlesInternals.shapes);` +
-    `g.__tsParticlesInternals.smooth=__tsProxyFactory(g.__tsParticlesInternals.smooth);` +
-    `g.__tsParticlesInternals.updaters=__tsProxyFactory(g.__tsParticlesInternals.updaters);` +
-    `g.__tsParticlesInternals.utils=__tsProxyFactory(g.__tsParticlesInternals.utils);` +
-    `g.__tsParticlesInternals.animation=__tsProxyFactory(g.__tsParticlesInternals.animation);` +
-    `g.__tsParticlesInternals.animation.utils=__tsProxyFactory(g.__tsParticlesInternals.animation.utils);` +
-    `g.__tsParticlesInternals.canvas=__tsProxyFactory(g.__tsParticlesInternals.canvas);` +
-    `g.__tsParticlesInternals.path=__tsProxyFactory(g.__tsParticlesInternals.path);` +
-    `})(typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined"?window:this);\n`
-  );
+    for (const segment of namespace.split(".")) {
+      currentPath += `.${segment}`;
+      paths.add(currentPath);
+    }
+  }
+
+  const bootstrap = [...paths].map(path => `${path}=${path}||{};`).join("");
+
+  return `(function(g){${bootstrap}})(typeof globalThis!=="undefined"?globalThis:typeof window!=="undefined"?window:this);\n`;
 };

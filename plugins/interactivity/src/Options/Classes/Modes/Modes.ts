@@ -1,8 +1,4 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
 import type { IExternalInteractor } from "../../../Interfaces/IExternalInteractor.js";
 import type { IModes } from "../../Interfaces/Modes/IModes.js";
 import type { InteractivityContainer } from "../../../types.js";
@@ -28,9 +24,7 @@ export class Modes implements IModes, IOptionLoader<IModes> {
       return;
     }
 
-    const interactors =
-      (this.#container.interactionManager?.interactors as
-        IExternalInteractor[] | undefined) ?? [];
+    const interactors = (this.#container.interactionManager?.interactors as IExternalInteractor[] | undefined) ?? [];
 
     for (const interactor of interactors) {
       if (!interactor.loadModeOptions) {

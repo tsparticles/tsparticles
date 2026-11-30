@@ -21,21 +21,12 @@ export interface IParticlesBounce {
   vertical: IValueWithRandom;
 }
 
-export type ICollisionContainer = Omit<
-  InteractivityRuntimeContainer,
-  "canvas" | "engine" | "particles"
-> & {
+export type ICollisionContainer = Omit<InteractivityRuntimeContainer, "canvas" | "engine" | "particles"> & {
   canvas: InteractivityRuntimeContainer["canvas"] & { size: IDimension };
   engine: InteractivityRuntimeContainer["engine"];
-  particles: Omit<
-    InteractivityRuntimeContainer["particles"],
-    "array" | "grid"
-  > & {
+  particles: Omit<InteractivityRuntimeContainer["particles"], "array" | "grid"> & {
     array: CollisionParticle[];
-    grid: Omit<
-      InteractivityRuntimeContainer["particles"]["grid"],
-      "queryCircle"
-    > & {
+    grid: Omit<InteractivityRuntimeContainer["particles"]["grid"], "queryCircle"> & {
       queryCircle: (
         position: ICoordinates,
         radius: number,
@@ -76,5 +67,4 @@ export type ParticlesCollisionOptions = InteractivityParticlesOptions & {
 
 export type CollisionDelta = IDelta;
 
-export type PartialCollisionOptions =
-  RecursivePartial<IParticlesCollisionOptions>;
+export type PartialCollisionOptions = RecursivePartial<IParticlesCollisionOptions>;

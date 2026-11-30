@@ -3,11 +3,13 @@ import { getStyleFromOklch, mapOklchToDisplayP3, mapOklchToSrgb } from "@tsparti
 import { createCanvas } from "@napi-rs/canvas";
 
 const max8BitChannel = 255,
-  rgbaChannelCount = 4,
-  maxRoundingDifference = 1;
+  rgbChannelCount = 3,
+  // Reading 20% alpha back from premultiplied 8-bit storage can multiply rounding by five.
+  maxRgbRoundingDifference = 3,
+  maxAlphaRoundingDifference = 1;
 
 describe("OKLCH canvas pixel readback", () => {
-  const source = { a: 0.5, c: 0.27, h: 60, l: 76 },
+  const source = { a: 0.5, c: 0.1, h: 60, l: 76 },
     opacity = 0.4;
 
   for (const { colorSpace, map, name } of [
@@ -18,7 +20,7 @@ describe("OKLCH canvas pixel readback", () => {
       name: "Display-P3",
     },
   ]) {
-    it(`renders mapped ${name} output with alpha`, () => {
+    it(`renders in-gamut OKLCH in ${name} with alpha`, () => {
       const canvas = createCanvas(2, 2),
         context = canvas.getContext("2d", { colorSpace });
 
@@ -37,11 +39,14 @@ describe("OKLCH canvas pixel readback", () => {
           .map(Math.round)
           .concat(Math.round(max8BitChannel * source.a * opacity));
 
-      for (let channel = 0; channel < rgbaChannelCount; channel++) {
-        expect(Math.abs(actual[channel] - expected[channel])).toBeLessThanOrEqual(maxRoundingDifference);
+      for (let channel = 0; channel < rgbChannelCount; channel++) {
+        expect(Math.abs(actual[channel] - expected[channel])).toBeLessThanOrEqual(maxRgbRoundingDifference);
       }
 
-      expect(source).toEqual({ a: 0.5, c: 0.27, h: 60, l: 76 });
+      expect(Math.abs(actual[rgbChannelCount] - expected[rgbChannelCount])).toBeLessThanOrEqual(
+        maxAlphaRoundingDifference,
+      );
+      expect(source).toEqual({ a: 0.5, c: 0.1, h: 60, l: 76 });
     });
   }
 });

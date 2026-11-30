@@ -11,16 +11,14 @@ import {
 import { drawEmoji, validTypes } from "./Utils.js";
 import { loadFont } from "@tsparticles/canvas-utils";
 
-const defaultFont =
-    '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif',
+const defaultFont = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif',
   noPadding = 0,
   firstItem = 0;
 
 /** Emoji shape drawer plugin */
 export class EmojiDrawer implements IShapeDrawer<EmojiParticle> {
   /** Cached emoji renderings mapped by value and font */
-  readonly #emojiShapeDict: Map<string, ImageBitmap | HTMLCanvasElement> =
-    new Map<string, ImageBitmap>();
+  readonly #emojiShapeDict: Map<string, ImageBitmap | HTMLCanvasElement> = new Map<string, ImageBitmap>();
 
   /** Clears the emoji cache */
   destroy(): void {
@@ -61,11 +59,11 @@ export class EmojiDrawer implements IShapeDrawer<EmojiParticle> {
     const options = container.actualOptions,
       shapeData = options.particles.shape;
 
-    if (!validTypes.some((t) => isInArray(t, shapeData.type))) {
+    if (!validTypes.some(t => isInArray(t, shapeData.type))) {
       return;
     }
 
-    const shapeOptions = validTypes.map((t) => shapeData.options[t])[firstItem];
+    const shapeOptions = validTypes.map(t => shapeData.options[t])[firstItem];
 
     if (!shapeOptions) {
       return;
@@ -73,7 +71,7 @@ export class EmojiDrawer implements IShapeDrawer<EmojiParticle> {
 
     const promises: Promise<void>[] = [loadFont(defaultFont)];
 
-    executeOnSingleOrMultiple(shapeOptions, (shape) => {
+    executeOnSingleOrMultiple(shapeOptions, shape => {
       if (shape.font) {
         promises.push(loadFont(shape.font));
       }
@@ -153,10 +151,7 @@ export class EmojiDrawer implements IShapeDrawer<EmojiParticle> {
 
     context.fillText(value, fullSize, fullSize);
 
-    const image =
-      cacheCanvas instanceof HTMLCanvasElement
-        ? cacheCanvas
-        : cacheCanvas.transferToImageBitmap();
+    const image = cacheCanvas instanceof HTMLCanvasElement ? cacheCanvas : cacheCanvas.transferToImageBitmap();
 
     this.#emojiShapeDict.set(cacheKey, image);
 

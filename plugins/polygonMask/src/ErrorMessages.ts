@@ -6,9 +6,7 @@ import { ErrorCodes } from "./ErrorCodes.js";
  * These messages are resolved locally instead of using the engine error catalog.
  */
 export const ErrorMessages: Record<string, string> = {
-  [ErrorCodes.polygonNotFound]:
-    "No polygon found, you need to specify SVG url in config.",
-  [ErrorCodes.polygonDownloadError]:
-    "Error occurred during polygon mask download",
+  [ErrorCodes.polygonNotFound]: "No polygon found, you need to specify SVG url in config.",
+  [ErrorCodes.polygonDownloadError]: "Error occurred during polygon mask download",
   [ErrorCodes.polygonDataNotLoaded]: "No polygon data loaded.",
 };

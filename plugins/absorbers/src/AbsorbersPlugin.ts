@@ -1,13 +1,5 @@
-import type {
-  AbsorberOptions,
-  IAbsorberOptions,
-  IAbsorbersContainerPlugin,
-  IAbsorbersPlugin,
-} from "./types.js";
-import {
-  type RecursivePartial,
-  executeOnSingleOrMultiple,
-} from "@tsparticles/core";
+import type { AbsorberOptions, IAbsorberOptions, IAbsorbersContainerPlugin, IAbsorbersPlugin } from "./types.js";
+import { type RecursivePartial, executeOnSingleOrMultiple } from "@tsparticles/core";
 import { Absorber } from "./Options/Classes/Absorber.js";
 import type { AbsorberContainer } from "./AbsorberContainer.js";
 import type { AbsorbersInstancesManager } from "./AbsorbersInstancesManager.js";
@@ -22,11 +14,8 @@ export class AbsorbersPlugin implements IAbsorbersPlugin {
     this.#instancesManager = instancesManager;
   }
 
-  async getPlugin(
-    container: AbsorberContainer,
-  ): Promise<IAbsorbersContainerPlugin> {
-    const { AbsorbersPluginInstance } =
-      await import("./AbsorbersPluginInstance.js");
+  async getPlugin(container: AbsorberContainer): Promise<IAbsorbersContainerPlugin> {
+    const { AbsorbersPluginInstance } = await import("./AbsorbersPluginInstance.js");
 
     return new AbsorbersPluginInstance(container, this.#instancesManager);
   }
@@ -41,22 +30,17 @@ export class AbsorbersPlugin implements IAbsorbersPlugin {
     }
 
     if (source?.absorbers) {
-      options.absorbers = executeOnSingleOrMultiple(
-        source.absorbers,
-        (absorber) => {
-          const tmp = new Absorber();
+      options.absorbers = executeOnSingleOrMultiple(source.absorbers, absorber => {
+        const tmp = new Absorber();
 
-          tmp.load(absorber);
+        tmp.load(absorber);
 
-          return tmp;
-        },
-      );
+        return tmp;
+      });
     }
   }
 
-  needsPlugin(
-    options?: RecursivePartial<IAbsorberOptions | AbsorberOptions>,
-  ): boolean {
+  needsPlugin(options?: RecursivePartial<IAbsorberOptions | AbsorberOptions>): boolean {
     const absorbers = options?.absorbers;
 
     return Array.isArray(absorbers) ? !!absorbers.length : !!absorbers;

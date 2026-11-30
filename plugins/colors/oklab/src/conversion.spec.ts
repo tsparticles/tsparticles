@@ -3,6 +3,15 @@ import { describe, expect, it } from "vitest";
 import { OklabColorManager } from "./OklabColorManager.js";
 import { oklabToRgb } from "./utils.js";
 
+const deterministicRandomValue = 0.5,
+  testAxisA = 0.1,
+  testAxisB = -0.2,
+  testLightness = 60,
+  expectedHue = 296.565051177078,
+  expectedAlpha = 0.25,
+  huePrecision = 9,
+  comparisonPrecision = 12;
+
 describe("OKLab conversion", () => {
   const testCases: {
     expected: IRgb;
@@ -60,23 +69,23 @@ describe("OKLab conversion", () => {
   }
 
   describe("canonical OKLCH manager output", () => {
-    const manager = new OklabColorManager(() => 0.5);
+    const manager = new OklabColorManager(() => deterministicRandomValue);
 
     it("converts programmatic OKLab directly to normalized OKLCH", () => {
       const result = manager.handleColorOklch({
-        value: { oklab: { aAxis: 0.1, bAxis: -0.2, l: 60 } },
+        value: { oklab: { aAxis: testAxisA, bAxis: testAxisB, l: testLightness } },
       });
 
       expect(result?.a).toBe(1);
-      expect(result?.c).toBeCloseTo(Math.hypot(0.1, -0.2), 12);
-      expect(result?.h).toBeCloseTo(296.565051177078, 9);
-      expect(result?.l).toBe(60);
+      expect(result?.c).toBeCloseTo(Math.hypot(testAxisA, testAxisB), comparisonPrecision);
+      expect(result?.h).toBeCloseTo(expectedHue, huePrecision);
+      expect(result?.l).toBe(testLightness);
     });
 
     it("rejects programmatic OKLab alpha outside the supported interval", () => {
       expect(
         manager.handleColorOklch({
-          value: { oklab: { a: 1.01, aAxis: 0.1, bAxis: -0.2, l: 60 } },
+          value: { oklab: { a: 1.01, aAxis: testAxisA, bAxis: testAxisB, l: testLightness } },
         } as IColor),
       ).toBeUndefined();
     });
@@ -84,14 +93,14 @@ describe("OKLab conversion", () => {
     it("parses CSS OKLab to OKLCH without quantized RGB and preserves alpha", () => {
       const result = manager.parseStringOklch("oklab(0.6 0.1 -0.2 / 25%)");
 
-      expect(result?.a).toBe(0.25);
-      expect(result?.c).toBeCloseTo(Math.hypot(0.1, -0.2), 12);
-      expect(result?.h).toBeCloseTo(296.565051177078, 9);
-      expect(result?.l).toBe(60);
+      expect(result?.a).toBe(expectedAlpha);
+      expect(result?.c).toBeCloseTo(Math.hypot(testAxisA, testAxisB), comparisonPrecision);
+      expect(result?.h).toBeCloseTo(expectedHue, huePrecision);
+      expect(result?.l).toBe(testLightness);
     });
 
     it("accepts signed and leading-decimal channels, and rejects trailing text or invalid alpha", () => {
-      const manager = new OklabColorManager(() => 0.5);
+      const manager = new OklabColorManager(() => deterministicRandomValue);
 
       expect(manager.parseStringOklch("OKLAB(+.6 +.1 -.2 / 25%)")).toMatchObject({
         a: 0.25,
@@ -110,7 +119,7 @@ describe("OKLab conversion", () => {
     });
 
     it("rejects calc() and exponent notation", () => {
-      const manager = new OklabColorManager(() => 0.5);
+      const manager = new OklabColorManager(() => deterministicRandomValue);
 
       expect(manager.parseString("oklab(calc(.5) 0 0)")).toBeUndefined();
       expect(manager.parseString("oklab(5e-1 0 0)")).toBeUndefined();

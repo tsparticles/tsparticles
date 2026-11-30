@@ -8,6 +8,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 ### Breaking Changes
 
 - remove deprecated `getStyleFromRgb` and `getStyleFromHsl`; use `getStyleFromOklch` for output-aware engine styles
+- loaded color options store resolved, fixed colors as OKLCH values, including alpha. Wrap CIELCH objects in `{ lch: ... }` to distinguish them from bare OKLCH channels.
 
 # [4.6.0](https://github.com/tsparticles/tsparticles/compare/v4.5.4...v4.6.0) (2026-11-13)
 

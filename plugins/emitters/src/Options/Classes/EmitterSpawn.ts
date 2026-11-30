@@ -1,8 +1,4 @@
-import type {
-  IEmitterFill,
-  IEmitterSpawn,
-  IEmitterStroke,
-} from "../Interfaces/IEmitterSpawn.js";
+import type { IEmitterFill, IEmitterSpawn, IEmitterStroke } from "../Interfaces/IEmitterSpawn.js";
 import {
   type IOptionLoader,
   type RangeValue,
@@ -53,9 +49,7 @@ class EmitterStroke implements IEmitterStroke, IOptionLoader<IEmitterStroke> {
   }
 }
 
-export class EmitterSpawn
-  implements IEmitterSpawn, IOptionLoader<IEmitterSpawn>
-{
+export class EmitterSpawn implements IEmitterSpawn, IOptionLoader<IEmitterSpawn> {
   fill?: EmitterFill;
 
   stroke?: EmitterStroke;

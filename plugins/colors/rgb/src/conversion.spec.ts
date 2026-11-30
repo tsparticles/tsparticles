@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { IRgb } from "@tsparticles/core";
 import { RgbColorManager } from "./RgbColorManager.js";
 
+const deterministicRandomValue = 0.5,
+  quarterOpacity = 0.25,
+  halfOpacity = 0.5;
+
 describe("RgbColorManager", () => {
-  const manager = new RgbColorManager(() => 0.5),
+  const manager = new RgbColorManager(() => deterministicRandomValue),
     testCases: {
       expected: IRgb;
       input: IRgb;
@@ -61,19 +65,19 @@ describe("RgbColorManager", () => {
 
   it("parses CSS percentages, decimal channels, and modern slash alpha", () => {
     expect(manager.parseString("rgb(100% 0% 0% / 25%)")).toEqual({
-      a: 0.25,
+      a: quarterOpacity,
       b: 0,
       g: 0,
       r: 255,
     });
     expect(manager.parseString("RGB(50.5% 0% 0% / .5)")).toEqual({
-      a: 0.5,
+      a: halfOpacity,
       b: 0,
       g: 0,
       r: 128.775,
     });
-    expect(manager.parseString("rgba(255, 0, 0, 0.25)")?.a).toBe(0.25);
-    expect(manager.parseString("rgba(255 0 0 0.25)")?.a).toBe(0.25);
+    expect(manager.parseString("rgba(255, 0, 0, 0.25)")?.a).toBe(quarterOpacity);
+    expect(manager.parseString("rgba(255 0 0 0.25)")?.a).toBe(quarterOpacity);
   });
 
   it("rejects invalid CSS percentage channels and trailing text", () => {
@@ -87,7 +91,7 @@ describe("RgbColorManager", () => {
   });
 
   it("samples optional ranged alpha after RGB channels for canonical resolution", () => {
-    const rangeManager = new RgbColorManager(() => 0.5),
+    const rangeManager = new RgbColorManager(() => deterministicRandomValue),
       color = rangeManager.handleRangeColorOklch({
         value: {
           a: { min: 0, max: 1 },
@@ -97,7 +101,7 @@ describe("RgbColorManager", () => {
         },
       });
 
-    expect(color?.a).toBe(0.5);
+    expect(color?.a).toBe(halfOpacity);
     expect(color?.l).toBeGreaterThan(0);
   });
 });

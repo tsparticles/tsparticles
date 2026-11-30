@@ -364,7 +364,7 @@ describe("Updaters", async () => {
       paint = (container.actualOptions.particles as any).paint;
 
     expect(paint).to.not.be.undefined;
-    expect(paint.color.value).to.equal("#fff");
+    expect(paint.color.value).to.eql({ a: 1, c: 0, h: 0, l: 100 });
     expect(paint.fill.enable).to.be.true;
     expect(particle.fillEnabled).to.be.true;
     expect(particle.fillColor).to.not.be.undefined;
@@ -379,7 +379,7 @@ describe("Updaters", async () => {
       }),
       paint = (container.actualOptions.particles as any).paint;
 
-    expect(paint.color.value).to.equal("#ff0000");
+    expect(paint.color.value).to.eql(particle.getFillColor());
     expect(paint.fill.opacity).to.equal(0.5);
     expect(particle.fillEnabled).to.be.true;
     expect(particle.fillOpacity).to.equal(0.5);

@@ -13,25 +13,19 @@ declare const __VERSION__: string;
  * by setting `interactivity.events.onClick.mode` to `"drag"`.
  * @param engine - The engine to register the interaction into
  */
-export async function loadExternalDragInteraction(
-  engine: IEngine,
-): Promise<void> {
+export async function loadExternalDragInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
-    const { ensureInteractivityPluginLoaded } =
-        await import("@tsparticles/plugin-interactivity/lazy"),
+  await engine.pluginManager.register(async e => {
+    const { ensureInteractivityPluginLoaded } = await import("@tsparticles/plugin-interactivity/lazy"),
       interactivityEngine = e as InteractivityEngine;
 
     ensureInteractivityPluginLoaded(interactivityEngine);
 
-    interactivityEngine.pluginManager.addInteractor?.(
-      "externalDrag",
-      async (container) => {
-        const { Dragger } = await import("./Dragger.js");
+    interactivityEngine.pluginManager.addInteractor?.("externalDrag", async container => {
+      const { Dragger } = await import("./Dragger.js");
 
-        return new Dragger(container);
-      },
-    );
+      return new Dragger(container);
+    });
   });
 }

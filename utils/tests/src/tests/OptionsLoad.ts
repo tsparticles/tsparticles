@@ -491,18 +491,15 @@ describe("Options load tests", () => {
       }),
       configuredPaint = container.actualOptions.particles.paint,
       paint = Array.isArray(configuredPaint) ? configuredPaint[0] : configuredPaint,
-      configuredColor = paint.color.value as { oklch?: { c: number; h: number } };
+      configuredColor = paint.color.value as { c: number; h: number };
 
-    expect(configuredColor).not.toBe(color);
-    expect(configuredColor.oklch).not.toBe(color.oklch);
+    expect(configuredColor).toEqual(color.oklch);
+    expect(configuredColor).not.toBe(color.oklch);
 
     color.oklch.c = 0.3;
 
-    expect(configuredColor.oklch?.c).toBe(0.2);
-
-    if (configuredColor.oklch) {
-      configuredColor.oklch.h = 60;
-    }
+    expect(configuredColor.c).toBe(0.2);
+    configuredColor.h = 60;
 
     expect(color.oklch.h).toBe(30);
 
@@ -907,7 +904,7 @@ describe("Options load tests", () => {
 
     const paint = particles.paint as Paint;
 
-    expect(paint.color?.value).toBe("#fff");
+    expect(paint.color?.value).toEqual({ a: 1, c: 0, h: 0, l: 100 });
     expect(paint.fill?.enable).toBe(true);
 
     particles.load({ number: { value: 50 }, move: { enable: true, speed: 5 }, shape: { type: "star" } });

@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { HexColorManager } from "./HexColorManager.js";
 import type { IRgb } from "@tsparticles/core";
 
+const shorthandAlphaByte = 0x88,
+  partialAlphaByte = 0x80,
+  fullAlphaByte = 0xff;
+
 describe("HexColorManager", () => {
   const manager = new HexColorManager(),
     testCases: { expected: IRgb; input: string; name: string }[] = [
@@ -29,12 +33,12 @@ describe("HexColorManager", () => {
 
   it("parses shorthand and alpha hex forms and rejects invalid lengths or digits", () => {
     expect(manager.parseString("#f008")).toEqual({
-      a: 0x88 / 0xff,
+      a: shorthandAlphaByte / fullAlphaByte,
       b: 0,
       g: 0,
       r: 255,
     });
-    expect(manager.parseString("#ff000080")?.a).toBe(0x80 / 0xff);
+    expect(manager.parseString("#ff000080")?.a).toBe(partialAlphaByte / fullAlphaByte);
 
     for (const input of [
       "#12",

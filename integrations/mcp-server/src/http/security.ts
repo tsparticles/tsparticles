@@ -11,7 +11,7 @@ const SINGLE_HEADER_VALUE_COUNT = 1;
 
 /**
  *
- * @param origin
+ * @param origin - The origin parameter.
  */
 export function normalizeOrigin(origin: string): string | undefined {
   try {
@@ -33,7 +33,7 @@ export function normalizeOrigin(origin: string): string | undefined {
 
 /**
  *
- * @param header
+ * @param header - The header parameter.
  */
 export function parseSessionIdHeader(header: string | string[] | undefined): {
   error?: string;
@@ -59,10 +59,7 @@ export function parseSessionIdHeader(header: string | string[] | undefined): {
     return { error: "Invalid mcp-session-id header" };
   }
 
-  if (
-    sessionId.length > MAX_SESSION_ID_LENGTH ||
-    !SESSION_ID_PATTERN.test(sessionId)
-  ) {
+  if (sessionId.length > MAX_SESSION_ID_LENGTH || !SESSION_ID_PATTERN.test(sessionId)) {
     return { error: "Invalid mcp-session-id header" };
   }
 
@@ -71,7 +68,7 @@ export function parseSessionIdHeader(header: string | string[] | undefined): {
 
 /**
  *
- * @param payload
+ * @param payload - The payload parameter.
  */
 export function isInitializeRequest(payload: unknown): boolean {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
@@ -85,13 +82,10 @@ export function isInitializeRequest(payload: unknown): boolean {
 
 /**
  *
- * @param origin
- * @param allowedOrigins
+ * @param origin - The origin parameter.
+ * @param allowedOrigins - The allowedOrigins parameter.
  */
-export function isOriginAllowed(
-  origin: string | undefined,
-  allowedOrigins?: string[],
-): boolean {
+export function isOriginAllowed(origin: string | undefined, allowedOrigins?: string[]): boolean {
   // No Origin header at all (e.g. non-browser clients, curl) is allowed —
   // the Origin check exists to defend against DNS-rebinding attacks from
   // browser contexts, which always send this header.
@@ -114,12 +108,7 @@ export function isOriginAllowed(
   try {
     const { hostname } = new URL(normalizedOrigin);
 
-    return (
-      hostname === "localhost" ||
-      hostname === "127.0.0.1" ||
-      hostname === "::1" ||
-      hostname === "[::1]"
-    );
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1" || hostname === "[::1]";
   } catch {
     return false;
   }
@@ -133,8 +122,8 @@ export function isOriginAllowed(
  * the token byte-by-byte; `timingSafeEqual` avoids that class of
  * side-channel. Returns `false` (rather than throwing) whenever the
  * lengths differ, since `timingSafeEqual` requires equal-length buffers.
- * @param provided
- * @param expected
+ * @param provided - The provided parameter.
+ * @param expected - The expected parameter.
  */
 export function isValidAuthToken(provided: string, expected: string): boolean {
   const providedBuf = Buffer.from(provided, "utf8"),
@@ -150,11 +139,9 @@ export function isValidAuthToken(provided: string, expected: string): boolean {
 /**
  * Extracts the bearer token from an `Authorization` header value, or
  * `undefined` if the header is missing/malformed.
- * @param header
+ * @param header - The header parameter.
  */
-export function extractBearerToken(
-  header: string | string[] | undefined,
-): string | undefined {
+export function extractBearerToken(header: string | string[] | undefined): string | undefined {
   const value = Array.isArray(header) ? header[0] : header;
 
   if (!value) {
@@ -178,10 +165,7 @@ export function extractBearerToken(
 export class RateLimiter {
   private globalCount = 0;
   private globalWindowStart = Date.now();
-  private readonly hits = new Map<
-    string,
-    { count: number; windowStart: number }
-  >();
+  private readonly hits = new Map<string, { count: number; windowStart: number }>();
 
   constructor(
     private readonly windowMs: number = RATE_LIMIT_WINDOW_MS,
@@ -195,7 +179,7 @@ export class RateLimiter {
 
   /**
    * Returns true if the request should be allowed, false if rate-limited.
-   * @param key
+   * @param key - The key parameter.
    */
   allow(key: string): boolean {
     const now = Date.now();

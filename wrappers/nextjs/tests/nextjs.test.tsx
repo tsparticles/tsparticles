@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { type ReactNode, act } from "react";
 
 import { type Root, createRoot } from "react-dom/client";
@@ -34,7 +33,6 @@ vi.mock("@tsparticles/react", () => ({
 }));
 
 declare global {
-  // eslint-disable-next-line no-var
   var IS_REACT_ACT_ENVIRONMENT: boolean;
 }
 

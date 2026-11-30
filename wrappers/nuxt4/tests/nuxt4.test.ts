@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { addPluginMock, addTemplateMock, moduleConfigs } = vi.hoisted(() => ({

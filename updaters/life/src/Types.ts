@@ -1,8 +1,4 @@
-import type {
-  IAnimationParticle,
-  ICoordinates,
-  IDimension,
-} from "@tsparticles/core";
+import type { IAnimationParticle, ICoordinates, IDimension } from "@tsparticles/core";
 import type { ILife } from "./Options/Interfaces/ILife.js";
 import type { Life } from "./Options/Classes/Life.js";
 

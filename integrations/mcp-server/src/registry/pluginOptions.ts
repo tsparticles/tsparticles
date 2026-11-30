@@ -3,7 +3,7 @@ import { needsPluginMap } from "./needsPluginMap.js";
 
 /**
  *
- * @param name -
+ * @param name - - The name - parameter.
  * @returns the description
  */
 function describePackage(name: string): string {

@@ -1,11 +1,6 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import {
-  type IRgba,
-  type IShapeDrawData,
-  half,
-  originPoint,
-} from "@tsparticles/core";
+import { type IRgba, type IShapeDrawData, half, originPoint } from "@tsparticles/core";
 
 import { InterlaceOffsets, InterlaceSteps } from "./Constants.js";
 import type { ApplicationExtension } from "./Types/ApplicationExtension.js";
@@ -20,11 +15,8 @@ import type { GifParticle } from "../types.js";
 import type { IRgb } from "./Types/IRgb.js";
 import { getGifErrorMessage } from "../ErrorUtils.js";
 
-function isEnumValue<T extends Record<string, string | number>>(
-  enumObject: T,
-  value: unknown,
-): value is T[keyof T] {
-  return Object.values(enumObject).some((enumValue) => enumValue === value);
+function isEnumValue<T extends Record<string, string | number>>(enumObject: T, value: unknown): value is T[keyof T] {
+  return Object.values(enumObject).some(enumValue => enumValue === value);
 }
 
 function toEnumValue<T extends Record<string, string | number>>(
@@ -98,11 +90,7 @@ function parseExtensionBlock(
       // ~ > reserved (3b) - reserved for future use
       frame.GCreserved = (packedByte & 0xe0) >>> 5;
       // ~ > disposal method (3b) - [0-7] - 0: unspecified (no action) 1: combine (no dispose) 2: restore background 3: restore previous 4-7: undefined
-      frame.disposalMethod = toEnumValue(
-        DisposalMethod,
-        (packedByte & 0x1c) >>> 2,
-        DisposalMethod.Replace,
-      );
+      frame.disposalMethod = toEnumValue(DisposalMethod, (packedByte & 0x1c) >>> 2, DisposalMethod.Replace);
       // ~ > user input flag (1b) - if 1 then continues (rendering) after user input (or delay-time, if given)
       frame.userInputDelayFlag = (packedByte & 2) === 2;
 
@@ -202,9 +190,7 @@ function readBits(imageData: Uint8Array, pos: number, len: number): number {
     bitPos = pos & 7;
 
   return (
-    ((imageData[bytePos]! +
-      (imageData[bytePos + 1]! << 8) +
-      (imageData[bytePos + 2]! << 16)) &
+    ((imageData[bytePos]! + (imageData[bytePos + 1]! << 8) + (imageData[bytePos + 2]! << 16)) &
       (((1 << len) - 1) << bitPos)) >>>
     bitPos
   );
@@ -269,9 +255,7 @@ async function parseImageBlock(
    * @returns RGBA color value
    */
   const getColor = (index: number): IRgba => {
-      const { r, g, b } = (
-        localColorTableFlag ? frame.localColorTable : gif.globalColorTable
-      )[index]!;
+      const { r, g, b } = (localColorTableFlag ? frame.localColorTable : gif.globalColorTable)[index]!;
 
       if (index !== getTransparencyIndex(null)) {
         return { r, g, b, a: 255 };
@@ -300,11 +284,7 @@ async function parseImageBlock(
     clearCode = 1 << minCodeSize;
 
   if (interlacedFlag) {
-    for (
-      let code = 0, size = minCodeSize + 1, pos = 0, dic = [[0]], pass = 0;
-      pass < 4;
-      pass++
-    ) {
+    for (let code = 0, size = minCodeSize + 1, pos = 0, dic = [[0]], pass = 0; pass < 4; pass++) {
       if (InterlaceOffsets[pass]! < frame.height) {
         let pixelPos = 0,
           lineIndex = 0,
@@ -351,10 +331,7 @@ async function parseImageBlock(
           if (pixelPos === frame.width * 4 * (lineIndex + 1)) {
             lineIndex++;
 
-            if (
-              InterlaceOffsets[pass]! + InterlaceSteps[pass]! * lineIndex >=
-              frame.height
-            ) {
+            if (InterlaceOffsets[pass]! + InterlaceSteps[pass]! * lineIndex >= frame.height) {
               exit = true;
             }
           }
@@ -593,9 +570,7 @@ export async function decodeGIF(
 
   const { r, g, b } = gif.globalColorTable[backgroundColorIndex]!;
 
-  backgroundImage.data.set(
-    globalColorTableFlag ? [r, g, b, 255] : [0, 0, 0, 0],
-  );
+  backgroundImage.data.set(globalColorTableFlag ? [r, g, b, 255] : [0, 0, 0, 0]);
 
   for (let i = 4; i < backgroundImage.data.length; i *= 2) {
     backgroundImage.data.copyWithin(i, 0, i);
@@ -681,16 +656,9 @@ export async function decodeGIF(
     return gif;
   } catch (error) {
     if (error instanceof EvalError) {
-      throw new Error(
-        getGifErrorMessage(
-          ErrorCodes.gifFrameParseError,
-          frameIndex.toString(),
-          error.message,
-        ),
-        {
-          cause: error,
-        },
-      );
+      throw new Error(getGifErrorMessage(ErrorCodes.gifFrameParseError, frameIndex.toString(), error.message), {
+        cause: error,
+      });
     }
 
     throw error;
@@ -723,9 +691,7 @@ function getCompositingContext(
     newContext = newCanvas.getContext("2d", canvasSettings);
 
   if (!newContext) {
-    throw new Error(
-      getGifErrorMessage(ErrorCodes.gifOffscreenCanvasUnsupported),
-    );
+    throw new Error(getGifErrorMessage(ErrorCodes.gifOffscreenCanvasUnsupported));
   }
 
   newContext.imageSmoothingQuality = "low";
@@ -761,38 +727,20 @@ function disposeFrame(
       if (previousCanvas) {
         context.putImageData(previousCanvas, originPoint.x, originPoint.y);
       } else {
-        context.clearRect(
-          originPoint.x,
-          originPoint.y,
-          gifData.width,
-          gifData.height,
-        );
+        context.clearRect(originPoint.x, originPoint.y, gifData.width, gifData.height);
       }
 
       return;
     case DisposalMethod.RestoreBackground:
-      context.clearRect(
-        originPoint.x,
-        originPoint.y,
-        gifData.width,
-        gifData.height,
-      );
+      context.clearRect(originPoint.x, originPoint.y, gifData.width, gifData.height);
 
       if (!gifData.globalColorTable.length) {
         const firstFrame = gifData.frames[firstIndex]!;
 
         /* the first frame of the gif is not necessarily at its top left corner */
-        context.putImageData(
-          firstFrame.image,
-          originPoint.x + firstFrame.left,
-          originPoint.y + firstFrame.top,
-        );
+        context.putImageData(firstFrame.image, originPoint.x + firstFrame.left, originPoint.y + firstFrame.top);
       } else {
-        context.putImageData(
-          gifData.backgroundImage,
-          originPoint.x,
-          originPoint.y,
-        );
+        context.putImageData(gifData.backgroundImage, originPoint.x, originPoint.y);
       }
 
       return;
@@ -801,12 +749,7 @@ function disposeFrame(
     case DisposalMethod.UndefinedC: // ! fall through
     case DisposalMethod.UndefinedD: // ! fall through
     case DisposalMethod.Replace:
-      context.clearRect(
-        originPoint.x,
-        originPoint.y,
-        gifData.width,
-        gifData.height,
-      );
+      context.clearRect(originPoint.x, originPoint.y, gifData.width, gifData.height);
   }
 }
 
@@ -814,10 +757,7 @@ function disposeFrame(
  * @param data - The data to handle
  * @param canvasSettings - The canvasSettings
  */
-export function drawGif(
-  data: IShapeDrawData<GifParticle>,
-  canvasSettings?: CanvasRenderingContext2DSettings,
-): void {
+export function drawGif(data: IShapeDrawData<GifParticle>, canvasSettings?: CanvasRenderingContext2DSettings): void {
   const { context, radius, particle, delta } = data,
     gifData = particle.gifData;
 
@@ -825,11 +765,7 @@ export function drawGif(
     return;
   }
 
-  const offscreenContext = getCompositingContext(
-      particle,
-      gifData,
-      canvasSettings,
-    ),
+  const offscreenContext = getCompositingContext(particle, gifData, canvasSettings),
     offscreenCanvas = particle.gifCanvas!,
     width = gifData.width,
     height = gifData.height,
@@ -851,21 +787,11 @@ export function drawGif(
     if (previousFrameIndex === undefined) {
       offscreenContext.clearRect(originPoint.x, originPoint.y, width, height);
     } else {
-      disposeFrame(
-        gifData,
-        gifData.frames[previousFrameIndex]!,
-        offscreenContext,
-        particle.gifPreviousCanvas,
-      );
+      disposeFrame(gifData, gifData.frames[previousFrameIndex]!, offscreenContext, particle.gifPreviousCanvas);
     }
 
     if (frame.disposalMethod === DisposalMethod.RestorePrevious) {
-      particle.gifPreviousCanvas = offscreenContext.getImageData(
-        originPoint.x,
-        originPoint.y,
-        width,
-        height,
-      );
+      particle.gifPreviousCanvas = offscreenContext.getImageData(originPoint.x, originPoint.y, width, height);
     } else {
       delete particle.gifPreviousCanvas;
     }
@@ -885,10 +811,7 @@ export function drawGif(
     particle.gifTime -= frame.delayTime;
 
     if (++frameIndex >= gifData.frames.length) {
-      if (
-        particle.gifLoopCount === undefined ||
-        --particle.gifLoopCount <= defaultLoopCount
-      ) {
+      if (particle.gifLoopCount === undefined || --particle.gifLoopCount <= defaultLoopCount) {
         return;
       }
 

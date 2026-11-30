@@ -1597,19 +1597,15 @@ export const allPackages: PackageInfo[] = [
  * @returns the package catalog
  */
 function buildCatalog(): PackageCatalog {
-  const byCategory = {} as PackageCatalog["byCategory"],
+  const byCategory: Partial<PackageCatalog["byCategory"]> = {},
     byName: Record<string, PackageInfo> = {};
 
   for (const pkg of allPackages) {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    if (!byCategory[pkg.category]) {
-      byCategory[pkg.category] = [];
-    }
-    byCategory[pkg.category].push(pkg);
+    (byCategory[pkg.category] ??= []).push(pkg);
     byName[pkg.name] = pkg;
   }
 
-  return { byCategory, byName };
+  return { byCategory: byCategory as PackageCatalog["byCategory"], byName };
 }
 
 export const packageCatalog = buildCatalog();

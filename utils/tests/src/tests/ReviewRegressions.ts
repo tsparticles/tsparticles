@@ -57,15 +57,13 @@ describe("review regressions", () => {
         } as never);
 
       await plugin.init();
-      const staleCallback = addEventListener.mock
-        .calls[0]?.[1] as EventListener;
+      const staleCallback = addEventListener.mock.calls[0]?.[1] as EventListener;
 
       plugin.stop();
       staleCallback(new Event("change"));
 
       await plugin.init();
-      const currentCallback = addEventListener.mock
-        .calls[1]?.[1] as EventListener;
+      const currentCallback = addEventListener.mock.calls[1]?.[1] as EventListener;
 
       currentCallback(new Event("change"));
       await Promise.resolve();
@@ -85,10 +83,8 @@ describe("review regressions", () => {
   });
 
   it("removes and replaces the noise-field resize listener across init and destroy", () => {
-    const addEventListener =
-        vi.fn<(type: string, listener: EventListener) => void>(),
-      removeEventListener =
-        vi.fn<(type: string, listener: EventListener) => void>(),
+    const addEventListener = vi.fn<(type: string, listener: EventListener) => void>(),
+      removeEventListener = vi.fn<(type: string, listener: EventListener) => void>(),
       noiseGenerator = { noise4d: () => 0, seed: vi.fn() };
 
     vi.stubGlobal("addEventListener", addEventListener);
@@ -187,14 +183,8 @@ describe("review regressions", () => {
         destroyContainer: vi.fn(),
         initContainer: vi.fn(),
       },
-      emitters = new EmittersPluginInstance(
-        emitterManager as never,
-        container as never,
-      ),
-      absorbers = new AbsorbersPluginInstance(
-        container as never,
-        absorberManager as never,
-      );
+      emitters = new EmittersPluginInstance(emitterManager as never, container as never),
+      absorbers = new AbsorbersPluginInstance(container as never, absorberManager as never);
 
     emitters.stop();
     emitters.destroy();
@@ -234,9 +224,7 @@ describe("review regressions", () => {
   });
 
   it("uses each engine RNG for absorber placement and resize", () => {
-    const fallback = vi
-      .spyOn(Math, "random")
-      .mockReturnValue(testFallbackRandom);
+    const fallback = vi.spyOn(Math, "random").mockReturnValue(testFallbackRandom);
 
     try {
       for (const sample of [testFirstEngineRandom, testSecondEngineRandom]) {
@@ -253,24 +241,18 @@ describe("review regressions", () => {
           });
 
         expect(absorber.position.x).to.equal(
-          testAbsorberPosition.x.min +
-            (testAbsorberPosition.x.max - testAbsorberPosition.x.min) * sample,
+          testAbsorberPosition.x.min + (testAbsorberPosition.x.max - testAbsorberPosition.x.min) * sample,
         );
         expect(absorber.position.y).to.equal(
-          testAbsorberPosition.y.min +
-            (testAbsorberPosition.y.max - testAbsorberPosition.y.min) * sample,
+          testAbsorberPosition.y.min + (testAbsorberPosition.y.max - testAbsorberPosition.y.min) * sample,
         );
         engine.setRandom(() => 1 - sample);
         absorber.resize();
         expect(absorber.position.x).to.equal(
-          testAbsorberPosition.x.min +
-            (testAbsorberPosition.x.max - testAbsorberPosition.x.min) *
-              (1 - sample),
+          testAbsorberPosition.x.min + (testAbsorberPosition.x.max - testAbsorberPosition.x.min) * (1 - sample),
         );
         expect(absorber.position.y).to.equal(
-          testAbsorberPosition.y.min +
-            (testAbsorberPosition.y.max - testAbsorberPosition.y.min) *
-              (1 - sample),
+          testAbsorberPosition.y.min + (testAbsorberPosition.y.max - testAbsorberPosition.y.min) * (1 - sample),
         );
       }
     } finally {
@@ -279,9 +261,7 @@ describe("review regressions", () => {
   });
 
   it("recycles absorbed particles with their owning engine RNG", () => {
-    const fallback = vi
-      .spyOn(Math, "random")
-      .mockReturnValue(testFallbackRandom);
+    const fallback = vi.spyOn(Math, "random").mockReturnValue(testFallbackRandom);
 
     try {
       for (const sample of [testFirstEngineRandom, testSecondEngineRandom]) {
@@ -302,16 +282,12 @@ describe("review regressions", () => {
               },
             ],
           },
-          plugin = new AbsorbersPluginInstance(
-            container as never,
-            instancesManager as never,
-          ),
+          plugin = new AbsorbersPluginInstance(container as never, instancesManager as never),
           particle = {
             position: Vector.origin,
             velocity: Vector.create(testRecycledVelocity, testRecycledVelocity),
             initialVelocity: Vector.create(1, 2),
-            absorberOrbit: Vector.create(testOrbitRadius, 0) as
-              Vector | undefined,
+            absorberOrbit: Vector.create(testOrbitRadius, 0) as Vector | undefined,
             absorberOrbitDirection: "clockwise" as string | undefined,
             destroyed: false,
             needsNewPosition: true,
@@ -355,10 +331,7 @@ describe("review regressions", () => {
         initContainer: () => undefined,
         getArray: () => [orbitingAbsorber, attractingAbsorber],
       },
-      plugin = new AbsorbersPluginInstance(
-        container as never,
-        instancesManager as never,
-      ),
+      plugin = new AbsorbersPluginInstance(container as never, instancesManager as never),
       particle = {
         position: Vector.create(testOrbitRadius, 0),
         velocity: Vector.create(-1, 0),

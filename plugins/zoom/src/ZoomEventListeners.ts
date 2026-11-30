@@ -26,9 +26,7 @@ function manageListener(
 ): void {
   if (add) {
     const addOptions =
-      typeof options === "boolean"
-        ? { passive: true, capture: options }
-        : (options ?? { passive: true });
+      typeof options === "boolean" ? { passive: true, capture: options } : (options ?? { passive: true });
 
     element.addEventListener(event, handler, addOptions);
   } else {
@@ -143,15 +141,10 @@ export class ZoomEventListeners {
     const scaleDelta = scale / this.#gestureScale,
       adjustedScale = baseZoom + (scaleDelta - baseZoom) * gestureFactor,
       currentZoom = canvas.zoom,
-      newZoom = Math.max(
-        zoomOptions.min,
-        Math.min(currentZoom * adjustedScale, zoomOptions.max),
-      ),
+      newZoom = Math.max(zoomOptions.min, Math.min(currentZoom * adjustedScale, zoomOptions.max)),
       rect = canvasEl.getBoundingClientRect(),
-      clientX =
-        gestureEvent.clientX ?? rect.left + rect.width / touchCenterDivisor,
-      clientY =
-        gestureEvent.clientY ?? rect.top + rect.height / touchCenterDivisor,
+      clientX = gestureEvent.clientX ?? rect.left + rect.width / touchCenterDivisor,
+      clientY = gestureEvent.clientY ?? rect.top + rect.height / touchCenterDivisor,
       pixelRatio = this.#container.retina.pixelRatio,
       centerX = (clientX - rect.left) * pixelRatio,
       centerY = (clientY - rect.top) * pixelRatio;
@@ -256,15 +249,9 @@ export class ZoomEventListeners {
 
     event.preventDefault();
 
-    const zoomFactor =
-        event.deltaY > initialTouchDistance
-          ? (zoomOutFactor as number)
-          : (zoomInFactor as number),
+    const zoomFactor = event.deltaY > initialTouchDistance ? (zoomOutFactor as number) : (zoomInFactor as number),
       currentZoom = canvas.zoom,
-      newZoom = Math.max(
-        zoomOptions.min,
-        Math.min(currentZoom * zoomFactor, zoomOptions.max),
-      ),
+      newZoom = Math.max(zoomOptions.min, Math.min(currentZoom * zoomFactor, zoomOptions.max)),
       rect = canvasEl.getBoundingClientRect(),
       pixelRatio = this.#container.retina.pixelRatio,
       mouseX = (event.clientX - rect.left) * pixelRatio,
@@ -300,10 +287,7 @@ export class ZoomEventListeners {
       return;
     }
 
-    const distance = hypot(
-      touch1.clientX - touch2.clientX,
-      touch1.clientY - touch2.clientY,
-    );
+    const distance = hypot(touch1.clientX - touch2.clientX, touch1.clientY - touch2.clientY);
 
     if (this.#touchDistance === initialTouchDistance) {
       this.#touchDistance = distance;
@@ -337,18 +321,11 @@ export class ZoomEventListeners {
       gestureFactor = zoomGestureFactor,
       adjustedScale = baseZoom + (scale - baseZoom) * gestureFactor,
       currentZoom = canvas.zoom,
-      newZoom = Math.max(
-        zoomOptions.min,
-        Math.min(currentZoom * adjustedScale, zoomOptions.max),
-      ),
+      newZoom = Math.max(zoomOptions.min, Math.min(currentZoom * adjustedScale, zoomOptions.max)),
       rect = canvasEl.getBoundingClientRect(),
       pixelRatio = this.#container.retina.pixelRatio,
-      centerX =
-        ((touch1.clientX + touch2.clientX) / touchCenterDivisor - rect.left) *
-        pixelRatio,
-      centerY =
-        ((touch1.clientY + touch2.clientY) / touchCenterDivisor - rect.top) *
-        pixelRatio;
+      centerX = ((touch1.clientX + touch2.clientX) / touchCenterDivisor - rect.left) * pixelRatio,
+      centerY = ((touch1.clientY + touch2.clientY) / touchCenterDivisor - rect.top) * pixelRatio;
 
     canvas.setZoom(newZoom, { x: centerX, y: centerY });
 
@@ -383,12 +360,7 @@ export class ZoomEventListeners {
     if (typeof clientX === "number" && typeof clientY === "number") {
       const rect = canvasEl.getBoundingClientRect();
 
-      return (
-        clientX >= rect.left &&
-        clientX <= rect.right &&
-        clientY >= rect.top &&
-        clientY <= rect.bottom
-      );
+      return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
     }
 
     return false;
@@ -418,59 +390,17 @@ export class ZoomEventListeners {
         passive: false,
       };
 
-    manageListener(
-      doc,
-      "gesturestart",
-      handlers.gestureStart,
-      add,
-      captureOptions,
-    );
-    manageListener(
-      doc,
-      "gesturechange",
-      handlers.gestureChange,
-      add,
-      captureOptions,
-    );
+    manageListener(doc, "gesturestart", handlers.gestureStart, add, captureOptions);
+    manageListener(doc, "gesturechange", handlers.gestureChange, add, captureOptions);
     manageListener(doc, "gestureend", handlers.gestureEnd, add, captureOptions);
     manageListener(doc, "wheel", handlers.wheel, add, captureOptions);
 
-    manageListener(
-      canvas,
-      "gesturestart",
-      handlers.gestureStart,
-      add,
-      listenerOptions,
-    );
-    manageListener(
-      canvas,
-      "gesturechange",
-      handlers.gestureChange,
-      add,
-      listenerOptions,
-    );
-    manageListener(
-      canvas,
-      "gestureend",
-      handlers.gestureEnd,
-      add,
-      listenerOptions,
-    );
+    manageListener(canvas, "gesturestart", handlers.gestureStart, add, listenerOptions);
+    manageListener(canvas, "gesturechange", handlers.gestureChange, add, listenerOptions);
+    manageListener(canvas, "gestureend", handlers.gestureEnd, add, listenerOptions);
     manageListener(canvas, "wheel", handlers.wheel, add, listenerOptions);
-    manageListener(
-      canvas,
-      "touchmove",
-      handlers.touchMove,
-      add,
-      listenerOptions,
-    );
+    manageListener(canvas, "touchmove", handlers.touchMove, add, listenerOptions);
     manageListener(canvas, "touchend", handlers.touchEnd, add, listenerOptions);
-    manageListener(
-      canvas,
-      "touchcancel",
-      handlers.touchEnd,
-      add,
-      listenerOptions,
-    );
+    manageListener(canvas, "touchcancel", handlers.touchEnd, add, listenerOptions);
   }
 }

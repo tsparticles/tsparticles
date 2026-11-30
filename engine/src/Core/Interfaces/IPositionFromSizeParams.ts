@@ -1,10 +1,7 @@
 import type { ICoordinates, IRangedCoordinates } from "./ICoordinates.js";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { calcPositionFromSize, calcPositionOrRandomFromSize } from "../../Utils/MathUtils.js";
 import type { IDimension } from "./IDimension.js";
 
 /**
- * {@link calcPositionFromSize} and {@link calcPositionOrRandomFromSize} functions.
  */
 export interface IPositionFromSizeParams {
   /**
@@ -19,7 +16,6 @@ export interface IPositionFromSizeParams {
 }
 
 /**
- * {@link calcPositionFromSize} and {@link calcPositionOrRandomFromSize} functions.
  */
 export interface IRangedPositionFromSizeParams {
   /**

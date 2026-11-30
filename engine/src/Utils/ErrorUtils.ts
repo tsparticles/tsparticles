@@ -54,8 +54,7 @@ const ensureRegisteredMessages = (): Map<string, string> => {
  * @param extraMessages - the code → message template entries to add
  */
 export function addErrorMessages(extraMessages: Partial<Record<string, string>>): void {
-  // eslint-disable-next-line @typescript-eslint/prefer-optional-chain -- optional chaining would throw on a missing global
-  if (typeof process !== "undefined" && process.env.NODE_ENV === "production") {
+  if (typeof process === "undefined" ? false : process.env.NODE_ENV === "production") {
     return;
   }
 
@@ -80,8 +79,7 @@ export function addErrorMessages(extraMessages: Partial<Record<string, string>>)
  * @returns the error message to surface
  */
 export function getErrorMessage(code: ErrorCode, ...args: unknown[]): string {
-  // eslint-disable-next-line @typescript-eslint/prefer-optional-chain -- optional chaining would throw on a missing global
-  if (typeof process !== "undefined" && process.env.NODE_ENV === "production") {
+  if (typeof process === "undefined" ? false : process.env.NODE_ENV === "production") {
     return `[tsParticles Error ${code}] https://particles.js.org/errors/#${code}`;
   }
 

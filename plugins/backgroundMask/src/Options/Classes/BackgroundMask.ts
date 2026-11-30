@@ -13,9 +13,7 @@ import type { IBackgroundMaskCover } from "../Interfaces/IBackgroundMaskCover.js
 /**
  * [[include:Options/BackgroundMask.md]]
  */
-export class BackgroundMask
-  implements IBackgroundMask, IOptionLoader<IBackgroundMask>
-{
+export class BackgroundMask implements IBackgroundMask, IOptionLoader<IBackgroundMask> {
   /**
    * Canvas composite operation
    * values here: https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvasRenderingContext2D/globalCompositeOperation
@@ -43,9 +41,7 @@ export class BackgroundMask
 
     if (data.cover !== undefined) {
       const cover = data.cover as IBackgroundMaskCover,
-        color = (
-          isString(data.cover) ? { color: data.cover } : data.cover
-        ) as IColor;
+        color = (isString(data.cover) ? { color: data.cover } : data.cover) as IColor;
 
       this.cover.load(
         cover.color !== undefined ||
