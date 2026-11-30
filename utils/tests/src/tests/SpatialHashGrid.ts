@@ -274,7 +274,7 @@ describe("SpatialHashGrid", () => {
     }
   });
 
-  it("applies the latest requested cell size only at clear and releases old membership", () => {
+  it("applies the latest of multiple requested cell sizes only at clear and releases old membership", () => {
     const grid = new SpatialHashGrid(cellSize),
       particle = particleAt({ x: -65, y: 64 });
 

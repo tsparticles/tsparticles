@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-const engine = createEngine();
 import { isServer, renderToString } from "solid-js/web";
 import { Particles } from "../src";
 import { createEngine } from "@tsparticles/engine";
+
+const engine = createEngine();
 
 describe("environment", () => {
   it("runs on server", () => {

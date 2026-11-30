@@ -1151,6 +1151,13 @@ describe("ColorUtils", async () => {
       expect(getStyleFromOklch({ a: 0.5, c: 0.2, h: 350, l: 70 }, false, 0.4)).to.equal("oklch(70% 0.2 350 / 0.2)");
     });
 
+    it("rejects long malformed OKLCH and Display-P3 numeric values", () => {
+      const longNumber = `0${"0".repeat(256)}`;
+
+      expect(rangeColorToOklch(pluginManager, `oklch(${longNumber}x 0 0)`)).to.be.undefined;
+      expect(rangeColorToOklch(pluginManager, `color(display-p3 ${longNumber}x 0 0)`)).to.be.undefined;
+    });
+
     it("uses explicit Display-P3 primaries for tagged RGB object input", () => {
       const tagged = rangeColorToOklch(pluginManager, {
           value: { a: 0.4, b: 0, colorSpace: "display-p3", g: 0, r: 255 },

@@ -23,10 +23,6 @@ export function getErrorMessage(code: string, ...args: unknown[]): string {
       return String(arg);
     }
 
-    if (typeof arg === "undefined") {
-      return match;
-    }
-
     if (arg === null) {
       return "null";
     }
