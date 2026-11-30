@@ -1,19 +1,11 @@
-import {
-  type IOptionLoader,
-  RangedAnimationValueWithRandom,
-  type RecursivePartial,
-  isNull,
-} from "@tsparticles/core";
+import { type IOptionLoader, RangedAnimationValueWithRandom, type RecursivePartial, isNull } from "@tsparticles/core";
 import type { ISize } from "../Interfaces/ISize.js";
 import { SizeAnimation } from "./SizeAnimation.js";
 
 /**
  * [[include:Options/Particles/Size.md]]
  */
-export class Size
-  extends RangedAnimationValueWithRandom
-  implements ISize, IOptionLoader<ISize>
-{
+export class Size extends RangedAnimationValueWithRandom implements ISize, IOptionLoader<ISize> {
   override readonly animation = new SizeAnimation();
 
   override value = 3;

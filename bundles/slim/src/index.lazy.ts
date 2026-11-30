@@ -13,7 +13,7 @@ declare const __VERSION__: string;
 export async function loadSlim(engine: Engine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     // The callback uses this live Engine instance, though register types it as IEngine.
     // Promise.all on dynamic imports returns a tuple of module namespaces.
     // Provide an explicit tuple type to avoid unsafe `any` warnings from ESLint

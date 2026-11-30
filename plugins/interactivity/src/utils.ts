@@ -1,8 +1,4 @@
-import {
-  type SingleOrMultiple,
-  executeOnSingleOrMultiple,
-  isInArray,
-} from "@tsparticles/core";
+import { type SingleOrMultiple, executeOnSingleOrMultiple, isInArray } from "@tsparticles/core";
 import type { DivEvent } from "./Options/Classes/Events/DivEvent.js";
 import type { IModeDiv } from "./Options/Interfaces/Modes/IModeDiv.js";
 
@@ -34,15 +30,12 @@ function findItemFromSingleOrMultiple<T>(
  * @param selectors - selectors to check
  * @returns true or false, if the selector has found something
  */
-function checkSelector(
-  element: HTMLElement,
-  selectors: SingleOrMultiple<string>,
-): boolean {
-  const res = executeOnSingleOrMultiple(selectors, (selector) => {
+function checkSelector(element: HTMLElement, selectors: SingleOrMultiple<string>): boolean {
+  const res = executeOnSingleOrMultiple(selectors, selector => {
     return element.matches(selector);
   });
 
-  return isArray(res) ? res.some((t) => t) : res;
+  return isArray(res) ? res.some(t => t) : res;
 }
 
 /**
@@ -51,14 +44,8 @@ function checkSelector(
  * @param divs - the div elements to check
  * @returns true if the div mode is enabled
  */
-export function isDivModeEnabled(
-  mode: string,
-  divs: SingleOrMultiple<DivEvent>,
-): boolean {
-  return !!findItemFromSingleOrMultiple(
-    divs,
-    (t) => t.enable && isInArray(mode, t.mode),
-  );
+export function isDivModeEnabled(mode: string, divs: SingleOrMultiple<DivEvent>): boolean {
+  return !!findItemFromSingleOrMultiple(divs, t => t.enable && isInArray(mode, t.mode));
 }
 
 /**
@@ -72,7 +59,7 @@ export function divModeExecute(
   divs: SingleOrMultiple<DivEvent>,
   callback: (id: string, div: DivEvent) => void,
 ): void {
-  executeOnSingleOrMultiple(divs, (div) => {
+  executeOnSingleOrMultiple(divs, div => {
     const divMode = div.mode,
       divEnabled = div.enable;
 
@@ -87,13 +74,10 @@ export function divModeExecute(
  * @param div - the div event to execute the callback for
  * @param callback - the callback to execute
  */
-export function singleDivModeExecute(
-  div: DivEvent,
-  callback: (selector: string, div: DivEvent) => void,
-): void {
+export function singleDivModeExecute(div: DivEvent, callback: (selector: string, div: DivEvent) => void): void {
   const selectors = div.selectors;
 
-  executeOnSingleOrMultiple(selectors, (selector) => {
+  executeOnSingleOrMultiple(selectors, selector => {
     callback(selector, div);
   });
 }
@@ -104,15 +88,12 @@ export function singleDivModeExecute(
  * @param element - the element to check
  * @returns true if the element targets any of the div modes
  */
-export function divMode<T extends IModeDiv>(
-  divs?: SingleOrMultiple<T>,
-  element?: HTMLElement,
-): T | undefined {
+export function divMode<T extends IModeDiv>(divs?: SingleOrMultiple<T>, element?: HTMLElement): T | undefined {
   if (!element || !divs) {
     return;
   }
 
-  return findItemFromSingleOrMultiple(divs, (div) => {
+  return findItemFromSingleOrMultiple(divs, div => {
     return checkSelector(element, div.selectors);
   });
 }

@@ -1,14 +1,5 @@
-import {
-  type IColorProvider,
-  type IDelta,
-  type RecursivePartial,
-  loadOptionProperty,
-} from "@tsparticles/core";
-import type {
-  IRollParticlesOptions,
-  RollParticle,
-  RollParticlesOptions,
-} from "./Types.js";
+import { type IColorProvider, type IDelta, type RecursivePartial, loadOptionProperty } from "@tsparticles/core";
+import type { IRollParticlesOptions, RollParticle, RollParticlesOptions } from "./Types.js";
 import { initParticle, updateRoll } from "./Utils.js";
 import { Roll } from "./Options/Classes/Roll.js";
 
@@ -35,9 +26,7 @@ export class RollUpdater {
    * @param particle - The particle to process
    * @returns The result
    */
-  getTransformValues(
-    particle: RollParticle,
-  ): Partial<IParticleTransformValues> {
+  getTransformValues(particle: RollParticle): Partial<IParticleTransformValues> {
     const roll = particle.roll?.enable && particle.roll,
       rollHorizontal = roll && roll.horizontal,
       rollVertical = roll && roll.vertical;

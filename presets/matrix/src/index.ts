@@ -12,7 +12,7 @@ const presetName = "matrix";
  * @param engine - The engine to load the shape in
  */
 export async function loadMatrixPreset(engine: Engine): Promise<void> {
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     await Promise.all([
       loadBasic(e as Engine),
       loadShadowEffect(e as Engine),

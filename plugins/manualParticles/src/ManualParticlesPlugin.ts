@@ -1,8 +1,4 @@
-import type {
-  IManualParticlesOptions,
-  ManualParticlesContainer,
-  ManualParticlesOptions,
-} from "./types.js";
+import type { IManualParticlesOptions, ManualParticlesContainer, ManualParticlesOptions } from "./types.js";
 import { ManualParticle } from "./Options/Classes/ManualParticle.js";
 import type { ManualParticlesPluginInstance } from "./ManualParticlesPluginInstance.js";
 import type { RecursivePartial } from "@tsparticles/core";
@@ -12,11 +8,8 @@ import type { RecursivePartial } from "@tsparticles/core";
 export class ManualParticlesPlugin {
   readonly id = "manual-particles";
 
-  async getPlugin(
-    container: ManualParticlesContainer,
-  ): Promise<ManualParticlesPluginInstance> {
-    const { ManualParticlesPluginInstance } =
-      await import("./ManualParticlesPluginInstance.js");
+  async getPlugin(container: ManualParticlesContainer): Promise<ManualParticlesPluginInstance> {
+    const { ManualParticlesPluginInstance } = await import("./ManualParticlesPluginInstance.js");
 
     return new ManualParticlesPluginInstance(container);
   }
@@ -33,7 +26,7 @@ export class ManualParticlesPlugin {
     options.manualParticles ??= [];
 
     if (source?.manualParticles) {
-      options.manualParticles = source.manualParticles.map((t) => {
+      options.manualParticles = source.manualParticles.map(t => {
         const tmp = new ManualParticle();
 
         tmp.load(t);

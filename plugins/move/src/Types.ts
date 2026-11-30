@@ -70,9 +70,7 @@ export interface MoveParticle {
   spin?: IParticleSpin;
   velocity: Vector;
   zIndexFactor: number;
-  getModifier(
-    name: string,
-  ): { enabled: boolean; speedFactor?: number } | undefined;
+  getModifier(name: string): { enabled: boolean; speedFactor?: number } | undefined;
   getPosition(): ICoordinates3d;
   getRadius(): number;
 }
@@ -85,16 +83,11 @@ export interface MoveContainer extends IPathGeneratorContainer {
 }
 
 /** Path generator initializer type. */
-export type PathGeneratorInitializer = (
-  container: MoveContainer,
-) => Promise<IMovePathGenerator>;
+export type PathGeneratorInitializer = (container: MoveContainer) => Promise<IMovePathGenerator>;
 
 /** Plugin manager capabilities used by the move plugin. */
 export type MovePluginManager = IPluginManager & {
-  addPathGenerator?: (
-    name: string,
-    generator: PathGeneratorInitializer,
-  ) => void;
+  addPathGenerator?: (name: string, generator: PathGeneratorInitializer) => void;
   initialized: boolean;
   initializers: {
     pathGenerators?: Map<string, PathGeneratorInitializer>;

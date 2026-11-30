@@ -1,13 +1,5 @@
-import {
-  type IShapeDrawData,
-  type IShapeDrawer,
-  double,
-  getRangeValue,
-} from "@tsparticles/core";
-import type {
-  RoundedParticle,
-  RoundedRectContainer,
-} from "./RoundedParticle.js";
+import { type IShapeDrawData, type IShapeDrawer, double, getRangeValue } from "@tsparticles/core";
+import type { RoundedParticle, RoundedRectContainer } from "./RoundedParticle.js";
 import { drawRoundedRect } from "./Utils.js";
 
 const defaultRadius = 5;
@@ -26,13 +18,7 @@ export class RoundedRectDrawer implements IShapeDrawer {
       borderRadius = particle.borderRadius ?? defaultRadius;
 
     if ("roundRect" in context) {
-      context.roundRect(
-        -fixedRadius,
-        -fixedRadius,
-        fixedDiameter,
-        fixedDiameter,
-        borderRadius,
-      );
+      context.roundRect(-fixedRadius, -fixedRadius, fixedDiameter, fixedDiameter, borderRadius);
     } else {
       drawRoundedRect(context, fixedRadius, fixedDiameter, borderRadius);
     }
@@ -43,16 +29,10 @@ export class RoundedRectDrawer implements IShapeDrawer {
    * @param container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(
-    container: RoundedRectContainer,
-    particle: RoundedParticle,
-  ): void {
+  particleInit(container: RoundedRectContainer, particle: RoundedParticle): void {
     const shapeData = particle.shapeData;
 
     particle.borderRadius =
-      getRangeValue(
-        shapeData?.radius ?? defaultRadius,
-        container.engine.getRandomFn(),
-      ) * container.retina.pixelRatio;
+      getRangeValue(shapeData?.radius ?? defaultRadius, container.engine.getRandomFn()) * container.retina.pixelRatio;
   }
 }

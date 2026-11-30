@@ -11,20 +11,16 @@ export const brownianPathName = "brownianPathGenerator";
 export async function loadBrownianPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const moveEngine = e as MoveEngine,
       { ensureBaseMoverLoaded } = await import("@tsparticles/plugin-move/lazy");
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(
-      brownianPathName,
-      async (container) => {
-        const { BrownianPathGenerator } =
-          await import("./BrownianPathGenerator.js");
+    moveEngine.pluginManager.addPathGenerator?.(brownianPathName, async container => {
+      const { BrownianPathGenerator } = await import("./BrownianPathGenerator.js");
 
-        return new BrownianPathGenerator(container);
-      },
-    );
+      return new BrownianPathGenerator(container);
+    });
   });
 }

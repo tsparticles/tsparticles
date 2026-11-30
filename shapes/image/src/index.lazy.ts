@@ -25,10 +25,7 @@ function addLoadImageToEngine(engine: ImageEngine): void {
     return images;
   };
 
-  engine.loadImage ??= async (
-    container: ImageContainer,
-    data: IPreload,
-  ): Promise<void> => {
+  engine.loadImage ??= async (container: ImageContainer, data: IPreload): Promise<void> => {
     if (!engine.getImages) {
       throw new Error(getErrorMessage(ErrorCodes.imageCollectionNotFound));
     }
@@ -41,11 +38,7 @@ function addLoadImageToEngine(engine: ImageEngine): void {
 
     const containerImages = engine.getImages(container);
 
-    if (
-      containerImages.some(
-        (t: IImage) => t.name === data.name || t.source === data.src,
-      )
-    ) {
+    if (containerImages.some((t: IImage) => t.name === data.name || t.source === data.src)) {
       return;
     }
 
@@ -78,9 +71,7 @@ function addLoadImageToEngine(engine: ImageEngine): void {
 
       await imageFunc(image, container.engine.getLogger());
     } catch {
-      throw new Error(
-        getErrorMessage(ErrorCodes.imageNotFound, data.name ?? data.src),
-      );
+      throw new Error(getErrorMessage(ErrorCodes.imageNotFound, data.name ?? data.src));
     }
   };
 }
@@ -94,7 +85,7 @@ declare const __VERSION__: string;
 export async function loadImageShape(engine: ImageEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const [{ ImageDrawer }, { ImagePreloaderPlugin }] = await Promise.all([
         import("./ImageDrawer.js"),
         import("./ImagePreloader.js"),
@@ -104,10 +95,8 @@ export async function loadImageShape(engine: ImageEngine): Promise<void> {
     addLoadImageToEngine(imageEngine);
 
     e.pluginManager.addPlugin(new ImagePreloaderPlugin(imageEngine));
-    e.pluginManager.addShape(shapeTypes, (container) =>
-      Promise.resolve(
-        new ImageDrawer(imageEngine, container as ImageContainer),
-      ),
+    e.pluginManager.addShape(shapeTypes, container =>
+      Promise.resolve(new ImageDrawer(imageEngine, container as ImageContainer)),
     );
   });
 }

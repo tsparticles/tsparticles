@@ -1,8 +1,4 @@
-import {
-  type IShapeDrawData,
-  type IShapeDrawer,
-  getRangeValue,
-} from "@tsparticles/core";
+import { type IShapeDrawData, type IShapeDrawer, getRangeValue } from "@tsparticles/core";
 import type { ISide } from "./ISide.js";
 import type { PolygonParticle } from "./PolygonParticle.js";
 import { drawPolygon } from "./Utils.js";
@@ -32,12 +28,7 @@ export abstract class PolygonDrawerBase implements IShapeDrawer {
     const polygonParticle = particle as PolygonParticle,
       polygon = polygonParticle.shapeData;
 
-    return Math.round(
-      getRangeValue(
-        polygon?.sides ?? defaultSides,
-        polygonParticle.container.engine.getRandomFn(),
-      ),
-    );
+    return Math.round(getRangeValue(polygon?.sides ?? defaultSides, polygonParticle.container.engine.getRandomFn()));
   }
 
   /**

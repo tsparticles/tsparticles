@@ -14,12 +14,5 @@ export function drawCircle(data: IShapeDrawData<CircleParticle>): void {
 
   const circleRange = particle.circleRange;
 
-  context.arc(
-    originPoint.x,
-    originPoint.y,
-    radius,
-    circleRange.min,
-    circleRange.max,
-    false,
-  );
+  context.arc(originPoint.x, originPoint.y, radius, circleRange.min, circleRange.max, false);
 }

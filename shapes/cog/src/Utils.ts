@@ -1,10 +1,4 @@
-import {
-  type IShapeDrawData,
-  double,
-  doublePI,
-  originPoint,
-  percentDenominator,
-} from "@tsparticles/core";
+import { type IShapeDrawData, double, doublePI, originPoint, percentDenominator } from "@tsparticles/core";
 import type { CogParticle } from "./CogParticle.js";
 
 const minAngle = 0,
@@ -71,23 +65,11 @@ export function drawCog(data: IShapeDrawData): void {
 
   for (; a <= doublePI; a += angle) {
     if (toggle) {
-      context.lineTo(
-        innerRadius * Math.cos(a - taperAI),
-        innerRadius * Math.sin(a - taperAI),
-      );
-      context.lineTo(
-        radius * Math.cos(a + taperAO),
-        radius * Math.sin(a + taperAO),
-      );
+      context.lineTo(innerRadius * Math.cos(a - taperAI), innerRadius * Math.sin(a - taperAI));
+      context.lineTo(radius * Math.cos(a + taperAO), radius * Math.sin(a + taperAO));
     } else {
-      context.lineTo(
-        radius * Math.cos(a - taperAO),
-        radius * Math.sin(a - taperAO),
-      );
-      context.lineTo(
-        innerRadius * Math.cos(a + taperAI),
-        innerRadius * Math.sin(a + taperAI),
-      );
+      context.lineTo(radius * Math.cos(a - taperAO), radius * Math.sin(a - taperAO));
+      context.lineTo(innerRadius * Math.cos(a + taperAI), innerRadius * Math.sin(a + taperAI));
     }
 
     toggle = !toggle;

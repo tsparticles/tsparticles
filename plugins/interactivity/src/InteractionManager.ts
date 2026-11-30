@@ -91,10 +91,7 @@ export class InteractionManager {
    */
   readonly #pluginManager;
 
-  constructor(
-    pluginManager: InteractivityPluginManager,
-    container: InteractivityContainer,
-  ) {
+  constructor(pluginManager: InteractivityPluginManager, container: InteractivityContainer) {
     this.#container = container;
     this.#pluginManager = pluginManager;
     this.interactors = [];
@@ -108,7 +105,7 @@ export class InteractionManager {
         inside: false,
       },
     };
-    this.#intersectionObserver = safeIntersectionObserver((entries) => {
+    this.#intersectionObserver = safeIntersectionObserver(entries => {
       this.#intersectionManager(entries);
     });
   }
@@ -117,9 +114,7 @@ export class InteractionManager {
    * Adds a click/touch handler to the container element
    * @param callback - the callback to invoke on click/touch
    */
-  addClickHandler(
-    callback: (evt: Event, particles?: Particle[]) => void,
-  ): void {
+  addClickHandler(callback: (evt: Event, particles?: Particle[]) => void): void {
     const container = this.#container,
       interactivityData = this.interactivityData;
 
@@ -133,11 +128,7 @@ export class InteractionManager {
       return;
     }
 
-    const clickOrTouchHandler = (
-        e: Event,
-        pos: ICoordinates,
-        radius: number,
-      ): void => {
+    const clickOrTouchHandler = (e: Event, pos: ICoordinates, radius: number): void => {
         if (container.destroyed) {
           return;
         }
@@ -147,10 +138,7 @@ export class InteractionManager {
             x: pos.x * pxRatio,
             y: pos.y * pxRatio,
           },
-          particles = container.particles.grid.queryCircle(
-            posRetina,
-            radius * pxRatio,
-          );
+          particles = container.particles.grid.queryCircle(posRetina, radius * pxRatio);
 
         callback(e, particles);
       },
@@ -189,10 +177,7 @@ export class InteractionManager {
 
         if (touched && !touchMoved) {
           const touchEvent = e as TouchEvent,
-            lastTouch =
-              touchEvent.touches[
-                touchEvent.touches.length - touchEndLengthOffset
-              ];
+            lastTouch = touchEvent.touches[touchEvent.touches.length - touchEndLengthOffset];
 
           if (!lastTouch) {
             return;
@@ -201,19 +186,11 @@ export class InteractionManager {
           const element = container.canvas.domElement,
             canvasRect = element ? element.getBoundingClientRect() : undefined,
             pos = {
-              x:
-                lastTouch.clientX -
-                (canvasRect ? canvasRect.left : minCoordinate),
-              y:
-                lastTouch.clientY -
-                (canvasRect ? canvasRect.top : minCoordinate),
+              x: lastTouch.clientX - (canvasRect ? canvasRect.left : minCoordinate),
+              y: lastTouch.clientY - (canvasRect ? canvasRect.top : minCoordinate),
             };
 
-          clickOrTouchHandler(
-            e,
-            pos,
-            Math.max(lastTouch.radiusX, lastTouch.radiusY),
-          );
+          clickOrTouchHandler(e, pos, Math.max(lastTouch.radiusX, lastTouch.radiusY));
         }
 
         touched = false;
@@ -313,16 +290,13 @@ export class InteractionManager {
     }
 
     this.#externalClearInteractors = this.#externalInteractors.filter(
-      (interactor) =>
-        interactor.clear !== ExternalInteractorBase.prototype.clear,
+      interactor => interactor.clear !== ExternalInteractorBase.prototype.clear,
     );
     this.#externalResetInteractors = this.#externalInteractors.filter(
-      (interactor) =>
-        interactor.reset !== ExternalInteractorBase.prototype.reset,
+      interactor => interactor.reset !== ExternalInteractorBase.prototype.reset,
     );
     this.#particleResetInteractors = this.#particleInteractors.filter(
-      (interactor) =>
-        interactor.reset !== ParticlesInteractorBase.prototype.reset,
+      interactor => interactor.reset !== ParticlesInteractorBase.prototype.reset,
     );
   }
 
@@ -335,9 +309,8 @@ export class InteractionManager {
     }
 
     this.interactors = await Promise.all(
-      [...pluginManager.initializers.interactors.values()].map(
-        (initializer: InteractorInitializer) =>
-          initializer(this.#container as InteractivityRuntimeContainer),
+      [...pluginManager.initializers.interactors.values()].map((initializer: InteractorInitializer) =>
+        initializer(this.#container as InteractivityRuntimeContainer),
       ),
     );
     this.#externalInteractors = [];
@@ -441,10 +414,7 @@ export class InteractionManager {
   #intersectionManager(entries: IntersectionObserverEntry[]): void {
     const container = this.#container;
 
-    if (
-      container.destroyed ||
-      !container.actualOptions.pauseOnOutsideViewport
-    ) {
+    if (container.destroyed || !container.actualOptions.pauseOnOutsideViewport) {
       return;
     }
 

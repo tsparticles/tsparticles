@@ -1,10 +1,4 @@
-import {
-  type IShapeDrawData,
-  double,
-  doublePI,
-  identity,
-  none,
-} from "@tsparticles/core";
+import { type IShapeDrawData, double, doublePI, identity, none } from "@tsparticles/core";
 import type { SquircleParticle } from "./SquircleParticle.js";
 
 export const defaultExponent = 4,
@@ -25,10 +19,7 @@ export function drawSquircle(data: IShapeDrawData): void {
   const { context, radius } = data,
     particle = data.particle as SquircleParticle;
 
-  if (
-    particle.squircleExponent === undefined ||
-    particle.squircleSteps === undefined
-  ) {
+  if (particle.squircleExponent === undefined || particle.squircleSteps === undefined) {
     return;
   }
 

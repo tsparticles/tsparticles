@@ -1,10 +1,4 @@
-import {
-  type IOklcha,
-  degToRad,
-  double,
-  getStyleFromOklch,
-  half,
-} from "@tsparticles/core";
+import { type IOklcha, degToRad, double, getStyleFromOklch, half } from "@tsparticles/core";
 import type { OrbitContainer, OrbitParticle } from "./Types.js";
 
 const minWidth = 0;
@@ -56,14 +50,6 @@ export function drawEllipse(
   const rotationRadian = degToRad(rotation);
 
   context.beginPath();
-  context.ellipse(
-    pos.x,
-    pos.y,
-    radius * half,
-    radius * double,
-    rotationRadian,
-    start,
-    end,
-  );
+  context.ellipse(pos.x, pos.y, radius * half, radius * double, rotationRadian, start, end);
   context.stroke();
 }

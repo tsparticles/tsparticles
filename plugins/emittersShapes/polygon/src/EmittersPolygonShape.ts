@@ -1,13 +1,5 @@
-import {
-  EmitterShapeBase,
-  type IRandomPositionData,
-} from "@tsparticles/plugin-emitters";
-import {
-  type ICoordinates,
-  type IDimension,
-  degToRad,
-  half,
-} from "@tsparticles/core";
+import { EmitterShapeBase, type IRandomPositionData } from "@tsparticles/plugin-emitters";
+import { type ICoordinates, type IDimension, degToRad, half } from "@tsparticles/core";
 import {
   generateRandomPointOnPolygonPerimeter,
   generateRandomPointWithinPolygon,
@@ -20,22 +12,12 @@ export class EmittersPolygonShape extends EmitterShapeBase<EmittersPolygonShapeO
   polygon: ICoordinates[];
   sides: number;
 
-  constructor(
-    position: ICoordinates,
-    size: IDimension,
-    fill: boolean,
-    options: EmittersPolygonShapeOptions,
-  ) {
+  constructor(position: ICoordinates, size: IDimension, fill: boolean, options: EmittersPolygonShapeOptions) {
     super(position, size, fill, options);
 
     this.sides = options.sides;
     this.angle = degToRad(options.angle);
-    this.polygon = generateRandomPolygon(
-      position,
-      this.sides,
-      size.width * half,
-      this.angle,
-    );
+    this.polygon = generateRandomPolygon(position, this.sides, size.width * half, this.angle);
   }
 
   override draw(context: OffscreenCanvasRenderingContext2D): void {
@@ -69,11 +51,6 @@ export class EmittersPolygonShape extends EmitterShapeBase<EmittersPolygonShapeO
   override resize(position: ICoordinates, size: IDimension): void {
     super.resize(position, size);
 
-    this.polygon = generateRandomPolygon(
-      position,
-      this.sides,
-      size.width * half,
-      this.angle,
-    );
+    this.polygon = generateRandomPolygon(position, this.sides, size.width * half, this.angle);
   }
 }

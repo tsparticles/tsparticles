@@ -15,11 +15,7 @@ export interface BackgroundMaskContainer {
   canvas: {
     render: {
       canvasClear(): void;
-      draw(
-        callback: (
-          context: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D,
-        ) => void,
-      ): void;
+      draw(callback: (context: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D) => void): void;
       paintBase(style?: string): void;
       paintImage(image: HTMLImageElement, opacity: number): void;
     };

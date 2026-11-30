@@ -5,11 +5,8 @@ export class ExportJSONPlugin {
   /** Plugin ID */
   readonly id = "export-json";
 
-  async getPlugin(
-    container: IExportJSONContainer,
-  ): Promise<IExportPluginInstance> {
-    const { ExportJSONPluginInstance } =
-      await import("./ExportJSONPluginInstance.js");
+  async getPlugin(container: IExportJSONContainer): Promise<IExportPluginInstance> {
+    const { ExportJSONPluginInstance } = await import("./ExportJSONPluginInstance.js");
 
     return new ExportJSONPluginInstance(container);
   }

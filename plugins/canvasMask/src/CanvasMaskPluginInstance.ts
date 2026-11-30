@@ -1,9 +1,4 @@
-import {
-  type CanvasPixelData,
-  getCanvasImageData,
-  getImageData,
-  getTextData,
-} from "@tsparticles/canvas-utils";
+import { type CanvasPixelData, getCanvasImageData, getImageData, getTextData } from "@tsparticles/canvas-utils";
 import { isNull, safeDocument } from "@tsparticles/core";
 import type { CanvasMaskContainer } from "./types.js";
 import { addParticlesFromCanvasPixels } from "./utils.js";
@@ -49,19 +44,10 @@ export class CanvasMaskPluginInstance {
         return;
       }
 
-      pixelData = await getImageData(
-        url,
-        offset,
-        container.canvas.render.settings,
-      );
+      pixelData = await getImageData(url, offset, container.canvas.render.settings);
     } else if (options.text) {
       const textOptions = options.text,
-        data = getTextData(
-          textOptions,
-          offset,
-          textOptions.fill,
-          container.canvas.render.settings,
-        );
+        data = getTextData(textOptions, offset, textOptions.fill, container.canvas.render.settings);
 
       if (isNull(data)) {
         return;
@@ -70,9 +56,7 @@ export class CanvasMaskPluginInstance {
       pixelData = data;
     } else if (options.element ?? options.selector) {
       const canvas =
-        options.element ??
-        (options.selector &&
-          safeDocument().querySelector<HTMLCanvasElement>(options.selector));
+        options.element ?? (options.selector && safeDocument().querySelector<HTMLCanvasElement>(options.selector));
 
       if (!canvas) {
         return;

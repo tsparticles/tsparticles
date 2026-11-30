@@ -1,17 +1,11 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
 import type { IEmittersPolygonShapeOptions } from "../Interfaces/IEmittersPolygonShapeOptions.js";
 
 /**
  * Polygon shape options for the emitter
  */
 export class EmittersPolygonShapeOptions
-  implements
-    IEmittersPolygonShapeOptions,
-    IOptionLoader<IEmittersPolygonShapeOptions>
+  implements IEmittersPolygonShapeOptions, IOptionLoader<IEmittersPolygonShapeOptions>
 {
   /**
    * The rotation angle of the polygon in radians

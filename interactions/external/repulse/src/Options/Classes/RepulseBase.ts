@@ -1,20 +1,10 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
-import type {
-  IRepulseBase,
-  IRepulseRestore,
-} from "../Interfaces/IRepulseBase.js";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
+import type { IRepulseBase, IRepulseRestore } from "../Interfaces/IRepulseBase.js";
 
 /**
  * Repulse mode base options
  */
-export abstract class RepulseBase
-  implements IRepulseBase, IOptionLoader<IRepulseBase>
-{
+export abstract class RepulseBase implements IRepulseBase, IOptionLoader<IRepulseBase> {
   /** Repulse distance in pixels */
   distance = 200;
   /** Repulse animation duration in seconds */

@@ -1,8 +1,4 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
 import { DestroyBounds } from "./DestroyBounds.js";
 import { DestroyMode } from "../../Enums/DestroyMode.js";
 import { Explode } from "./Explode.js";

@@ -1,17 +1,10 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { ICanvasMaskOverride } from "../Interfaces/ICanvasMaskOverride.js";
 
 /**
  * The canvas mask override options
  */
-export class CanvasMaskOverride
-  implements ICanvasMaskOverride, IOptionLoader<ICanvasMaskOverride>
-{
+export class CanvasMaskOverride implements ICanvasMaskOverride, IOptionLoader<ICanvasMaskOverride> {
   /**
    * Override the particle color with the canvas pixel color
    */

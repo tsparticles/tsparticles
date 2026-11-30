@@ -29,15 +29,9 @@ function getDistance(pointA: ICoordinates, pointB: ICoordinates): number {
 /**
  * Particle slow manager
  */
-export class Slower extends ExternalInteractorBase<
-  SlowContainer,
-  InteractivityRuntimeParticle
-> {
+export class Slower extends ExternalInteractorBase<SlowContainer, InteractivityRuntimeParticle> {
   #maxDistance;
-  readonly #modifiers = new WeakMap<
-    InteractivityRuntimeParticle,
-    SlowModifier
-  >();
+  readonly #modifiers = new WeakMap<InteractivityRuntimeParticle, SlowModifier>();
 
   constructor(container: SlowContainer) {
     super(container);
@@ -49,11 +43,7 @@ export class Slower extends ExternalInteractorBase<
     return this.#maxDistance;
   }
 
-  override clear(
-    particle: InteractivityRuntimeParticle,
-    _delta: IDelta,
-    force?: boolean,
-  ): void {
+  override clear(particle: InteractivityRuntimeParticle, _delta: IDelta, force?: boolean): void {
     const mod = this.#modifiers.get(particle);
 
     if (mod?.enabled && !force) {
@@ -100,34 +90,19 @@ export class Slower extends ExternalInteractorBase<
     // nothing to do
   }
 
-  isEnabled(
-    interactivityData: IInteractivityData,
-    particle?: InteractivityRuntimeParticle,
-  ): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       mouse = interactivityData.mouse,
-      events = (
-        particle?.interactivity ?? container.actualOptions.interactivity
-      )?.events;
+      events = (particle?.interactivity ?? container.actualOptions.interactivity)?.events;
 
-    return (
-      !!events?.onHover.enable &&
-      !!mouse.position &&
-      isInArray(slowMode, events.onHover.mode)
-    );
+    return !!events?.onHover.enable && !!mouse.position && isInArray(slowMode, events.onHover.mode);
   }
 
-  loadModeOptions(
-    options: Modes & SlowMode,
-    ...sources: RecursivePartial<(IModes & ISlowMode) | undefined>[]
-  ): void {
+  loadModeOptions(options: Modes & SlowMode, ...sources: RecursivePartial<(IModes & ISlowMode) | undefined>[]): void {
     loadOptionProperty(options, "slow", Slow, ...sources);
   }
 
-  override reset(
-    interactivityData: IInteractivityData,
-    particle: InteractivityRuntimeParticle,
-  ): void {
+  override reset(interactivityData: IInteractivityData, particle: InteractivityRuntimeParticle): void {
     const mod = this.#modifiers.get(particle);
 
     if (mod) {

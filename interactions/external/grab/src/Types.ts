@@ -1,8 +1,5 @@
 import type { IOklcha, OptionsColor } from "@tsparticles/core";
-import type {
-  InteractivityRuntimeContainer,
-  InteractivityRuntimeParticle,
-} from "@tsparticles/plugin-interactivity";
+import type { InteractivityRuntimeContainer, InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import type { Grab } from "./Options/Classes/Grab.js";
 import type { GrabOptions } from "./Options/Classes/GrabOptions.js";
 import type { IGrab } from "./Options/Interfaces/IGrab.js";

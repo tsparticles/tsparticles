@@ -1,7 +1,4 @@
-import type {
-  IAnimationParticle,
-  IParticleNumericValueAnimation,
-} from "@tsparticles/core";
+import type { IAnimationParticle, IParticleNumericValueAnimation } from "@tsparticles/core";
 import type { ITilt } from "./Options/Interfaces/ITilt.js";
 import type { Tilt } from "./Options/Classes/Tilt.js";
 

@@ -11,12 +11,9 @@ declare const __VERSION__: string;
 export async function loadHwbColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
+  await engine.pluginManager.register(e => {
     const colorEngine = e as IColorPluginEngine;
 
-    colorEngine.addColorManager(
-      "hwb",
-      new HwbColorManager(colorEngine.getRandomFn()),
-    );
+    colorEngine.addColorManager("hwb", new HwbColorManager(colorEngine.getRandomFn()));
   });
 }

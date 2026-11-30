@@ -1,10 +1,4 @@
-import {
-  type IOptionLoader,
-  OptionsColor,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, OptionsColor, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { ILinksShadow } from "../Interfaces/ILinksShadow.js";
 
 /** Links shadow options class */

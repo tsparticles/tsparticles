@@ -9,41 +9,30 @@ declare const __VERSION__: string;
 export async function loadMovePlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e) => {
+  await engine.pluginManager.register(async e => {
     const moveEngine = e as MoveEngine,
       movePluginManager = moveEngine.pluginManager;
 
-    movePluginManager.initializers.pathGenerators ??= new Map<
-      string,
-      PathGeneratorInitializer
-    >();
+    movePluginManager.initializers.pathGenerators ??= new Map<string, PathGeneratorInitializer>();
 
     /**
      * addPathGenerator adds a named path generator to tsParticles, this can be called by options
      * @param name - the path generator name
      * @param generator - the path generator object
      */
-    movePluginManager.addPathGenerator = (
-      name: string,
-      generator: PathGeneratorInitializer,
-    ): void => {
+    movePluginManager.addPathGenerator = (name: string, generator: PathGeneratorInitializer): void => {
       if (movePluginManager.initialized) {
         return;
       }
 
-      movePluginManager.initializers.pathGenerators ??= new Map<
-        string,
-        PathGeneratorInitializer
-      >();
+      movePluginManager.initializers.pathGenerators ??= new Map<string, PathGeneratorInitializer>();
 
       movePluginManager.initializers.pathGenerators.set(name, generator);
     };
 
     const { MovePlugin } = await import("./MovePlugin.js");
 
-    moveEngine.pluginManager.addPlugin(
-      new MovePlugin(moveEngine.pluginManager),
-    );
+    moveEngine.pluginManager.addPlugin(new MovePlugin(moveEngine.pluginManager));
   });
 }
 

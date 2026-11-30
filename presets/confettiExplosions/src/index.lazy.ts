@@ -6,10 +6,8 @@ const presetNames = ["confettiExplosions", "confetti-explosions"];
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadConfettiExplosionsPreset(
-  engine: Engine,
-): Promise<void> {
-  await engine.pluginManager.register(async (e) => {
+export async function loadConfettiExplosionsPreset(engine: Engine): Promise<void> {
+  await engine.pluginManager.register(async e => {
     const [
       { loadBasic },
       { loadEmittersPluginSimple },
@@ -46,7 +44,7 @@ export async function loadConfettiExplosionsPreset(
       loadTiltUpdater(e as Engine),
     ]);
 
-    presetNames.forEach((name) => {
+    presetNames.forEach(name => {
       e.pluginManager.addPreset(name, options, false);
     });
   });

@@ -9,7 +9,7 @@ export class FractalNoiseGenerator extends NoiseFieldGenerator {
 
     super(container, {
       noise4d: (x, y, z, w) => fractalNoise.noise4d(x, y, z, w),
-      seed: (seed) => {
+      seed: seed => {
         fractalNoise.seed(seed);
       },
     });

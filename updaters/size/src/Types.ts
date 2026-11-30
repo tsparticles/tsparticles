@@ -1,7 +1,4 @@
-import type {
-  IAnimationParticle,
-  IParticleNumericValueAnimation,
-} from "@tsparticles/core";
+import type { IAnimationParticle, IParticleNumericValueAnimation } from "@tsparticles/core";
 import type { ISize } from "./Options/Interfaces/ISize.js";
 import type { Size } from "./Options/Classes/Size.js";
 

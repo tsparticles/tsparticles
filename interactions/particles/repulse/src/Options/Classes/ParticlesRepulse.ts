@@ -9,9 +9,7 @@ import {
 import type { IParticlesRepulse } from "../Interfaces/IParticlesRepulse.js";
 
 /** Particles repulse options class */
-export class ParticlesRepulse
-  implements IParticlesRepulse, IOptionLoader<IParticlesRepulse>
-{
+export class ParticlesRepulse implements IParticlesRepulse, IOptionLoader<IParticlesRepulse> {
   /** Repulse distance */
   distance: RangeValue = 1;
   /** Repulse duration */

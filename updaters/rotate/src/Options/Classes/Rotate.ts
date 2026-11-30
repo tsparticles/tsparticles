@@ -13,16 +13,11 @@ import { RotateAnimation } from "./RotateAnimation.js";
 /**
  * [[include:Options/Particles/Rotate.md]]
  */
-export class Rotate
-  extends ValueWithRandom
-  implements IRotate, IOptionLoader<IRotate>
-{
+export class Rotate extends ValueWithRandom implements IRotate, IOptionLoader<IRotate> {
   /** Rotate animation options */
   readonly animation = new RotateAnimation();
   /** Rotate direction */
-  direction:
-    RotateDirection | keyof typeof RotateDirection | RotateDirectionAlt =
-    RotateDirection.clockwise;
+  direction: RotateDirection | keyof typeof RotateDirection | RotateDirectionAlt = RotateDirection.clockwise;
 
   /** Enables path rotation */
   path = false;

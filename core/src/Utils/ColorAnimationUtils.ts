@@ -50,7 +50,8 @@ export function getOklchAnimationFromOklch(
   };
 
   if (animationOptions) {
-    setColorAnimation(result.h, animationOptions.h, reduceFactor, random);
+    // Preserve the established HSL hue rotation speed, which was expressed as a percentage.
+    setColorAnimation(result.h, animationOptions.h, reduceFactor / percentDenominator, random);
     setColorAnimation(result.c, animationOptions.c, reduceFactor, random);
     setColorAnimation(result.l, animationOptions.l, reduceFactor, random);
   }

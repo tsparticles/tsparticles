@@ -1,15 +1,10 @@
 import type { ICoordinates, IDimension } from "@tsparticles/core";
-import type {
-  IEmitterShape,
-  IEmitterShapeGenerator,
-} from "@tsparticles/plugin-emitters";
+import type { IEmitterShape, IEmitterShapeGenerator } from "@tsparticles/plugin-emitters";
 import { EmittersCanvasShape } from "./EmittersCanvasShape.js";
 import { EmittersCanvasShapeOptions } from "./Options/Classes/EmittersCanvasShapeOptions.js";
 import type { IEmittersCanvasShapeOptions } from "./Options/Interfaces/IEmittersCanvasShapeOptions.js";
 
-type EmitterContainer = Parameters<
-  IEmitterShapeGenerator<IEmittersCanvasShapeOptions>["generate"]
->[0];
+type EmitterContainer = Parameters<IEmitterShapeGenerator<IEmittersCanvasShapeOptions>["generate"]>[0];
 
 export class EmittersCanvasShapeGenerator implements IEmitterShapeGenerator<IEmittersCanvasShapeOptions> {
   generate(
@@ -23,12 +18,6 @@ export class EmittersCanvasShapeGenerator implements IEmitterShapeGenerator<IEmi
 
     shapeOptions.load(options);
 
-    return new EmittersCanvasShape(
-      container,
-      position,
-      size,
-      fill,
-      shapeOptions,
-    );
+    return new EmittersCanvasShape(container, position, size, fill, shapeOptions);
   }
 }

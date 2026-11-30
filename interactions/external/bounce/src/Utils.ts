@@ -42,23 +42,15 @@ function calculateBounds(point: ICoordinates, radius: number): IBounds {
   };
 }
 
-function circleBounceDataFromParticle(
-  particle: InteractivityRuntimeParticle,
-): ICircleBouncer {
+function circleBounceDataFromParticle(particle: InteractivityRuntimeParticle): ICircleBouncer {
   return {
     position: particle.getPosition(),
     radius: particle.getRadius(),
     mass: particle.getMass(),
     velocity: particle.velocity,
     factor: Vector.create(
-      getRangeValue(
-        particle.options.bounce.horizontal.value,
-        particle.container.engine.getRandomFn(),
-      ),
-      getRangeValue(
-        particle.options.bounce.vertical.value,
-        particle.container.engine.getRandomFn(),
-      ),
+      getRangeValue(particle.options.bounce.horizontal.value, particle.container.engine.getRandomFn()),
+      getRangeValue(particle.options.bounce.vertical.value, particle.container.engine.getRandomFn()),
     ),
   };
 }
@@ -108,7 +100,7 @@ function processBounce(
   area: BaseRange,
   enabledCb: (p: InteractivityRuntimeParticle) => boolean,
 ): void {
-  const query = container.particles.grid.query(area, (p) => enabledCb(p));
+  const query = container.particles.grid.query(area, p => enabledCb(p));
 
   for (const particle of query) {
     if (area instanceof Circle) {
@@ -144,7 +136,7 @@ function singleSelectorBounce(
     return;
   }
 
-  query.forEach((item) => {
+  query.forEach(item => {
     const elem = item as HTMLElement,
       pxRatio = container.retina.pixelRatio,
       pos = {
@@ -181,14 +173,9 @@ export function divBounce(
   enabledCb: (p: InteractivityRuntimeParticle) => boolean,
 ): void {
   divModeExecute(bounceMode, divs, (selector, div): void => {
-    singleSelectorBounce(
-      container,
-      selector,
-      div,
-      (pos, radius, area): void => {
-        processBounce(container, pos, radius, area, enabledCb);
-      },
-    );
+    singleSelectorBounce(container, selector, div, (pos, radius, area): void => {
+      processBounce(container, pos, radius, area, enabledCb);
+    });
   });
 }
 
@@ -212,13 +199,7 @@ export function mouseBounce(
     return;
   }
 
-  processBounce(
-    container,
-    mousePos,
-    radius,
-    new Circle(mousePos.x, mousePos.y, radius + tolerance),
-    enabledCb,
-  );
+  processBounce(container, mousePos, radius, new Circle(mousePos.x, mousePos.y, radius + tolerance), enabledCb);
 }
 
 /**
@@ -240,12 +221,8 @@ function rectSideBounce(data: RectSideBounceData): IRectSideResult {
   }
 
   if (
-    (pSide.max >= rectSide.min &&
-      pSide.max <= (rectSide.max + rectSide.min) * half &&
-      velocity > none) ||
-    (pSide.min <= rectSide.max &&
-      pSide.min > (rectSide.max + rectSide.min) * half &&
-      velocity < none)
+    (pSide.max >= rectSide.min && pSide.max <= (rectSide.max + rectSide.min) * half && velocity > none) ||
+    (pSide.min <= rectSide.max && pSide.min > (rectSide.max + rectSide.min) * half && velocity < none)
   ) {
     res.velocity = velocity * -factor;
     res.bounced = true;
@@ -259,10 +236,7 @@ function rectSideBounce(data: RectSideBounceData): IRectSideResult {
  * @param particle - the particle to bounce
  * @param divBounds - the div bounds to bounce
  */
-export function rectBounce(
-  particle: InteractivityRuntimeParticle,
-  divBounds: IBounds,
-): void {
+export function rectBounce(particle: InteractivityRuntimeParticle, divBounds: IBounds): void {
   const pPos = particle.getPosition(),
     size = particle.getRadius(),
     bounds = calculateBounds(pPos, size),
@@ -285,10 +259,7 @@ export function rectBounce(
         max: divBounds.bottom,
       },
       velocity: particle.velocity.x,
-      factor: getRangeValue(
-        bounceOptions.horizontal.value,
-        particle.container.engine.getRandomFn(),
-      ),
+      factor: getRangeValue(bounceOptions.horizontal.value, particle.container.engine.getRandomFn()),
     });
 
   if (resH.bounced) {
@@ -319,10 +290,7 @@ export function rectBounce(
       max: divBounds.right,
     },
     velocity: particle.velocity.y,
-    factor: getRangeValue(
-      bounceOptions.vertical.value,
-      particle.container.engine.getRandomFn(),
-    ),
+    factor: getRangeValue(bounceOptions.vertical.value, particle.container.engine.getRandomFn()),
   });
 
   if (resV.bounced) {

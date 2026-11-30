@@ -9,9 +9,7 @@ declare const __VERSION__: string;
 export async function loadRoundedRectShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
-    e.pluginManager.addShape(["rounded-rect"], () =>
-      Promise.resolve(new RoundedRectDrawer()),
-    );
+  await engine.pluginManager.register(e => {
+    e.pluginManager.addShape(["rounded-rect"], () => Promise.resolve(new RoundedRectDrawer()));
   });
 }

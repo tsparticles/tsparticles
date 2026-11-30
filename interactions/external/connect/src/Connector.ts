@@ -6,11 +6,7 @@ import {
   type InteractivityRuntimeParticle,
   type Modes,
 } from "@tsparticles/plugin-interactivity";
-import {
-  type RecursivePartial,
-  isInArray,
-  loadOptionProperty,
-} from "@tsparticles/core";
+import { type RecursivePartial, isInArray, loadOptionProperty } from "@tsparticles/core";
 import { Connect } from "./Options/Classes/Connect.js";
 import { drawConnection } from "./Utils.js";
 
@@ -43,10 +39,8 @@ export class Connector extends ExternalInteractorBase<ConnectContainer> {
 
     this.#maxDistance = connect.distance;
 
-    container.retina.connectModeDistance =
-      connect.distance * container.retina.pixelRatio;
-    container.retina.connectModeRadius =
-      connect.radius * container.retina.pixelRatio;
+    container.retina.connectModeDistance = connect.distance * container.retina.pixelRatio;
+    container.retina.connectModeRadius = connect.radius * container.retina.pixelRatio;
   }
 
   /**
@@ -57,10 +51,7 @@ export class Connector extends ExternalInteractorBase<ConnectContainer> {
     const container = this.container,
       options = container.actualOptions;
 
-    if (
-      options.interactivity?.events.onHover.enable &&
-      interactivityData.status === "pointermove"
-    ) {
+    if (options.interactivity?.events.onHover.enable && interactivityData.status === "pointermove") {
       const mousePos = interactivityData.mouse.position,
         { connectModeDistance, connectModeRadius } = container.retina;
 
@@ -75,9 +66,7 @@ export class Connector extends ExternalInteractorBase<ConnectContainer> {
       }
 
       const distance = Math.abs(connectModeRadius),
-        query = container.particles.grid.queryCircle(mousePos, distance, (p) =>
-          this.isEnabled(interactivityData, p),
-        );
+        query = container.particles.grid.queryCircle(mousePos, distance, p => this.isEnabled(interactivityData, p));
 
       for (let i = 0; i < query.length; i++) {
         const p1 = query[i];
@@ -108,15 +97,10 @@ export class Connector extends ExternalInteractorBase<ConnectContainer> {
     }
   }
 
-  isEnabled(
-    interactivityData: IInteractivityData,
-    particle?: InteractivityRuntimeParticle,
-  ): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       mouse = interactivityData.mouse,
-      events = (
-        particle?.interactivity ?? container.actualOptions.interactivity
-      )?.events;
+      events = (particle?.interactivity ?? container.actualOptions.interactivity)?.events;
 
     if (!(events?.onHover.enable && mouse.position)) {
       return false;

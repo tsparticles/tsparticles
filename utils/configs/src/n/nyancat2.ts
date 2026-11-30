@@ -58,8 +58,7 @@ const options: ISourceOptions = {
   },
   background: {
     color: "#043564",
-    image:
-      "url('https://vincentgarreau.com/particles.js/assets/img/kbLd9vb_new.gif')",
+    image: "url('https://vincentgarreau.com/particles.js/assets/img/kbLd9vb_new.gif')",
     position: "0 50%",
     repeat: "no-repeat",
     size: "60%",

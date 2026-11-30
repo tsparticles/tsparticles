@@ -1,9 +1,4 @@
-import {
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/core";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import {
   PolygonMaskInlineArrangement,
   type PolygonMaskInlineArrangementAlt,
@@ -11,14 +6,10 @@ import {
 import type { IPolygonMaskInline } from "../Interfaces/IPolygonMaskInline.js";
 
 /** The polygon mask inline options */
-export class PolygonMaskInline
-  implements IPolygonMaskInline, IOptionLoader<IPolygonMaskInline>
-{
+export class PolygonMaskInline implements IPolygonMaskInline, IOptionLoader<IPolygonMaskInline> {
   /** The polygon mask inline arrangement */
   arrangement:
-    | PolygonMaskInlineArrangement
-    | keyof typeof PolygonMaskInlineArrangement
-    | PolygonMaskInlineArrangementAlt;
+    PolygonMaskInlineArrangement | keyof typeof PolygonMaskInlineArrangement | PolygonMaskInlineArrangementAlt;
 
   constructor() {
     this.arrangement = PolygonMaskInlineArrangement.onePerPoint;

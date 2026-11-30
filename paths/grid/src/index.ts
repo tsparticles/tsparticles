@@ -1,7 +1,4 @@
-import {
-  type MoveEngine,
-  ensureBaseMoverLoaded,
-} from "@tsparticles/plugin-move";
+import { type MoveEngine, ensureBaseMoverLoaded } from "@tsparticles/plugin-move";
 import { GridPathGenerator } from "./GridPathGenerator.js";
 import type { IEngine } from "@tsparticles/core";
 
@@ -15,12 +12,12 @@ export const gridPathName = "gridPathGenerator";
 export async function loadGridPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e) => {
+  await engine.pluginManager.register(e => {
     const moveEngine = e as MoveEngine;
 
     ensureBaseMoverLoaded(moveEngine);
 
-    moveEngine.pluginManager.addPathGenerator?.(gridPathName, (container) => {
+    moveEngine.pluginManager.addPathGenerator?.(gridPathName, container => {
       return Promise.resolve(new GridPathGenerator(container));
     });
   });

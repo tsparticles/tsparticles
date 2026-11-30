@@ -1,8 +1,4 @@
-import type {
-  IThemesOptions,
-  ThemesContainer,
-  ThemesOptions,
-} from "./types.js";
+import type { IThemesOptions, ThemesContainer, ThemesOptions } from "./types.js";
 import { type RecursivePartial, safeMatchMedia } from "@tsparticles/core";
 import { Theme } from "./Options/Classes/Theme.js";
 import { ThemeMode } from "./ThemeMode.js";
@@ -19,11 +15,7 @@ export class ThemesPlugin {
     return new ThemesPluginInstance(container);
   }
 
-  loadOptions(
-    _container: unknown,
-    options: ThemesOptions,
-    source?: RecursivePartial<IThemesOptions>,
-  ): void {
+  loadOptions(_container: unknown, options: ThemesOptions, source?: RecursivePartial<IThemesOptions>): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }
@@ -34,13 +26,8 @@ export class ThemesPlugin {
         }
 
         return (
-          options.themes.find(
-            (theme) => theme.default.value && theme.default.mode === mode,
-          ) ??
-          options.themes.find(
-            (theme) =>
-              theme.default.value && theme.default.mode === ThemeMode.any,
-          )
+          options.themes.find(theme => theme.default.value && theme.default.mode === mode) ??
+          options.themes.find(theme => theme.default.value && theme.default.mode === ThemeMode.any)
         );
       },
       setTheme = (name?: string): void => {
@@ -49,9 +36,7 @@ export class ThemesPlugin {
         }
 
         if (name) {
-          const chosenTheme = options.themes.find(
-            (theme) => theme.name === name,
-          );
+          const chosenTheme = options.themes.find(theme => theme.name === name);
 
           if (chosenTheme) {
             options.load(chosenTheme.options);
@@ -59,9 +44,7 @@ export class ThemesPlugin {
         } else {
           const mediaMatch = safeMatchMedia("(prefers-color-scheme: dark)"),
             clientDarkMode = mediaMatch?.matches,
-            defaultTheme = findDefaultTheme(
-              clientDarkMode ? ThemeMode.dark : ThemeMode.light,
-            );
+            defaultTheme = findDefaultTheme(clientDarkMode ? ThemeMode.dark : ThemeMode.light);
 
           if (defaultTheme) {
             options.load(defaultTheme.options);
@@ -79,7 +62,7 @@ export class ThemesPlugin {
           continue;
         }
 
-        const existingTheme = options.themes.find((t) => t.name === theme.name);
+        const existingTheme = options.themes.find(t => t.name === theme.name);
 
         if (existingTheme) {
           existingTheme.load(theme);
