@@ -96,6 +96,14 @@ describe("OutMode.none with move distance", () => {
   );
 
   it(
+    "keeps a distance-limited particle that leaves through the right side",
+    async () => {
+      expect(await runOutside(moveDistance, canvasWidth + farOutside, insideY, 1, 0)).toBe(false);
+    },
+    testTimeout,
+  );
+
+  it(
     "keeps a distance-limited particle that leaves through the top",
     async () => {
       expect(await runOutside(moveDistance, insideX, -farOutside, 0, -1)).toBe(false);
