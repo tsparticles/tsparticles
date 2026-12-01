@@ -698,7 +698,13 @@ describe("ColorTransitionsUpdater", () => {
       invalid.load({ lifetime: { enable: true, stops: [{ offset: 0, value: "not-a-color" }] } });
       variants.push(invalid);
 
+      const populated = particle.options.colorTransitions;
+
       for (const variant of variants) {
+        particle.options.colorTransitions = populated;
+        updater.init(particle);
+        expect(particle.colorTransitions?.lifetime.enable).toBe(true);
+
         particle.options.colorTransitions = variant;
         updater.init(particle);
         expect(particle.colorTransitions).toBeUndefined();
