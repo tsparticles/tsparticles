@@ -8,19 +8,10 @@ tsParticles updater for transitioning particle colors across their lifetime with
 
 ### CDN / Vanilla / jQuery
 
-The CDN/Vanilla version JS has one exported function, `loadColorTransitionsUpdater`, which loads the updater in the
-given `engine` instance.
+The classic script exposes `tsParticles.loadColorTransitionsUpdater`, which loads the updater into an engine instance.
 
 ```javascript
-await loadColorTransitionsUpdater(engine);
-```
-
-or
-
-```javascript
-loadColorTransitionsUpdater(engine).then(() => {
-  // the updater is loaded
-});
+await tsParticles.loadColorTransitionsUpdater(engine);
 ```
 
 ### Bundle
@@ -32,22 +23,25 @@ The updater can be added to any bundle package using its exported `loadColorTran
 The updater adds a `colorTransitions` property to the particles options, with a `lifetime` section driving the color
 through finite particle life progress when available. The life updater is optional. Without a finite life clock,
 the updater advances its own elapsed frame time, using `lifetime.duration` or a default duration of one second.
-With sync enabled the transition clamps to its final stop when complete. With sync disabled each particle starts at its own progress, so particles cycle through the stops and do not all end on the final stop. Spawning and destroyed particles do not advance it.
+With sync enabled, progress ends at the final stop. With sync disabled, each particle starts at a random phase, wraps
+through the stops, and ends at that same phase. Particles pause their transition while spawning.
 
 The `lifetime.stops` list applies to both the fill and the stroke colors, matching how a single `paint` color applies
-to both channels; random stop colors resolve once, so fill and stroke transition through the same colors. A channel
+to both channels. Random stop colors resolve once, so fill and stroke transition through the same colors. A channel
 can override the shared stops with its own `lifetime.fill.stops` or `lifetime.stroke.stops` list; a channel without
 stops of its own (or with an empty list) falls back to the shared stops. An optional `lifetime.duration` (in seconds,
 like the life options) rescales the transition progress: a shorter value completes
 the transition earlier in each life cycle, and the transition restarts with each finite life cycle or when the particle is initialized again.
 
 ```javascript
-import { tsParticles } from "@tsparticles/engine";
+import { createEngine } from "@tsparticles/engine";
 import { loadSlim } from "@tsparticles/slim"; // includes the life updater
 import { loadColorTransitionsUpdater } from "@tsparticles/updater-color-transitions";
 
-await loadSlim(tsParticles);
-await loadColorTransitionsUpdater(tsParticles);
+const engine = createEngine();
+
+await loadSlim(engine);
+await loadColorTransitionsUpdater(engine);
 
 const options = {
   particles: {
@@ -75,13 +69,15 @@ const options = {
   },
 };
 
-await tsParticles.load({ options });
+await engine.load({ options });
 ```
 
 This is useful for effects like burning fire (yellow to red to black) or fading sparkles.
 
+Stops are resolved and interpolated in OKLCH, including their alpha. The engine renders these colors through the same
+path for SDR and HDR. Connect gradients and links using `"mid"` read the transition colors. Bubble and roll modifiers
+can override the displayed color, and fill and stroke opacity multiply the overall particle opacity and the stop alpha.
+
 ## Reporting Issues and Contributing
 
 Refer to the [contributing guidelines](https://github.com/tsparticles/tsparticles/blob/main/CONTRIBUTING.md).
-
-Transition colors are exposed through the particle color getters, including connect gradients and links using `"mid"`. Bubble color modifiers and roll back-face colors still apply. Fill and stroke opacity factors multiply the overall particle opacity.

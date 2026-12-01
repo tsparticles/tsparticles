@@ -1,11 +1,11 @@
+import { type IOklcha, hMax, half } from "@tsparticles/core";
 import type { IColorTransitionStopState } from "./Types.js";
-import type { IHsl } from "@tsparticles/engine";
 
 const minProgress = 0,
   maxProgress = 1,
   firstIndex = 0,
-  fullHue = 360,
-  halfHue = 180;
+  halfHue = hMax * half,
+  achromaticThreshold = 1e-7;
 
 /**
  * Linear interpolation between two values
@@ -26,9 +26,9 @@ function lerp(a: number, b: number, t: number): number {
  * @returns The interpolated hue, normalized to the 0-360 range
  */
 function lerpHue(a: number, b: number, t: number): number {
-  const delta = ((b - a + halfHue + fullHue) % fullHue) - halfHue;
+  const delta = ((b - a + halfHue + hMax) % hMax) - halfHue;
 
-  return (a + delta * t + fullHue) % fullHue;
+  return (a + delta * t + hMax) % hMax;
 }
 
 /**
@@ -38,7 +38,11 @@ function lerpHue(a: number, b: number, t: number): number {
  * @param out - Optional reusable output object, avoiding per-frame allocations
  * @returns The interpolated color, or undefined when there are no stops
  */
-export function interpolateStops(stops: IColorTransitionStopState[], progress: number, out?: IHsl): IHsl | undefined {
+export function interpolateStops(
+  stops: IColorTransitionStopState[],
+  progress: number,
+  out?: IOklcha,
+): IOklcha | undefined {
   const first = stops[firstIndex],
     last = stops[stops.length - 1];
 
@@ -62,21 +66,27 @@ export function interpolateStops(stops: IColorTransitionStopState[], progress: n
       continue;
     }
 
-    const span = b.offset - a.offset,
-      t = span > 0 ? (progress - a.offset) / span : 0,
-      h = lerpHue(a.color.h, b.color.h, t),
-      l = lerp(a.color.l, b.color.l, t),
-      s = lerp(a.color.s, b.color.s, t);
-
-    if (out) {
-      out.h = h;
-      out.l = l;
-      out.s = s;
-
-      return out;
+    if (progress === b.offset) {
+      return b.color;
     }
 
-    return { h, l, s };
+    const span = b.offset - a.offset,
+      t = span > 0 ? (progress - a.offset) / span : 0,
+      start = a.color,
+      end = b.color,
+      result = out ?? { a: 0, c: 0, h: 0, l: 0 };
+
+    result.a = lerp(start.a, end.a, t);
+    result.c = lerp(start.c, end.c, t);
+    result.h = start.c < achromaticThreshold ? end.h : start.h;
+
+    if (start.c >= achromaticThreshold && end.c >= achromaticThreshold) {
+      result.h = lerpHue(start.h, end.h, t);
+    }
+
+    result.l = lerp(start.l, end.l, t);
+
+    return result;
   }
 
   return last.color;
@@ -92,13 +102,13 @@ export function getLifeProgress(life?: { duration: number; time: number }, durat
   // An infinite (-1) or otherwise non-positive life duration never advances the life
   // clock (the life updater returns before incrementing its time), so no transition
   // can be driven from it, not even with a custom transition duration.
-  if (!life || life.duration <= 0 || !isFinite(life.duration)) {
+  if (!life || life.duration <= 0 || !Number.isFinite(life.duration)) {
     return undefined;
   }
 
   const effectiveDuration = duration ?? life.duration;
 
-  if (effectiveDuration <= 0 || !isFinite(effectiveDuration)) {
+  if (effectiveDuration <= 0 || !Number.isFinite(effectiveDuration)) {
     return undefined;
   }
 
@@ -122,7 +132,7 @@ export function applyProgressOffset(progress: number, offset: number): number {
  * @returns Clamped progress, or undefined for an invalid duration
  */
 export function getElapsedProgress(time: number, duration: number): number | undefined {
-  if (duration <= 0 || !isFinite(duration)) {
+  if (duration <= 0 || !Number.isFinite(duration) || !Number.isFinite(time)) {
     return undefined;
   }
 

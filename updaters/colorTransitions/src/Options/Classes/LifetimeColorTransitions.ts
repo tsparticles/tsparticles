@@ -3,21 +3,25 @@ import type {
   IColorTransitionStop,
   ILifetimeColorTransitions,
 } from "../Interfaces/IColorTransitions.js";
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import { ColorTransitionStop } from "./ColorTransitionStop.js";
 
 /**
  * Loads a list of color transition stops from data
  * @param stops - The stops data to load
+ * @param warn - Reports invalid offsets
  * @returns The loaded stops
  */
-function loadStops(stops: RecursivePartial<IColorTransitionStop[]> | undefined): ColorTransitionStop[] {
+function loadStops(
+  stops: RecursivePartial<IColorTransitionStop[]> | undefined,
+  warn?: (message: string) => void,
+): ColorTransitionStop[] {
   if (!Array.isArray(stops)) {
     return [];
   }
 
   return stops.map(s => {
-    const tmp = new ColorTransitionStop();
+    const tmp = new ColorTransitionStop(warn);
 
     tmp.load(s);
 
@@ -30,6 +34,12 @@ export class ColorTransitionChannel implements IColorTransitionChannel, IOptionL
   /** The transition color stops for this channel */
   stops: ColorTransitionStop[] = [];
 
+  readonly #warn;
+
+  constructor(warn?: (message: string) => void) {
+    this.#warn = warn;
+  }
+
   /**
    * Loads the channel color transitions from data
    * @param data - The data to handle
@@ -39,7 +49,7 @@ export class ColorTransitionChannel implements IColorTransitionChannel, IOptionL
       return;
     }
 
-    this.stops = loadStops(data.stops);
+    this.stops = loadStops(data.stops, this.#warn);
   }
 }
 
@@ -58,6 +68,12 @@ export class LifetimeColorTransitions implements ILifetimeColorTransitions, IOpt
   /** When false, every particle starts the transition at a random progress */
   sync = true;
 
+  readonly #warn;
+
+  constructor(warn?: (message: string) => void) {
+    this.#warn = warn;
+  }
+
   /**
    * Loads the lifetime color transitions from data
    * @param data - The data to handle
@@ -72,17 +88,17 @@ export class LifetimeColorTransitions implements ILifetimeColorTransitions, IOpt
     loadProperty(this, "duration", data.duration);
 
     if (data.stops !== undefined) {
-      this.stops = loadStops(data.stops);
+      this.stops = loadStops(data.stops, this.#warn);
     }
 
     if (data.fill) {
-      this.fill ??= new ColorTransitionChannel();
+      this.fill ??= new ColorTransitionChannel(this.#warn);
 
       this.fill.load(data.fill);
     }
 
     if (data.stroke) {
-      this.stroke ??= new ColorTransitionChannel();
+      this.stroke ??= new ColorTransitionChannel(this.#warn);
 
       this.stroke.load(data.stroke);
     }

@@ -1,4 +1,4 @@
-import type { IRangeColor } from "@tsparticles/engine";
+import type { IRangeColor } from "@tsparticles/core";
 
 /** A single color transition stop */
 export interface IColorTransitionStop {

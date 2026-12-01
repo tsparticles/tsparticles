@@ -23,6 +23,10 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Retire Vue 2, Nuxt 2 and Nuxt 3 wrappers, demos and template variants. Upgrade applications to Vue 3 or Nuxt 4 before using v5. The installer and app generator no longer recommend these retired integrations.
 
+### Features
+
+- Add lifetime color transitions for fill and stroke, with OKLCH interpolation, alpha and a shared rendering path for SDR and HDR.
+
 ### Bug fixes
 
 - Isolate nested particle drawing and restore transforms/alpha on draw failures; release destroyed rendering contexts and ignore retired canvas observers/HDR callbacks.

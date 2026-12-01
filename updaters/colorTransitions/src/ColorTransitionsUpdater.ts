@@ -1,154 +1,70 @@
 import type {
+  ColorTransitionsContainer,
   ColorTransitionsParticle,
   ColorTransitionsParticlesOptions,
   IColorTransitionChannelState,
   IColorTransitionStopState,
   IColorTransitionsParticlesOptions,
+  IParticleLifeState,
+  IParticleLifetimeColorTransitions,
 } from "./Types.js";
 import {
-  type Container,
   type IDelta,
-  type IParticleColorStyle,
-  type IParticleUpdater,
-  type PluginManager,
   type RecursivePartial,
-  getRandom,
-  getStyleFromHsl,
+  identity,
   millisecondsToSeconds,
-  rangeColorToHsl,
-} from "@tsparticles/engine";
+  none,
+  rangeColorToOklch,
+} from "@tsparticles/core";
 import { applyProgressOffset, getElapsedProgress, getLifeProgress, interpolateStops } from "./Utils.js";
 import type { ColorTransitionStop } from "./Options/Classes/ColorTransitionStop.js";
 import { ColorTransitions } from "./Options/Classes/ColorTransitions.js";
 
-const syncOffset = 0,
-  standaloneDuration = millisecondsToSeconds;
+const modifierId = "colorTransitions",
+  standaloneDuration = millisecondsToSeconds,
+  transitionPriority = -1;
 
 /** Color transitions updater plugin */
-export class ColorTransitionsUpdater implements IParticleUpdater {
-  /** The particles container */
-  readonly #container;
-  /** The plugin manager */
-  readonly #pluginManager;
+export class ColorTransitionsUpdater {
+  readonly #engine;
 
-  /**
-   * ColorTransitionsUpdater constructor
-   * @param pluginManager - The plugin manager
-   * @param container - The container to handle
-   */
-  constructor(pluginManager: PluginManager, container: Container) {
-    this.#pluginManager = pluginManager;
-    this.#container = container;
+  constructor(container: ColorTransitionsContainer) {
+    this.#engine = container.engine;
   }
 
-  /**
-   * Gets the color styles for the current transition colors
-   * @param particle - The particle to process
-   * @param _context - The rendering context
-   * @param _radius - The radius
-   * @param opacity - The opacity value
-   * @returns The color styles for the current transition colors
-   */
-  getColorStyles(
-    particle: ColorTransitionsParticle,
-    _context: OffscreenCanvasRenderingContext2D,
-    _radius: number,
-    opacity: number,
-  ): IParticleColorStyle {
-    const state = particle.colorTransitions?.lifetime;
-
-    if (!state) {
-      return {};
-    }
-
-    const life = particle.life,
-      hasLifeClock =
-        this.#pluginManager.initializers.updaters.has("life") && !!life && life.duration > 0 && isFinite(life.duration);
-
-    if (hasLifeClock) {
-      // Resolve after all updaters have run, independent of registration order.
-      const progress = getLifeProgress(life, state.duration);
-
-      if (state.fill) {
-        this.#updateChannel(state.fill, progress, state.offset);
-      }
-
-      if (state.stroke) {
-        this.#updateChannel(state.stroke, progress, state.offset);
-      }
-    }
-
-    const container = this.#container,
-      { fillOpacity, strokeOpacity } = particle.getOpacity(),
-      styles: IParticleColorStyle = {};
-
-    if (state.fill?.current) {
-      styles.fill = getStyleFromHsl(
-        particle.getFillColor() ?? state.fill.current,
-        container.hdr,
-        opacity * fillOpacity,
-        container.peakNits,
-        container.hdrMode,
-      );
-    }
-
-    if (state.stroke?.current) {
-      styles.stroke = getStyleFromHsl(
-        particle.getStrokeColor() ?? state.stroke.current,
-        container.hdr,
-        opacity * strokeOpacity,
-        container.peakNits,
-        container.hdrMode,
-      );
-    }
-
-    return styles;
-  }
-
-  /**
-   * Initializes the particle color transitions
-   * @param particle - The particle to process
-   */
+  /** Initializes the particle color transitions */
   init(particle: ColorTransitionsParticle): void {
-    // Particles are pooled and reused: always clear state from a previous life,
-    // even when the new options disable or omit the feature.
+    // Pooled particles may have used a different set of options in their previous life.
     particle.colorTransitions = undefined;
-    particle.removeModifier("colorTransitions");
+    particle.removeModifier(modifierId);
 
-    const transitions = particle.options.colorTransitions;
+    const lifetime = particle.options.colorTransitions?.lifetime;
 
-    if (!transitions) {
+    if (!lifetime?.enable) {
       return;
     }
 
-    const { lifetime } = transitions;
-
-    if (!lifetime.enable) {
-      return;
-    }
-
-    const pluginManager = this.#pluginManager,
-      reduceDuplicates = particle.options.reduceDuplicates,
+    const engine = this.#engine,
       resolveStops = (stops: ColorTransitionStop[]): IColorTransitionStopState[] => {
         const resolved: IColorTransitionStopState[] = [];
 
         for (const stop of stops) {
-          const color = rangeColorToHsl(pluginManager, stop.value, particle.id, reduceDuplicates);
+          const color = rangeColorToOklch(engine, stop.value, particle.id, particle.options.reduceDuplicates);
 
-          if (!color) {
-            continue;
+          if (color) {
+            resolved.push({ color, offset: stop.offset });
           }
-
-          resolved.push({ color, offset: stop.offset });
         }
 
-        resolved.sort((a, b) => a.offset - b.offset);
-
-        return resolved;
+        return resolved.sort((a, b) => a.offset - b.offset);
       },
-      // The shared stops resolve exactly once: random stop colors must match between the fill and
-      // stroke channels, the same way a single paint color applies to both.
       sharedStops = resolveStops(lifetime.stops),
+      state: IParticleLifetimeColorTransitions = {
+        duration: lifetime.duration === undefined ? undefined : lifetime.duration * millisecondsToSeconds,
+        enable: true,
+        offset: none,
+        time: none,
+      },
       resolveChannel = (stops: ColorTransitionStop[] | undefined): IColorTransitionChannelState | undefined => {
         const resolved = stops?.length ? resolveStops(stops) : sharedStops;
 
@@ -156,31 +72,39 @@ export class ColorTransitionsUpdater implements IParticleUpdater {
           return undefined;
         }
 
-        return { result: { h: 0, l: 0, s: 0 }, stops: resolved };
-      },
-      fill = resolveChannel(lifetime.fill?.stops),
-      stroke = resolveChannel(lifetime.stroke?.stops);
+        const result = { a: identity, c: none, h: none, l: none },
+          getProgress = (): number | undefined => this.#getProgress(particle, state);
+        let lastProgress: number | undefined, current: IColorTransitionChannelState["current"];
 
-    if (!fill && !stroke) {
+        return {
+          // Read the life clock when the color is consumed, so updater registration order
+          // and whether the particle is drawn have no effect on the color seen by interactions.
+          get current() {
+            const progress = getProgress();
+
+            if (progress !== lastProgress) {
+              current =
+                progress === undefined
+                  ? undefined
+                  : interpolateStops(resolved, applyProgressOffset(progress, state.offset), result);
+              lastProgress = progress;
+            }
+
+            return current;
+          },
+          stops: resolved,
+        };
+      };
+
+    state.fill = resolveChannel(lifetime.fill?.stops);
+    state.stroke = resolveChannel(lifetime.stroke?.stops);
+
+    if (!state.fill && !state.stroke) {
       return;
     }
 
-    particle.colorTransitions = {
-      lifetime: {
-        // The options duration is in seconds, matching the life options; the life clock runs in
-        // milliseconds, so the override is converted here, like the life updater does.
-        duration: lifetime.duration === undefined ? undefined : lifetime.duration * millisecondsToSeconds,
-        enable: true,
-        fill,
-        offset: lifetime.sync ? syncOffset : getRandom(),
-        stroke,
-        time: 0,
-      },
-    };
-    const state = particle.colorTransitions.lifetime;
-
-    // Transition colors are the base override. Interaction modifiers (for example
-    // bubble at priority100) and the particle's roll adjustments still apply.
+    state.offset = lifetime.sync ? none : engine.getRandom();
+    particle.colorTransitions = { lifetime: state };
     particle.addModifier({
       get enabled() {
         return state.enable;
@@ -188,28 +112,20 @@ export class ColorTransitionsUpdater implements IParticleUpdater {
       get fillColor() {
         return state.fill?.current;
       },
-      id: "colorTransitions",
-      priority: -1,
+      id: modifierId,
+      priority: transitionPriority,
       get strokeColor() {
         return state.stroke?.current;
       },
     });
   }
 
-  /**
-   * Checks if color transitions are enabled
-   * @param particle - The particle to process
-   * @returns The boolean value
-   */
+  /** Checks if color transitions are enabled */
   isEnabled(particle: ColorTransitionsParticle): boolean {
     return !particle.destroyed && !particle.spawning && !!particle.colorTransitions?.lifetime.enable;
   }
 
-  /**
-   * Loads the color transitions options
-   * @param options - The options to handle
-   * @param sources - The sources
-   */
+  /** Loads the color transitions options */
   loadOptions(
     options: ColorTransitionsParticlesOptions,
     ...sources: (RecursivePartial<IColorTransitionsParticlesOptions> | undefined)[]
@@ -219,55 +135,44 @@ export class ColorTransitionsUpdater implements IParticleUpdater {
         continue;
       }
 
-      options.colorTransitions ??= new ColorTransitions();
-
+      options.colorTransitions ??= new ColorTransitions(message => {
+        this.#engine.getLogger().warning(message);
+      });
       options.colorTransitions.load(source.colorTransitions);
     }
   }
 
-  /**
-   * Updates the particle transition colors
-   * @param particle - The particle to process
-   * @param delta - The delta time
-   */
+  /** Advances the standalone clock when no finite life clock is available. */
   update(particle: ColorTransitionsParticle, delta: IDelta): void {
     const state = particle.colorTransitions?.lifetime;
 
-    if (!state?.enable || !this.isEnabled(particle)) {
-      return;
-    }
-
-    const life = particle.life,
-      hasLifeClock =
-        this.#pluginManager.initializers.updaters.has("life") && !!life && life.duration > 0 && isFinite(life.duration);
-
-    if (!hasLifeClock && delta.value > 0 && isFinite(delta.value)) {
+    if (
+      state &&
+      this.isEnabled(particle) &&
+      !this.#getLifeClock(particle) &&
+      delta.value > none &&
+      Number.isFinite(delta.value)
+    ) {
       state.time += delta.value;
-    }
-
-    const progress = hasLifeClock
-      ? getLifeProgress(life, state.duration)
-      : getElapsedProgress(state.time, state.duration ?? standaloneDuration);
-
-    if (state.fill) {
-      this.#updateChannel(state.fill, progress, state.offset);
-    }
-
-    if (state.stroke) {
-      this.#updateChannel(state.stroke, progress, state.offset);
     }
   }
 
-  /**
-   * Updates a single paint channel, writing the interior interpolation into its reused result object
-   * @param channel - The channel state to update
-   * @param progress - The transition progress, or undefined when the selected duration is invalid
-   * @param offset - The per-particle progress offset
-   */
-  #updateChannel(channel: IColorTransitionChannelState, progress: number | undefined, offset: number): void {
-    channel.current =
-      progress === undefined
-        ? undefined
-        : interpolateStops(channel.stops, applyProgressOffset(progress, offset), channel.result);
+  #getLifeClock(particle: ColorTransitionsParticle): IParticleLifeState | undefined {
+    const life = particle.life;
+
+    return life &&
+      life.duration > none &&
+      Number.isFinite(life.duration) &&
+      this.#engine.pluginManager.initializers.updaters.has("life")
+      ? life
+      : undefined;
+  }
+
+  #getProgress(particle: ColorTransitionsParticle, state: IParticleLifetimeColorTransitions): number | undefined {
+    const life = this.#getLifeClock(particle);
+
+    return life
+      ? getLifeProgress(life, state.duration)
+      : getElapsedProgress(state.time, state.duration ?? standaloneDuration);
   }
 }

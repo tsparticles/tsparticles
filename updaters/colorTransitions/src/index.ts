@@ -1,17 +1,18 @@
+import type { ColorTransitionsContainer } from "./Types.js";
 import { ColorTransitionsUpdater } from "./ColorTransitionsUpdater.js";
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
 /**
  * @param engine - The engine to load the updater in
  */
-export async function loadColorTransitionsUpdater(engine: Engine): Promise<void> {
+export async function loadColorTransitionsUpdater(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
     e.pluginManager.addParticleUpdater("colorTransitions", container => {
-      return Promise.resolve(new ColorTransitionsUpdater(e.pluginManager, container));
+      return Promise.resolve(new ColorTransitionsUpdater(container as ColorTransitionsContainer));
     });
   });
 }

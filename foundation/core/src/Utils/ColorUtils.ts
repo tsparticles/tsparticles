@@ -97,10 +97,7 @@ export function getLinkColor(
   _hdr?: boolean,
 ): IOklcha | undefined {
   if (linkColor === randomColorValue) {
-    return {
-      ...rgbToOklch(getRandomRgbColor(undefined, undefined, p1.container.engine.getRandomFn())),
-      a: defaultAlpha,
-    };
+    return rangeColorToOklch(p1.container.engine, linkColor);
   } else if (linkColor === midColorValue) {
     const sourceColor = p1.getFillColor() ?? p1.getStrokeColor(),
       destColor = p2?.getFillColor() ?? p2?.getStrokeColor();
@@ -209,6 +206,13 @@ export function rangeColorToOklch(
   }
 
   if (isString(color)) {
+    if (color === randomColorValue) {
+      return {
+        ...rgbToOklch(getRandomRgbColor(undefined, undefined, provider.getRandomFn())),
+        a: defaultAlpha,
+      };
+    }
+
     for (const manager of provider.getColorManagers()) {
       if (manager.accepts(color)) {
         const resolved = manager.parseStringOklch(color),

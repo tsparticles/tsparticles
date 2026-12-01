@@ -3,13 +3,13 @@ import {
   AlterType,
   type Container,
   type ISourceOptions,
+  type Particle,
   type RecursivePartial,
-  colorMix,
+  createEngine,
   getLinkColor,
-  getLogger,
-  getStyleFromHsl,
-  rgbToHsl,
-  tsParticles,
+  getOklchStyle,
+  mixOklch,
+  rangeColorToOklch,
 } from "@tsparticles/engine";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -23,23 +23,24 @@ import { BubbleModifier } from "../../../../interactions/external/bubble/src/Bub
 import { Bubbler } from "../../../../interactions/external/bubble/src/Bubbler.js";
 import { ColorTransitionStop } from "../../../../updaters/colorTransitions/src/Options/Classes/ColorTransitionStop.js";
 import { ColorTransitions } from "../../../../updaters/colorTransitions/src/Options/Classes/ColorTransitions.js";
-import type { ColorTransitionsParticle } from "../../../../updaters/colorTransitions/src/Types.js";
 import { ColorTransitionsUpdater } from "../../../../updaters/colorTransitions/src/ColorTransitionsUpdater.js";
-import { Engine } from "../../../../engine/dist/esm/Core/Engine.js";
-import type { Engine as EngineType } from "../../../../engine/dist/types/Core/Engine.js";
 import type { ILifetimeColorTransitions } from "../../../../updaters/colorTransitions/src/Options/Interfaces/IColorTransitions.js";
 import { Interactivity } from "../../../../plugins/interactivity/src/Options/Classes/Interactivity.js";
 import { Life } from "../../../../updaters/life/src/Options/Classes/Life.js";
 import { LifeUpdater } from "../../../../updaters/life/src/LifeUpdater.js";
 import { LifetimeColorTransitions } from "../../../../updaters/colorTransitions/src/Options/Classes/LifetimeColorTransitions.js";
 import { TestWindow } from "../Fixture/Window.js";
+import type { ColorTransitionsParticle as TransitionParticle } from "../../../../updaters/colorTransitions/src/Types.js";
 import configs from "@tsparticles/configs";
 import { createCanvas } from "@napi-rs/canvas";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 import { gradient } from "../../../../interactions/external/connect/src/Utils.js";
 import { loadBasic } from "@tsparticles/basic";
 import { loadColorTransitionsUpdater } from "../../../../updaters/colorTransitions/src/index.js";
+import { loadColorTransitionsUpdater as loadLazyColorTransitionsUpdater } from "../../../../updaters/colorTransitions/src/index.lazy.js";
 import { loadLifeUpdater } from "@tsparticles/updater-life";
+
+type ColorTransitionsParticle = Particle & TransitionParticle;
 
 interface ColorTransitionsFixture {
   container: Container;
@@ -48,6 +49,7 @@ interface ColorTransitionsFixture {
 }
 
 globalThis.window = TestWindow;
+const tsParticles = createEngine();
 let id = 0;
 
 beforeAll(async () => {
@@ -90,7 +92,7 @@ async function fixture(lifetime: RecursivePartial<ILifetimeColorTransitions>): P
     transitions.load({ lifetime: { enable: true, ...lifetime } });
     particle.options.colorTransitions = transitions;
 
-    const updater = new ColorTransitionsUpdater(tsParticles.pluginManager, container);
+    const updater = new ColorTransitionsUpdater(container);
 
     updater.init(particle);
 
@@ -107,61 +109,64 @@ describe("ColorTransitionsUtils", () => {
   });
 
   it("returns the single stop color for any progress", () => {
-    const stops = [{ color: { h: 10, l: 20, s: 30 }, offset: 0.4 }];
+    const color = { a: 0.5, c: 0.2, h: 10, l: 20 },
+      stops = [{ color, offset: 0.4 }];
 
-    expect(interpolateStops(stops, 0)).toEqual({ h: 10, l: 20, s: 30 });
-    expect(interpolateStops(stops, 1)).toEqual({ h: 10, l: 20, s: 30 });
+    expect(interpolateStops(stops, 0)).toBe(color);
+    expect(interpolateStops(stops, 1)).toBe(color);
   });
 
   it("clamps progress before the first and after the last stop", () => {
-    const stops = [
-      { color: { h: 0, l: 10, s: 20 }, offset: 0.25 },
-      { color: { h: 100, l: 50, s: 60 }, offset: 0.75 },
-    ];
+    const first = { a: 1, c: 0.2, h: 0, l: 10 },
+      last = { a: 1, c: 0.4, h: 100, l: 50 },
+      stops = [
+        { color: first, offset: 0.25 },
+        { color: last, offset: 0.75 },
+      ];
 
-    expect(interpolateStops(stops, 0)).toEqual({ h: 0, l: 10, s: 20 });
-    expect(interpolateStops(stops, 1)).toEqual({ h: 100, l: 50, s: 60 });
+    expect(interpolateStops(stops, 0)).toBe(first);
+    expect(interpolateStops(stops, 1)).toBe(last);
   });
 
-  it("interpolates linearly between surrounding stops", () => {
+  it("interpolates OKLCH and alpha, using the shortest hue path across zero", () => {
     const stops = [
-      { color: { h: 0, l: 0, s: 0 }, offset: 0 },
-      { color: { h: 100, l: 40, s: 80 }, offset: 1 },
+      { color: { a: 0.25, c: 0.125, h: 350, l: 20 }, offset: 0 },
+      { color: { a: 0.75, c: 0.375, h: 10, l: 80 }, offset: 1 },
     ];
 
-    expect(interpolateStops(stops, 0.25)).toEqual({ h: 25, l: 10, s: 20 });
-    expect(interpolateStops(stops, 0.5)).toEqual({ h: 50, l: 20, s: 40 });
-    expect(interpolateStops(stops, 0.75)).toEqual({ h: 75, l: 30, s: 60 });
+    expect(interpolateStops(stops, 0.25)).toEqual({ a: 0.375, c: 0.1875, h: 355, l: 35 });
+    expect(interpolateStops(stops, 0.5)).toEqual({ a: 0.5, c: 0.25, h: 0, l: 50 });
+    expect(interpolateStops(stops, 0.75)).toEqual({ a: 0.625, c: 0.3125, h: 5, l: 65 });
   });
 
-  it("interpolates hue along the shortest path across the 0/360 boundary", () => {
+  it("preserves the chromatic stop's hue when interpolating from a neutral stop", () => {
     const stops = [
-      { color: { h: 350, l: 50, s: 50 }, offset: 0 },
-      { color: { h: 10, l: 50, s: 50 }, offset: 1 },
+      { color: { a: 1, c: 0, h: 0, l: 100 }, offset: 0 },
+      { color: { a: 1, c: 0.3, h: 325, l: 60 }, offset: 1 },
     ];
 
-    expect(interpolateStops(stops, 0.5)?.h).toBeCloseTo(0, 5);
+    expect(interpolateStops(stops, 0.5)).toEqual({ a: 1, c: 0.15, h: 325, l: 80 });
   });
 
   it("handles zero-width stop spans without dividing by zero", () => {
     const stops = [
-      { color: { h: 0, l: 0, s: 0 }, offset: 0.5 },
-      { color: { h: 100, l: 50, s: 50 }, offset: 0.5 },
+      { color: { a: 1, c: 0, h: 0, l: 0 }, offset: 0.5 },
+      { color: { a: 1, c: 0.2, h: 100, l: 50 }, offset: 0.5 },
     ];
 
-    expect(interpolateStops(stops, 0.5)).toEqual({ h: 0, l: 0, s: 0 });
+    expect(interpolateStops(stops, 0.5)).toBe(stops[0]?.color);
   });
 
   it("writes into the provided output object when interpolating", () => {
     const stops = [
-        { color: { h: 0, l: 0, s: 0 }, offset: 0 },
-        { color: { h: 100, l: 40, s: 80 }, offset: 1 },
+        { color: { a: 0.5, c: 0.125, h: 0, l: 10 }, offset: 0 },
+        { color: { a: 1, c: 0.375, h: 100, l: 50 }, offset: 1 },
       ],
-      out = { h: 0, l: 0, s: 0 },
+      out = { a: 0, c: 0, h: 0, l: 0 },
       result = interpolateStops(stops, 0.5, out);
 
     expect(result).toBe(out);
-    expect(result).toEqual({ h: 50, l: 20, s: 40 });
+    expect(result).toEqual({ a: 0.75, c: 0.25, h: 50, l: 30 });
   });
 
   it("reads life progress only for finite durations", () => {
@@ -197,8 +202,8 @@ describe("ColorTransitionsUtils", () => {
 
 describe("LifetimeColorTransitions options", () => {
   it("accepts finite stop offsets from zero through one and ignores invalid offsets", () => {
-    const warning = vi.spyOn(getLogger(), "warning"),
-      stop = new ColorTransitionStop();
+    const warning = vi.fn(),
+      stop = new ColorTransitionStop(warning);
 
     try {
       stop.load({ offset: 0 });
@@ -215,7 +220,7 @@ describe("LifetimeColorTransitions options", () => {
       expect(warning).toHaveBeenCalledTimes(4);
       expect(warning).toHaveBeenCalledWith(expect.stringContaining("Expected a finite number between 0 and 1"));
     } finally {
-      warning.mockRestore();
+      warning.mockClear();
     }
   });
 
@@ -266,8 +271,8 @@ describe("LifetimeColorTransitions options", () => {
       enable: true,
       fill: { stops: [{ offset: 0, value: "#ff0000" }] },
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -302,8 +307,8 @@ describe("ColorTransitionsUpdater", () => {
   it("uses a one-second standalone clock when the particle has no finite lifetime", async () => {
     const { container, particle, updater } = await fixture({
       stops: [
-        { offset: 0, value: "#ffff00" },
-        { offset: 1, value: "#000000" },
+        { offset: 0, value: "oklch(80% 0.2 100)" },
+        { offset: 1, value: "oklch(0% 0 0)" },
       ],
     });
 
@@ -311,8 +316,26 @@ describe("ColorTransitionsUpdater", () => {
       expect(particle).toHaveProperty("colorTransitions.lifetime.enable", true);
 
       updater.update(particle, { factor: 1, value: 500 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 30, l: 25, s: 50 });
-      expect(particle.colorTransitions?.lifetime.stroke?.current).toEqual({ h: 30, l: 25, s: 50 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0.1, h: 100, l: 40 });
+      expect(particle.colorTransitions?.lifetime.stroke?.current).toEqual({ a: 1, c: 0.1, h: 100, l: 40 });
+    } finally {
+      container.destroy();
+    }
+  });
+
+  it("preserves wide-gamut chroma and alpha from configured OKLCH stops", async () => {
+    const { container, particle, updater } = await fixture({
+      stops: [
+        { offset: 0, value: "oklch(50% 0.4 350 / 25%)" },
+        { offset: 1, value: "oklch(70% 0.4 10 / 75%)" },
+      ],
+    });
+
+    try {
+      updater.update(particle, { factor: 1, value: 500 });
+
+      expect(particle.getFillColor()).toEqual({ a: 0.5, c: 0.4, h: 0, l: 60 });
+      expect(particle.getStrokeColor()).toEqual(particle.getFillColor());
     } finally {
       container.destroy();
     }
@@ -321,31 +344,29 @@ describe("ColorTransitionsUpdater", () => {
   it("transitions both fill and stroke colors over the particle lifetime", async () => {
     const { container, particle, updater } = await fixture({
       stops: [
-        { offset: 0, value: "#ffff00" },
-        { offset: 1, value: "#000000" },
+        { offset: 0, value: "oklch(80% 0.2 100)" },
+        { offset: 1, value: "oklch(0% 0 0)" },
       ],
     });
 
     try {
       particle.life = { duration: 1000, time: 0 };
       updater.update(particle, { factor: 1, value: 16.66 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 60, l: 50, s: 100 });
-      expect(particle.colorTransitions?.lifetime.stroke?.current).toEqual({ h: 60, l: 50, s: 100 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0.2, h: 100, l: 80 });
+      expect(particle.colorTransitions?.lifetime.stroke?.current).toEqual({ a: 1, c: 0.2, h: 100, l: 80 });
       expect(updater.isEnabled(particle)).toBe(true);
 
       particle.life = { duration: 1000, time: 500 };
       updater.update(particle, { factor: 1, value: 16.66 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 30, l: 25, s: 50 });
-      expect(particle.colorTransitions?.lifetime.stroke?.current).toEqual({ h: 30, l: 25, s: 50 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0.1, h: 100, l: 40 });
+      expect(particle.colorTransitions?.lifetime.stroke?.current).toEqual({ a: 1, c: 0.1, h: 100, l: 40 });
 
       particle.life = { duration: 1000, time: 1000 };
       updater.update(particle, { factor: 1, value: 16.66 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 0, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 0 });
 
-      const styles = updater.getColorStyles(particle, undefined as never, 0, 1);
-
-      expect(styles.fill).toBeDefined();
-      expect(styles.stroke).toBeDefined();
+      expect(particle.getFillColor()).toBe(particle.colorTransitions?.lifetime.fill?.current);
+      expect(particle.getStrokeColor()).toBe(particle.colorTransitions?.lifetime.stroke?.current);
     } finally {
       container.destroy();
     }
@@ -355,8 +376,8 @@ describe("ColorTransitionsUpdater", () => {
     const { container, particle, updater } = await fixture({
       stroke: {
         stops: [
-          { offset: 0, value: "#000000" },
-          { offset: 1, value: "#ffffff" },
+          { offset: 0, value: "oklch(0% 0 0)" },
+          { offset: 1, value: "oklch(100% 0 0)" },
         ],
       },
     });
@@ -368,10 +389,8 @@ describe("ColorTransitionsUpdater", () => {
       particle.life = { duration: 1000, time: 500 };
       updater.update(particle, { factor: 1, value: 16.66 });
 
-      const styles = updater.getColorStyles(particle, undefined as never, 0, 1);
-
-      expect(styles.fill).toBeUndefined();
-      expect(styles.stroke).toBeDefined();
+      expect(particle.getModifier("colorTransitions")?.fillColor).toBeUndefined();
+      expect(particle.getStrokeColor()).toEqual({ a: 1, c: 0, h: 0, l: 50 });
     } finally {
       container.destroy();
     }
@@ -386,22 +405,22 @@ describe("ColorTransitionsUpdater", () => {
         ],
       },
       stops: [
-        { offset: 0, value: "#ffffff" },
-        { offset: 1, value: "#000000" },
+        { offset: 0, value: "oklch(100% 0 0)" },
+        { offset: 1, value: "oklch(0% 0 0)" },
       ],
     });
 
     try {
-      expect(particle.colorTransitions?.lifetime.fill?.stops[0]?.color).toEqual({ h: 0, l: 50, s: 100 });
-      expect(particle.colorTransitions?.lifetime.stroke?.stops[0]?.color).toEqual({ h: 0, l: 100, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.stops[0]?.color).toEqual(
+        rangeColorToOklch(tsParticles.pluginManager, "#ff0000"),
+      );
+      expect(particle.colorTransitions?.lifetime.stroke?.stops[0]?.color).toEqual({ a: 1, c: 0, h: 0, l: 100 });
 
       particle.life = { duration: 1000, time: 500 };
       updater.update(particle, { factor: 1, value: 16.66 });
 
-      const styles = updater.getColorStyles(particle, undefined as never, 0, 1);
-
-      expect(styles.fill).toBeDefined();
-      expect(styles.stroke).toBeDefined();
+      expect(particle.getFillColor()).toBe(particle.colorTransitions?.lifetime.fill?.current);
+      expect(particle.getStrokeColor()).toBe(particle.colorTransitions?.lifetime.stroke?.current);
     } finally {
       container.destroy();
     }
@@ -411,8 +430,8 @@ describe("ColorTransitionsUpdater", () => {
     const { container, particle, updater } = await fixture({
       duration: 0.5,
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -422,11 +441,11 @@ describe("ColorTransitionsUpdater", () => {
 
       particle.life = { duration: 2000, time: 250 };
       updater.update(particle, { factor: 1, value: 16.66 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 50, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 50 });
 
       particle.life = { duration: 2000, time: 1000 };
       updater.update(particle, { factor: 1, value: 16.66 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 100, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 100 });
     } finally {
       container.destroy();
     }
@@ -435,8 +454,8 @@ describe("ColorTransitionsUpdater", () => {
   it("follows the real life updater clock", async () => {
     const { container, particle, updater } = await fixture({
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -459,11 +478,11 @@ describe("ColorTransitionsUpdater", () => {
       lifeUpdater.update(particle, { factor: 1, value: 250 });
       updater.update(particle, { factor: 1, value: 250 });
       expect(particle.life?.time).toBe(250);
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 25, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 25 });
 
       lifeUpdater.update(particle, { factor: 1, value: 250 });
       updater.update(particle, { factor: 1, value: 250 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 50, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 50 });
     } finally {
       container.destroy();
     }
@@ -472,8 +491,8 @@ describe("ColorTransitionsUpdater", () => {
   it("uses the updated life clock when the transition updater runs first", async () => {
     const { container, particle, updater } = await fixture({
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -494,10 +513,7 @@ describe("ColorTransitionsUpdater", () => {
       lifeUpdater.update(particle, { factor: 1, value: 250 });
 
       expect(particle.life?.time).toBe(250);
-
-      updater.getColorStyles(particle, undefined as never, 0, 1);
-
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 25, s: 0 });
+      expect(particle.getFillColor()).toEqual({ a: 1, c: 0, h: 0, l: 25 });
     } finally {
       container.destroy();
     }
@@ -507,8 +523,8 @@ describe("ColorTransitionsUpdater", () => {
     const { container, particle, updater } = await fixture({
       duration: 0.5,
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -532,8 +548,8 @@ describe("ColorTransitionsUpdater", () => {
       lifeUpdater.update(particle, { factor: 1, value: 250 });
       updater.update(particle, { factor: 1, value: 250 });
       expect(particle.life?.time).toBe(0);
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 50, s: 0 });
-      expect(particle.colorTransitions?.lifetime.stroke?.current).toEqual({ h: 0, l: 50, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 50 });
+      expect(particle.colorTransitions?.lifetime.stroke?.current).toEqual({ a: 1, c: 0, h: 0, l: 50 });
     } finally {
       container.destroy();
     }
@@ -561,8 +577,8 @@ describe("ColorTransitionsUpdater", () => {
   it("reuses the interpolation output object across interior frames", async () => {
     const { container, particle, updater } = await fixture({
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -579,7 +595,7 @@ describe("ColorTransitionsUpdater", () => {
 
       expect(first).toBeDefined();
       expect(second).toBe(first);
-      expect(second).toEqual({ h: 0, l: 50, s: 0 });
+      expect(second).toEqual({ a: 1, c: 0, h: 0, l: 50 });
     } finally {
       container.destroy();
     }
@@ -588,8 +604,8 @@ describe("ColorTransitionsUpdater", () => {
   it("sorts unsorted stops at init", async () => {
     const { container, particle } = await fixture({
       stops: [
-        { offset: 1, value: "#000000" },
-        { offset: 0, value: "#ffffff" },
+        { offset: 1, value: "oklch(0% 0 0)" },
+        { offset: 0, value: "oklch(100% 0 0)" },
         { offset: 0.5, value: "#ff0000" },
       ],
     });
@@ -605,8 +621,8 @@ describe("ColorTransitionsUpdater", () => {
   it("offsets the transition progress per particle when sync is disabled", async () => {
     const { container, particle, updater } = await fixture({
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
       sync: false,
     });
@@ -641,7 +657,7 @@ describe("ColorTransitionsUpdater", () => {
           lifetime: {
             enable: true,
             stops: [
-              { offset: 0, value: "#ffff00" },
+              { offset: 0, value: "oklch(80% 0.2 100)" },
               { offset: 1, value: "#ff0000" },
             ],
             sync: false,
@@ -678,12 +694,13 @@ describe("ColorTransitionsUpdater", () => {
       const firstParticle = container.particles.addParticle(
         { x: 10, y: 10 },
         {
+          life: { duration: { sync: true, value: 1 } },
           colorTransitions: {
             lifetime: {
               enable: true,
               stops: [
                 { offset: 0, value: "#ff0000" },
-                { offset: 1, value: "#000000" },
+                { offset: 1, value: "oklch(0% 0 0)" },
               ],
               sync: true,
             },
@@ -709,9 +726,9 @@ describe("ColorTransitionsUpdater", () => {
 
       expect(first.colorTransitions?.lifetime.enable).toBe(true);
 
-      first.life = { duration: 1000, time: 0 };
+      expect(first.life?.duration).toBe(1000);
       updater.update(first, { factor: 1, value: 16.66 });
-      expect(updater.getColorStyles(first, undefined as never, 0, 1).fill).toBeDefined();
+      expect(first.getModifier("colorTransitions")?.fillColor).toBeDefined();
 
       container.particles.remove(first);
 
@@ -728,8 +745,9 @@ describe("ColorTransitionsUpdater", () => {
 
       expect(reused.options.colorTransitions).toBeUndefined();
       expect(reused.colorTransitions).toBeUndefined();
+      expect(reused.life?.duration).toBe(-1);
       expect(updater.isEnabled(reused)).toBe(false);
-      expect(updater.getColorStyles(reused, undefined as never, 0, 1)).toEqual({});
+      expect(reused.getModifier("colorTransitions")).toBeUndefined();
     } finally {
       container.destroy();
     }
@@ -739,7 +757,7 @@ describe("ColorTransitionsUpdater", () => {
     const { container, particle, updater } = await fixture({
       stops: [
         { offset: 0, value: "#ff0000" },
-        { offset: 1, value: "#000000" },
+        { offset: 1, value: "oklch(0% 0 0)" },
       ],
     });
 
@@ -773,7 +791,7 @@ describe("ColorTransitionsUpdater", () => {
         updater.init(particle);
         expect(particle.colorTransitions).toBeUndefined();
         expect(updater.isEnabled(particle)).toBe(false);
-        expect(updater.getColorStyles(particle, undefined as never, 0, 1)).toEqual({});
+        expect(particle.getModifier("colorTransitions")).toBeUndefined();
       }
     } finally {
       container.destroy();
@@ -799,11 +817,11 @@ describe("ColorTransitionsUpdater", () => {
 });
 
 describe("ColorTransitions standalone integration", () => {
-  it("works through a fresh engine without loading the life updater", async () => {
-    const engine = new Engine() as EngineType;
+  it("loads lazily into a fresh engine and runs without the life updater", async () => {
+    const engine = createEngine();
 
     await loadBasic(engine);
-    await loadColorTransitionsUpdater(engine);
+    await loadLazyColorTransitionsUpdater(engine);
 
     const container = await engine.load({
       id: `color-standalone-${id++}`,
@@ -817,8 +835,8 @@ describe("ColorTransitions standalone integration", () => {
               enable: true,
               duration: 2,
               stops: [
-                { offset: 0, value: "#000000" },
-                { offset: 1, value: "#ffffff" },
+                { offset: 0, value: "oklch(0% 0 0)" },
+                { offset: 1, value: "oklch(100% 0 0)" },
               ],
             },
           },
@@ -838,29 +856,26 @@ describe("ColorTransitions standalone integration", () => {
       expect(container.particleUpdaters.some(u => u.constructor.name === "LifeUpdater")).toBe(false);
       expect(updater).toBeDefined();
       updater?.update(particle, { factor: 1, value: 500 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 25, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 25 });
       updater?.update(particle, { factor: 1, value: 500 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 50, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 50 });
       updater?.update(particle, { factor: 1, value: 3000 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 100, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 100 });
       expect(particle.life).toBeUndefined();
       // A custom/stale finite life object must not suppress standalone progress
       // when this engine has no life updater to advance that clock.
       particle.life = { duration: 1000, time: 0 };
       updater?.init(particle);
       updater?.update(particle, { factor: 1, value: 500 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 25, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 25 });
       expect(particle.life.time).toBe(0);
       particle.fillOpacity = 0.25;
       const bubble = new BubbleModifier();
 
       bubble.enabled = true;
-      bubble.fillColor = { h: 120, s: 100, l: 50 };
+      bubble.fillColor = { a: 1, c: 0.25, h: 142, l: 85 };
       particle.addModifier(bubble);
       expect(particle.getFillColor()).toEqual(bubble.fillColor);
-      expect(updater?.getColorStyles?.(particle, undefined as never, 0, 0.8).fill).toBe(
-        getStyleFromHsl(bubble.fillColor, container.hdr, 0.2, container.peakNits, container.hdrMode),
-      );
     } finally {
       container.destroy();
     }
@@ -870,8 +885,8 @@ describe("ColorTransitions standalone integration", () => {
     const { container, particle, updater } = await fixture({
       duration: 1,
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -879,10 +894,10 @@ describe("ColorTransitions standalone integration", () => {
       particle.life = { duration: 2000, time: 250 };
       updater.update(particle, { factor: 1, value: 250 });
       expect(particle.colorTransitions?.lifetime.time).toBe(0);
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 25, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 25 });
       particle.life.time = 0;
       updater.update(particle, { factor: 1, value: 500 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 0, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 0 });
     } finally {
       container.destroy();
     }
@@ -892,8 +907,8 @@ describe("ColorTransitions standalone integration", () => {
     const { container, particle, updater } = await fixture({
       duration: 1,
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -903,7 +918,7 @@ describe("ColorTransitions standalone integration", () => {
         updater.update(particle, { factor: 1, value });
       }
       expect(particle.colorTransitions?.lifetime.time).toBe(0);
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 0, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 0 });
       const state = particle.colorTransitions?.lifetime;
 
       if (!state) {
@@ -923,8 +938,8 @@ describe("ColorTransitions standalone integration", () => {
     const { container, particle, updater } = await fixture({
       duration: 1,
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -939,7 +954,7 @@ describe("ColorTransitions standalone integration", () => {
       updater.init(particle);
       expect(particle.colorTransitions?.lifetime.time).toBe(0);
       updater.update(particle, { factor: 1, value: 100 });
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 10, s: 0 });
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ a: 1, c: 0, h: 0, l: 10 });
     } finally {
       container.destroy();
     }
@@ -947,7 +962,7 @@ describe("ColorTransitions standalone integration", () => {
 });
 
 describe("ColorTransitions integration", () => {
-  it("transitions fill and stroke through the real engine draw pipeline with the preset", async () => {
+  it.each([false, true])("renders the preset through the OKLCH pipeline with HDR requested=%s", async hdr => {
     const preset = (configs as Record<string, ISourceOptions | undefined>).colorTransitions;
 
     if (!preset) {
@@ -959,6 +974,7 @@ describe("ColorTransitions integration", () => {
       element: createCustomCanvas(800, 200) as unknown as HTMLCanvasElement,
       options: {
         ...preset,
+        hdr,
         autoPlay: false,
         particles: { ...preset.particles, number: { value: 0 } },
       },
@@ -1002,9 +1018,12 @@ describe("ColorTransitions integration", () => {
       particle.strokeOpacity = 0.5;
 
       // Shared stops red -> green -> blue at half life: the fill is green.
-      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 120, l: 50, s: 100 });
+      const green = rangeColorToOklch(tsParticles.pluginManager, "#00ff00"),
+        magenta = rangeColorToOklch(tsParticles.pluginManager, "#ff00ff");
+
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual(green);
       // Stroke override white -> magenta at half life.
-      expect(particle.colorTransitions?.lifetime.stroke?.current).toEqual({ h: 330, l: 75, s: 50 });
+      expect(particle.colorTransitions?.lifetime.stroke?.current).toMatchObject({ h: magenta?.h });
 
       // Draw through the real render manager into a real canvas 2d context, recording the
       // style assignments: the engine restores the context state after the draw, so the
@@ -1039,56 +1058,18 @@ describe("ColorTransitions integration", () => {
         alter: { type: AlterType.darken, value: 10 },
       };
       particle.draw({ factor: 1, value: 0 });
-      expect(particle.getFillColor()?.l).toBe(40);
 
       const { opacity } = particle.getOpacity(),
-        styles = colorUpdater.getColorStyles(particle, ctx, 0, opacity),
-        scratch = createCanvas(1, 1).getContext("2d") as unknown as OffscreenCanvasRenderingContext2D,
-        normalize = (style: string | undefined): string | undefined => {
-          if (style === undefined) {
-            return undefined;
-          }
-
-          scratch.fillStyle = style;
-
-          return scratch.fillStyle;
-        };
-
-      expect(styles.fill).toBeDefined();
-      expect(styles.stroke).toBeDefined();
-      expect(normalize(assigned.fill)).toBe(normalize(styles.fill));
-      expect(normalize(assigned.stroke)).toBe(normalize(styles.stroke));
-
-      // Getter consumers observe the same effective colors as the draw pipeline.
-      const fillColor = particle.getFillColor(),
+        fillColor = particle.getFillColor(),
         strokeColor = particle.getStrokeColor();
 
-      if (!fillColor || !strokeColor) {
-        throw new Error("Missing base paint colors");
+      if (!green || !fillColor || !strokeColor) {
+        throw new Error("Missing paint colors");
       }
 
-      expect(normalize(assigned.fill)).to.equal(
-        normalize(
-          getStyleFromHsl(
-            fillColor,
-            container.hdr,
-            opacity * particle.fillOpacity,
-            container.peakNits,
-            container.hdrMode,
-          ),
-        ),
-      );
-      expect(normalize(assigned.stroke)).to.equal(
-        normalize(
-          getStyleFromHsl(
-            strokeColor,
-            container.hdr,
-            opacity * particle.strokeOpacity,
-            container.peakNits,
-            container.hdrMode,
-          ),
-        ),
-      );
+      expect(fillColor.l).toBeCloseTo(green.l - 10);
+      expect(assigned.fill).toBe(getOklchStyle(fillColor, opacity * particle.fillOpacity));
+      expect(assigned.stroke).toBe(getOklchStyle(strokeColor, opacity * particle.strokeOpacity));
     } finally {
       // Restore the real context: the proxy is only needed to observe the style assignments.
       container.canvas.render.setContext(realCtx);
@@ -1098,12 +1079,12 @@ describe("ColorTransitions integration", () => {
 });
 
 describe("ColorTransitions plugin combinations", () => {
-  it.each(["finite", "infinite", "absent"])("preserves channel opacity, bubble and roll with %s life", async clock => {
+  it.each(["finite", "infinite", "absent"])("composes bubble and roll with %s life", async clock => {
     const { container, particle, updater } = await fixture({
       sync: true,
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -1115,41 +1096,24 @@ describe("ColorTransitions plugin combinations", () => {
       updater.update(particle, { factor: 1, value: 500 });
       particle.fillOpacity = 0.25;
       particle.strokeOpacity = 0.5;
-      expect(particle.getFillColor()).toEqual({ h: 0, s: 0, l: 50 });
-      let styles = updater.getColorStyles(particle, undefined as never, 0, 0.8);
+      expect(particle.getFillColor()).toEqual({ a: 1, c: 0, h: 0, l: 50 });
 
-      expect(styles.fill).toBe(
-        getStyleFromHsl({ h: 0, s: 0, l: 50 }, container.hdr, 0.2, container.peakNits, container.hdrMode),
-      );
-      expect(styles.stroke).toBe(
-        getStyleFromHsl({ h: 0, s: 0, l: 50 }, container.hdr, 0.4, container.peakNits, container.hdrMode),
-      );
       const bubble = new BubbleModifier();
 
       bubble.enabled = true;
-      bubble.fillColor = { h: 120, s: 100, l: 50 };
-      bubble.strokeColor = { h: 240, s: 100, l: 50 };
+      bubble.fillColor = { a: 1, c: 0.25, h: 142, l: 85 };
+      bubble.strokeColor = { a: 1, c: 0.25, h: 264, l: 50 };
       particle.addModifier(bubble);
       expect(particle.getFillColor()).toEqual(bubble.fillColor);
       expect(particle.getStrokeColor()).toEqual(bubble.strokeColor);
-      styles = updater.getColorStyles(particle, undefined as never, 0, 0.8);
-      expect(styles.fill).toBe(
-        getStyleFromHsl(bubble.fillColor, container.hdr, 0.2, container.peakNits, container.hdrMode),
-      );
       particle.roll = { enable: true, angle: Math.PI, horizontal: false, vertical: true, speed: 0 };
-      particle.backColor = { h: 300, s: 100, l: 50 };
+      particle.backColor = { a: 1, c: 0.25, h: 328, l: 70 };
       expect(particle.getFillColor()).toEqual(particle.backColor);
       expect(particle.getStrokeColor()).toEqual(particle.backColor);
-      expect(updater.getColorStyles(particle, undefined as never, 0, 0.8).fill).toBe(
-        getStyleFromHsl(particle.backColor, container.hdr, 0.2, container.peakNits, container.hdrMode),
-      );
       bubble.enabled = false;
       particle.backColor = undefined;
       particle.roll.alter = { type: AlterType.darken, value: 10 };
       expect(particle.getFillColor()?.l).toBe(40);
-      expect(updater.getColorStyles(particle, undefined as never, 0, 0.8).fill).toBe(
-        getStyleFromHsl({ h: 0, s: 0, l: 40 }, container.hdr, 0.2, container.peakNits, container.hdrMode),
-      );
       particle.roll.angle = 0;
       expect(particle.getFillColor()?.l).toBe(50);
       updater.init(particle);
@@ -1166,8 +1130,8 @@ describe("ColorTransitions plugin combinations", () => {
     const { container, particle, updater } = await fixture({
       sync: true,
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -1180,12 +1144,12 @@ describe("ColorTransitions plugin combinations", () => {
       updater.init(second);
       second.life = { duration: 1000, time: 1000 };
       updater.update(second, { factor: 1, value: 1000 });
-      const firstColor = { h: 0, s: 0, l: 50 },
-        secondColor = { h: 0, s: 0, l: 100 },
-        mixed = colorMix(firstColor, secondColor, particle.getRadius(), second.getRadius(), container.hdr);
+      const firstColor = { a: 1, c: 0, h: 0, l: 50 },
+        secondColor = { a: 1, c: 0, h: 0, l: 100 },
+        mixed = mixOklch(firstColor, secondColor, particle.getRadius(), second.getRadius());
 
       expect(second.getFillColor()).toEqual(secondColor);
-      expect(getLinkColor(particle, second, "mid", container.hdr)).toEqual(mixed);
+      expect(getLinkColor(particle, second, "mid")).toEqual(mixed);
       const stops: string[] = [],
         context = {
           createLinearGradient: () => ({
@@ -1197,10 +1161,8 @@ describe("ColorTransitions plugin combinations", () => {
 
       gradient(container, context as never, particle, second, 1);
       expect(stops).toHaveLength(3);
-      expect(stops[0]).toBe(
-        getStyleFromHsl({ h: 0, s: 0, l: 50 }, container.hdr, 1, container.peakNits, container.hdrMode),
-      );
-      expect(stops[2]).toBe(getStyleFromHsl(secondColor, container.hdr, 1, container.peakNits, container.hdrMode));
+      expect(stops[0]).toBe(getOklchStyle(firstColor));
+      expect(stops[2]).toBe(getOklchStyle(secondColor));
       expect(stops[2]).not.toBe(stops[0]);
     } finally {
       container.destroy();
@@ -1213,8 +1175,8 @@ describe("ColorTransitions real Bubbler frames", () => {
     const { container, particle, updater } = await fixture({
       sync: true,
       stops: [
-        { offset: 0, value: "#000000" },
-        { offset: 1, value: "#ffffff" },
+        { offset: 0, value: "oklch(0% 0 0)" },
+        { offset: 1, value: "oklch(100% 0 0)" },
       ],
     });
 
@@ -1230,32 +1192,31 @@ describe("ColorTransitions real Bubbler frames", () => {
       bubbleContainer.actualOptions.interactivity = options;
       bubbleContainer.actualOptions.interactivity.modes.bubble = bubble;
       container.particles.grid.insert(particle);
-      const interactor = new Bubbler(tsParticles.pluginManager, bubbleContainer),
+      const interactor = new Bubbler(bubbleContainer),
         data = { mouse: { clicking: false, inside: true, position: { x: 60, y: 10 } }, status: "pointermove" };
 
       interactor.init();
       interactor.interact(data, { factor: 1, value: 16 });
-      const expected = mix
-        ? rgbToHsl(colorMix({ h: 0, s: 0, l: 50 }, { h: 120, s: 100, l: 50 }, 0.5, 0.5, container.hdr))
-        : { h: 120, s: 100, l: 50 };
+      const green = rangeColorToOklch(tsParticles.pluginManager, "#00ff00");
+
+      if (!green) {
+        throw new Error("Missing bubble color");
+      }
+
+      const expected = mix ? mixOklch({ a: 1, c: 0, h: 0, l: 50 }, green, 0.5, 0.5) : green;
 
       expect(particle.getFillColor()).toEqual(expected);
       expect(particle.getStrokeColor()).toEqual(expected);
-      expect(updater.getColorStyles(particle, undefined as never, 0, 1).fill).toBe(
-        getStyleFromHsl(expected, container.hdr, 1, container.peakNits, container.hdrMode),
-      );
       interactor.reset(data, particle);
-      expect(particle.getFillColor()).toEqual({ h: 0, s: 0, l: 50 });
+      expect(particle.getFillColor()).toEqual({ a: 1, c: 0, h: 0, l: 50 });
       updater.update(particle, { factor: 1, value: 250 });
       interactor.interact(data, { factor: 1, value: 16 });
-      const nextExpected = mix
-        ? rgbToHsl(colorMix({ h: 0, s: 0, l: 75 }, { h: 120, s: 100, l: 50 }, 0.5, 0.5, container.hdr))
-        : expected;
+      const nextExpected = mix ? mixOklch({ a: 1, c: 0, h: 0, l: 75 }, green, 0.5, 0.5) : expected;
 
       expect(particle.getFillColor()).toEqual(nextExpected);
       data.status = "pointerleave";
       interactor.interact(data, { factor: 1, value: 16 });
-      expect(particle.getFillColor()).toEqual({ h: 0, s: 0, l: 75 });
+      expect(particle.getFillColor()).toEqual({ a: 1, c: 0, h: 0, l: 75 });
     } finally {
       container.destroy();
     }

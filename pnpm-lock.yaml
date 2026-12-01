@@ -11522,13 +11522,14 @@ importers:
         version: 11.4.1
 
   updaters/colorTransitions:
+    dependencies:
+      '@tsparticles/core':
+        specifier: workspace:*
+        version: link:../../foundation/core/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
         version: link:../../cli/packages/cli-build
-      '@tsparticles/engine':
-        specifier: workspace:*
-        version: link:../../engine/dist
     publishDirectory: dist
 
   updaters/destroy:
