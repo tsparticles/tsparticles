@@ -9,6 +9,10 @@ globalThis.window = TestWindow;
 
 const canvasSize = 600,
   edgeX = 100,
+  divWidth = 100,
+  divHeight = 400,
+  thinDivHeight = 4,
+  particleVelocity = 1,
   middleY = 300,
   nearTopY = 150,
   nearBottomY = 450,
@@ -24,11 +28,20 @@ const tsParticles = createEngine();
  * @param velocityX - Horizontal velocity of the particle
  * @returns The particle velocity after the div bounce ran once
  */
-async function bounceAgainstDiv(particleX: number, particleY: number, velocityX: number): Promise<{ vx: number }> {
+async function bounceAgainstDiv(
+  particleX: number,
+  particleY: number,
+  velocityX: number,
+  width = divWidth,
+  height = divHeight,
+): Promise<{ vx: number }> {
   const container = await tsParticles.load({
     id: `bounce-div-${nextId++}`,
     element: createCustomCanvas(canvasSize, canvasSize) as unknown as HTMLCanvasElement,
-    options: { autoPlay: false, particles: { number: { value: 0 }, move: { enable: true, speed: 2 } } },
+    options: {
+      autoPlay: false,
+      particles: { number: { value: 0 }, size: { value: 3 }, move: { enable: true, speed: 2 } },
+    },
   });
 
   if (!container) {
@@ -41,8 +54,8 @@ async function bounceAgainstDiv(particleX: number, particleY: number, velocityX:
   Object.defineProperties(div, {
     offsetLeft: { value: 100 },
     offsetTop: { value: 100 },
-    offsetWidth: { value: 100 },
-    offsetHeight: { value: 400 },
+    offsetWidth: { value: width },
+    offsetHeight: { value: height },
   });
   document.body.appendChild(div);
 
@@ -101,6 +114,16 @@ describe("bounce on a rectangle div", () => {
     "bounces a particle that hits the left edge near the bottom of the div",
     async () => {
       const result = await bounceAgainstDiv(edgeX, nearBottomY, 1);
+
+      expect(result.vx).to.be.lessThan(0);
+    },
+    testTimeout,
+  );
+
+  it(
+    "bounces a radius-3 particle against a 100x4 div when the bounds overlap",
+    async () => {
+      const result = await bounceAgainstDiv(edgeX, edgeX, particleVelocity, divWidth, thinDivHeight);
 
       expect(result.vx).to.be.lessThan(0);
     },

@@ -217,12 +217,7 @@ function rectSideBounce(data: RectSideBounceData): IRectSideResult {
   const res: IRectSideResult = { bounced: false },
     { pSide, pOtherSide, rectSide, rectOtherSide, velocity, factor } = data;
 
-  if (
-    pOtherSide.min < rectOtherSide.min ||
-    pOtherSide.min > rectOtherSide.max ||
-    pOtherSide.max < rectOtherSide.min ||
-    pOtherSide.max > rectOtherSide.max
-  ) {
+  if (pOtherSide.min > rectOtherSide.max || pOtherSide.max < rectOtherSide.min) {
     return res;
   }
 

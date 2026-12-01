@@ -63,6 +63,7 @@ export class InteractivityEventListeners {
   readonly #clickPositionPlugins: InteractivityContainerPlugin[];
   readonly #container;
   readonly #handlers: InteractivityEventListenersHandlers;
+  #interactionId = 0;
   readonly #interactionManager: IInteractionManager;
   readonly #touches: Map<number, number>;
 
@@ -169,8 +170,12 @@ export class InteractivityEventListeners {
     }
 
     if (e.type === "touchend") {
+      const interactionId = this.#interactionId;
+
       setTimeout(() => {
-        this.#mouseTouchFinish();
+        if (this.#interactionId === interactionId) {
+          this.#mouseTouchFinish();
+        }
       }, touchDelay);
     }
   }
@@ -249,6 +254,7 @@ export class InteractivityEventListeners {
     const { interactivityData } = this.#interactionManager,
       { mouse } = interactivityData;
 
+    this.#interactionId++;
     mouse.clicking = true;
     mouse.downPosition = mouse.position;
   }
@@ -460,6 +466,8 @@ export class InteractivityEventListeners {
   #touchStart(e: Event): void {
     const evt = e as TouchEvent,
       touches = Array.from(evt.changedTouches);
+
+    this.#interactionId++;
 
     for (const touch of touches) {
       this.#touches.set(touch.identifier, performance.now());
