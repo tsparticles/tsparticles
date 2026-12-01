@@ -24,7 +24,8 @@ describe("review regressions", () => {
   it("keeps delayed touch cleanup scoped to the interaction that ended", () => {
     const el = document.createElement("canvas"),
       callbacks: (() => void)[] = [],
-      timeout = vi.spyOn(globalThis, "setTimeout");
+      timeout = vi.spyOn(globalThis, "setTimeout"),
+      now = vi.spyOn(performance, "now").mockReturnValue(0);
 
     timeout.mockImplementation(((callback: () => void): number => {
       callbacks.push(callback);
@@ -87,6 +88,7 @@ describe("review regressions", () => {
     } finally {
       listeners.removeListeners();
       timeout.mockRestore();
+      now.mockRestore();
     }
   });
 
