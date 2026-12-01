@@ -32,7 +32,7 @@ The updater can be added to any bundle package using its exported `loadColorTran
 The updater adds a `colorTransitions` property to the particles options, with a `lifetime` section driving the color
 through finite particle life progress when available. The life updater is optional. Without a finite life clock,
 the updater advances its own elapsed frame time, using `lifetime.duration` or a default duration of one second.
-The transition clamps to its final stop when complete. Spawning and destroyed particles do not advance it.
+With sync enabled the transition clamps to its final stop when complete. With sync disabled each particle starts at its own progress, so particles cycle through the stops and do not all end on the final stop. Spawning and destroyed particles do not advance it.
 
 The `lifetime.stops` list applies to both the fill and the stroke colors, matching how a single `paint` color applies
 to both channels; random stop colors resolve once, so fill and stroke transition through the same colors. A channel
