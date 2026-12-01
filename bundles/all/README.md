@@ -83,6 +83,7 @@
 - [@tsparticles/shape-rounded-rect](https://github.com/tsparticles/tsparticles/tree/main/shapes/rounded-rect)
 - [@tsparticles/shape-spiral](https://github.com/tsparticles/tsparticles/tree/main/shapes/spiral)
 - [@tsparticles/shape-squircle](https://github.com/tsparticles/tsparticles/tree/main/shapes/squircle)
+- [@tsparticles/updater-color-transitions](https://github.com/tsparticles/tsparticles/tree/main/updaters/colorTransitions)
 - [@tsparticles/updater-gradient](https://github.com/tsparticles/tsparticles/tree/main/updaters/gradient)
 - [@tsparticles/updater-orbit](https://github.com/tsparticles/tsparticles/tree/main/updaters/orbit)
 
@@ -189,6 +190,7 @@ subgraph s [Shapes]
 end
 
 subgraph u [Updaters]
+  uct[tsparticles/updater-color-transitions]
   ug[tsparticles/updater-gradient]
   uo[tsparticles/updater-orbit]
 end
