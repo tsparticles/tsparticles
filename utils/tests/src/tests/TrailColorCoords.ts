@@ -34,6 +34,9 @@ async function emitWithWeights(weights: { x?: number; y?: number }): Promise<IPa
     throw new Error("Test container was not initialized");
   }
 
+  container.canvas.size.width = canvasSize;
+  container.canvas.size.height = canvasSize;
+
   try {
     let received: unknown;
 
