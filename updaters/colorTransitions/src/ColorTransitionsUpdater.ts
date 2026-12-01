@@ -61,6 +61,23 @@ export class ColorTransitionsUpdater implements IParticleUpdater {
       return {};
     }
 
+    const life = particle.life,
+      hasLifeClock =
+        this.#pluginManager.initializers.updaters.has("life") && !!life && life.duration > 0 && isFinite(life.duration);
+
+    if (hasLifeClock) {
+      // Resolve after all updaters have run, independent of registration order.
+      const progress = getLifeProgress(life, state.duration);
+
+      if (state.fill) {
+        this.#updateChannel(state.fill, progress, state.offset);
+      }
+
+      if (state.stroke) {
+        this.#updateChannel(state.stroke, progress, state.offset);
+      }
+    }
+
     const container = this.#container,
       { fillOpacity, strokeOpacity } = particle.getOpacity(),
       styles: IParticleColorStyle = {};

@@ -6,20 +6,22 @@ import {
   type RecursivePartial,
   colorMix,
   getLinkColor,
+  getLogger,
   getStyleFromHsl,
   rgbToHsl,
   tsParticles,
 } from "@tsparticles/engine";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   applyProgressOffset,
   getLifeProgress,
   interpolateStops,
 } from "../../../../updaters/colorTransitions/src/Utils.js";
-import { beforeAll, describe, expect, it } from "vitest";
 import { Bubble } from "../../../../interactions/external/bubble/src/Options/Classes/Bubble.js";
 import type { BubbleContainer } from "../../../../interactions/external/bubble/src/Types.js";
 import { BubbleModifier } from "../../../../interactions/external/bubble/src/BubbleModifier.js";
 import { Bubbler } from "../../../../interactions/external/bubble/src/Bubbler.js";
+import { ColorTransitionStop } from "../../../../updaters/colorTransitions/src/Options/Classes/ColorTransitionStop.js";
 import { ColorTransitions } from "../../../../updaters/colorTransitions/src/Options/Classes/ColorTransitions.js";
 import type { ColorTransitionsParticle } from "../../../../updaters/colorTransitions/src/Types.js";
 import { ColorTransitionsUpdater } from "../../../../updaters/colorTransitions/src/ColorTransitionsUpdater.js";
@@ -36,7 +38,7 @@ import { createCanvas } from "@napi-rs/canvas";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 import { gradient } from "../../../../interactions/external/connect/src/Utils.js";
 import { loadBasic } from "@tsparticles/basic";
-import { loadColorTransitionsUpdater } from "../../../../updaters/colorTransitions/dist/esm/index.js";
+import { loadColorTransitionsUpdater } from "../../../../updaters/colorTransitions/src/index.js";
 import { loadLifeUpdater } from "@tsparticles/updater-life";
 
 interface ColorTransitionsFixture {
@@ -49,9 +51,14 @@ globalThis.window = TestWindow;
 let id = 0;
 
 beforeAll(async () => {
+  vi.stubGlobal("__VERSION__", tsParticles.version);
   await loadBasic(tsParticles);
   await loadColorTransitionsUpdater(tsParticles);
   await loadLifeUpdater(tsParticles);
+});
+
+afterAll(() => {
+  vi.unstubAllGlobals();
 });
 
 /**
@@ -189,6 +196,29 @@ describe("ColorTransitionsUtils", () => {
 });
 
 describe("LifetimeColorTransitions options", () => {
+  it("accepts finite stop offsets from zero through one and ignores invalid offsets", () => {
+    const warning = vi.spyOn(getLogger(), "warning"),
+      stop = new ColorTransitionStop();
+
+    try {
+      stop.load({ offset: 0 });
+      expect(stop.offset).toBe(0);
+
+      stop.load({ offset: 1 });
+      expect(stop.offset).toBe(1);
+
+      for (const offset of [-0.1, 1.1, Number.NaN, Number.POSITIVE_INFINITY]) {
+        stop.load({ offset });
+        expect(stop.offset).toBe(1);
+      }
+
+      expect(warning).toHaveBeenCalledTimes(4);
+      expect(warning).toHaveBeenCalledWith(expect.stringContaining("Expected a finite number between 0 and 1"));
+    } finally {
+      warning.mockRestore();
+    }
+  });
+
   it("ignores a null stops list instead of crashing", () => {
     const lifetime = new LifetimeColorTransitions();
 
@@ -434,6 +464,40 @@ describe("ColorTransitionsUpdater", () => {
       lifeUpdater.update(particle, { factor: 1, value: 250 });
       updater.update(particle, { factor: 1, value: 250 });
       expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 50, s: 0 });
+    } finally {
+      container.destroy();
+    }
+  });
+
+  it("uses the updated life clock when the transition updater runs first", async () => {
+    const { container, particle, updater } = await fixture({
+      stops: [
+        { offset: 0, value: "#000000" },
+        { offset: 1, value: "#ffffff" },
+      ],
+    });
+
+    try {
+      const life = new Life();
+
+      life.count = 1;
+      life.duration.sync = true;
+      life.duration.value = 1;
+      life.delay.sync = true;
+      life.delay.value = 0;
+      particle.options.life = life;
+
+      const lifeUpdater = new LifeUpdater(container);
+
+      lifeUpdater.init(particle);
+      updater.update(particle, { factor: 1, value: 250 });
+      lifeUpdater.update(particle, { factor: 1, value: 250 });
+
+      expect(particle.life?.time).toBe(250);
+
+      updater.getColorStyles(particle, undefined as never, 0, 1);
+
+      expect(particle.colorTransitions?.lifetime.fill?.current).toEqual({ h: 0, l: 25, s: 0 });
     } finally {
       container.destroy();
     }

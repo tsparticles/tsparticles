@@ -1,4 +1,11 @@
-import { type IOptionLoader, OptionsColor, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import {
+  type IOptionLoader,
+  OptionsColor,
+  type RecursivePartial,
+  getLogger,
+  isNull,
+  loadProperty,
+} from "@tsparticles/engine";
 import type { IColorTransitionStop } from "../Interfaces/IColorTransitions.js";
 
 /** Color transition stop options class */
@@ -17,7 +24,15 @@ export class ColorTransitionStop implements IColorTransitionStop, IOptionLoader<
       return;
     }
 
-    loadProperty(this, "offset", data.offset);
+    if (data.offset !== undefined) {
+      if (Number.isFinite(data.offset) && data.offset >= 0 && data.offset <= 1) {
+        loadProperty(this, "offset", data.offset);
+      } else {
+        getLogger().warning(
+          `[tsParticles ColorTransitions] Ignoring invalid color transition stop offset: ${String(data.offset)}. Expected a finite number between 0 and 1.`,
+        );
+      }
+    }
 
     this.value = OptionsColor.create(this.value, data.value);
   }

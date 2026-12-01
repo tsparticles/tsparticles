@@ -9,6 +9,75 @@ import { Vector } from "@tsparticles/engine";
 const testOrbitRadius = 10;
 
 describe("review regressions", () => {
+  it("keeps delayed touch cleanup scoped to the interaction that ended", () => {
+    const el = document.createElement("canvas"),
+      callbacks: (() => void)[] = [],
+      timeout = vi.spyOn(globalThis, "setTimeout");
+
+    timeout.mockImplementation(((callback: () => void): number => {
+      callbacks.push(callback);
+
+      return 0;
+    }) as typeof setTimeout);
+
+    const data = { mouse: { clicking: false, inside: false, position: { x: 50, y: 50 } } } as {
+        mouse: { clicking: boolean; inside: boolean; position?: { x: number; y: number } };
+        status?: string;
+      },
+      container = {
+        actualOptions: {
+          interactivity: { detectsOn: "canvas", events: { onClick: { enable: true, mode: "push" } } },
+        },
+        canvas: { domElement: el, setPointerEvents: (): void => undefined },
+        plugins: [],
+        retina: { pixelRatio: 1 },
+      },
+      listeners = new InteractivityEventListeners(container as never, {
+        handleClickMode: (): void => undefined,
+        interactivityData: data,
+      }),
+      dispatchTouch = (type: string): void => {
+        const event = new Event(type),
+          touch = { clientX: 10, clientY: 10, identifier: 1 };
+
+        Object.defineProperties(event, {
+          touches: { value: [touch] },
+          changedTouches: { value: [touch] },
+        });
+        el.dispatchEvent(event);
+      },
+      dispatchPointerDown = (): void => {
+        const event = new Event("pointerdown");
+
+        Object.defineProperty(event, "pointerType", { value: "mouse" });
+        el.dispatchEvent(event);
+      };
+
+    try {
+      listeners.addListeners();
+      dispatchTouch("touchstart");
+      dispatchTouch("touchend");
+
+      const endedInteractionCleanup = callbacks[0];
+
+      dispatchPointerDown();
+      data.mouse.position = { x: 75, y: 80 };
+      endedInteractionCleanup();
+
+      expect(data.mouse.position).toEqual({ x: 75, y: 80 });
+
+      dispatchTouch("touchstart");
+      dispatchTouch("touchend");
+      callbacks[1]();
+
+      expect(data.mouse.position).toBeUndefined();
+      expect(data.status).toBe("pointerleave");
+    } finally {
+      listeners.removeListeners();
+      timeout.mockRestore();
+    }
+  });
+
   it("adds and removes listeners without a document in a worker", () => {
     vi.stubGlobal("document", undefined);
 
