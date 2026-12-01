@@ -1,21 +1,17 @@
 async function startDemo() {
   const engine = tsParticles.createEngine(),
     confetti = tsParticles.createConfetti(engine),
-    fireworks = tsParticles.createFireworks(engine),
-    particles = tsParticles.createParticles(engine),
     end = performance.now() + 15 * 1000,
     colors = ["#bb0000", "#ffffff"],
     canvas = document.getElementById("canvas"),
     fetti = async options => (await confetti.create(canvas))(options),
-    fworks = async options => await fireworks.create(canvas, options),
-    prtcls = async options => await particles.create(canvas, options),
     standard = async options =>
       await engine.load({
         element: canvas,
         options,
       });
 
-  await Promise.all([confetti.init(), fireworks.init(), particles.init(), loadAll(engine)]);
+  await Promise.all([confetti.init(), loadAll(engine)]);
 
   console.log(canvas);
 
@@ -44,16 +40,6 @@ async function startDemo() {
     }
   }
 
-  async function fireworksFrame() {
-    await fworks();
-  }
-
-  async function particlesFrame() {
-    await prtcls({
-      links: true,
-    });
-  }
-
   async function standardFrame() {
     await standard({
       fullScreen: {
@@ -74,8 +60,6 @@ async function startDemo() {
   }
 
   //confettiFrame();
-  //fireworksFrame();
-  //particlesFrame();
   await standardFrame();
 
   console.log("started");
