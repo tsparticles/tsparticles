@@ -74,7 +74,13 @@ describe("trail colorCoords weights", () => {
     async () => {
       const options = await emitWithWeights({ x: 1 });
 
-      expect(JSON.stringify(options)).toContain('"h"');
+      expect(options?.paint).toMatchObject({
+        fill: {
+          color: {
+            value: { h: 36 },
+          },
+        },
+      });
     },
     testTimeout,
   );
@@ -84,7 +90,13 @@ describe("trail colorCoords weights", () => {
     async () => {
       const options = await emitWithWeights({ y: 1 });
 
-      expect(JSON.stringify(options)).toContain('"h"');
+      expect(options?.paint).toMatchObject({
+        fill: {
+          color: {
+            value: { h: 270 },
+          },
+        },
+      });
     },
     testTimeout,
   );
