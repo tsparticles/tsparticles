@@ -15,14 +15,14 @@ if (baseline) {
     ["Core/Rendering/RenderManager", "RenderManager"],
   ]) {
     overrides.set(
-      path.join(root, "engine/dist/esm", module + ".js"),
+      path.join(root, "foundation/engine/dist/esm", module + ".js"),
       stripTypeScriptTypes(
         await readFile(path.join(root, ".planning/handovers/evidence/e7/baseline", archived + ".ts"), "utf8"),
       ),
     );
   }
   for (const [module, archived] of [
-    ["engine/dist/esm/Options/Classes/Options.js", "Options.e6.ts"],
+    ["foundation/engine/dist/esm/Options/Classes/Options.js", "Options.e6.ts"],
     ["plugins/interactivity/dist/esm/InteractionManager.js", "InteractionManager.e6.ts"],
     ["plugins/interactivity/dist/esm/InteractivityEventListeners.js", "InteractivityEventListeners.e6.ts"],
   ]) {
@@ -157,7 +157,14 @@ for (const browser of [false, true]) {
     await build.close();
   }
 }
-for (const dir of ["engine", "bundles/basic", "bundles/slim", "bundles/full", "bundles/all"]) {
+for (const dir of [
+  "foundation/core",
+  "foundation/engine",
+  "bundles/basic",
+  "bundles/slim",
+  "bundles/full",
+  "bundles/all",
+]) {
   const dist = path.join(root, dir, "dist");
   for (const file of (await readdir(dist)).filter((x) => x.endsWith(".js")).sort()) {
     const data = await readFile(path.join(dist, file));
@@ -181,9 +188,10 @@ console.log(
   ),
 );
 
-// Minimal classic-script closure: engine, shared animation utilities, seven loaders.
+// Minimal classic-script closure: core, engine, shared animation utilities, seven loaders.
 const cdnRoots = [
-  "engine",
+  "foundation/core",
+  "foundation/engine",
   "utils/animationUtils",
   "shapes/circle",
   "plugins/move",
