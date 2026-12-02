@@ -1,0 +1,59 @@
+{
+  "browser": "Chrome/158.0.8127.89",
+  "bundleSha256": "5f61922379baacb9f7420aff549be65c5599a9c4321b0a69b9b7d411388acb08",
+  "hostSha256": "c24df565f3eb8808e847d493b5a24f6ade34c6e25138aee7124eb58b8cbdf272",
+  "hostMetrics": {
+    "initial": [
+      [
+        80,
+        40,
+        1,
+        true
+      ],
+      [
+        100,
+        40,
+        1,
+        true
+      ]
+    ],
+    "deliveries": [
+      [
+        [
+          120,
+          40,
+          1,
+          true
+        ],
+        [
+          240,
+          80,
+          2,
+          true
+        ]
+      ],
+      [
+        [
+          200,
+          80,
+          2,
+          true
+        ],
+        [
+          260,
+          80,
+          2,
+          true
+        ]
+      ]
+    ],
+    "notifications": [
+      2,
+      2
+    ],
+    "remaining": [
+      0,
+      0
+    ]
+  }
+}

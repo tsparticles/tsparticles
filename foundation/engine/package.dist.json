@@ -98,6 +98,13 @@
       "require": "./cjs/index.js",
       "default": "./esm/index.js"
     },
+    "./host": {
+      "types": "./types/host.d.ts",
+      "browser": "./esm/host.js",
+      "import": "./esm/host.js",
+      "require": "./cjs/host.js",
+      "default": "./esm/host.js"
+    },
     "./lazy": {
       "types": "./types/index.lazy.d.ts",
       "browser": "./esm/index.lazy.js",

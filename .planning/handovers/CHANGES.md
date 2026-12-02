@@ -1,5 +1,23 @@
 # Worker handoff verification
 
+## Page-owned canvas measurements
+
+Import `observeCanvasMetrics` from `@tsparticles/engine/host`. Pass the page canvas, its resize policy (`enable` and `delay` in seconds), and a callback bound to that scene. Use `subscription.initialMetrics` in the initial load and call `subscription.disconnect()` before replacing or destroying the scene. The callback receives subsequent snapshots. A disabled subscription still supplies initial metrics.
+
+The helper measures layout in the canvas’s owning window, watches its border box, and rearms a resolution media query after each DPR change. Window resize provides a fallback when a watcher is unavailable. Notifications share a debounce timer and identical measurements produce no delivery. The host owns CSS sizing of the visible placeholder.
+
+The browser fixture loads the built host module, transfers two independently styled canvases to separate Basic workers, and checks their acknowledged backing dimensions. Two consecutive CSS width writes produce one delivery. Chrome’s emulated DPR changes from 1 to 2 along with a one-pixel viewport width change; both canvas CSS sizes stay fixed. After the first subscription and worker are closed, changing both widths delivers only to the survivor. Fake-timer tests separately exercise a resolution-query event without a viewport resize, pending notifications at teardown, initial-only observation, the window fallback and startup rollback. [Host observation trace](evidence/worker-basic/host-observation.json)
+
+Reproduce from the repository root after building Basic. The packed-consumer check unpacks the engine and core npm archives into an isolated consumer, then checks ESM and CommonJS imports without a browser and compiles a TypeScript caller.
+
+```sh
+pnpm nx run @tsparticles/basic:build
+node .planning/handovers/evidence/tools/check-worker-basic.mjs
+node .planning/handovers/evidence/tools/check-packed-host.mjs
+```
+
+The next integration point is the managed attach handshake. Buffer the latest measurement until the worker has accepted the scene, tag subsequent updates with the session and generation, and dispose the subscription on attach failure. The browser fixture currently owns the worker and serializes its requests.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
@@ -16,7 +34,7 @@ The browser fixture sends a DPR-only update from 2 to 1.5, repeats it, hides the
 
 At `0b0cca6d92`, all 1,031 Vitest cases passed. The downstream build passed for 237 selected projects and 218 dependency tasks. All 30 audit controls passed. The static release gate still reports 1,258 unwaived findings in the profile graph (B1 recorded 1,259). [B2 compiler gate](evidence/worker-basic/live-metrics-compiler-gate.json)
 
-Next connect the page’s layout and DPR observers to this API through the host/worker protocol. A DOM resize notification already samples current display DPR. Detecting DPR changes independently of a resize event belongs to the page watcher. Run the existing browser fixture and the `ContainerLifecycle.ts` and `ResizeLifecycle.ts` tests when changing that boundary.
+The page measurement helper above now feeds this API in the browser fixture. A DOM resize notification already samples current display DPR. Detecting DPR changes independently of a resize event belongs to the page watcher. Run the existing browser fixture and the `ContainerLifecycle.ts` and `ResizeLifecycle.ts` tests when changing that boundary.
 
 ## Initial host metrics (B1)
 

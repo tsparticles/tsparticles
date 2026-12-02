@@ -1,0 +1,58 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const consumer = mkdtempSync(join(tmpdir(), "tsparticles-host-"));
+try {
+  for (const name of ["core", "engine"]) {
+    const packed = JSON.parse(
+      execFileSync(
+        "npm",
+        ["pack", "--ignore-scripts", "--json", "--pack-destination", consumer, "--cache", join(consumer, "cache")],
+        {
+          cwd: resolve("foundation", name, "dist"),
+          encoding: "utf8",
+        },
+      ),
+    );
+    const [archive] = Object.values(packed);
+    const destination = join(consumer, "node_modules", "@tsparticles", name);
+    mkdirSync(destination, { recursive: true });
+    execFileSync("tar", ["-xzf", join(consumer, archive.filename), "--strip-components=1", "-C", destination]);
+  }
+  for (const [mode, load] of [
+    ["module", 'const { observeCanvasMetrics } = await import("@tsparticles/engine/host");'],
+    ["commonjs", 'const { observeCanvasMetrics } = require("@tsparticles/engine/host");'],
+  ]) {
+    execFileSync(
+      process.execPath,
+      [
+        "--input-type=" + mode,
+        "-e",
+        load + ' if (typeof observeCanvasMetrics !== "function") throw Error("missing host export");',
+      ],
+      { cwd: consumer, stdio: "inherit" },
+    );
+  }
+  const fixture = join(consumer, "consumer.mts");
+  writeFileSync(
+    fixture,
+    `import { observeCanvasMetrics } from "@tsparticles/engine/host";
+import type { ICanvasMetrics } from "@tsparticles/engine";
+declare const canvas: HTMLCanvasElement;
+declare function send(metrics: ICanvasMetrics): void;
+const sub = observeCanvasMetrics(canvas, { enable: true, delay: 0.1 }, send);
+send(sub.initialMetrics);
+sub.disconnect();
+`,
+  );
+  execFileSync(
+    "pnpm",
+    ["exec", "tsc", "--ignoreConfig", "--noEmit", "--strict", "--skipLibCheck", "--module", "NodeNext", fixture],
+    { stdio: "inherit" },
+  );
+  console.log("Packed engine/host passed ESM, CommonJS, SSR import and TypeScript consumer checks.");
+} finally {
+  rmSync(consumer, { recursive: true, force: true });
+}

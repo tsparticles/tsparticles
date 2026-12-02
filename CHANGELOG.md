@@ -25,6 +25,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 ### Features
 
+- Add `observeCanvasMetrics` to `@tsparticles/engine/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.
+
 - Update a running OffscreenCanvas scene with `container.canvas.updateMetrics({ width, height, pixelRatio })`. Layout changes compose between frames. Effective DPR changes rebuild scale-dependent state and preserve playback.
 
 - Accept initial `canvasMetrics` (logical width, height and display pixel ratio) in `engine.load` for direct OffscreenCanvas rendering. The same measurements apply across refreshes and Retina option resets.

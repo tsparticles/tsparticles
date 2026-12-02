@@ -1,3 +1,4 @@
+import { checkHostMetrics } from "./check-host-metrics.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
@@ -6,6 +7,7 @@ import puppeteer from "puppeteer";
 
 const source = await readFile(process.env.BASIC_BUNDLE ?? "bundles/basic/dist/tsparticles.basic.bundle.min.js", "utf8");
 const baseline = process.argv.includes("--baseline");
+const hostSource = baseline ? undefined : await readFile("foundation/engine/dist/esm/host.js", "utf8");
 
 // The page and the worker execute this same scene against the same built bundle.
 async function startScene(canvas, detectRetina, canvasMetrics) {
@@ -139,6 +141,11 @@ const browser = await puppeteer.launch({
 const html =
   '<body style="margin:0"><canvas width="96" height="64" style="display:block;width:96px;height:64px"></canvas>';
 const server = createServer((request, response) => {
+  if (request.url === "/host.js" && hostSource) {
+    response.setHeader("Content-Type", "text/javascript");
+    response.end(hostSource);
+    return;
+  }
   const js = request.url === "/worker.js" || request.url === "/page.js";
   response.setHeader("Content-Type", js ? "text/javascript" : "text/html");
   const sceneSource = source + "\n" + startScene.toString();
@@ -273,7 +280,15 @@ try {
   }
   console.log(
     JSON.stringify(
-      { browser: await browser.version(), bundleSha256: createHash("sha256").update(source).digest("hex"), traces },
+      {
+        browser: await browser.version(),
+        bundleSha256: createHash("sha256").update(source).digest("hex"),
+        traces,
+        ...(hostSource && {
+          hostSha256: createHash("sha256").update(hostSource).digest("hex"),
+          hostMetrics: await checkHostMetrics(browser, origin),
+        }),
+      },
       null,
       2,
     ),
