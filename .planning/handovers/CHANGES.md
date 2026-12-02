@@ -14,6 +14,8 @@ A layout-only change scales existing particles on the next simulation tick. Mult
 
 The browser fixture sends a DPR-only update from 2 to 1.5, repeats it, hides the canvas by setting width to zero, then restores it to 120 logical pixels. Both Retina modes retain the surface, five particles and the paused state. After resuming, the fixture verifies red particles in a screenshot of the restored page canvas. The DOM and direct unit cases exercise density, resize hooks and identical snapshots. The burst fixture checks position, initial position and the particle resize opt-out. [Worker trace](evidence/worker-basic/live-metrics.json)
 
+At `0b0cca6d92`, all 1,031 Vitest cases passed. The downstream build passed for 237 selected projects and 218 dependency tasks. All 30 audit controls passed. The static release gate still reports 1,258 unwaived findings in the profile graph (B1 recorded 1,259). [B2 compiler gate](evidence/worker-basic/live-metrics-compiler-gate.json)
+
 Next connect the page’s layout and DPR observers to this API through the host/worker protocol. A DOM resize notification already samples current display DPR. Detecting DPR changes independently of a resize event belongs to the page watcher. Run the existing browser fixture and the `ContainerLifecycle.ts` and `ResizeLifecycle.ts` tests when changing that boundary.
 
 ## Initial host metrics (B1)
