@@ -9,31 +9,65 @@ import { gzipSync, brotliCompressSync, constants } from "node:zlib";
 const root = process.cwd(),
   output = path.resolve(process.argv[2] ?? ".planning/handovers/evidence/e10");
 await mkdir(output, { recursive: true });
-const temporary = await mkdtemp(path.join(tmpdir(), "v5-installed-"));
-const pack = JSON.parse(
-  execFileSync("pnpm", ["--dir", path.join(root, "engine/dist"), "pack", "--pack-destination", temporary, "--json"], {
-    encoding: "utf8",
-  }),
-);
-const archive = (await readdir(temporary)).find((x) => x.endsWith(".tgz"));
+const temporary = await realpath(await mkdtemp(path.join(tmpdir(), "v5-installed-")));
+const packages = ["core", "engine"];
+const archives = [];
+for (const name of packages) {
+  const dist = path.join(root, "foundation", name, "dist");
+  const [packed] = Object.values(
+    JSON.parse(
+      execFileSync(
+        "npm",
+        [
+          "pack",
+          "--cache",
+          path.join(temporary, "cache"),
+          "--ignore-scripts",
+          "--pack-destination",
+          temporary,
+          "--json",
+        ],
+        {
+          cwd: dist,
+          encoding: "utf8",
+        },
+      ),
+    ),
+  );
+  assert.equal(packed.name, "@tsparticles/" + name);
+  const manifest = JSON.parse(await readFile(path.join(dist, "package.json"), "utf8"));
+  for (const field of ["jsdelivr", "unpkg"]) {
+    assert(
+      packed.files.some((file) => file.path === manifest[field]),
+      `${packed.name} missing ${field} entry`,
+    );
+  }
+  archives.push({ name, filename: packed.filename, integrity: packed.integrity });
+}
 await writeFile(
   path.join(temporary, "package.json"),
   JSON.stringify({ name: "v5-installed-factory", private: true, type: "module" }),
 );
 const install = execFileSync(
-  "pnpm",
+  "npm",
   [
-    "--dir",
-    temporary,
-    "add",
-    path.join(temporary, archive),
+    "install",
     "--offline",
     "--ignore-scripts",
-    "--store-dir",
-    path.join(temporary, "store"),
+    "--no-audit",
+    "--no-fund",
+    "--cache",
+    path.join(temporary, "cache"),
+    ...archives.map(({ filename }) => path.join(temporary, filename)),
   ],
-  { encoding: "utf8" },
+  { cwd: temporary, encoding: "utf8" },
 );
+// Exercise each declared install hook explicitly on the isolated local packages.
+for (const name of packages) {
+  execFileSync("npm", ["--offline", "--cache", path.join(temporary, "cache"), "run", "install", "--if-present"], {
+    cwd: path.join(temporary, "node_modules/@tsparticles", name),
+  });
+}
 const probe = path.join(temporary, "probe.mjs");
 await writeFile(
   probe,
@@ -72,13 +106,17 @@ const size = (data) => ({
   brotli: brotliCompressSync(data, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
 });
 const engineRoot = await realpath(path.join(temporary, "node_modules/@tsparticles/engine"));
-const files = await readdir(path.join(engineRoot, "cjs"), { recursive: true });
 const modules = [];
-for (const file of files.filter((x) => x.endsWith(".js")).sort()) {
-  const source = await readFile(path.join(engineRoot, "cjs", file), "utf8");
-  const min = await terser.minify(source);
-  assert(min.code);
-  modules.push({ file: "cjs/" + file, raw: size(source), min: size(min.code) });
+for (const name of packages) {
+  const cjs = path.join(temporary, "node_modules/@tsparticles", name, "cjs");
+  const files = await readdir(cjs, { recursive: true });
+  for (const file of files.filter((x) => x.endsWith(".js")).sort()) {
+    const filename = path.join(cjs, file);
+    const source = await readFile(filename, "utf8");
+    const min = await terser.minify(source);
+    assert(min.code);
+    modules.push({ file: path.relative(engineRoot, filename), raw: size(source), min: size(min.code) });
+  }
 }
 const total = (rows) =>
   rows.reduce(
@@ -108,11 +146,10 @@ await writeFile(
   JSON.stringify(
     {
       revision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
-      archive,
+      archives,
       sha256: createHash("sha256")
-        .update(await readFile(path.join(temporary, archive)))
+        .update(await readFile(path.join(temporary, archives.find(({ name }) => name === "engine").filename)))
         .digest("hex"),
-      pack,
       install,
       conditions,
       cjs: {

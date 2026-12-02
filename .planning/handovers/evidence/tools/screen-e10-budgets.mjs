@@ -4,7 +4,7 @@ import path from "node:path";
 const root = process.cwd(),
   evidence = path.join(root, ".planning/handovers/evidence"),
   e0 = path.join(evidence, "e0"),
-  e10 = path.join(evidence, "e10"),
+  e10 = path.resolve(process.argv[2] ?? path.join(evidence, "e10")),
   read = async (file) => JSON.parse(await readFile(file, "utf8")),
   median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)],
   bundleBudgets = await read(path.join(e0, "budgets.json")),
@@ -12,7 +12,6 @@ const root = process.cwd(),
   candidateBundles = await read(path.join(e10, "bundle-sizes.json")),
   originalPackage = await read(path.join(e0, "installed-package.json")),
   candidatePackage = await read(path.join(e10, "installed-package.json")),
-  runtimeControl = await read(path.join(e10, "runtime-control-comparison.json")),
   cdnCandidate = await read(path.join(e10, "cdn-candidate.json")),
   bundleRows = [];
 
@@ -55,7 +54,9 @@ for (const budget of bundleBudgets.budgets) {
       consumer = candidateBundles.consumers.find(
         (row) => row.name === candidateName && row.condition === budget.condition,
       ),
-      distribution = candidateBundles.distributions.find((row) => row.file === budget.scenario);
+      distribution = candidateBundles.distributions.find(
+        (row) => row.file === budget.scenario || row.file === "foundation/" + budget.scenario,
+      );
 
     if (consumer) {
       original = originalBundles.consumers.find(
@@ -99,7 +100,16 @@ for (const budget of bundleBudgets.budgets) {
   });
 }
 
-const runtimeBudgets = await read(path.join(e0, "runtime-budgets.json")),
+if (process.argv.includes("--sizes-only")) {
+  const sizeReport = { candidateRevision: candidateBundles.revision, rows: bundleRows };
+  if (candidatePackage.revision !== candidateBundles.revision) throw new Error("Candidate revisions differ");
+  await writeFile(path.join(e10, "size-screen.json"), JSON.stringify(sizeReport, null, 2) + "\n");
+  console.table(bundleRows.map(({ scenario, condition, status }) => ({ scenario, condition, status })));
+  process.exit(bundleRows.some((row) => row.status === "pending") ? 1 : 0);
+}
+
+const runtimeControl = await read(path.join(e10, "runtime-control-comparison.json")),
+  runtimeBudgets = await read(path.join(e0, "runtime-budgets.json")),
   runtime = await read(path.join(e10, "runtime.json")),
   extended = await read(path.join(e10, "runtime-extended.json")),
   extendedHdr = await read(path.join(e10, "runtime-extended-hdr.json")),

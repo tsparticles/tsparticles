@@ -3,9 +3,6 @@
   "version": "4.6.0",
   "description": "Shared contracts and runtime utilities for tsParticles extensions",
   "homepage": "https://particles.js.org",
-  "scripts": {
-    "install": "node ./scripts/install.js"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tsparticles/tsparticles.git",
@@ -84,8 +81,8 @@
     }
   ],
   "sideEffects": false,
-  "jsdelivr": "tsparticles.engine.min.js",
-  "unpkg": "tsparticles.engine.min.js",
+  "jsdelivr": "tsparticles.core.min.js",
+  "unpkg": "tsparticles.core.min.js",
   "browser": "esm/index.js",
   "main": "cjs/index.js",
   "module": "esm/index.js",

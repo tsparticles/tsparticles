@@ -62,8 +62,8 @@ migrating integrations that v5 will remove.
 Agents must read `AGENTS.md`, this index, the execution plan and relevant technical
 handovers before editing source. Preserve other contributors' changes and record
 files, decisions, commands and results. E0–E13 contain no release or publication
-step. E10 is not overall v5 validation: continue E12 and agree a separate
-plan for any additional pre-release checks before considering a release. E11 is complete. The
+step. E11 and E12 are complete. Record candidate-specific pre-release checks
+and their results before considering a release. The
 user-run HDR and translation checks remain in that final validation queue. Commits,
 publishing and releases require separate authorization.
 

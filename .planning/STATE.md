@@ -1,3 +1,32 @@
+## Candidate verification — 2026-12-02
+
+Base revision `79acabd0a383db3fd9a927d77cc2ee8227272afa` with local packaging
+and verification changes. Core was rebuilt. The other probes used existing
+local build outputs. Repeat on the chosen candidate after the v4 integration.
+
+- The primary test project passed 1,020 tests in 66 files. The E12 dependency
+  boundary and structural checks for all nine migration drafts passed.
+- The Core distribution manifest now selects its own classic script for
+  jsDelivr and unpkg, and drops an install hook whose script was absent.
+  Nx now includes the distribution manifest in the build cache inputs.
+- Core and Engine tarballs installed together offline in an isolated consumer.
+  The CDN entries exist in both archives, the declared engine install hook ran,
+  and six root/lazy export probes passed (ESM, CJS and the browser condition).
+- In Chrome 158.0.8127.89, Slim plus the separately loaded colorTransitions
+  updater rendered opaque red, green and blue pixels at 0, 500 and 1,000 ms
+  with the standalone clock and synchronized stops. Run
+  `node .planning/handovers/evidence/tools/check-color-transitions-browser.mjs`
+  to repeat this SDR smoke test.
+- Against the frozen E0 size ceilings, 2 of 19 scenarios passed (helper import
+  and browser) and 17 exceeded at least one ceiling. The CJS totals now
+  include Core and Engine. See the [per-scenario results and artifact identities](handovers/evidence/candidate-2026-12-02/size-screen.json).
+  To reproduce without overwriting historical evidence, pass the same fresh
+  output directory to `measure-e7-bundles.mjs`, `measure-e10-installed-package.mjs`
+  and `screen-e10-budgets.mjs` (append `--sizes-only` to the last command).
+  These scripts live under `.planning/handovers/evidence/tools/`.
+- Full workspace build, full runtime budget remeasurement, physical HDR and
+  human review of translations are outside this checkpoint.
+
 ## Session status — 2026-11-29 — E13 selected scope closed
 
 - Completed selected E13 candidates O1 (links/triangles frequency keys) and O2

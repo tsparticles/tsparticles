@@ -1,0 +1,470 @@
+{
+  "candidateRevision": "79acabd0a383db3fd9a927d77cc2ee8227272afa",
+  "rows": [
+    {
+      "scenario": "helper",
+      "condition": "import",
+      "source": "consumer:import/helper",
+      "status": "pass",
+      "metrics": {
+        "gzip": {
+          "original": 189,
+          "candidate": 84,
+          "deltaBytes": -105,
+          "deltaPercent": -55.55555555555556,
+          "ceiling": 189,
+          "pass": true
+        },
+        "brotli": {
+          "original": 166,
+          "candidate": 75,
+          "deltaBytes": -91,
+          "deltaPercent": -54.81927710843374,
+          "ceiling": 166,
+          "pass": true
+        }
+      }
+    },
+    {
+      "scenario": "singleton",
+      "condition": "import",
+      "source": "consumer:import/factory",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 22665,
+          "candidate": 26511,
+          "deltaBytes": 3846,
+          "deltaPercent": 16.968894771674385,
+          "ceiling": 23118,
+          "pass": false
+        },
+        "brotli": {
+          "original": 20052,
+          "candidate": 23557,
+          "deltaBytes": 3505,
+          "deltaPercent": 17.479553161779375,
+          "ceiling": 20453,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "initialization",
+      "condition": "import",
+      "source": "consumer:import/initialization",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 22665,
+          "candidate": 26522,
+          "deltaBytes": 3857,
+          "deltaPercent": 17.017427752040593,
+          "ceiling": 23118,
+          "pass": false
+        },
+        "brotli": {
+          "original": 20072,
+          "candidate": 23651,
+          "deltaBytes": 3579,
+          "deltaPercent": 17.830809087285772,
+          "ceiling": 20473,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "minimal",
+      "condition": "import",
+      "source": "consumer:import/minimal",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 28451,
+          "candidate": 33064,
+          "deltaBytes": 4613,
+          "deltaPercent": 16.21384134125338,
+          "ceiling": 27028,
+          "pass": false
+        },
+        "brotli": {
+          "original": 25355,
+          "candidate": 29563,
+          "deltaBytes": 4208,
+          "deltaPercent": 16.5963320844015,
+          "ceiling": 24087,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "singleton-lazy",
+      "condition": "import",
+      "source": "consumer:import/factory-lazy",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 22680,
+          "candidate": 26521,
+          "deltaBytes": 3841,
+          "deltaPercent": 16.93562610229277,
+          "ceiling": 23133,
+          "pass": false
+        },
+        "brotli": {
+          "original": 20069,
+          "candidate": 23544,
+          "deltaBytes": 3475,
+          "deltaPercent": 17.31526234491006,
+          "ceiling": 20470,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "helper",
+      "condition": "browser",
+      "source": "consumer:browser/helper",
+      "status": "pass",
+      "metrics": {
+        "gzip": {
+          "original": 189,
+          "candidate": 84,
+          "deltaBytes": -105,
+          "deltaPercent": -55.55555555555556,
+          "ceiling": 189,
+          "pass": true
+        },
+        "brotli": {
+          "original": 166,
+          "candidate": 75,
+          "deltaBytes": -91,
+          "deltaPercent": -54.81927710843374,
+          "ceiling": 166,
+          "pass": true
+        }
+      }
+    },
+    {
+      "scenario": "singleton",
+      "condition": "browser",
+      "source": "consumer:browser/factory",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 22676,
+          "candidate": 26511,
+          "deltaBytes": 3835,
+          "deltaPercent": 16.9121538190157,
+          "ceiling": 23129,
+          "pass": false
+        },
+        "brotli": {
+          "original": 20083,
+          "candidate": 23557,
+          "deltaBytes": 3474,
+          "deltaPercent": 17.298212418463375,
+          "ceiling": 20484,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "initialization",
+      "condition": "browser",
+      "source": "consumer:browser/initialization",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 22672,
+          "candidate": 26522,
+          "deltaBytes": 3850,
+          "deltaPercent": 16.981298517995764,
+          "ceiling": 23125,
+          "pass": false
+        },
+        "brotli": {
+          "original": 20083,
+          "candidate": 23651,
+          "deltaBytes": 3568,
+          "deltaPercent": 17.766269979584724,
+          "ceiling": 20484,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "minimal",
+      "condition": "browser",
+      "source": "consumer:browser/minimal",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 28467,
+          "candidate": 33064,
+          "deltaBytes": 4597,
+          "deltaPercent": 16.14852285102048,
+          "ceiling": 27043,
+          "pass": false
+        },
+        "brotli": {
+          "original": 25375,
+          "candidate": 29563,
+          "deltaBytes": 4188,
+          "deltaPercent": 16.504433497536947,
+          "ceiling": 24106,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "singleton-lazy",
+      "condition": "browser",
+      "source": "consumer:browser/factory-lazy",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 22686,
+          "candidate": 26521,
+          "deltaBytes": 3835,
+          "deltaPercent": 16.904698933262804,
+          "ceiling": 23139,
+          "pass": false
+        },
+        "brotli": {
+          "original": 20095,
+          "candidate": 23544,
+          "deltaBytes": 3449,
+          "deltaPercent": 17.163473500870865,
+          "ceiling": 20496,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "engine/dist/tsparticles.engine.min.js",
+      "source": "distribution:engine/dist/tsparticles.engine.min.js",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 24671,
+          "candidate": 29321,
+          "deltaBytes": 4650,
+          "deltaPercent": 18.848040209152447,
+          "ceiling": 25164,
+          "pass": false
+        },
+        "brotli": {
+          "original": 21953,
+          "candidate": 25147,
+          "deltaBytes": 3194,
+          "deltaPercent": 14.549264337448184,
+          "ceiling": 22392,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "bundles/basic/dist/tsparticles.basic.bundle.min.js",
+      "source": "distribution:bundles/basic/dist/tsparticles.basic.bundle.min.js",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 30268,
+          "candidate": 39579,
+          "deltaBytes": 9311,
+          "deltaPercent": 30.761860710981896,
+          "ceiling": 30873,
+          "pass": false
+        },
+        "brotli": {
+          "original": 26749,
+          "candidate": 33388,
+          "deltaBytes": 6639,
+          "deltaPercent": 24.819619425025234,
+          "ceiling": 27283,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "bundles/slim/dist/tsparticles.slim.bundle.min.js",
+      "source": "distribution:bundles/slim/dist/tsparticles.slim.bundle.min.js",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 47524,
+          "candidate": 58570,
+          "deltaBytes": 11046,
+          "deltaPercent": 23.242993014056058,
+          "ceiling": 45147,
+          "pass": false
+        },
+        "brotli": {
+          "original": 41231,
+          "candidate": 48958,
+          "deltaBytes": 7727,
+          "deltaPercent": 18.7407533166792,
+          "ceiling": 39169,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "bundles/full/dist/tsparticles.bundle.min.js",
+      "source": "distribution:bundles/full/dist/tsparticles.bundle.min.js",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 58954,
+          "candidate": 70756,
+          "deltaBytes": 11802,
+          "deltaPercent": 20.01899786274044,
+          "ceiling": 60133,
+          "pass": false
+        },
+        "brotli": {
+          "original": 50720,
+          "candidate": 59025,
+          "deltaBytes": 8305,
+          "deltaPercent": 16.374211356466876,
+          "ceiling": 51734,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "bundles/all/dist/tsparticles.all.bundle.min.js",
+      "source": "distribution:bundles/all/dist/tsparticles.all.bundle.min.js",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 115948,
+          "candidate": 134432,
+          "deltaBytes": 18484,
+          "deltaPercent": 15.941629006106186,
+          "ceiling": 118266,
+          "pass": false
+        },
+        "brotli": {
+          "original": 94544,
+          "candidate": 107074,
+          "deltaBytes": 12530,
+          "deltaPercent": 13.253088509053986,
+          "ceiling": 96434,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "cjs-root-acquisition",
+      "source": "installed-package.json:cjs-root-acquisition",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 29995,
+          "candidate": 49030,
+          "deltaBytes": 19035,
+          "deltaPercent": 63.4605767627938,
+          "ceiling": 30594,
+          "pass": false
+        },
+        "brotli": {
+          "original": 25958,
+          "candidate": 42306,
+          "deltaBytes": 16348,
+          "deltaPercent": 62.978657831882266,
+          "ceiling": 26477,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "cjs-lazy-acquisition",
+      "source": "installed-package.json:cjs-lazy-acquisition",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 30006,
+          "candidate": 49030,
+          "deltaBytes": 19024,
+          "deltaPercent": 63.400653202692794,
+          "ceiling": 30606,
+          "pass": false
+        },
+        "brotli": {
+          "original": 25964,
+          "candidate": 42306,
+          "deltaBytes": 16342,
+          "deltaPercent": 62.940995224156524,
+          "ceiling": 26483,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "cjs-full-shipped",
+      "source": "installed-package.json:cjs-full-shipped",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 53150,
+          "candidate": 81418,
+          "deltaBytes": 28268,
+          "deltaPercent": 53.18532455315146,
+          "ceiling": 54213,
+          "pass": false
+        },
+        "brotli": {
+          "original": 45546,
+          "candidate": 68913,
+          "deltaBytes": 23367,
+          "deltaPercent": 51.304175997892244,
+          "ceiling": 46456,
+          "pass": false
+        }
+      }
+    },
+    {
+      "scenario": "cdn-minimal-page",
+      "source": "cdn-candidate.json",
+      "status": "fail",
+      "metrics": {
+        "gzip": {
+          "original": 35441,
+          "candidate": 48505,
+          "deltaBytes": 13064,
+          "deltaPercent": 36.861262379729695,
+          "ceiling": 36149,
+          "pass": false
+        },
+        "brotli": {
+          "original": 31633,
+          "candidate": 42062,
+          "deltaBytes": 10429,
+          "deltaPercent": 32.968735181614136,
+          "ceiling": 32265,
+          "pass": false
+        }
+      }
+    }
+  ],
+  "workingTree": true,
+  "archives": [
+    {
+      "name": "core",
+      "filename": "tsparticles-core-4.6.0.tgz",
+      "integrity": "sha512-IJOpwVWZpJwIEYeUsfCCBkqLjHEPWS+xIIOyW6TiAFJXrOLs2uq6ptV2yABe+pKx8BShbX8sBIdv4X0HDULMpw=="
+    },
+    {
+      "name": "engine",
+      "filename": "tsparticles-engine-4.6.0.tgz",
+      "integrity": "sha512-Ca0eQIf1qNHPCKmHLrHF3xxEDOkb25eekqLZjiHiBdS3iq3ZKRbE0I8oHRX9Z6DdjKss4a3BNBEHLkZlpTciTg=="
+    }
+  ],
+  "browserArtifactSha256": {
+    "foundation/core/dist/tsparticles.core.min.js": "66d57a38e8d32c891a9ed23ac5bb2df31bd0eb03ff594994676587572520cc8c",
+    "bundles/slim/dist/tsparticles.slim.bundle.min.js": "200d4234038b71c4cb75fcf79d53b2ef108d998c683f0c0519d468fd8c106104",
+    "updaters/colorTransitions/dist/tsparticles.updater.colorTransitions.min.js": "3f0513ab16f664a6d3973acfa6237352431b8f757229e9a7071f9515c3c50af2"
+  }
+}
