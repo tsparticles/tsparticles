@@ -266,6 +266,125 @@ it("settles host calls and latest-value watches with cancellation", async () => 
   expect(disposeCalls).toBe(1);
 });
 
+it("bridges worker call and watch messages through the scene host registry", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const engine = createEngine(),
+    registry = new HostContractRegistry(),
+    contract = defineContract("@example/panel-size", 1),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    callInputs: unknown[] = [],
+    watchInputs: unknown[] = [],
+    posted: Record<string, unknown>[] = [];
+
+  Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
+  Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+
+  registry.provideCall(contract, "measure", input => {
+    callInputs.push(input);
+
+    return { width: 42 };
+  });
+  let watchSink:
+    | {
+        initial(value: unknown): void;
+        update(value: unknown): void;
+      }
+    | undefined;
+
+  registry.provideWatch(contract, "size", (input, sink) => {
+    watchInputs.push(input);
+    watchSink = { initial: sink.initial.bind(sink), update: sink.update.bind(sink) };
+    sink.initial({ width: 42 });
+
+    return () => undefined;
+  });
+
+  class BridgeWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      posted.push(message);
+      if (message.type === "attach") {
+        queueMicrotask(() => {
+          this.emit({ type: "ready" });
+          this.emit({
+            type: "host-call",
+            contract: { id: contract.id, major: contract.major },
+            operation: "measure",
+            input: { width: 42 },
+            requestId: 1,
+          });
+          this.emit({
+            type: "host-watch",
+            contract: { id: contract.id, major: contract.major },
+            stream: "size",
+            input: { target: "panel" },
+            subscriptionId: 1,
+          });
+        });
+      } else if (message.type === "destroy") {
+        queueMicrotask(() => {
+          this.emit({ type: "destroyed", requestId: message.requestId });
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+
+    private emit(data: Record<string, unknown>): void {
+      for (const listener of this.listeners) {
+        listener({ data } as MessageEvent<Record<string, unknown>>);
+      }
+    }
+  }
+
+  vi.stubGlobal("Worker", BridgeWorker);
+  vi.stubGlobal("ResizeObserver", undefined);
+
+  const host = createSceneHost({
+      engine,
+      profile: { createWorker: (): Worker => new BridgeWorker() as unknown as Worker },
+      registry,
+    }),
+    scene = await host.load({
+      id: "host-bridge",
+      element: canvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  await vi.waitFor(() => {
+    expect(callInputs).toEqual([{ width: 42 }]);
+    expect(watchInputs).toEqual([{ target: "panel" }]);
+  });
+  watchSink?.update({ width: 64 });
+  await Promise.resolve();
+
+  expect(posted.some(message => message.type === "host-call-result")).toBe(true);
+  expect(posted.some(message => message.type === "host-watch-initial")).toBe(true);
+  expect(posted.some(message => message.type === "host-watch-update")).toBe(true);
+
+  if (isWorkerSceneHandle(scene)) {
+    await scene.destroy();
+  } else {
+    scene?.destroy();
+  }
+});
+
 it("falls back locally before transfer for a missing required provider", async () => {
   vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
   const engine = createEngine(),
