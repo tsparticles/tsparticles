@@ -6,6 +6,10 @@ import type { IResizeEvent } from "./Options/Interfaces/IResizeEvent.js";
 
 const workerReplyTimeout = 8000;
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 function getManagedCanvas(element: ILoadParams["element"], id: string): HTMLCanvasElement {
   if (typeof HTMLElement === "undefined") {
     throw new TypeError("Managed worker scenes require an HTML canvas");
@@ -199,6 +203,8 @@ export class HostContractRegistry {
     stream: string,
     input: unknown,
     signal = new AbortController().signal,
+    onInitial?: (value: T) => void,
+    onUpdate?: (value: T) => void,
   ): HostContractSubscription<T> {
     const handler = this.#watches.get(this.#operationKey(contract, stream));
 
@@ -217,11 +223,13 @@ export class HostContractRegistry {
         initial(value: T): void {
           if (!closed) {
             current = value;
+            onInitial?.(value);
           }
         },
         update(value: T): void {
           if (!closed) {
             current = value;
+            onUpdate?.(value);
           }
         },
       };
@@ -459,7 +467,7 @@ export function createSceneHost(options: SceneHostOptions): {
         }
       }
 
-      const handle = await attachWorker(engine, options.profile, request, scene => {
+      const handle = await attachWorker(engine, options.profile, registry, request, scene => {
         if (workers.get(scene.id) === scene) {
           workers.delete(scene.id);
         }
@@ -477,6 +485,7 @@ export function createSceneHost(options: SceneHostOptions): {
 async function attachWorker(
   engine: Engine,
   profile: WorkerProfile,
+  registry: HostContractRegistry,
   request: ILoadRequest,
   onDestroy: (scene: WorkerSceneHandle) => void,
 ): Promise<Container | WorkerSceneHandle | undefined> {
@@ -491,6 +500,104 @@ async function attachWorker(
   } catch {
     return engine.continueLoad(request);
   }
+
+  const hostWatches = new Map<
+      number,
+      {
+        close(): void;
+      }
+    >(),
+    hostListener = (event: MessageEvent<unknown>): void => {
+      if (!isRecord(event.data)) {
+        return;
+      }
+
+      const type = event.data["type"];
+
+      if (type === "host-call") {
+        const requestId = event.data["requestId"],
+          contract = event.data["contract"],
+          operation = event.data["operation"],
+          input = event.data["input"];
+
+        if (
+          typeof requestId !== "number" ||
+          !isRecord(contract) ||
+          typeof contract["id"] !== "string" ||
+          typeof contract["major"] !== "number" ||
+          typeof operation !== "string"
+        ) {
+          return;
+        }
+
+        void registry
+          .call({ id: contract["id"], major: contract["major"] }, operation, input)
+          .then(result => {
+            worker.postMessage({ type: "host-call-result", requestId, result });
+          })
+          .catch((error: unknown) => {
+            worker.postMessage({
+              type: "host-call-error",
+              requestId,
+              error: error instanceof Error ? error.message : String(error),
+            });
+          });
+      } else if (type === "host-watch") {
+        const subscriptionId = event.data["subscriptionId"],
+          contract = event.data["contract"],
+          stream = event.data["stream"],
+          input = event.data["input"];
+
+        if (
+          typeof subscriptionId !== "number" ||
+          !isRecord(contract) ||
+          typeof contract["id"] !== "string" ||
+          typeof contract["major"] !== "number" ||
+          typeof stream !== "string"
+        ) {
+          return;
+        }
+
+        try {
+          const subscription = registry.watch(
+            { id: contract["id"], major: contract["major"] },
+            stream,
+            input,
+            new AbortController().signal,
+            value => {
+              worker.postMessage({ type: "host-watch-initial", subscriptionId, value });
+            },
+            value => {
+              worker.postMessage({ type: "host-watch-update", subscriptionId, value });
+            },
+          );
+
+          hostWatches.set(subscriptionId, subscription);
+        } catch (error) {
+          worker.postMessage({
+            type: "host-watch-error",
+            subscriptionId,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+      } else if (type === "host-watch-close") {
+        const subscriptionId = event.data["subscriptionId"];
+
+        if (typeof subscriptionId === "number") {
+          hostWatches.get(subscriptionId)?.close();
+          hostWatches.delete(subscriptionId);
+        }
+      }
+    };
+
+  worker.addEventListener("message", hostListener);
+  const closeHostBridge = (): void => {
+    worker.removeEventListener("message", hostListener);
+    for (const subscription of hostWatches.values()) {
+      subscription.close();
+    }
+    hostWatches.clear();
+  };
 
   let active = true,
     pending = Promise.resolve<WorkerSceneSnapshot | undefined>(undefined),
@@ -553,6 +660,7 @@ async function attachWorker(
         },
       );
     } catch (error) {
+      closeHostBridge();
       worker.terminate();
       engine.cancelLoad(request);
       engine.getLogger().warning("Error observing managed worker canvas", error);
@@ -561,6 +669,7 @@ async function attachWorker(
     }
 
     if (!request.isCurrent()) {
+      closeHostBridge();
       worker.terminate();
       observation.disconnect();
       engine.cancelLoad(request);
@@ -571,6 +680,7 @@ async function attachWorker(
     try {
       surface = canvas.transferControlToOffscreen();
     } catch (error) {
+      closeHostBridge();
       worker.terminate();
       observation.disconnect();
       engine.cancelLoad(request);
@@ -658,6 +768,7 @@ async function attachWorker(
           return await send("destroy");
         } finally {
           active = false;
+          closeHostBridge();
           onDestroy(handle);
           worker.terminate();
           engine.cancelLoad(request);
@@ -675,6 +786,7 @@ async function attachWorker(
     },
     readyPromise = new Promise<WorkerSceneHandle | undefined>((resolve, reject) => {
       const timer = globalThis.setTimeout(() => {
+          closeHostBridge();
           worker.terminate();
           active = false;
           observation.disconnect();
@@ -689,6 +801,7 @@ async function attachWorker(
             globalThis.clearTimeout(timer);
             worker.removeEventListener("message", receive);
             if (!request.isCurrent()) {
+              closeHostBridge();
               worker.terminate();
               active = false;
               observation.disconnect();
@@ -714,6 +827,7 @@ async function attachWorker(
           ) {
             globalThis.clearTimeout(timer);
             worker.removeEventListener("message", receive);
+            closeHostBridge();
             worker.terminate();
             active = false;
             observation.disconnect();
@@ -738,6 +852,7 @@ async function attachWorker(
       } catch (error) {
         globalThis.clearTimeout(timer);
         worker.removeEventListener("message", receive);
+        closeHostBridge();
         worker.terminate();
         active = false;
         observation.disconnect();

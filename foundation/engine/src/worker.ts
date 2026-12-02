@@ -4,7 +4,27 @@ import type { ISourceOptions } from "./Types/ISourceOptions.js";
 import { createEngine } from "./createEngine.js";
 
 export interface WorkerRuntimeProfile {
-  register?(engine: Engine): void | Promise<void>;
+  register?(engine: Engine, host: WorkerHostClient): void | Promise<void>;
+}
+
+export interface WorkerHostContract {
+  readonly id: string;
+  readonly major: number;
+}
+
+export interface WorkerHostWatchSubscription<T> {
+  readonly current: T | undefined;
+  close(): void;
+}
+
+export interface WorkerHostClient {
+  call(contract: WorkerHostContract, operation: string, input: unknown, signal?: AbortSignal): Promise<unknown>;
+  watch<T>(
+    contract: WorkerHostContract,
+    stream: string,
+    input: unknown,
+    signal?: AbortSignal,
+  ): Promise<WorkerHostWatchSubscription<T>>;
 }
 
 interface AttachMessage {
@@ -93,9 +113,168 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
   const scope = globalThis as WorkerScope,
     engine = createEngine();
   let container: Awaited<ReturnType<Engine["load"]>> | undefined,
-    attachReserved = false;
+    attachReserved = false,
+    nextHostRequestId = 0,
+    nextHostSubscriptionId = 0;
+  const callRequests = new Map<number, (value: unknown) => void>(),
+    callErrors = new Map<number, (error: Error) => void>(),
+    watchResolvers = new Map<
+      number,
+      {
+        reject(error: Error): void;
+        resolve(subscription: WorkerHostWatchSubscription<unknown>): void;
+      }
+    >(),
+    watchSubscriptions = new Map<
+      number,
+      {
+        close(): void;
+        setCurrent(value: unknown): void;
+      }
+    >(),
+    host: WorkerHostClient = {
+      call(contract: WorkerHostContract, operation: string, input: unknown, signal?: AbortSignal): Promise<unknown> {
+        if (signal?.aborted) {
+          return Promise.reject(new DOMException("Host call was cancelled", "AbortError"));
+        }
+
+        const requestId = ++nextHostRequestId;
+
+        return new Promise((resolve, reject) => {
+          callRequests.set(requestId, resolve);
+          callErrors.set(requestId, reject);
+          try {
+            scope.postMessage({ type: "host-call", contract, operation, input, requestId });
+          } catch (error) {
+            callRequests.delete(requestId);
+            callErrors.delete(requestId);
+            reject(error instanceof Error ? error : new Error("Host call could not be posted"));
+          }
+        });
+      },
+      watch<T>(
+        contract: WorkerHostContract,
+        stream: string,
+        input: unknown,
+        signal?: AbortSignal,
+      ): Promise<WorkerHostWatchSubscription<T>> {
+        if (signal?.aborted) {
+          return Promise.reject(new DOMException("Host watch was cancelled", "AbortError"));
+        }
+
+        const subscriptionId = ++nextHostSubscriptionId;
+
+        return new Promise((resolve, reject) => {
+          let current: T | undefined,
+            closed = false;
+          const subscription: WorkerHostWatchSubscription<T> = {
+            get current(): T | undefined {
+              return current;
+            },
+            close(): void {
+              if (closed) {
+                return;
+              }
+
+              closed = true;
+              scope.postMessage({ type: "host-watch-close", subscriptionId });
+            },
+          };
+
+          watchSubscriptions.set(subscriptionId, {
+            close(): void {
+              subscription.close();
+            },
+            setCurrent(value: unknown): void {
+              if (!closed) {
+                current = value as T;
+              }
+            },
+          });
+          watchResolvers.set(subscriptionId, {
+            reject,
+            resolve: value => {
+              resolve(value as WorkerHostWatchSubscription<T>);
+            },
+          });
+
+          try {
+            scope.postMessage({
+              type: "host-watch",
+              contract,
+              stream,
+              input,
+              subscriptionId,
+            });
+          } catch (error) {
+            watchResolvers.delete(subscriptionId);
+            watchSubscriptions.delete(subscriptionId);
+            reject(error instanceof Error ? error : new Error("Host watch could not be posted"));
+          }
+          if (signal) {
+            signal.addEventListener(
+              "abort",
+              () => {
+                subscription.close();
+              },
+              { once: true },
+            );
+          }
+        });
+      },
+    };
 
   scope.onmessage = event => {
+    if (isRecord(event.data)) {
+      const type = event.data["type"],
+        requestId = typeof event.data["requestId"] === "number" ? event.data["requestId"] : undefined,
+        subscriptionId = typeof event.data["subscriptionId"] === "number" ? event.data["subscriptionId"] : undefined;
+
+      if (type === "host-call-result" && requestId !== undefined) {
+        callRequests.get(requestId)?.(event.data["result"]);
+        callRequests.delete(requestId);
+        callErrors.delete(requestId);
+
+        return;
+      }
+
+      if (type === "host-call-error" && requestId !== undefined) {
+        callErrors.get(requestId)?.(
+          new Error(typeof event.data["error"] === "string" ? event.data["error"] : "Host call failed"),
+        );
+        callRequests.delete(requestId);
+        callErrors.delete(requestId);
+
+        return;
+      }
+
+      if (type === "host-watch-initial" && subscriptionId !== undefined) {
+        const subscription = watchSubscriptions.get(subscriptionId);
+
+        subscription?.setCurrent(event.data["value"]);
+        watchResolvers.get(subscriptionId)?.resolve(subscription as unknown as WorkerHostWatchSubscription<unknown>);
+        watchResolvers.delete(subscriptionId);
+
+        return;
+      }
+
+      if (type === "host-watch-update" && subscriptionId !== undefined) {
+        watchSubscriptions.get(subscriptionId)?.setCurrent(event.data["value"]);
+
+        return;
+      }
+
+      if (type === "host-watch-error" && subscriptionId !== undefined) {
+        watchResolvers
+          .get(subscriptionId)
+          ?.reject(new Error(typeof event.data["error"] === "string" ? event.data["error"] : "Host watch failed"));
+        watchResolvers.delete(subscriptionId);
+        watchSubscriptions.delete(subscriptionId);
+
+        return;
+      }
+    }
+
     const message = toRuntimeMessage(event.data);
 
     if (!message) {
@@ -132,7 +311,7 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
 
         attachReserved = true;
         try {
-          await (profile.register ? profile.register(engine) : undefined);
+          await (profile.register ? profile.register(engine, host) : undefined);
           container = await engine.load({
             id: message.id,
             element: message.element,
