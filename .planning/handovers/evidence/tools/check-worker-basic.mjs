@@ -84,6 +84,23 @@ async function startScene(canvas, detectRetina, canvasMetrics) {
           sameSurface: container.canvas.renderCanvas === surface,
         };
       },
+      async resize(metrics) {
+        await container.canvas.updateMetrics(metrics);
+        return {
+          width: surface.width,
+          height: surface.height,
+          ratio: container.retina.pixelRatio,
+          count: container.particles.count,
+          playing: container.animationStatus,
+          sameSurface: container.canvas.renderCanvas === surface,
+        };
+      },
+      async present() {
+        container.play();
+        for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
+        container.pause();
+        return container.particles.count;
+      },
       destroy() {
         container.destroy();
         return { remaining: engine.items.length, events };
@@ -95,8 +112,24 @@ async function startScene(canvas, detectRetina, canvasMetrics) {
 }
 async function runWorker({ data: { canvas, detectRetina, canvasMetrics } }) {
   const scene = await startScene(canvas, detectRetina, canvasMetrics);
-  self.onmessage = async ({ data }) => postMessage(data === "refresh" ? await scene.refresh() : scene.destroy());
+  self.onmessage = async ({ data }) => {
+    if (data === "destroy") postMessage(scene.destroy());
+    else if (data === "refresh") postMessage(await scene.refresh());
+    else if (data === "present") postMessage(await scene.present());
+    else postMessage(await scene.resize(data));
+  };
   postMessage(scene.result);
+}
+
+async function countScreenshotRed(png) {
+  const image = new Image();
+  image.src = "data:image/png;base64," + png;
+  await image.decode();
+  const canvas = new OffscreenCanvas(image.width, image.height);
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(image, 0, 0);
+  const { data } = ctx.getImageData(0, 0, image.width, image.height);
+  return data.filter((value, i) => i % 4 === 0 && value > 200 && data[i + 1] < 50 && data[i + 2] < 50).length;
 }
 
 const browser = await puppeteer.launch({
@@ -179,16 +212,7 @@ try {
         assert.equal(result.startupRandomCalls, 25);
         assert.ok(result.red > 0, "red particles in the backing bitmap");
         const screenshot = await page.screenshot({ encoding: "base64" });
-        const visibleRed = await page.evaluate(async (png) => {
-          const image = new Image();
-          image.src = "data:image/png;base64," + png;
-          await image.decode();
-          const canvas = new OffscreenCanvas(image.width, image.height);
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(image, 0, 0);
-          const { data } = ctx.getImageData(0, 0, image.width, image.height);
-          return data.filter((value, i) => i % 4 === 0 && value > 200 && data[i + 1] < 50 && data[i + 2] < 50).length;
-        }, screenshot);
+        const visibleRed = await page.evaluate(countScreenshotRed, screenshot);
         assert.ok(visibleRed > 0, "red particles on the page placeholder");
         Object.assign(result, {
           visibleRed,
@@ -206,6 +230,25 @@ try {
             refreshes.push(refreshed);
           }
           result.refreshes = refreshes;
+          result.resizes = [];
+          for (const width of [96, 96, 0, 120]) {
+            const metrics = { width, height: 64, pixelRatio: 1.5 };
+            const resized = await page.evaluate((metrics) => window.exchange(metrics), metrics);
+            const effectiveScale = detectRetina === false ? 1 : metrics.pixelRatio;
+            assert.deepEqual(resized, {
+              width: width * effectiveScale,
+              height: 64 * effectiveScale,
+              ratio: effectiveScale,
+              count: 5,
+              playing: false,
+              sameSurface: true,
+            });
+            result.resizes.push(resized);
+          }
+          assert.equal(await page.evaluate(() => window.exchange("present")), 5);
+          const presented = await page.screenshot({ encoding: "base64" });
+          result.visibleRedAfterResize = await page.evaluate(countScreenshotRed, presented);
+          assert.ok(result.visibleRedAfterResize > 0, "red particles on the restored page placeholder");
         }
         const cleanup = await page.evaluate(() => window.exchange("destroy"));
         assert.equal(cleanup.remaining, 0);
@@ -214,6 +257,10 @@ try {
           "containerBuilt",
           ...started,
           ...refreshes.flatMap(() => ["containerStopped", ...started]),
+          ...(hostMetrics && detectRetina !== false
+            ? ["containerStopped", "containerInit", "particlesSetup", "containerStarted"]
+            : []),
+          ...(hostMetrics ? ["containerPlay", "containerPaused"] : []),
           "containerStopped",
           "containerDestroyed",
         ]);

@@ -625,18 +625,20 @@ export class Container {
   }
 
   /**
-   * Restarts the container, just a {@link Container.stop}/{@link Container.start} alias
+   * Restarts the container.
+   * @param preservePlayback - resume the current playback state after reinitialization
    * @returns the Promise of the start method
    */
-  async refresh(): Promise<void> {
+  async refresh(preservePlayback = false): Promise<void> {
     if (!guardCheck(this)) {
       return;
     }
 
-    /* restart */
+    const playOnStart = preservePlayback ? !this.#paused : undefined;
+
     this.stop();
 
-    return this.start();
+    return this.start(playOnStart);
   }
 
   /**
@@ -658,9 +660,10 @@ export class Container {
   }
 
   /**
-   * Starts the container, initializes what are needed to create animations and event handling
+   * Starts the container and initializes animation and event handling.
+   * @param playOnStart - override configured autoplay for this start
    */
-  async start(): Promise<void> {
+  async start(playOnStart?: boolean): Promise<void> {
     if (!guardCheck(this) || this.started) {
       return;
     }
@@ -721,7 +724,14 @@ export class Container {
         }
 
         this.dispatchEvent(EventType.containerStarted);
-        this.play();
+
+        if (playOnStart !== undefined) {
+          this.#firstStart = false;
+        }
+
+        if (playOnStart !== false && !(playOnStart && this.pageHidden)) {
+          this.play();
+        }
       } catch (error) {
         if (generation === this.#startGeneration && !this.destroyed) {
           try {

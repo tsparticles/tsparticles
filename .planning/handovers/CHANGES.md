@@ -1,5 +1,21 @@
 # Worker handoff verification
 
+## Live canvas metrics (B2)
+
+After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
+
+```ts
+await container.canvas.updateMetrics({ width: 120, height: 64, pixelRatio: 1.5 });
+```
+
+The direct path snapshots and validates each measurement, then runs the same resize lifecycle as a DOM resize notification. Identical effective geometry skips density, plugin hooks and refresh. With Retina disabled the display scale is retained for a later reset. Disabling resize suppresses live updates.
+
+A layout-only change scales existing particles on the next simulation tick. Multiple changes before that tick compose. With a change of effective DPR the engine refreshes the scene to rebuild particle motion, the spatial grid and plugin caches in backing pixels. This regenerates particle state. The original surface and the scene’s playback state survive the refresh.
+
+The browser fixture sends a DPR-only update from 2 to 1.5, repeats it, hides the canvas by setting width to zero, then restores it to 120 logical pixels. Both Retina modes retain the surface, five particles and the paused state. After resuming, the fixture verifies red particles in a screenshot of the restored page canvas. The DOM and direct unit cases exercise density, resize hooks and identical snapshots. The burst fixture checks position, initial position and the particle resize opt-out. [Worker trace](evidence/worker-basic/live-metrics.json)
+
+Next connect the page’s layout and DPR observers to this API through the host/worker protocol. A DOM resize notification already samples current display DPR. Detecting DPR changes independently of a resize event belongs to the page watcher. Run the existing browser fixture and the `ContainerLifecycle.ts` and `ResizeLifecycle.ts` tests when changing that boundary.
+
 ## Initial host metrics (B1)
 
 Pass `canvasMetrics` beside `element` when loading a transferred OffscreenCanvas. Measure the element on the page before sending the surface to its worker.
@@ -17,8 +33,6 @@ The engine snapshots the measurements before its first await. Width and height a
 The browser fixture below also runs two host-measured worker cases. At display DPR 2, both Retina settings matched their corresponding DOM controls for bitmap hash, screenshot hash, particle count and startup RNG calls. Two refreshes retained the original surface and dimensions in each case. The unit regressions cover fractional DPR, caller mutation, invalid loads and resetting Retina off and back on. [Browser trace](evidence/worker-basic/initial-metrics.json)
 
 At `497fe1aa9a`, the full test suite passed 1,026 tests across 66 files. The worker-only compiler audit passed all 30 baseline controls and reported 1,259 unwaived findings in the profile graph, down from 1,263. [B1 compiler gate](evidence/worker-basic/initial-metrics-compiler-gate.json)
-
-Next implement B2 using the same logical-to-backing calculation. Begin with a DPR-only update and two consecutive resizes before a simulation tick. See [§6 of the plan](WORKER-SUPPORT-PLAN.md#6-layout-and-retina-worked-assignment).
 
 ## Standalone Basic startup
 

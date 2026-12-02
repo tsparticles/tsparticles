@@ -10,6 +10,7 @@ import type { ICoordinates } from "../Interfaces/ICoordinates.js";
 import type { IDimension } from "../Interfaces/IDimension.js";
 import type { PluginManager } from "../Engine/PluginManager.js";
 import { RenderManager } from "../Rendering/RenderManager.js";
+import { captureCanvasMetrics } from "./CanvasMetrics.js";
 import { toEnumValue } from "../../Utils/TypeUtils.js";
 import { transferredCanvasKey } from "./CanvasOwnership.js";
 
@@ -156,7 +157,7 @@ export class CanvasManager {
    */
   zoom = defaultZoom;
 
-  readonly #canvasMetrics?: Readonly<ICanvasMetrics>;
+  #canvasMetrics?: Readonly<ICanvasMetrics>;
   readonly #container;
   #generated;
   #hdrListenerGeneration = 0;
@@ -166,6 +167,7 @@ export class CanvasManager {
   readonly #pluginManager;
   #pointerEvents: string;
   #resizePlugins: IContainerPlugin[];
+  #resizeQueue = Promise.resolve();
   readonly #standardSize: IDimension;
 
   /**
@@ -381,8 +383,8 @@ export class CanvasManager {
 
     const container = this.#container,
       currentSize = this.#standardSize,
-      width = element?.offsetWidth ?? currentSize.width,
-      height = element?.offsetHeight ?? currentSize.height,
+      width = element?.offsetWidth ?? this.#canvasMetrics?.width ?? currentSize.width,
+      height = element?.offsetHeight ?? this.#canvasMetrics?.height ?? currentSize.height,
       ratio = container.retina.pixelRatio,
       bitmapWidth = Math.floor(width * ratio),
       bitmapHeight = Math.floor(height * ratio);
@@ -462,23 +464,54 @@ export class CanvasManager {
   }
 
   /**
-   * The window resize event handler
+   * Applies new host measurements to a direct OffscreenCanvas.
+   * @param metrics - logical dimensions and current display scale
    */
-  async windowResize(): Promise<void> {
-    if (!this.domElement || !this.resize()) {
+  async updateMetrics(metrics: ICanvasMetrics): Promise<void> {
+    if (this.#container.destroyed) {
       return;
     }
 
-    const container = this.#container,
-      needsRefresh = container.updateActualOptions();
+    const snapshot = captureCanvasMetrics(metrics, this.domElement ?? this.renderCanvas);
 
-    /* density particles enabled */
+    await this.#queueResize(snapshot);
+  }
+
+  /** The window resize event handler. */
+  async windowResize(): Promise<void> {
+    if (this.domElement) {
+      await this.#queueResize();
+    }
+  }
+
+  async #applyResize(metrics?: ICanvasMetrics): Promise<void> {
+    const container = this.#container;
+
+    if (container.destroyed || !container.started || !container.actualOptions.resize.enable) {
+      return;
+    }
+
+    if (metrics) {
+      this.#canvasMetrics = metrics;
+    }
+
+    const ratio = container.actualOptions.detectRetina ? this.displayPixelRatio : defaultRatio,
+      scaleChanged = ratio !== container.retina.pixelRatio;
+
+    container.retina.pixelRatio = ratio;
+
+    if (!this.resize() && !scaleChanged) {
+      return;
+    }
+
+    const needsRefresh = container.updateActualOptions();
+
     container.particles.setDensity();
-
     this.#applyResizePlugins();
 
-    if (needsRefresh) {
-      await container.refresh();
+    // Particle speed, spatial grid cells and plugin caches are initialized in backing pixels.
+    if ((scaleChanged || needsRefresh) && this.#container.started) {
+      await container.refresh(true);
     }
   }
 
@@ -642,6 +675,16 @@ export class CanvasManager {
 
       element.style.setProperty(key, value, "important");
     }
+  }
+
+  #queueResize(metrics?: ICanvasMetrics): Promise<void> {
+    const resize = this.#resizeQueue.then(() => this.#applyResize(metrics));
+
+    this.#resizeQueue = resize.catch(() => {
+      // The caller receives the error. A later snapshot can still be applied.
+    });
+
+    return resize;
   }
 
   #removeHdrListeners(): void {
