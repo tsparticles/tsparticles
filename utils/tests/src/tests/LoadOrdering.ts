@@ -7,7 +7,9 @@ import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 const tsParticles = createEngine(),
   canvasWidth = 400,
   canvasHeight = 300,
-  noParticles = 0;
+  noParticles = 0,
+  fps30 = 30,
+  fps60 = 60;
 
 let containerId = 0;
 
@@ -446,6 +448,153 @@ describe("container load ordering", () => {
       expect(element.querySelector("canvas")).toBe(scene?.canvas.domElement);
     } finally {
       fetchConfig.mockRestore();
+      engine.items[0]?.destroy();
+    }
+  });
+
+  it("preserves an undefined selected result as default options", async () => {
+    const engine = createEngine(),
+      random = vi.fn().mockReturnValue(0),
+      fetchConfig = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json([]));
+
+    engine.setRandom(random);
+    try {
+      const request = await engine.prepareLoad({
+          id: "prepared-default",
+          element: document.createElement("canvas"),
+          url: "/empty-array",
+          options: { autoPlay: false, particles: { number: { value: noParticles } } },
+        }),
+        draws = random.mock.calls.length,
+        scene = request ? await engine.continueLoad(request) : undefined;
+
+      expect(request?.selectedOptions).toBeUndefined();
+      expect(fetchConfig).toHaveBeenCalledOnce();
+      expect(random).toHaveBeenCalledTimes(draws);
+      expect(scene).toBeDefined();
+      expect(engine.items).toEqual([scene]);
+    } finally {
+      fetchConfig.mockRestore();
+      engine.items[0]?.destroy();
+    }
+  });
+
+  it("continues a selected URL array locally without repeating fetch or selection", async () => {
+    const engine = createEngine(),
+      random = vi.fn().mockReturnValueOnce(0).mockReturnValue(0),
+      options = { autoPlay: false, particles: { number: { value: noParticles } } },
+      fetchConfig = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        Response.json([
+          { ...options, fpsLimit: 30 },
+          { ...options, fpsLimit: 60 },
+        ]),
+      );
+
+    engine.setRandom(random);
+    try {
+      const request = await engine.prepareLoad({
+          id: "prepared-url",
+          element: document.createElement("canvas"),
+          url: "/prepared",
+        }),
+        draws = random.mock.calls.length,
+        scene = request ? await engine.continueLoad(request) : undefined;
+
+      expect(fetchConfig).toHaveBeenCalledOnce();
+      expect(random).toHaveBeenCalledTimes(draws);
+      expect(scene?.actualOptions.fpsLimit).toBe(fps30);
+      expect(engine.items).toEqual([scene]);
+    } finally {
+      fetchConfig.mockRestore();
+      engine.items[0]?.destroy();
+    }
+  });
+
+  it("continues a local fallback array with the baseline random stream", async () => {
+    const engine = createEngine(),
+      random = vi.fn().mockReturnValueOnce(0).mockReturnValue(0),
+      options = { autoPlay: false, particles: { number: { value: noParticles } } },
+      fetchConfig = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{", { status: 200 }));
+
+    engine.setRandom(random);
+    try {
+      const request = await engine.prepareLoad({
+          id: "prepared-fallback",
+          element: document.createElement("canvas"),
+          url: "/invalid",
+          options: [
+            { ...options, fpsLimit: 30 },
+            { ...options, fpsLimit: 60 },
+          ],
+        }),
+        draws = random.mock.calls.length,
+        scene = request ? await engine.continueLoad(request) : undefined;
+
+      expect(fetchConfig).toHaveBeenCalledOnce();
+      expect(random).toHaveBeenCalledTimes(draws);
+      expect(scene?.actualOptions.fpsLimit).toBe(fps30);
+      expect(engine.items).toEqual([scene]);
+    } finally {
+      fetchConfig.mockRestore();
+      engine.items[0]?.destroy();
+    }
+  });
+
+  it("shares one generation and only transfers the surviving same-ID load", async () => {
+    const engine = createEngine(),
+      oldCanvas = document.createElement("canvas"),
+      transfer = vi.spyOn(oldCanvas, "transferControlToOffscreen"),
+      entered = Promise.withResolvers<RequestInit["signal"]>(),
+      replies = [
+        Promise.withResolvers<Response>(),
+        Promise.withResolvers<Response>(),
+      ],
+      fetchConfig = vi
+        .spyOn(globalThis, "fetch")
+        .mockImplementationOnce((_input, init) => {
+          entered.resolve(init?.signal);
+
+          return replies[0].promise;
+        })
+        .mockImplementationOnce(() => replies[1].promise),
+      random = vi.fn().mockReturnValue(0),
+      options = { autoPlay: false, particles: { number: { value: noParticles } } };
+
+    engine.setRandom(random);
+    try {
+      const olderPromise = engine.prepareLoad({
+          id: "prepared-race",
+          element: oldCanvas,
+          url: "/old",
+          options,
+        }),
+        signal = await entered.promise,
+        newerRequestPromise = engine.prepareLoad({
+          id: "prepared-race",
+          element: document.createElement("canvas"),
+          url: "/new",
+          options,
+        });
+
+      expect(signal?.aborted).toBe(true);
+      replies[1].resolve(Response.json([{ ...options, fpsLimit: 60 }]));
+      replies[0].resolve(Response.json([{ ...options, fpsLimit: 30 }]));
+
+      const olderRequest = await olderPromise,
+        newerRequest = await newerRequestPromise,
+        olderScene = olderRequest ? await engine.continueLoad(olderRequest) : undefined,
+        newerScene = newerRequest ? await engine.continueLoad(newerRequest) : undefined;
+
+      expect(fetchConfig).toHaveBeenCalledTimes(2);
+      expect(transfer).not.toHaveBeenCalled();
+      expect(olderScene).toBeUndefined();
+      expect(newerScene?.actualOptions.fpsLimit).toBe(fps60);
+      expect(engine.items).toEqual([newerScene]);
+    } finally {
+      replies[0].resolve(Response.json(options));
+      replies[1].resolve(Response.json(options));
+      fetchConfig.mockRestore();
+      transfer.mockRestore();
       engine.items[0]?.destroy();
     }
   });

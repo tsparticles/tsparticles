@@ -8,6 +8,16 @@
 
 Verification passed for all 1,039 tests in 67 files, the downstream builds, the real two-worker Chrome fixture and the packed host consumer.
 
+## Shared load admission and local continuation
+
+`Engine.prepareLoad` now admits a load, resolves its ID and source, and records the load generation and cancellation signal before canvas lookup or transfer. `Engine.continueLoad` consumes the request's already-selected options locally and rechecks the generation after every async boundary. An undefined selected value remains a valid request for default options rather than being mistaken for supersession.
+
+`ILoadRequest` publishes the stable ID, monotonically assigned generation, cancellation signal and selected options for future host and worker routing. `Engine.load` keeps the existing public signature and delegates to the same prepare/continue pair. The local continuation retains anonymous element ID reuse and the previous canvas owner rollback on startup failure.
+
+`LoadOrdering.ts` now covers an indexed/selected remote array, malformed-JSON fallback array, an empty remote array as default options, and two concurrent same-ID loads. The stale request performs no second selection or canvas transfer; the surviving request remains the only engine item.
+
+Checkpoint verification: 67 Vitest files and 1,043 tests passed, the engine build passed, and 455 downstream build tasks passed.
+
 **Handoff for the next implementation agent.** Follow §12.2 and change 2 of §12.4. Extract shared load-generation admission and a local continuation receiving the already-selected options. Preserve the existing `Engine.load` signature, anonymous element ID reuse, cancellation and ownership rollback. A selected value of `undefined` is a valid default configuration; use the generation check to distinguish supersession. Exercise the continuation with an indexed remote config, a local fallback array, and two competing loads. Assert one fetch, the baseline RNG count, a single surviving scene and zero transfer by the losing load. The production managed host and handshake still need implementation.
 
 ## Page-owned canvas measurements

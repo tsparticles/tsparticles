@@ -14,6 +14,7 @@ import type { CustomEventArgs } from "../../Types/CustomEventArgs.js";
 import type { CustomEventListener } from "../../Types/CustomEventListener.js";
 import { EventDispatcher } from "../../Utils/EventDispatcher.js";
 import type { ILoadParams } from "../Interfaces/ILoadParams.js";
+import type { ILoadRequest } from "../Interfaces/ILoadRequest.js";
 import type { ILogger } from "../../Utils/LogUtils.js";
 import type { IParticlesOptions } from "../../Options/Interfaces/Particles/IParticlesOptions.js";
 import { PluginManager } from "./PluginManager.js";
@@ -215,6 +216,17 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
    * @returns A Promise with the {@link Container} object created
    */
   async load(params: ILoadParams): Promise<Container | undefined> {
+    const request = await this.prepareLoad(params);
+
+    return request ? this.continueLoad(request) : undefined;
+  }
+
+  /**
+   * Admits a load and resolves its source before any canvas ownership or transfer.
+   * @param params - the public load parameters
+   * @returns the admitted request, or undefined if it is superseded or cancelled
+   */
+  async prepareLoad(params: ILoadParams): Promise<ILoadRequest | undefined> {
     const element = params.element,
       canvasMetrics =
         params.canvasMetrics === undefined ? undefined : captureCanvasMetrics(params.canvasMetrics, element);
@@ -229,19 +241,21 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
         params.id ??
         (domSourceElement ? this.#getElementId(domSourceElement) : undefined) ??
         `tsparticles${Math.floor(this.getRandom() * loadRandomFactor).toString()}`,
-      loadSequence = ++this.#loadSequence;
+      generation = ++this.#loadSequence;
 
     this.#loadAbortControllers.get(id)?.abort();
 
     const loadController = typeof AbortController === "undefined" ? undefined : new AbortController();
 
-    this.#loadSequences.set(id, loadSequence);
+    this.#loadSequences.set(id, generation);
 
     if (loadController) {
       this.#loadAbortControllers.set(id, loadController);
     }
 
-    const isCurrent = (): boolean => !loadController?.signal.aborted && this.#loadSequences.get(id) === loadSequence;
+    const isCurrent = (): boolean => !loadController?.signal.aborted && this.#loadSequences.get(id) === generation;
+
+    let admitted = false;
 
     try {
       await this.init();
@@ -250,10 +264,57 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
         return undefined;
       }
 
-      const { Container } = await import("../Container/Container.js"),
-        currentOptions = await selectLoadOptions(this, params, isCurrent, loadController?.signal);
+      const selectedOptions = await selectLoadOptions(this, params, isCurrent, loadController?.signal);
 
       if (!isCurrent()) {
+        return undefined;
+      }
+
+      admitted = true;
+
+      return {
+        canvasMetrics,
+        element,
+        generation,
+        id,
+        isCurrent,
+        selectedOptions,
+        signal: loadController?.signal,
+      };
+    } finally {
+      if (!admitted && this.#loadSequences.get(id) === generation) {
+        this.#loadSequences.delete(id);
+
+        if (this.#loadAbortControllers.get(id)?.signal === loadController?.signal) {
+          this.#loadAbortControllers.delete(id);
+        }
+      }
+    }
+  }
+
+  /**
+   * Continues an admitted load locally using the already-selected options.
+   * @param request - the admitted load request
+   * @returns the local container, or undefined if the request is superseded or destroyed
+   */
+  // eslint-disable-next-line @typescript-eslint/member-ordering
+  async continueLoad(request: ILoadRequest): Promise<Container | undefined> {
+    const { canvasMetrics, element, generation, id, isCurrent, selectedOptions } = request;
+
+    if (!isCurrent() || this.#loadSequences.get(id) !== generation) {
+      return undefined;
+    }
+
+    let domSourceElement: HTMLElement | undefined;
+
+    if (typeof HTMLElement !== "undefined" && element instanceof HTMLElement) {
+      domSourceElement = element;
+    }
+
+    try {
+      const { Container } = await import("../Container/Container.js");
+
+      if (!isCurrent() || this.#loadSequences.get(id) !== generation) {
         return undefined;
       }
 
@@ -302,7 +363,7 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
             }
           },
           pluginManager: this.pluginManager,
-          sourceOptions: currentOptions,
+          sourceOptions: selectedOptions,
         });
 
       if (oldIndex >= loadMinIndex) {
@@ -385,11 +446,13 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
       return newItem;
     } finally {
       /* a newer load for the same id keeps its own entry, which must not be cleared here */
-      if (this.#loadSequences.get(id) === loadSequence) {
+      if (this.#loadSequences.get(id) === generation) {
         this.#loadSequences.delete(id);
       }
 
-      if (loadController && this.#loadAbortControllers.get(id) === loadController) {
+      const loadController = this.#loadAbortControllers.get(id);
+
+      if (loadController?.signal === request.signal) {
         this.#loadAbortControllers.delete(id);
       }
     }
