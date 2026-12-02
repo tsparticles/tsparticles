@@ -1,0 +1,35 @@
+{
+  "commit": "79acabd0a383db3fd9a927d77cc2ee8227272afa",
+  "typescript": "6.0.3",
+  "packages": 360,
+  "manifests": 625,
+  "diagnostics": 311,
+  "hSites": 563,
+  "pSites": 267,
+  "controlsPassed": 30,
+  "profileRoots": [
+    "bundles/all",
+    "bundles/basic",
+    "bundles/full",
+    "bundles/slim"
+  ],
+  "graphPackages": 139,
+  "waiverGate": {
+    "inGraph": 1263,
+    "confirmed": 0,
+    "proposed": 1,
+    "unwaived": 1263,
+    "stale": 0,
+    "outsideGraph": 105
+  },
+  "invalidWaiverEvidence": [],
+  "control": {
+    "file": "foundation/engine/src/Core/Container/Retina.ts",
+    "line": 28,
+    "column": 46,
+    "code": 2304,
+    "label": "unguarded",
+    "name": "devicePixelRatio",
+    "message": "Cannot find name 'devicePixelRatio'."
+  }
+}

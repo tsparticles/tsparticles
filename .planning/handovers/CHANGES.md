@@ -1,0 +1,86 @@
+# Worker handoff verification
+
+Audited `79acabd0a3`; checkout HEAD `5029c16652`. Only static tooling and synthetic unit controls executed.
+
+## 1. Compiler gate
+
+Executed from repository root:
+
+```sh
+node scripts/audit-worker.mjs 79acabd0a3
+node scripts/audit-worker.mjs 79acabd0a3 --check --gate --details=.planning/handovers/evidence/worker-audit/diagnostics.json
+```
+
+[Generation](evidence/worker-audit/generate.json) exited 0. [Gate](evidence/worker-audit/gate.json) exited 1: **1,263 in graph, 0 confirmed, 1 proposed, 1,263 unwaived, 0 stale, 105 outside**. Proposed is included in unwaived. All 30 [controls](../../scripts/worker-audit-golden.mjs) passed. Keep the 23 source controls pinned so future fixes can turn green.
+
+The baseline has no shipped worker-profile export. The [graph](../../scripts/worker-entry-graph.mjs) projects official registrations from Basic/Slim/Full/All eager loaders and published manifests, including runtime support dependencies: 139 of 360 roots. [Diagnostics](evidence/worker-audit/diagnostics.json) retain raw findings, per-profile membership, direct consumers and loader call sites. Count every TS diagnostic and DOM-pass site, including suppressed display spellings. [Waivers](../../scripts/worker-audit-waivers.json) bind individual locations; [confirmation](../../scripts/worker-waiver-gate.mjs) requires matching revision, finding ID and passing executed owner receipt. Historical H/P table cells are names/sites; previous P had no column.
+
+<!-- worker-audit:start -->
+
+<!-- prettier-ignore -->
+| Worker TS | Previous mixed H | Previous P | Current H | Current P | Runtime package directories |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0/0 | 0/0 | 0/0 | 0/0 | bundles/all, bundles/basic, bundles/full, bundles/slim, effects/bubble, effects/filter, effects/particles, effects/shadow, effects/trail, interactions/external/attract, interactions/external/cannon, interactions/external/connect, interactions/external/drag, interactions/external/grab, interactions/external/parallax, interactions/external/pause, interactions/external/pop, interactions/external/push, interactions/external/remove, interactions/external/slow, interactions/external/trail, interactions/light, interactions/particles/attract, interactions/particles/collisions, interactions/particles/links, interactions/particles/repulse, palettes/atmosphere/coloredSmokeAmber, palettes/atmosphere/coloredSmokeBlue, palettes/atmosphere/coloredSmokeGreen, palettes/atmosphere/coloredSmokeMagenta, palettes/atmosphere/coloredSmokeOrange, palettes/atmosphere/coloredSmokePurple, palettes/atmosphere/coloredSmokeRainbow, palettes/atmosphere/coloredSmokeRed, palettes/atmosphere/coloredSmokeTeal, palettes/atmosphere/dustHaze, palettes/atmosphere/fogMorning, palettes/atmosphere/volcanicAsh, palettes/atmospheric/heatDuality, palettes/atmospheric/heatHaze, palettes/atmospheric/lightning, palettes/atmospheric/shockwave, palettes/atmospheric/smokeCold, palettes/atmospheric/smokeWarm, palettes/atmospheric/sunriseGold, palettes/atmospheric/sunsetBinary, palettes/atmospheric/thermalMap, palettes/atmospheric/thunderstorm, palettes/confetti/default, palettes/confetti/gold, palettes/confetti/monochromeBlue, palettes/confetti/monochromeGreen, palettes/confetti/monochromePink, palettes/confetti/monochromePurple, palettes/confetti/monochromeRed, palettes/confetti/neon, palettes/confetti/pastel, palettes/confetti/patriotic, palettes/confetti/rainbow, palettes/confetti/winter, palettes/earth/caustics, palettes/earth/desertSand, palettes/earth/mudAndDirt, palettes/earth/oilSlick, palettes/earth/rockAndGravel, palettes/earth/rustAndCorrosion, palettes/earth/skinAndOrganic, palettes/fantasy/bioluminescence, palettes/fantasy/bloodAndGore, palettes/fantasy/fairyDust, palettes/fantasy/holyLight, palettes/fantasy/iceMagic, palettes/fantasy/iceTriad, palettes/fantasy/iris, palettes/fantasy/jellyfishGlow, palettes/fantasy/mermaid, palettes/fantasy/poisonAndVenom, palettes/fantasy/unicorn, palettes/fire/candlelight, palettes/fire/default, palettes/fire/embersAndAsh, palettes/fire/fullFireGradient, palettes/fire/lavaLamp, palettes/fire/metalSparks, palettes/fire/moltenMetal, palettes/fire/seed, palettes/fireworks/blue, palettes/fireworks/blueStroke, palettes/fireworks/copper, palettes/fireworks/copperStroke, palettes/fireworks/gold, palettes/fireworks/goldStroke, palettes/fireworks/green, palettes/fireworks/greenStroke, palettes/fireworks/ice, palettes/fireworks/iceStroke, palettes/fireworks/multicolor, palettes/fireworks/multicolorStroke, palettes/fireworks/neon, palettes/fireworks/neonStroke, palettes/fireworks/pastel, palettes/fireworks/pastelStroke, palettes/fireworks/purple, palettes/fireworks/purpleStroke, palettes/fireworks/rainbow, palettes/fireworks/rainbowStroke, palettes/fireworks/red, palettes/fireworks/redStroke, palettes/fireworks/silver, palettes/fireworks/silverStroke, palettes/food/apple-green, palettes/food/apple-red, palettes/food/apple, palettes/food/avocado, palettes/food/bell-peppers, palettes/food/berries, palettes/food/cherry, palettes/food/citrus-twist, palettes/food/gingerbread-house, palettes/food/grapes, palettes/food/macaron, palettes/food/melon, palettes/food/pineapple, palettes/food/pizza, palettes/food/sakura, palettes/food/salad, palettes/food/spice-rack, palettes/food/steak, palettes/food/sushi, palettes/food/tropical-fruits, palettes/food/watermelon, palettes/gaming/minecraft, palettes/gaming/pacman, palettes/gaming/superMarioBros, palettes/gaming/tetris, palettes/impact/bulletHit, palettes/impact/explosionDebris, palettes/impact/glassBurst, palettes/impact/meteorImpact, palettes/impact/nuclearGlow, palettes/impact/shockwaveBlast, palettes/impact/splatterDark, palettes/monochromatic/blues, palettes/monochromatic/brown, palettes/monochromatic/cyan, palettes/monochromatic/gold, palettes/monochromatic/greens, palettes/monochromatic/noir, palettes/monochromatic/oranges, palettes/monochromatic/pinks, palettes/monochromatic/purples, palettes/monochromatic/reds, palettes/monochromatic/silver, palettes/monochromatic/teal, palettes/monochromatic/white, palettes/monochromatic/yellows, palettes/nature/autumnLeaves, palettes/nature/cherryBlossom, palettes/nature/dandelionSeeds, palettes/nature/earthyNature, palettes/nature/fireflies, palettes/nature/forestCanopy, palettes/nature/pollenAndSpores, palettes/nature/snowfall, palettes/nature/springBloom, palettes/optics/bokehCold, palettes/optics/bokehGold, palettes/optics/bokehPastel, palettes/optics/holographicShimmer, palettes/optics/laserScatter, palettes/optics/lensFlareDust, palettes/optics/prismSpectrum, palettes/pastel/cool, palettes/pastel/dream, palettes/pastel/mint, palettes/pastel/sunset, palettes/pastel/warm, palettes/space/auroraBorealis, palettes/space/cosmicRadiation, palettes/space/darkMatter, palettes/space/galaxyDust, palettes/space/nebula, palettes/space/portal, palettes/space/pulsar, palettes/space/solarWind, palettes/space/supernova, palettes/spectrum/acidPair, palettes/spectrum/cmySecondaries, palettes/spectrum/dualityBlueYellow, palettes/spectrum/dualityGreenMagenta, palettes/spectrum/dualityRedCyan, palettes/spectrum/fullSpectrum, palettes/spectrum/okabeItoAccessible, palettes/spectrum/prismScatter, palettes/spectrum/rainbow, palettes/spectrum/rgbPrimaries, palettes/tech/crtPhosphor, palettes/tech/glitch, palettes/tech/hologram, palettes/tech/lofiWarm, palettes/tech/matrixRain, palettes/tech/neonCity, palettes/tech/networkNodes, palettes/tech/plasmaArc, palettes/tech/vaporwave, palettes/vibrant/default, palettes/vibrant/electric, palettes/vibrant/neon, palettes/vibrant/retro, palettes/vibrant/tropical, palettes/water/deepOcean, palettes/water/default, palettes/water/foamAndBubbles, palettes/water/fogCoastal, palettes/water/inkInWater, palettes/water/lagoon, palettes/water/rain, palettes/water/risingBubbles, palettes/water/splash, paths/branches, paths/brownian, paths/curlNoise, paths/curves, paths/fractalNoise, paths/grid, paths/levy, paths/perlinNoise, paths/polygon, paths/random, paths/simplexNoise, paths/spiral, paths/zigzag, plugins/absorbers, plugins/blend, plugins/colors/hex, plugins/colors/hsl, plugins/colors/hsv, plugins/colors/hwb, plugins/colors/lab, plugins/colors/lch, plugins/colors/named, plugins/colors/oklab, plugins/colors/oklch, plugins/colors/rgb, plugins/easings/back, plugins/easings/bounce, plugins/easings/circ, plugins/easings/cubic, plugins/easings/elastic, plugins/easings/expo, plugins/easings/gaussian, plugins/easings/linear, plugins/easings/quad, plugins/easings/quart, plugins/easings/quint, plugins/easings/sigmoid, plugins/easings/sine, plugins/easings/smoothstep, plugins/emittersShapes/circle, plugins/emittersShapes/polygon, plugins/emittersShapes/square, plugins/exports/json, plugins/infection, plugins/manualParticles, plugins/move, plugins/poisson, presets/ambient, presets/bigCircles, presets/bubbles, presets/confetti, presets/confettiCannon, presets/confettiExplosions, presets/confettiFalling, presets/confettiParade, presets/fire, presets/firefly, presets/fireworks, presets/fountain, presets/hyperspace, presets/links, presets/matrix, presets/meteors, presets/party, presets/seaAnemone, presets/snow, presets/squares, presets/stars, presets/triangles, shapes/arrow, shapes/circle, shapes/cog, shapes/heart, shapes/infinity, shapes/line, shapes/matrix, shapes/path, shapes/polygon, shapes/ribbon, shapes/rounded-polygon, shapes/rounded-rect, shapes/spiral, shapes/square, shapes/squircle, shapes/star, updaters/colorTransitions, updaters/destroy, updaters/gradient, updaters/life, updaters/opacity, updaters/orbit, updaters/outModes, updaters/paint, updaters/roll, updaters/rotate, updaters/size, updaters/tilt, updaters/twinkle, updaters/wobble, utils/animationUtils, utils/fractalNoise, utils/noiseField, utils/pathUtils, utils/perlinNoise, utils/simplexNoise, utils/smoothValueNoise |
+| 4 | 6/16 | 0/0 | 3/8 | 3/8 | bundles/confetti |
+| 5 | 5/13 | 0/0 | 1/5 | 3/6 | bundles/fireworks, bundles/particles |
+| 1 | 6/9 | 0/0 | 2/2 | 4/7 | bundles/pjs |
+| 5 | 9/20 | 0/0 | 5/10 | 4/10 | bundles/ribbons |
+| 10 | 9/10 | 0/0 | 9/10 | 0/0 | foundation/core |
+| 83 | 100/253 | 0/0 | 44/135 | 36/64 | foundation/engine |
+| 2 | 10/21 | 0/0 | 6/17 | 2/2 | interactions/external/bounce |
+| 3 | 10/16 | 0/0 | 6/12 | 2/2 | interactions/external/bubble |
+| 2 | 10/15 | 0/0 | 6/11 | 2/2 | interactions/external/destroy, interactions/external/repulse |
+| 10 | 7/22 | 0/0 | 4/14 | 1/2 | interactions/external/particle |
+| 3 | 14/17 | 0/0 | 10/13 | 4/4 | paths/svg |
+| 25 | 13/34 | 0/0 | 9/28 | 3/4 | plugins/backgroundMask |
+| 5 | 8/11 | 0/0 | 3/6 | 4/4 | plugins/canvasMask |
+| 6 | 19/41 | 0/0 | 5/11 | 8/20 | plugins/emitters |
+| 7 | 9/14 | 0/0 | 4/9 | 4/4 | plugins/emittersShapes/canvas |
+| 4 | 6/8 | 0/0 | 3/5 | 2/2 | plugins/emittersShapes/path |
+| 2 | 2/2 | 0/0 | 2/2 | 0/0 | plugins/exports/image |
+| 9 | 19/37 | 0/0 | 7/14 | 6/11 | plugins/exports/video |
+| 39 | 50/119 | 0/0 | 27/75 | 15/22 | plugins/interactivity |
+| 2 | 8/11 | 0/0 | 2/3 | 3/4 | plugins/motion |
+| 10 | 21/30 | 0/0 | 13/19 | 6/8 | plugins/polygonMask |
+| 2 | 3/3 | 0/0 | 3/3 | 0/0 | plugins/responsive |
+| 21 | 72/156 | 0/0 | 31/62 | 24/45 | plugins/sounds |
+| 4 | 7/12 | 0/0 | 3/6 | 2/4 | plugins/themes |
+| 3 | 5/7 | 0/0 | 3/4 | 1/1 | plugins/trail |
+| 13 | 26/63 | 0/0 | 12/33 | 10/16 | plugins/zoom |
+| 4 | 3/5 | 0/0 | 2/4 | 1/1 | shapes/cards |
+| 4 | 5/8 | 0/0 | 2/4 | 1/2 | shapes/emoji |
+| 6 | 1/6 | 0/0 | 1/6 | 0/0 | shapes/gif |
+| 4 | 4/10 | 0/0 | 3/6 | 0/0 | shapes/image |
+| 0 | 1/1 | 0/0 | 0/0 | 1/1 | shapes/text |
+| 5 | 12/26 | 0/0 | 6/9 | 1/3 | utils/canvasUtils |
+| 1 | 4/13 | 0/0 | 1/1 | 0/0 | utils/configs |
+
+<!-- worker-audit:end -->
+
+## 2. Closing states
+
+Written: D-REL gates all §11; Basic orders work. D-MT-PJS preserves live legacy APIs locally; removal is the exit. D-FB fallback has independent local-route evidence. Disposal, stale-generation, transfer ownership and rollback oracles remain in §§5, 8, 12.3 and BRIDGE.
+
+## 3. SVG decode
+
+All browser fixtures await owner runs. [Result schema](evidence/worker-audit/owner-result.schema.json) · [Expected filenames](evidence/worker-audit/owner-slots.json). Replace `<RUN>` with a unique URL-safe build/hardware/run key. Record every case under results. Validate with `node scripts/worker-owner-result.mjs FILE`. [Validator](../../scripts/worker-owner-result.mjs) exercised with synthetic data only. [SVG runner](evidence/tools/run-worker-svg.py) and [routing fixtures](evidence/tools/worker-routing-fixtures.mjs) written only.
+
+## 4. Realm selection
+
+D-R1/D-FB are specified in §10-I and §§12.1–3. Fallback needs a local HTML 2D adapter: baseline CanvasManager.ts:33–38 transfers the HTML canvas itself. Test all five source forms and each pre-transfer trigger. Runtime implementation unverified.
+
+## 5. Topology
+
+D-T1 selects per canvas. Shared placement, comparison and restoration ceiling are deferred. D-DEV gates only the mid-range laptop. On ceiling failure reduce footprint and re-measure or reopen D-T1. No benchmark executed.
+
+## 6. Consolidation
+
+Manifest audit: 33 direct interactivity consumers, 20 emitters consumers. Attract/grab/light/infection call ensureInteractivityPluginLoaded before adding interactors (index.ts:17/16/17/18); none depends directly on emitters. Emitters depends on interactivity; reverse edge absent. Circle/hex depend only on core. [Service mappings](../../scripts/worker-service-map.json) and manifest closure produce R; call-site lines distinguish local helpers and parallel siblings. Executed `node --test --test-reporter=tap scripts/worker-audit-checks.test.mjs`, exit 0. [TAP](evidence/worker-audit/checks.tap)
+
+## Open questions
+
+- Confirm active proposed ceilings: 32 MiB/scene, attach p95 250 ms, input p95 50 ms, quiet-frame p95 25 ms at 60 fps. The 2 s restoration proposal is inactive.
+- A1: confirm direct page Engine.load ignores worker and returns local on success.
+- A2: confirm incompatible inputs route locally, with mode/reason on result and event, silent by default.
+- A3: confirm §11 release scope includes templates, demos and websites.
+- Confirm the individual proposed D-MT-PJS waiver and BRIDGE §6 motion waiver after owner fixtures pass. The pjs placement decision stands.

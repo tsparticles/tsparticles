@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: the emitted golden column identifies a missing helper
+ok 1 - the emitted golden column identifies a missing helper
+  ---
+  duration_ms: 13.594083
+  type: 'test'
+  ...
+# Subtest: a clean package fails when either pass acquires a finding
+ok 2 - a clean package fails when either pass acquires a finding
+  ---
+  duration_ms: 10.227875
+  type: 'test'
+  ...
+# Subtest: reject empty or missing cells and identify the row and column
+ok 3 - reject empty or missing cells and identify the row and column
+  ---
+  duration_ms: 0.296958
+  type: 'test'
+  ...
+# Subtest: reconciliation rejects equal-sized swapped sets, membership drift and duplicates
+ok 4 - reconciliation rejects equal-sized swapped sets, membership drift and duplicates
+  ---
+  duration_ms: 210.212667
+  type: 'test'
+  ...
+# Subtest: owner result schema rejects missing metadata and unsupported execution claims
+ok 5 - owner result schema rejects missing metadata and unsupported execution claims
+  ---
+  duration_ms: 0.560375
+  type: 'test'
+  ...
+# Subtest: gate fails proposed and stale entries; only a matching executed, passing receipt closes a finding
+ok 6 - gate fails proposed and stale entries; only a matching executed, passing receipt closes a finding
+  ---
+  duration_ms: 0.62825
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 301.075917

@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["fixtureId", "browser", "version", "os", "runner", "hardware", "executed", "results"],
+  "properties": {
+    "fixtureId": { "type": "string", "pattern": "\\S" },
+    "browser": { "type": "string", "pattern": "\\S" },
+    "version": { "type": "string", "pattern": "\\S" },
+    "os": { "type": "string", "pattern": "\\S" },
+    "runner": { "type": "string", "pattern": "\\S" },
+    "hardware": {
+      "type": "object",
+      "required": ["model", "cpu", "memory", "gpu"],
+      "properties": {
+        "model": { "type": "string", "pattern": "\\S" },
+        "cpu": { "type": "string", "pattern": "\\S" },
+        "memory": { "type": "string", "pattern": "\\S" },
+        "gpu": { "type": "string", "pattern": "\\S" }
+      }
+    },
+    "executed": { "type": "boolean" },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "pass"],
+        "properties": { "kind": { "type": "string", "pattern": "\\S" }, "pass": { "type": "boolean" } }
+      }
+    },
+    "revision": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "findingIds": { "type": "array", "items": { "type": "string", "pattern": "\\S" } }
+  },
+  "if": { "properties": { "executed": { "const": true } } },
+  "then": { "properties": { "results": { "minItems": 1 } } },
+  "else": { "properties": { "results": { "maxItems": 0 } } }
+}
