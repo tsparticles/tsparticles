@@ -16,6 +16,8 @@ The engine snapshots the measurements before its first await. Width and height a
 
 The browser fixture below also runs two host-measured worker cases. At display DPR 2, both Retina settings matched their corresponding DOM controls for bitmap hash, screenshot hash, particle count and startup RNG calls. Two refreshes retained the original surface and dimensions in each case. The unit regressions cover fractional DPR, caller mutation, invalid loads and resetting Retina off and back on. [Browser trace](evidence/worker-basic/initial-metrics.json)
 
+At `497fe1aa9a`, the full test suite passed 1,026 tests across 66 files. The worker-only compiler audit passed all 30 baseline controls and reported 1,259 unwaived findings in the profile graph, down from 1,263. [B1 compiler gate](evidence/worker-basic/initial-metrics-compiler-gate.json)
+
 Next implement B2 using the same logical-to-backing calculation. Begin with a DPR-only update and two consecutive resizes before a simulation tick. See [§6 of the plan](WORKER-SUPPORT-PLAN.md#6-layout-and-retina-worked-assignment).
 
 ## Standalone Basic startup
