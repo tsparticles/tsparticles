@@ -16,6 +16,8 @@ node .planning/handovers/evidence/tools/check-worker-basic.mjs
 node .planning/handovers/evidence/tools/check-packed-host.mjs
 ```
 
+At `eb929a1a38`, all 1,035 Vitest cases passed, as did the packed consumer and downstream builds. All 30 audit controls passed. The package-level release gate reports 1,286 unwaived findings, up from 1,258 at B2. All 28 additional findings are in the page-only `foundation/engine/src/host.ts` entry. Verify isolation against the emitted worker-entry dependency graph when implementing the worker profile. [Host compiler gate](evidence/worker-basic/host-observation-compiler-gate.json)
+
 The next integration point is the managed attach handshake. Buffer the latest measurement until the worker has accepted the scene, tag subsequent updates with the session and generation, and dispose the subscription on attach failure. The browser fixture currently owns the worker and serializes its requests.
 
 ## Live canvas metrics (B2)
