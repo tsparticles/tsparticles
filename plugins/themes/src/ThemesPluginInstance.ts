@@ -1,7 +1,7 @@
-import { type IContainerPlugin, manageListener, safeMatchMedia } from "@tsparticles/engine";
 import type { ThemesContainer } from "./types.js";
+import { safeMatchMedia } from "@tsparticles/core";
 
-export class ThemesPluginInstance implements IContainerPlugin {
+export class ThemesPluginInstance {
   /** The themes container */
   readonly #container;
 
@@ -48,7 +48,11 @@ export class ThemesPluginInstance implements IContainerPlugin {
         return;
       }
 
-      manageListener(container.themeMatchMedia, "change", handlers.themeChange, add);
+      if (add) {
+        container.themeMatchMedia.addEventListener("change", handlers.themeChange, { passive: true });
+      } else {
+        container.themeMatchMedia.removeEventListener("change", handlers.themeChange);
+      }
     };
 
     container.loadTheme = loadTheme;

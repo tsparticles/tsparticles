@@ -1,33 +1,22 @@
-import {
-  type Container,
-  type IDelta,
-  OutMode,
-  OutModeDirection,
-  type Particle,
-  ParticleOutType,
-  Vector,
-  calculateBounds,
-  getRandom,
-  minDistance,
-  minVelocity,
-  originPoint,
-  randomInRangeValue,
-} from "@tsparticles/engine";
+import type { IContainer, IParticle } from "./Types.js";
+import { type IDelta, Vector, getRangeValue, originPoint } from "@tsparticles/core";
+import { OutMode, OutModeDirection, ParticleOutType } from "./Types.js";
+import { calculateBounds, minDistance, minVelocity } from "./Utils.js";
 import type { IOutModeManager } from "./IOutModeManager.js";
 
 const updateVector = Vector.origin;
 
 export class OutOutMode implements IOutModeManager {
   modes: (OutMode | keyof typeof OutMode)[];
-  readonly #container: Container;
+  readonly #container: IContainer;
 
-  constructor(container: Container) {
+  constructor(container: IContainer) {
     this.#container = container;
     this.modes = [OutMode.out];
   }
 
   update(
-    particle: Particle,
+    particle: IParticle,
     direction: OutModeDirection,
     _delta: IDelta,
     outMode: OutMode | keyof typeof OutMode,
@@ -54,7 +43,7 @@ export class OutOutMode implements IOutModeManager {
     }
   }
 
-  #applyOutModeInside(particle: Particle, container: Container): void {
+  #applyOutModeInside(particle: IParticle, container: IContainer): void {
     const { x: vx, y: vy } = particle.velocity;
 
     updateVector.setTo(originPoint);
@@ -77,17 +66,23 @@ export class OutOutMode implements IOutModeManager {
     }
 
     particle.position.x = Math.floor(
-      randomInRangeValue({
-        min: 0,
-        max: container.canvas.size.width,
-      }),
+      getRangeValue(
+        {
+          min: 0,
+          max: container.canvas.size.width,
+        },
+        this.#container.engine.getRandomFn(),
+      ),
     );
 
     particle.position.y = Math.floor(
-      randomInRangeValue({
-        min: 0,
-        max: container.canvas.size.height,
-      }),
+      getRangeValue(
+        {
+          min: 0,
+          max: container.canvas.size.height,
+        },
+        this.#container.engine.getRandomFn(),
+      ),
     );
 
     const newDx = particle.position.x - particle.moveCenter.x,
@@ -99,7 +94,7 @@ export class OutOutMode implements IOutModeManager {
     particle.justWarped = true;
   }
 
-  #applyOutModeNormal(particle: Particle, container: Container, direction: OutModeDirection): void {
+  #applyOutModeNormal(particle: IParticle, container: IContainer, direction: OutModeDirection): void {
     const warp = particle.options.move.warp,
       canvasSize = container.canvas.size,
       sizeValue = particle.getRadius(),
@@ -116,7 +111,7 @@ export class OutOutMode implements IOutModeManager {
       particle.initialPosition.x = particle.position.x;
 
       if (!warp) {
-        particle.position.y = getRandom() * canvasSize.height;
+        particle.position.y = this.#container.engine.getRandom() * canvasSize.height;
         particle.initialPosition.y = particle.position.y;
       }
 
@@ -126,7 +121,7 @@ export class OutOutMode implements IOutModeManager {
       particle.initialPosition.x = particle.position.x;
 
       if (!warp) {
-        particle.position.y = getRandom() * canvasSize.height;
+        particle.position.y = this.#container.engine.getRandom() * canvasSize.height;
         particle.initialPosition.y = particle.position.y;
       }
 
@@ -135,7 +130,7 @@ export class OutOutMode implements IOutModeManager {
 
     if (direction === OutModeDirection.bottom && nextBounds.top > canvasSize.height + particle.offset.y) {
       if (!warp) {
-        particle.position.x = getRandom() * canvasSize.width;
+        particle.position.x = this.#container.engine.getRandom() * canvasSize.width;
         particle.initialPosition.x = particle.position.x;
       }
 
@@ -145,7 +140,7 @@ export class OutOutMode implements IOutModeManager {
       particle.justWarped = true;
     } else if (direction === OutModeDirection.top && nextBounds.bottom < -particle.offset.y) {
       if (!warp) {
-        particle.position.x = getRandom() * canvasSize.width;
+        particle.position.x = this.#container.engine.getRandom() * canvasSize.width;
         particle.initialPosition.x = particle.position.x;
       }
 
@@ -156,20 +151,26 @@ export class OutOutMode implements IOutModeManager {
     }
   }
 
-  #applyParticleModeOutside(particle: Particle): void {
+  #applyParticleModeOutside(particle: IParticle): void {
     particle.position.x =
       Math.floor(
-        randomInRangeValue({
-          min: -particle.moveCenter.radius,
-          max: particle.moveCenter.radius,
-        }),
+        getRangeValue(
+          {
+            min: -particle.moveCenter.radius,
+            max: particle.moveCenter.radius,
+          },
+          this.#container.engine.getRandomFn(),
+        ),
       ) + particle.moveCenter.x;
     particle.position.y =
       Math.floor(
-        randomInRangeValue({
-          min: -particle.moveCenter.radius,
-          max: particle.moveCenter.radius,
-        }),
+        getRangeValue(
+          {
+            min: -particle.moveCenter.radius,
+            max: particle.moveCenter.radius,
+          },
+          this.#container.engine.getRandomFn(),
+        ),
       ) + particle.moveCenter.y;
 
     const dx = particle.position.x - particle.moveCenter.x,

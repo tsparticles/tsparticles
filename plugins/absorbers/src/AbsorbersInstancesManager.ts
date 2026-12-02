@@ -1,12 +1,5 @@
-import {
-  type ICoordinates,
-  type PluginManager,
-  type RecursivePartial,
-  doublePI,
-  getRandom,
-  isNumber,
-} from "@tsparticles/engine";
-import type { AbsorberContainer } from "./AbsorberContainer.js";
+import type { AbsorberContainer, AbsorberEngine } from "./AbsorberContainer.js";
+import { type ICoordinates, type RecursivePartial, doublePI, isNumber } from "@tsparticles/core";
 import type { AbsorberInstance } from "./AbsorberInstance.js";
 import type { IAbsorber } from "./Options/Interfaces/IAbsorber.js";
 
@@ -21,11 +14,11 @@ const defaultIndex = 0,
 
 export class AbsorbersInstancesManager {
   readonly #containerArrays;
-  readonly #pluginManager;
+  readonly #engine;
 
-  constructor(pluginManager: PluginManager) {
-    this.#pluginManager = pluginManager;
-    this.#containerArrays = new Map<AbsorberContainer, AbsorberInstance[]>();
+  constructor(engine: AbsorberEngine) {
+    this.#engine = engine;
+    this.#containerArrays = new WeakMap<AbsorberContainer, AbsorberInstance[]>();
   }
 
   async addAbsorber(
@@ -38,13 +31,16 @@ export class AbsorbersInstancesManager {
 
   async addAbsorbers(
     container: AbsorberContainer,
-    absorbers: { options: RecursivePartial<IAbsorber>; position?: ICoordinates }[],
+    absorbers: {
+      options: RecursivePartial<IAbsorber>;
+      position?: ICoordinates;
+    }[],
   ): Promise<AbsorberInstance[]> {
     const { AbsorberInstance } = await import("./AbsorberInstance.js"),
       res = [];
 
     for (const { options, position } of absorbers) {
-      const absorber = new AbsorberInstance(this.#pluginManager, container, options, position),
+      const absorber = new AbsorberInstance(container, options, position),
         array = this.getArray(container);
 
       array.push(absorber);
@@ -58,6 +54,10 @@ export class AbsorbersInstancesManager {
     this.initContainer(container);
 
     this.#containerArrays.set(container, []);
+  }
+
+  destroyContainer(container: AbsorberContainer): void {
+    this.#containerArrays.delete(container);
   }
 
   getArray(container: AbsorberContainer): AbsorberInstance[] {
@@ -97,7 +97,10 @@ export class AbsorbersInstancesManager {
     };
 
     container.addAbsorbers ??= (
-      absorbers: { options: RecursivePartial<IAbsorber>; position?: ICoordinates }[],
+      absorbers: {
+        options: RecursivePartial<IAbsorber>;
+        position?: ICoordinates;
+      }[],
     ): Promise<AbsorberInstance[]> => {
       return this.addAbsorbers(container, absorbers);
     };
@@ -144,7 +147,7 @@ export class AbsorbersInstancesManager {
     const particleSize = (size * splitMassRatio) / quantity / container.retina.pixelRatio;
 
     for (let i = defaultIndex; i < quantity; i++) {
-      const angle = getRandom() * doublePI;
+      const angle = this.#engine.getRandom() * doublePI;
 
       // the particles are released on the rim the absorber was covering, which is the shape a
       // split is expected to have

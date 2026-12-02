@@ -1,13 +1,13 @@
 import {
+  type IColorProvider,
   type IDimension,
-  type IRgb,
-  type PluginManager,
+  type IOklcha,
   type RecursivePartial,
   getLinkColor,
   getLinkRandomColor,
   loadOptionProperty,
   originPoint,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IParticlesLinkOptions, LinkContainer, LinkParticle, ParticlesLinkOptions } from "./Types.js";
 import { CircleWarp } from "./CircleWarp.js";
 import { Links } from "./Options/Classes/Links.js";
@@ -34,13 +34,13 @@ function getWarpDistanceSq(dx: number, dy: number, canvasSize: IDimension): numb
 
 /** Particles link interactor */
 export class Linker extends ParticlesInteractorBase<LinkContainer, LinkParticle> {
+  readonly #colorProvider: IColorProvider;
   #maxDistance;
-  readonly #pluginManager;
 
-  constructor(pluginManager: PluginManager, container: LinkContainer) {
+  constructor(colorProvider: IColorProvider, container: LinkContainer) {
     super(container);
 
-    this.#pluginManager = pluginManager;
+    this.#colorProvider = colorProvider;
     this.#maxDistance = 0;
   }
 
@@ -146,11 +146,7 @@ export class Linker extends ParticlesInteractorBase<LinkContainer, LinkParticle>
     loadOptionProperty(options, "links", Links, ...sources);
   }
 
-  reset(): void {
-    // do nothing
-  }
-
-  #getLinkColor(p1: LinkParticle, p2: LinkParticle): IRgb | undefined {
+  #getLinkColor(p1: LinkParticle, p2: LinkParticle): IOklcha | undefined {
     const container = this.container,
       linksOptions = p1.options.links;
 
@@ -163,7 +159,7 @@ export class Linker extends ParticlesInteractorBase<LinkContainer, LinkParticle>
         ? container.particles.linksColors.get(linksOptions.id)
         : container.particles.linksColor;
 
-    return getLinkColor(p1, p2, linkColor, container.hdr);
+    return getLinkColor(p1, p2, linkColor);
   }
 
   #setColor(p1: LinkParticle): void {
@@ -183,7 +179,7 @@ export class Linker extends ParticlesInteractorBase<LinkContainer, LinkParticle>
       return;
     }
 
-    linkColor = getLinkRandomColor(this.#pluginManager, linksOptions.color, linksOptions.blink, linksOptions.consent);
+    linkColor = getLinkRandomColor(this.#colorProvider, linksOptions.color, linksOptions.blink, linksOptions.consent);
 
     if (linksOptions.id === undefined) {
       container.particles.linksColor = linkColor;

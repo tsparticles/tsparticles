@@ -4,7 +4,7 @@ const mainPackage = require("../package.json");
 const libPackage = "./template.json";
 
 const workspaceVersions = {
-  "@tsparticles/engine": require("../../../engine/package.json").version,
+  "@tsparticles/engine": require("../../../foundation/engine/package.json").version,
   "@tsparticles/slim": require("../../../bundles/slim/package.json").version,
   "@tsparticles/confetti": require("../../../bundles/confetti/package.json").version,
 };

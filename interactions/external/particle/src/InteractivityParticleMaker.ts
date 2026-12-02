@@ -2,40 +2,35 @@ import {
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityParticlesOptions,
+  type InteractivityRuntimeParticle,
   type Modes,
 } from "@tsparticles/plugin-interactivity";
 import {
   type ICoordinates,
-  type Particle,
-  type ParticlesOptions,
   type RecursivePartial,
   deepExtend,
   isInArray,
   loadOptionProperty,
   safeDocument,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IParticleMode, InteractivityParticleContainer, ParticleMode } from "./Types.js";
 import { InteractivityParticleOptions } from "./Options/Classes/InteractivityParticleOptions.js";
 
 const particleMode = "particle";
 
+type CursorParticle = Pick<InteractivityRuntimeParticle, "destroy" | "position">;
+
 /** Interactivity particle maker interactor */
-export class InteractivityParticleMaker extends ExternalInteractorBase<InteractivityParticleContainer> {
+export class InteractivityParticleMaker extends ExternalInteractorBase<
+  InteractivityParticleContainer,
+  InteractivityRuntimeParticle
+> {
   readonly maxDistance = 0;
 
   #clearTimeout?: number;
   #lastPosition?: ICoordinates;
-  #particle?: Particle;
-
-  // eslint-disable-next-line @typescript-eslint/no-useless-constructor
-  constructor(container: InteractivityParticleContainer) {
-    super(container);
-  }
-
-  clear(): void {
-    // do nothing
-  }
+  #particle?: CursorParticle;
 
   init(): void {
     // do nothing
@@ -114,7 +109,7 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<Interacti
         move: {
           enable: false,
         },
-      }) as RecursivePartial<ParticlesOptions>;
+      }) as RecursivePartial<InteractivityParticlesOptions>;
 
       this.#particle = container.particles.addParticle(this.#lastPosition, particleOptions);
 
@@ -139,7 +134,7 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<Interacti
     this.#particle.position.y = this.#lastPosition.y;
   }
 
-  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityParticle): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       options = container.actualOptions,
       mouse = interactivityData.mouse,
@@ -157,9 +152,5 @@ export class InteractivityParticleMaker extends ExternalInteractorBase<Interacti
     ...sources: RecursivePartial<(IModes & IParticleMode) | undefined>[]
   ): void {
     loadOptionProperty(options, "particle", InteractivityParticleOptions, ...sources);
-  }
-
-  reset(): void {
-    // do nothing
   }
 }

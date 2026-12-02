@@ -1,4 +1,4 @@
-import type { IParticlesOptions, Particle, ParticlesOptions } from "@tsparticles/engine";
+import type { ICoordinates } from "@tsparticles/core";
 import type { IWobble } from "./Options/Interfaces/IWobble.js";
 import type { Wobble } from "./Options/Classes/Wobble.js";
 
@@ -17,26 +17,41 @@ export interface IParticleWobble {
 /**
  * Wobble particle extension type
  */
-export type WobbleParticle = Particle & {
+export interface WobbleParticle {
+  destroyed: boolean;
   options: WobbleParticlesOptions;
+  position: ICoordinates;
 
   /**
    * Particle retina cached options
    */
   retina: {
+    pixelRatio: number;
     /**
      * The particle maximum wobble distance
      */
     wobbleDistance?: number;
   };
 
+  spawning: boolean;
   wobble?: IParticleWobble;
-};
+}
 
-export type IWobbleParticlesOptions = IParticlesOptions & {
+export interface IWobbleParticlesOptions {
   wobble?: IWobble;
-};
+}
 
-export type WobbleParticlesOptions = ParticlesOptions & {
+export interface WobbleParticlesOptions {
   wobble?: Wobble;
-};
+}
+
+export interface WobbleContainer {
+  engine: {
+    getRandom(): number;
+    getRandomFn(): () => number;
+  };
+  retina: {
+    pixelRatio: number;
+    reduceFactor: number;
+  };
+}

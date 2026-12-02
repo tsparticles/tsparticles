@@ -3,10 +3,10 @@ import {
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityRuntimeParticle,
   type Modes,
 } from "@tsparticles/plugin-interactivity";
-import { type RecursivePartial, isInArray, loadOptionProperty } from "@tsparticles/engine";
+import { type RecursivePartial, isInArray, loadOptionProperty } from "@tsparticles/core";
 import { Connect } from "./Options/Classes/Connect.js";
 import { drawConnection } from "./Utils.js";
 
@@ -27,10 +27,6 @@ export class Connector extends ExternalInteractorBase<ConnectContainer> {
 
   get maxDistance(): number {
     return this.#maxDistance;
-  }
-
-  clear(): void {
-    // do nothing
   }
 
   init(): void {
@@ -72,11 +68,22 @@ export class Connector extends ExternalInteractorBase<ConnectContainer> {
       const distance = Math.abs(connectModeRadius),
         query = container.particles.grid.queryCircle(mousePos, distance, p => this.isEnabled(interactivityData, p));
 
-      query.forEach((p1, i) => {
-        const pos1 = p1.getPosition(),
-          indexOffset = 1;
+      for (let i = 0; i < query.length; i++) {
+        const p1 = query[i];
 
-        for (const p2 of query.slice(i + indexOffset)) {
+        if (!p1) {
+          continue;
+        }
+
+        const pos1 = p1.getPosition();
+
+        for (let j = i + 1; j < query.length; j++) {
+          const p2 = query[j];
+
+          if (!p2) {
+            continue;
+          }
+
           const pos2 = p2.getPosition(),
             distMax = Math.abs(connectModeDistance),
             xDiff = Math.abs(pos1.x - pos2.x),
@@ -86,11 +93,11 @@ export class Connector extends ExternalInteractorBase<ConnectContainer> {
             drawConnection(container, p1, p2);
           }
         }
-      });
+      }
     }
   }
 
-  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityParticle): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       mouse = interactivityData.mouse,
       events = (particle?.interactivity ?? container.actualOptions.interactivity)?.events;
@@ -107,9 +114,5 @@ export class Connector extends ExternalInteractorBase<ConnectContainer> {
     ...sources: RecursivePartial<(IModes & IConnectMode) | undefined>[]
   ): void {
     loadOptionProperty(options, "connect", Connect, ...sources);
-  }
-
-  reset(): void {
-    // do nothing
   }
 }

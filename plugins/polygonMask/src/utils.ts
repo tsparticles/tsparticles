@@ -1,13 +1,12 @@
 import {
   type HdrMode,
   type ICoordinates,
-  type PluginManager,
   Vector,
-  defaultTransform,
   double,
-  getStyleFromRgb,
-  rangeColorToRgb,
-} from "@tsparticles/engine";
+  getStyleFromOklch,
+  rangeColorToOklch,
+} from "@tsparticles/core";
+import type { PolygonMaskPluginManager, SvgAbsoluteCoordinatesTypes, SvgRelativeCoordinatesTypes } from "./types.js";
 import type {
   SVGPathSeg,
   SVGPathSegLinetoHorizontalAbs,
@@ -15,14 +14,14 @@ import type {
   SVGPathSegLinetoVerticalAbs,
   SVGPathSegLinetoVerticalRel,
 } from "./pathseg.js";
-import type { SvgAbsoluteCoordinatesTypes, SvgRelativeCoordinatesTypes } from "./types.js";
 import type { IPolygonMaskDrawStroke } from "./Options/Interfaces/IPolygonMaskDrawStroke.js";
 import type { ISvgPath } from "./Interfaces/ISvgPath.js";
 
 const inSegmentRange = {
-  min: 0,
-  max: 1,
-};
+    min: 0,
+    max: 1,
+  },
+  defaultTransform = { a: 1, b: 0, c: 0, d: 1 };
 
 /**
  * @param pluginManager - The plugin manager
@@ -34,15 +33,16 @@ const inSegmentRange = {
  * @param mode - The HDR mode
  */
 export function drawPolygonMask(
-  pluginManager: PluginManager,
+  pluginManager: PolygonMaskPluginManager,
   context: OffscreenCanvasRenderingContext2D,
   rawData: ICoordinates[],
   stroke: IPolygonMaskDrawStroke,
   hdr = false,
   peakNits?: number,
   mode?: HdrMode,
+  outputColorSpace: PredefinedColorSpace = "srgb",
 ): void {
-  const color = rangeColorToRgb(pluginManager, stroke.color);
+  const color = rangeColorToOklch(pluginManager, stroke.color);
 
   if (!color) {
     return;
@@ -63,7 +63,7 @@ export function drawPolygonMask(
   }
 
   context.closePath();
-  context.strokeStyle = getStyleFromRgb(color, hdr, undefined, peakNits, mode);
+  context.strokeStyle = getStyleFromOklch(color, hdr, undefined, peakNits, mode, outputColorSpace);
   context.lineWidth = stroke.width;
   context.stroke();
 }
@@ -79,7 +79,7 @@ export function drawPolygonMask(
  * @param mode - The HDR mode
  */
 export function drawPolygonMaskPath(
-  pluginManager: PluginManager,
+  pluginManager: PolygonMaskPluginManager,
   context: OffscreenCanvasRenderingContext2D,
   path: Path2D,
   stroke: IPolygonMaskDrawStroke,
@@ -87,6 +87,7 @@ export function drawPolygonMaskPath(
   hdr = false,
   peakNits?: number,
   mode?: HdrMode,
+  outputColorSpace: PredefinedColorSpace = "srgb",
 ): void {
   context.setTransform(
     defaultTransform.a,
@@ -97,13 +98,13 @@ export function drawPolygonMaskPath(
     position.y,
   );
 
-  const color = rangeColorToRgb(pluginManager, stroke.color);
+  const color = rangeColorToOklch(pluginManager, stroke.color);
 
   if (!color) {
     return;
   }
 
-  context.strokeStyle = getStyleFromRgb(color, hdr, stroke.opacity, peakNits, mode);
+  context.strokeStyle = getStyleFromOklch(color, hdr, stroke.opacity, peakNits, mode, outputColorSpace);
   context.lineWidth = stroke.width;
   context.stroke(path);
   context.resetTransform();

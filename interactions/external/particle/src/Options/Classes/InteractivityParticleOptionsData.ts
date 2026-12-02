@@ -1,8 +1,8 @@
+import type { InteractivityOptions } from "@tsparticles/plugin-interactivity";
 import type { InteractivityParticleOptions } from "./InteractivityParticleOptions.js";
-import type { Options } from "@tsparticles/engine";
 
 /** Interactivity particle options data type */
-export type InteractivityParticleOptionsData = Options & {
+export type InteractivityParticleOptionsData = InteractivityOptions & {
   interactivity?: {
     modes: {
       particle?: InteractivityParticleOptions;

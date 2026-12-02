@@ -12,7 +12,7 @@ const root = resolve(__dirname, "..");
 const modifiedFiles = [];
 
 // ── 1. Sync root package.json version with engine ──
-const enginePkg = JSON.parse(readFileSync(join(root, "engine", "package.json"), "utf-8"));
+const enginePkg = JSON.parse(readFileSync(join(root, "foundation", "engine", "package.json"), "utf-8"));
 const engineVersion = enginePkg.version;
 const rootVersionSync = syncRootVersion();
 

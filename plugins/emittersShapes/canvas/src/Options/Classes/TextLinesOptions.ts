@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
 import type { ITextLinesOptions } from "../Interfaces/ITextLinesOptions.js";
 
 export class TextLinesOptions implements ITextLinesOptions, IOptionLoader<ITextLinesOptions> {

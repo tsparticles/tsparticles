@@ -1,6 +1,6 @@
-import type { Particle } from "@tsparticles/engine";
+import type { MoveParticle } from "@tsparticles/plugin-move";
 
-export type PolygonPathParticle = Particle & {
+export type PolygonPathParticle = MoveParticle & {
   hexDirection?: number;
   hexSpeed?: number;
   hexStep?: number;

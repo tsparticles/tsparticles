@@ -1,4 +1,4 @@
-import { type ISourceOptions, half } from "@tsparticles/engine";
+import { type ISourceOptions, half } from "@tsparticles/core";
 
 const options: ISourceOptions = {
   key: "pathBranches",

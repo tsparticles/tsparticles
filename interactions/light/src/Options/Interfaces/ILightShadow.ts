@@ -1,9 +1,9 @@
-import type { IOptionsColor } from "@tsparticles/engine";
+import type { IRangeColor } from "@tsparticles/core";
 
 /** Light shadow options */
 export interface ILightShadow {
   /** The shadow color */
-  color: string | IOptionsColor;
+  color: string | IRangeColor;
   /** The shadow length */
   length: number;
 }

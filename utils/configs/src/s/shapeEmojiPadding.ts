@@ -1,4 +1,4 @@
-import type { ISourceOptions } from "@tsparticles/engine";
+import type { ISourceOptions } from "@tsparticles/core";
 
 const emitterRate = {
     delay: 0.2,

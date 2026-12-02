@@ -1,0 +1,210 @@
+{
+  "purpose": "E13 O2 connect interaction profile",
+  "bundlePath": "bundles/all/dist/tsparticles.all.bundle.min.js",
+  "bundleSha256": "814292dfdc6b32d0ebcd02676b495aea60363988baa73c9e2c689845a49342ea",
+  "measuredAt": "2026-11-29T16:37:23.056Z",
+  "revision": "525b0f45ae34db8e80043627c02337efe1e31d45",
+  "browser": "Chrome/158.0.8127.38",
+  "environment": {
+    "node": "v26.13.0",
+    "pnpm": "12.23.0",
+    "system": "Darwin 27.2.0 arm64",
+    "architecture": "arm64"
+  },
+  "viewport": {
+    "width": 800,
+    "height": 600,
+    "devicePixelRatio": 1
+  },
+  "seed": 271828182,
+  "warmupTicks": 10,
+  "measuredTicks": 30,
+  "repetitions": 3,
+  "errors": [],
+  "limitations": [
+    "Fixed-position headless Chrome; performance.now around externalInteract including canvas draw dispatch",
+    "Candidate count is raw grid query count; Connect applies its enabled predicate separately"
+  ],
+  "samples": [
+    {
+      "count": 100,
+      "radius": 100,
+      "repetition": 0,
+      "candidates": 5,
+      "medianMs": 0,
+      "p95Ms": 0.10000002384185791,
+      "minMs": 0,
+      "maxMs": 0.10000002384185791
+    },
+    {
+      "count": 100,
+      "radius": 100,
+      "repetition": 1,
+      "candidates": 5,
+      "medianMs": 0,
+      "p95Ms": 0.10000002384185791,
+      "minMs": 0,
+      "maxMs": 0.10000002384185791
+    },
+    {
+      "count": 100,
+      "radius": 100,
+      "repetition": 2,
+      "candidates": 5,
+      "medianMs": 0,
+      "p95Ms": 0.10000002384185791,
+      "minMs": 0,
+      "maxMs": 0.10000002384185791
+    },
+    {
+      "count": 100,
+      "radius": 250,
+      "repetition": 0,
+      "candidates": 44,
+      "medianMs": 0.30000007152557373,
+      "p95Ms": 0.40000009536743164,
+      "minMs": 0.2999999523162842,
+      "maxMs": 0.9000000953674316
+    },
+    {
+      "count": 100,
+      "radius": 250,
+      "repetition": 1,
+      "candidates": 44,
+      "medianMs": 0.2999999523162842,
+      "p95Ms": 0.40000009536743164,
+      "minMs": 0.19999992847442627,
+      "maxMs": 0.8999999761581421
+    },
+    {
+      "count": 100,
+      "radius": 250,
+      "repetition": 2,
+      "candidates": 44,
+      "medianMs": 0.30000007152557373,
+      "p95Ms": 0.8999999761581421,
+      "minMs": 0.20000004768371582,
+      "maxMs": 1.399999976158142
+    },
+    {
+      "count": 500,
+      "radius": 100,
+      "repetition": 0,
+      "candidates": 39,
+      "medianMs": 1.100000023841858,
+      "p95Ms": 1.2000000476837158,
+      "minMs": 0.8999999761581421,
+      "maxMs": 1.899999976158142
+    },
+    {
+      "count": 500,
+      "radius": 100,
+      "repetition": 1,
+      "candidates": 39,
+      "medianMs": 1.100000023841858,
+      "p95Ms": 1.1999999284744263,
+      "minMs": 0.8999999761581421,
+      "maxMs": 1.2999999523162842
+    },
+    {
+      "count": 500,
+      "radius": 100,
+      "repetition": 2,
+      "candidates": 39,
+      "medianMs": 1.100000023841858,
+      "p95Ms": 1.5999999046325684,
+      "minMs": 0.8999999761581421,
+      "maxMs": 2.100000023841858
+    },
+    {
+      "count": 500,
+      "radius": 250,
+      "repetition": 0,
+      "candidates": 219,
+      "medianMs": 8.5,
+      "p95Ms": 12.600000023841858,
+      "minMs": 7.899999976158142,
+      "maxMs": 32.800000071525574
+    },
+    {
+      "count": 500,
+      "radius": 250,
+      "repetition": 1,
+      "candidates": 219,
+      "medianMs": 8.700000047683716,
+      "p95Ms": 11.399999976158142,
+      "minMs": 7.899999976158142,
+      "maxMs": 573.1000000238419
+    },
+    {
+      "count": 500,
+      "radius": 250,
+      "repetition": 2,
+      "candidates": 219,
+      "medianMs": 8.5,
+      "p95Ms": 10,
+      "minMs": 7.799999952316284,
+      "maxMs": 77.60000002384186
+    },
+    {
+      "count": 1000,
+      "radius": 100,
+      "repetition": 0,
+      "candidates": 70,
+      "medianMs": 3.600000023841858,
+      "p95Ms": 5.100000023841858,
+      "minMs": 3.100000023841858,
+      "maxMs": 7.899999976158142
+    },
+    {
+      "count": 1000,
+      "radius": 100,
+      "repetition": 1,
+      "candidates": 70,
+      "medianMs": 3.200000047683716,
+      "p95Ms": 3.5,
+      "minMs": 3,
+      "maxMs": 5.599999904632568
+    },
+    {
+      "count": 1000,
+      "radius": 100,
+      "repetition": 2,
+      "candidates": 70,
+      "medianMs": 3.299999952316284,
+      "p95Ms": 4.5,
+      "minMs": 2.899999976158142,
+      "maxMs": 4.899999976158142
+    },
+    {
+      "count": 1000,
+      "radius": 250,
+      "repetition": 0,
+      "candidates": 437,
+      "medianMs": 32.39999997615814,
+      "p95Ms": 99.10000002384186,
+      "minMs": 31.09999990463257,
+      "maxMs": 131.20000004768372
+    },
+    {
+      "count": 1000,
+      "radius": 250,
+      "repetition": 1,
+      "candidates": 437,
+      "medianMs": 31.799999952316284,
+      "p95Ms": 97.70000004768372,
+      "minMs": 30.399999976158142,
+      "maxMs": 145.60000002384186
+    },
+    {
+      "count": 1000,
+      "radius": 250,
+      "repetition": 2,
+      "candidates": 437,
+      "medianMs": 31.600000023841858,
+      "p95Ms": 107.70000004768372,
+      "minMs": 30.5,
+      "maxMs": 155.89999997615814
+    }
+  ]
+}

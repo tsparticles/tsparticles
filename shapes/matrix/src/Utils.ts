@@ -1,12 +1,4 @@
-import {
-  type IShapeDrawData,
-  type Particle,
-  double,
-  getRandom,
-  getRangeMax,
-  getRangeMin,
-  originPoint,
-} from "@tsparticles/engine";
+import { type IShapeDrawData, double, getRangeMax, getRangeMin, originPoint } from "@tsparticles/core";
 import type { MatrixParticle } from "./MatrixParticle.js";
 
 /**
@@ -209,13 +201,13 @@ interface MatrixCharState {
 
 const defaultMinInterval = 100, // ms
   defaultMaxInterval = 2000, // ms
-  charCache = new WeakMap<Particle, MatrixCharState>();
+  charCache = new WeakMap<MatrixParticle, MatrixCharState>();
 
 /**
  * @returns a random character from the pool
  */
-function randomChar(): string {
-  return matrixChars[Math.floor(getRandom() * matrixChars.length)] ?? " ";
+function randomChar(random: () => number): string {
+  return matrixChars[Math.floor(random() * matrixChars.length)] ?? " ";
 }
 
 /**
@@ -223,8 +215,8 @@ function randomChar(): string {
  * @param maxInterval - The maxInterval
  * @returns a random interval between MIN_INTERVAL and MAX_INTERVAL
  */
-function randomInterval(minInterval: number, maxInterval: number): number {
-  return minInterval + getRandom() * (maxInterval - minInterval);
+function randomInterval(minInterval: number, maxInterval: number, random: () => number): number {
+  return minInterval + random() * (maxInterval - minInterval);
 }
 
 /**
@@ -233,14 +225,14 @@ function randomInterval(minInterval: number, maxInterval: number): number {
  * @param maxInterval - The maxInterval
  * @returns the state for the given particle
  */
-function getState(particle: Particle, minInterval: number, maxInterval: number): MatrixCharState {
+function getState(particle: MatrixParticle, minInterval: number, maxInterval: number): MatrixCharState {
   let state = charCache.get(particle);
 
   if (!state) {
     state = {
-      char: randomChar(),
+      char: randomChar(particle.container.engine.getRandomFn()),
       elapsed: 0,
-      interval: randomInterval(minInterval, maxInterval), // each particle gets its own speed
+      interval: randomInterval(minInterval, maxInterval, particle.container.engine.getRandomFn()), // each particle gets its own speed
     };
 
     charCache.set(particle, state);
@@ -254,8 +246,9 @@ function getState(particle: Particle, minInterval: number, maxInterval: number):
  * Each particle changes its character at its own random speed.
  * @param data - shape draw data provided by tsparticles engine
  */
-export function drawMatrix(data: IShapeDrawData<MatrixParticle>): void {
-  const { context, radius, particle, delta, fill, stroke } = data,
+export function drawMatrix(data: IShapeDrawData): void {
+  const { context, radius, delta, fill, stroke } = data,
+    particle = data.particle as MatrixParticle,
     shapeData = particle.shapeData,
     minInterval = getRangeMin(shapeData?.interval ?? defaultMinInterval),
     maxInterval = getRangeMax(shapeData?.interval ?? defaultMaxInterval),
@@ -264,9 +257,9 @@ export function drawMatrix(data: IShapeDrawData<MatrixParticle>): void {
   state.elapsed += delta.value;
 
   if (state.elapsed >= state.interval) {
-    state.char = randomChar();
+    state.char = randomChar(particle.container.engine.getRandomFn());
     state.elapsed -= state.interval;
-    state.interval = randomInterval(minInterval, maxInterval);
+    state.interval = randomInterval(minInterval, maxInterval, particle.container.engine.getRandomFn());
   }
 
   const fontSize = Math.round(radius * double);

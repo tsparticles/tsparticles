@@ -1,0 +1,16 @@
+E12 absorbers migration — static checkpoint (2026-11-28)
+
+`plugins/absorbers` now imports reusable types/helpers from core and interactivity
+contracts from `@tsparticles/plugin-interactivity`. Engine-owned container,
+particle, and lifecycle requirements are represented by package-local structural
+contracts. Its workspace/distribution manifests no longer declare engine, and
+its pnpm importer links core and plugin-interactivity.
+
+Static checks:
+- `node scripts/check-e12-boundary.cjs` — passed.
+- Source, workspace/distribution manifests, and pnpm importer checked for
+  `plugins/absorbers` — passed.
+- Broad scan across the 349 extension packages — 28 direct engine dependents
+  remain, down from 30 at the prior checkpoint.
+
+No build or test was run or is claimed for this checkpoint.

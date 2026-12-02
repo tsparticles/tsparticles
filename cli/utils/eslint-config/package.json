@@ -39,17 +39,17 @@
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@tsparticles/prettier-config": "workspace:*",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-tsdoc": "^0.5.4",
     "jiti": "^2.7.0",
     "prettier": "^3.10.1",
     "prettier-plugin-multiline-arrays": "^4.1.11",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.2"
+    "typescript-eslint": "^8.74.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "eslint": "^10.14.0"
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0"
   }
 }

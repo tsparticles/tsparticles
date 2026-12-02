@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Bokeh - Cold",
@@ -7,14 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#AACCFF",
-        "#88AAFF",
-        "#6688EE",
-        "#4455CC",
-        "#FFFFFF",
-        "#DDEEFF",
-      ],
+      value: ["#AACCFF", "#88AAFF", "#6688EE", "#4455CC", "#FFFFFF", "#DDEEFF"],
     },
   },
 };

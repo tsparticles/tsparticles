@@ -1,14 +1,8 @@
-import {
-  type Container,
-  type IContainerPlugin,
-  type IDelta,
-  OutMode,
-  type OutModeDirection,
-  type Particle,
-  calculateBounds,
-} from "@tsparticles/engine";
+import type { IContainer, IContainerPlugin, IParticle, OutModeDirection } from "./Types.js";
+import { bounce, calculateBounds } from "./Utils.js";
+import type { IDelta } from "@tsparticles/core";
 import type { IOutModeManager } from "./IOutModeManager.js";
-import { bounce } from "./Utils.js";
+import { OutMode } from "./Types.js";
 
 /** Bounce out mode manager */
 export class BounceOutMode implements IOutModeManager {
@@ -16,19 +10,16 @@ export class BounceOutMode implements IOutModeManager {
   modes: (OutMode | keyof typeof OutMode)[];
 
   /** Particle bounce plugins */
-  readonly #container: Container;
+  readonly #container: IContainer;
   readonly #particleBouncePlugins: IContainerPlugin[];
 
   /**
    * BounceOutMode constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: IContainer) {
     this.#container = container;
-    this.modes = [
-      OutMode.bounce,
-      OutMode.split,
-    ];
+    this.modes = [OutMode.bounce, OutMode.split];
     this.#particleBouncePlugins = container.plugins.filter(p => !!p.particleBounce);
   }
 
@@ -40,7 +31,7 @@ export class BounceOutMode implements IOutModeManager {
    * @param outMode - The out mode
    */
   update(
-    particle: Particle,
+    particle: IParticle,
     direction: OutModeDirection,
     delta: IDelta,
     outMode: OutMode | keyof typeof OutMode,
@@ -62,6 +53,15 @@ export class BounceOutMode implements IOutModeManager {
       canvasSize = this.#container.canvas.size,
       outOfCanvas = !particle.isInsideCanvasForOutMode(outMode, direction);
 
-    bounce({ particle, outMode, direction, bounds, canvasSize, offset, outOfCanvas, size });
+    bounce({
+      particle,
+      outMode,
+      direction,
+      bounds,
+      canvasSize,
+      offset,
+      outOfCanvas,
+      size,
+    });
   }
 }

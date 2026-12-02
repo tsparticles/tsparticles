@@ -1,6 +1,6 @@
 import type { ICanvasMaskOverride } from "./ICanvasMaskOverride.js";
 import type { ICanvasMaskPixels } from "./ICanvasMaskPixels.js";
-import type { ICoordinates } from "@tsparticles/engine";
+import type { ICoordinates } from "@tsparticles/core";
 import type { IImageMask } from "./IImageMask.js";
 import type { ITextMask } from "./ITextMask.js";
 

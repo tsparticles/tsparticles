@@ -1,14 +1,5 @@
-import {
-  type Container,
-  type IDelta,
-  type IParticleUpdater,
-  type RecursivePartial,
-  doublePI,
-  getRandom,
-  getRangeValue,
-  loadOptionProperty,
-} from "@tsparticles/engine";
-import type { IWobbleParticlesOptions, WobbleParticle, WobbleParticlesOptions } from "./Types.js";
+import { type IDelta, type RecursivePartial, doublePI, getRangeValue, loadOptionProperty } from "@tsparticles/core";
+import type { IWobbleParticlesOptions, WobbleContainer, WobbleParticle, WobbleParticlesOptions } from "./Types.js";
 import { Wobble } from "./Options/Classes/Wobble.js";
 import { updateWobble } from "./Utils.js";
 
@@ -19,14 +10,14 @@ const maxAngle = 360,
 /**
  * The Wobble updater plugin
  */
-export class WobbleUpdater implements IParticleUpdater {
+export class WobbleUpdater {
   readonly #container;
 
   /**
    * The Wobble updater plugin constructor, assigns the container using the plugin
    * @param container - the container using the plugin
    */
-  constructor(container: Container) {
+  constructor(container: WobbleContainer) {
     this.#container = container;
   }
 
@@ -39,9 +30,9 @@ export class WobbleUpdater implements IParticleUpdater {
 
     if (wobbleOpt?.enable) {
       particle.wobble = {
-        angle: getRandom() * doublePI,
-        angleSpeed: getRangeValue(wobbleOpt.speed.angle) / maxAngle,
-        moveSpeed: getRangeValue(wobbleOpt.speed.move) / moveSpeedFactor,
+        angle: this.#container.engine.getRandom() * doublePI,
+        angleSpeed: getRangeValue(wobbleOpt.speed.angle, this.#container.engine.getRandomFn()) / maxAngle,
+        moveSpeed: getRangeValue(wobbleOpt.speed.move, this.#container.engine.getRandomFn()) / moveSpeedFactor,
       };
     } else {
       particle.wobble = {
@@ -52,7 +43,8 @@ export class WobbleUpdater implements IParticleUpdater {
     }
 
     particle.retina.wobbleDistance =
-      getRangeValue(wobbleOpt?.distance ?? defaultDistance) * this.#container.retina.pixelRatio;
+      getRangeValue(wobbleOpt?.distance ?? defaultDistance, this.#container.engine.getRandomFn()) *
+      this.#container.retina.pixelRatio;
   }
 
   /**

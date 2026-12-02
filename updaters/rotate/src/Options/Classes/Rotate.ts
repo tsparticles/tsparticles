@@ -6,7 +6,7 @@ import {
   ValueWithRandom,
   isNull,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IRotate } from "../Interfaces/IRotate.js";
 import { RotateAnimation } from "./RotateAnimation.js";
 
@@ -18,6 +18,7 @@ export class Rotate extends ValueWithRandom implements IRotate, IOptionLoader<IR
   readonly animation = new RotateAnimation();
   /** Rotate direction */
   direction: RotateDirection | keyof typeof RotateDirection | RotateDirectionAlt = RotateDirection.clockwise;
+
   /** Enables path rotation */
   path = false;
   /**

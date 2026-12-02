@@ -1,4 +1,4 @@
-import type { ICoordinates } from "@tsparticles/engine";
+import type { ICoordinates } from "@tsparticles/core";
 import type { SegmentType } from "./SegmentType.js";
 
 export interface IPathSegmentData {

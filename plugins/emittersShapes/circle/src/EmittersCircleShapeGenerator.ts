@@ -1,10 +1,10 @@
-import type { Container, ICoordinates, IDimension } from "@tsparticles/engine";
+import type { ICoordinates, IDimension } from "@tsparticles/core";
 import type { IEmitterShape, IEmitterShapeGenerator } from "@tsparticles/plugin-emitters";
 import { EmittersCircleShape } from "./EmittersCircleShape.js";
 
 export class EmittersCircleShapeGenerator implements IEmitterShapeGenerator {
   generate(
-    _container: Container,
+    _container: unknown,
     position: ICoordinates,
     size: IDimension,
     fill: boolean,

@@ -4,7 +4,7 @@ import {
   type SingleOrMultiple,
   executeOnSingleOrMultiple,
   isNull,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IRepulse } from "../Interfaces/IRepulse.js";
 import { RepulseBase } from "./RepulseBase.js";
 import { RepulseDiv } from "./RepulseDiv.js";

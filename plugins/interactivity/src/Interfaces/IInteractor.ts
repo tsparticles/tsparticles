@@ -1,10 +1,10 @@
-import type { ISourceOptions, Options } from "@tsparticles/engine";
+import type { IInteractivityOptions, InteractivityOptions } from "../types.js";
 import type { InteractorType } from "../Enums/InteractorType.js";
 
 /** Interactor base interface */
 export interface IInteractor {
   /** Loads interactor options from source options */
-  loadOptions?: (options: Options, ...sources: (ISourceOptions | undefined)[]) => void;
+  loadOptions?: (options: InteractivityOptions, ...sources: (IInteractivityOptions | undefined)[]) => void;
 
   /** The maximum distance for this interactor */
   maxDistance: number;

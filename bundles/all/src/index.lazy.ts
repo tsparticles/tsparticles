@@ -62,6 +62,7 @@ export async function loadAll(engine: Engine): Promise<void> {
         { loadLightInteraction },
         { loadParticlesRepulseInteraction },
 
+        { loadColorTransitionsUpdater },
         { loadGradientUpdater },
         { loadOrbitUpdater },
 
@@ -151,6 +152,7 @@ export async function loadAll(engine: Engine): Promise<void> {
         import("@tsparticles/interaction-light/lazy"),
         import("@tsparticles/interaction-particles-repulse/lazy"),
 
+        import("@tsparticles/updater-color-transitions/lazy"),
         import("@tsparticles/updater-gradient/lazy"),
         import("@tsparticles/updater-orbit/lazy"),
 
@@ -227,7 +229,7 @@ export async function loadAll(engine: Engine): Promise<void> {
       };
 
     await Promise.all([
-      loadInteractionsForAll(e),
+      loadInteractionsForAll(e as Engine),
 
       loadHsvColorPlugin(e),
       loadHwbColorPlugin(e),
@@ -256,7 +258,7 @@ export async function loadAll(engine: Engine): Promise<void> {
       loadManualParticlesPlugin(e),
       loadMotionPlugin(e),
       loadPoissonDiscPlugin(e),
-      loadPolygonMaskPlugin(e),
+      loadPolygonMaskPlugin(e as unknown as Parameters<typeof loadPolygonMaskPlugin>[0]),
       loadResponsivePlugin(e),
       loadSoundsPlugin(e),
       loadThemesPlugin(e),
@@ -267,6 +269,7 @@ export async function loadAll(engine: Engine): Promise<void> {
       loadExportJSONPlugin(e),
       loadExportVideoPlugin(e),
 
+      loadColorTransitionsUpdater(e),
       loadGradientUpdater(e),
       loadOrbitUpdater(e),
 

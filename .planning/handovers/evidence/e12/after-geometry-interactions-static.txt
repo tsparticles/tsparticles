@@ -1,0 +1,32 @@
+E12 geometry and interaction batch — 2026-11-28
+
+Core now exports `BaseRange`, `Circle`, `Rectangle`, `RangeType`, coordinate
+distance helpers (`getDistances`, `getDistance`, `getDistanceSq`,
+`checkDistance`), `ICircleBouncer`, and `circleBounce`. `IPluginManager` now
+exposes the engine's existing easing lookup capability.
+
+The engine range/enum/interface modules and root exports re-export the core
+constructors and values. This preserves class identity for consumers that use
+`instanceof`, while keeping implementation available through the old engine
+paths during migration.
+
+Migrated external interactions:
+- `interactions/external/attract`
+- `interactions/external/bounce`
+- `interactions/external/destroy`
+- `interactions/external/repulse`
+
+Each package's source, `package.json`, and `package.dist.json` no longer
+reference `@tsparticles/engine`; manifests retain `@tsparticles/core` and the
+interactivity extension contract. The pnpm importer links core and no longer
+links engine.
+
+Static validation:
+- `node scripts/check-e12-boundary.cjs` passes with all four packages added.
+- `git diff --check` passes.
+- The four workspace and distribution manifest pairs parse; no engine edge
+  remains in their manifests or lockfile importers.
+- `core/src` has no engine import.
+
+No tests or builds are claimed. Nx and the pnpm virtual store are unavailable
+in this checkout.

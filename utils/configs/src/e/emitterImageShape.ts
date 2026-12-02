@@ -1,4 +1,4 @@
-import type { ICoordinates, IRgba, ISourceOptions } from "@tsparticles/engine";
+import type { ICoordinates, IRgba, ISourceOptions } from "@tsparticles/core";
 
 const minFilterValue = 30,
   minFilterAlpha = 0,

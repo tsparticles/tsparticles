@@ -1,4 +1,4 @@
-import type { ICoordinates } from "@tsparticles/engine";
+import type { ICoordinates } from "@tsparticles/core";
 
 /** Path shape options for the emitter */
 export interface IEmittersPathShapeOptions {

@@ -1,3 +1,4 @@
+import type { EmittersEngine } from "@tsparticles/plugin-emitters/lazy";
 import type { Engine } from "@tsparticles/engine/lazy";
 
 const presetNames = ["confettiExplosions", "confetti-explosions"];
@@ -32,15 +33,15 @@ export async function loadConfettiExplosionsPreset(engine: Engine): Promise<void
     ]);
 
     await Promise.all([
-      loadBasic(e),
-      loadConfettiPalette(e),
-      loadEmittersPluginSimple(e),
-      loadSquareShape(e),
-      loadMotionPlugin(e),
-      loadWobbleUpdater(e),
-      loadRollUpdater(e),
-      loadRotateUpdater(e),
-      loadTiltUpdater(e),
+      loadBasic(e as Engine),
+      loadConfettiPalette(e as Engine),
+      loadEmittersPluginSimple(e as EmittersEngine),
+      loadSquareShape(e as Engine),
+      loadMotionPlugin(e as Engine),
+      loadWobbleUpdater(e as Engine),
+      loadRollUpdater(e as Engine),
+      loadRotateUpdater(e as Engine),
+      loadTiltUpdater(e as Engine),
     ]);
 
     presetNames.forEach(name => {

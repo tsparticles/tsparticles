@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Ice Triad",
@@ -7,11 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#ffffff",
-        "#aaddff",
-        "#88bbff",
-      ],
+      value: ["#ffffff", "#aaddff", "#88bbff"],
     },
   },
 };

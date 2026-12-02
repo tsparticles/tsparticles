@@ -1,12 +1,14 @@
-import type { Container, ICoordinates, IDimension } from "@tsparticles/engine";
+import type { ICoordinates, IDimension } from "@tsparticles/core";
 import type { IEmitterShape, IEmitterShapeGenerator } from "@tsparticles/plugin-emitters";
 import { EmittersPathShape } from "./EmittersPathShape.js";
 import { EmittersPathShapeOptions } from "./Options/Classes/EmittersPathShapeOptions.js";
 import type { IEmittersPathShapeOptions } from "./Options/Interfaces/IEmittersPathShapeOptions.js";
 
+type EmitterContainer = Parameters<IEmitterShapeGenerator<IEmittersPathShapeOptions>["generate"]>[0];
+
 export class EmittersPathShapeGenerator implements IEmitterShapeGenerator<IEmittersPathShapeOptions> {
   generate(
-    container: Container,
+    container: EmitterContainer,
     position: ICoordinates,
     size: IDimension,
     fill: boolean,
@@ -16,6 +18,6 @@ export class EmittersPathShapeGenerator implements IEmitterShapeGenerator<IEmitt
 
     shapeOptions.load(options);
 
-    return new EmittersPathShape(container, position, size, fill, shapeOptions);
+    return new EmittersPathShape(container.canvas.render.settings, position, size, fill, shapeOptions);
   }
 }

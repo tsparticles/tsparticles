@@ -2,15 +2,14 @@ import {
   type IOptionLoader,
   type RangeValue,
   type RecursivePartial,
-  ValueWithRandom,
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IParticlesRepulse } from "../Interfaces/IParticlesRepulse.js";
 
 /** Particles repulse options class */
-export class ParticlesRepulse extends ValueWithRandom implements IParticlesRepulse, IOptionLoader<IParticlesRepulse> {
+export class ParticlesRepulse implements IParticlesRepulse, IOptionLoader<IParticlesRepulse> {
   /** Repulse distance */
   distance: RangeValue = 1;
   /** Repulse duration */
@@ -21,14 +20,15 @@ export class ParticlesRepulse extends ValueWithRandom implements IParticlesRepul
   factor: RangeValue = 1;
   /** Repulse speed */
   speed: RangeValue = 1;
+  /** Value inherited from the engine's random value options. */
+  value: RangeValue = 0;
 
-  override load(data?: RecursivePartial<IParticlesRepulse>): void {
-    super.load(data);
-
+  load(data?: RecursivePartial<IParticlesRepulse>): void {
     if (isNull(data)) {
       return;
     }
 
+    loadRangeProperty(this, "value", data.value);
     loadProperty(this, "enabled", data.enabled);
     loadRangeProperty(this, "distance", data.distance);
     loadRangeProperty(this, "duration", data.duration);

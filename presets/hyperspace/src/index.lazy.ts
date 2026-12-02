@@ -7,6 +7,7 @@ const presetName = "hyperspace";
  */
 export async function loadHyperspacePreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
+    // The callback uses this live Engine instance, though register types it as IEngine.
     const [
       { loadBasic },
       { loadEmittersPluginSimple },
@@ -24,14 +25,14 @@ export async function loadHyperspacePreset(engine: Engine): Promise<void> {
     ]);
 
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
       (async (): Promise<void> => {
-        await loadEmittersPluginSimple(e);
+        await loadEmittersPluginSimple(e as unknown as Parameters<typeof loadEmittersPluginSimple>[0]);
 
         await loadEmittersShapeSquare(e);
       })(),
-      loadTrailPlugin(e),
-      loadLifeUpdater(e),
+      loadTrailPlugin(e as Engine),
+      loadLifeUpdater(e as Engine),
     ]);
 
     e.pluginManager.addPreset(presetName, options);

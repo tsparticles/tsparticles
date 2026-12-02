@@ -1,17 +1,44 @@
 import {
-  AlterType,
   type HdrMode,
+  type IOklch,
+  type IOklcha,
   type IShapeDrawData,
   Vector,
-  alterHsl,
-  getHslFromAnimation,
-  getRandom,
+  clamp,
+  defaultAlpha,
   getRangeValue,
-  getStyleFromHsl,
+  getStyleFromOklch,
   half,
   millisecondsToSeconds,
-} from "@tsparticles/engine";
-import type { RibbonParticle } from "./RibbonParticle.js";
+  none,
+} from "@tsparticles/core";
+import type { IRibbonColorAnimation, RibbonParticle } from "./RibbonParticle.js";
+
+const percentDenominator = 100;
+
+enum AlterType {
+  darken = "darken",
+  enlighten = "enlighten",
+}
+
+function getOklchFromAnimation(animation?: IRibbonColorAnimation): IOklcha | undefined {
+  return animation === undefined
+    ? undefined
+    : {
+        a: animation.a,
+        c: animation.c.value,
+        h: animation.h.value,
+        l: animation.l.value,
+      };
+}
+
+function alterOklch(color: IOklch | IOklcha, type: AlterType, value: number): IOklcha {
+  return {
+    ...color,
+    a: "a" in color ? color.a : defaultAlpha,
+    l: clamp(color.l + (type === AlterType.darken ? -1 : 1) * value, none, percentDenominator),
+  };
+}
 
 interface IRibbonDrawData {
   a: Vector;
@@ -136,14 +163,26 @@ function getPreviousHead(particle: RibbonParticle): Vector {
 export function createRibbonState(particle: RibbonParticle): void {
   const shapeData = particle.shapeData,
     countConfig = shapeData?.count ?? defaultPointCount,
-    count = Math.max(minPointCount, Math.round(getRangeValue(countConfig))),
-    particleDist = getRangeValue(shapeData?.particleDist ?? defaultParticleDist),
-    mass = getRangeValue(shapeData?.mass ?? defaultMass),
-    drag = getRangeValue(shapeData?.drag ?? defaultDrag),
-    velocityInherit = getRangeValue(shapeData?.velocityInherit ?? defaultVelocityInherit),
-    oscillationSpeed = getRangeValue(shapeData?.oscillationSpeed ?? defaultOscillationSpeed),
-    oscillationDistance = getRangeValue(shapeData?.oscillationDistance ?? defaultOscillationDistance),
-    angle = getRangeValue(shapeData?.angle ?? defaultAngle),
+    count = Math.max(minPointCount, Math.round(getRangeValue(countConfig, particle.container.engine.getRandomFn()))),
+    particleDist = getRangeValue(
+      shapeData?.particleDist ?? defaultParticleDist,
+      particle.container.engine.getRandomFn(),
+    ),
+    mass = getRangeValue(shapeData?.mass ?? defaultMass, particle.container.engine.getRandomFn()),
+    drag = getRangeValue(shapeData?.drag ?? defaultDrag, particle.container.engine.getRandomFn()),
+    velocityInherit = getRangeValue(
+      shapeData?.velocityInherit ?? defaultVelocityInherit,
+      particle.container.engine.getRandomFn(),
+    ),
+    oscillationSpeed = getRangeValue(
+      shapeData?.oscillationSpeed ?? defaultOscillationSpeed,
+      particle.container.engine.getRandomFn(),
+    ),
+    oscillationDistance = getRangeValue(
+      shapeData?.oscillationDistance ?? defaultOscillationDistance,
+      particle.container.engine.getRandomFn(),
+    ),
+    angle = getRangeValue(shapeData?.angle ?? defaultAngle, particle.container.engine.getRandomFn()),
     angleRad = (Math.PI / degrees) * angle,
     head = Vector.create(particle.position.x, particle.position.y),
     bounds = particle.ribbonBounds;
@@ -160,7 +199,7 @@ export function createRibbonState(particle: RibbonParticle): void {
   particle.ribbonVelocityInherit = velocityInherit;
   particle.ribbonOscillationSpeed = oscillationSpeed;
   particle.ribbonOscillationDistance = oscillationDistance;
-  particle.ribbonTime = getRandom() * randomTimeFactor;
+  particle.ribbonTime = particle.container.engine.getRandom() * randomTimeFactor;
   particle.ribbonOffsets = Vector.create(Math.cos(angleRad), Math.sin(angleRad));
   particle.ribbonHead = head;
   particle.ribbonPreviousHead = Vector.create(head.x, head.y);
@@ -173,7 +212,7 @@ export function createRibbonState(particle: RibbonParticle): void {
 
   for (let i = noPoint; i < count; i++) {
     const offset = i * particleDist,
-      perpNoise = (getRandom() - half) * noiseScale,
+      perpNoise = (particle.container.engine.getRandom() - half) * noiseScale,
       perpAngle = trailAngle + Math.PI * half;
 
     particle.ribbonPoints[i] = {
@@ -196,7 +235,10 @@ function resetRibbonState(particle: RibbonParticle): void {
     bounds = particle.ribbonBounds,
     width = bounds?.x ?? noDistance,
     height = bounds?.y ?? noDistance,
-    position = Vector.create(getRandom() * width, -getRandom() * height);
+    position = Vector.create(
+      particle.container.engine.getRandom() * width,
+      -particle.container.engine.getRandom() * height,
+    );
 
   if (!bounds) {
     return;
@@ -213,7 +255,7 @@ function resetRibbonState(particle: RibbonParticle): void {
   particle.ribbonHead = Vector.create(position.x, position.y);
   particle.ribbonPreviousHead = Vector.create(position.x, position.y);
   particle.ribbonPreviousPosition = Vector.create(position.x, position.y);
-  particle.ribbonTime = getRandom() * randomTimeFactor;
+  particle.ribbonTime = particle.container.engine.getRandom() * randomTimeFactor;
 
   for (let i = noPoint; i < points.length; i++) {
     const point = points[i];
@@ -366,7 +408,7 @@ export function updateRibbon(data: IShapeDrawData<RibbonParticle>): void {
       continue;
     }
 
-    const direction = previousPoint.position.sub(point.position).copy();
+    const direction = Vector.create(previousPoint.position.sub(point.position));
 
     direction.normalize();
     direction.multTo(velocityFactor);
@@ -390,7 +432,7 @@ export function updateRibbon(data: IShapeDrawData<RibbonParticle>): void {
 
     normalized.normalize();
     normalized.multTo(particleDist);
-    point.position = previousPoint.position.add(normalized);
+    point.position = Vector.create(previousPoint.position.add(normalized));
 
     if (
       !Number.isFinite(point.position.x) ||
@@ -457,14 +499,14 @@ function drawPolygonSegment(context: OffscreenCanvasRenderingContext2D, drawData
 
 /**
  *
- * @param hasStroke
- * @param frontFill
- * @param frontStroke
- * @param shapeData
- * @param particle
- * @param hdr
- * @param peakNits
- * @param mode
+ * @param hasStroke - Whether the ribbon has a stroke.
+ * @param frontFill - The front fill style.
+ * @param frontStroke - The front stroke style.
+ * @param shapeData - The ribbon shape options.
+ * @param particle - The particle being drawn.
+ * @param hdr - Whether HDR output is active.
+ * @param peakNits - The HDR peak brightness.
+ * @param mode - The HDR rendering mode.
  */
 function resolveBackFill(
   hasStroke: boolean,
@@ -481,20 +523,28 @@ function resolveBackFill(
   if (shapeData?.backColor) {
     backFill = shapeData.backColor;
   } else if (shapeData?.darken?.enable) {
-    const frontHsl = getHslFromAnimation(particle.fillColor);
+    const frontHsl = getOklchFromAnimation(particle.fillColor);
 
     if (frontHsl) {
-      const altered = alterHsl(frontHsl, AlterType.darken, getRangeValue(shapeData.darken.value));
+      const altered = alterOklch(
+        frontHsl,
+        AlterType.darken,
+        getRangeValue(shapeData.darken.value, particle.container.engine.getRandomFn()),
+      );
 
-      backFill = getStyleFromHsl(altered, hdr, undefined, peakNits, mode);
+      backFill = getStyleFromOklch(altered, hdr, undefined, peakNits, mode, particle.container.outputColorSpace);
     }
   } else if (shapeData?.enlighten?.enable) {
-    const frontHsl = getHslFromAnimation(particle.fillColor);
+    const frontHsl = getOklchFromAnimation(particle.fillColor);
 
     if (frontHsl) {
-      const altered = alterHsl(frontHsl, AlterType.enlighten, getRangeValue(shapeData.enlighten.value));
+      const altered = alterOklch(
+        frontHsl,
+        AlterType.enlighten,
+        getRangeValue(shapeData.enlighten.value, particle.container.engine.getRandomFn()),
+      );
 
-      backFill = getStyleFromHsl(altered, hdr, undefined, peakNits, mode);
+      backFill = getStyleFromOklch(altered, hdr, undefined, peakNits, mode, particle.container.outputColorSpace);
     }
   }
 
@@ -503,15 +553,15 @@ function resolveBackFill(
 
 /**
  *
- * @param context
- * @param currentBase
- * @param nextBase
- * @param currentSide
- * @param nextSide
- * @param isFirst
- * @param isLast
- * @param hasFill
- * @param hasStroke
+ * @param context - The rendering context.
+ * @param currentBase - The current base point.
+ * @param nextBase - The next base point.
+ * @param currentSide - The current side point.
+ * @param nextSide - The next side point.
+ * @param isFirst - Whether this is the first segment.
+ * @param isLast - Whether this is the final segment.
+ * @param hasFill - Whether to fill the segment.
+ * @param hasStroke - Whether to stroke the segment.
  */
 function drawEdgeSegments(
   context: OffscreenCanvasRenderingContext2D,

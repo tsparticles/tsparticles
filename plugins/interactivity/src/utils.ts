@@ -1,6 +1,10 @@
-import { type SingleOrMultiple, executeOnSingleOrMultiple, isArray, isInArray } from "@tsparticles/engine";
+import { type SingleOrMultiple, executeOnSingleOrMultiple, isInArray } from "@tsparticles/core";
 import type { DivEvent } from "./Options/Classes/Events/DivEvent.js";
 import type { IModeDiv } from "./Options/Interfaces/Modes/IModeDiv.js";
+
+function isArray<T>(value: SingleOrMultiple<T>): value is T[] {
+  return Array.isArray(value);
+}
 
 /**
  * @param obj - The object

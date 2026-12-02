@@ -1,9 +1,9 @@
-import { type IContainerPlugin, getPosition } from "@tsparticles/engine";
 import type { ManualParticlesContainer } from "./types.js";
+import { getPosition } from "@tsparticles/core";
 
 const noParticles = 0;
 
-export class ManualParticlesPluginInstance implements IContainerPlugin {
+export class ManualParticlesPluginInstance {
   /** The manual particles container */
   readonly #container;
 

@@ -1,13 +1,12 @@
+import type { BackgroundDrawContext, IBackgroundMaskCover } from "../Interfaces/IBackgroundMaskCover.js";
 import {
-  type BackgroundDrawContext,
   type IDelta,
   type IOptionLoader,
   OptionsColor,
   type RecursivePartial,
   isNull,
   loadProperty,
-} from "@tsparticles/engine";
-import type { IBackgroundMaskCover } from "../Interfaces/IBackgroundMaskCover.js";
+} from "@tsparticles/core";
 
 /**
  * The background mask cover options
@@ -25,6 +24,7 @@ export class BackgroundMaskCover implements IBackgroundMaskCover, IOptionLoader<
    * External element or CSS selector for dynamic mask source
    */
   element?: string | HTMLCanvasElement | OffscreenCanvas | HTMLVideoElement | HTMLImageElement;
+
   /**
    * The background image hiding all elements behind
    */

@@ -1,5 +1,5 @@
 import { EmitterShapeBase, type IRandomPositionData } from "@tsparticles/plugin-emitters";
-import { type ICoordinates, type IDimension, degToRad, half } from "@tsparticles/engine";
+import { type ICoordinates, type IDimension, degToRad, half } from "@tsparticles/core";
 import {
   generateRandomPointOnPolygonPerimeter,
   generateRandomPointWithinPolygon,
@@ -38,10 +38,12 @@ export class EmittersPolygonShape extends EmitterShapeBase<EmittersPolygonShapeO
     // nothing to do
   }
 
-  randomPosition(): IRandomPositionData | null {
+  randomPosition(random: () => number): IRandomPositionData | null {
     const fill = this.fill,
       polygon = this.polygon,
-      res = fill ? generateRandomPointWithinPolygon(polygon) : generateRandomPointOnPolygonPerimeter(polygon);
+      res = fill
+        ? generateRandomPointWithinPolygon(polygon, random)
+        : generateRandomPointOnPolygonPerimeter(polygon, random);
 
     return res ? { position: res } : null;
   }

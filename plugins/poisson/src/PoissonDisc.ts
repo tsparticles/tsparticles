@@ -1,13 +1,14 @@
-import {
-  type ICoordinates,
-  type IDimension,
-  double,
-  doublePI,
-  getDistanceSq,
-  getRandom,
-  minCount,
-} from "@tsparticles/engine";
+import { type ICoordinates, type IDimension, double, doublePI } from "@tsparticles/core";
 import type { IPoissonPoint } from "./Interfaces/IPoissonPoint.js";
+
+const minCount = 0;
+
+function getDistanceSq(pointA: ICoordinates, pointB: ICoordinates): number {
+  const x = pointA.x - pointB.x,
+    y = pointA.y - pointB.y;
+
+  return x * x + y * y;
+}
 
 /**
  * A Poisson Disc Sampling routine - randomly but evenly place dots on the screen..
@@ -64,6 +65,8 @@ export class PoissonDisc {
    */
   size: IDimension;
 
+  readonly #random: () => number;
+
   /**
    * Create a new disc sampler
    * @param size - Size of the display in pixels
@@ -72,7 +75,15 @@ export class PoissonDisc {
    * @param dimensions - n-dimensional grid
    * @param firstPoint - The first point position (optional)
    */
-  constructor(size: IDimension, radius: number, retries: number, dimensions: number, firstPoint?: ICoordinates) {
+  constructor(
+    size: IDimension,
+    radius: number,
+    retries: number,
+    dimensions: number,
+    firstPoint: ICoordinates | undefined,
+    random: () => number,
+  ) {
+    this.#random = random;
     this.size = { ...size };
     this.radius = radius;
     this.retries = retries;
@@ -121,7 +132,7 @@ export class PoissonDisc {
    * @returns Random number from min to max
    */
   getRandom(min: number, max: number): number {
-    return Math.floor(getRandom() * (max - min)) + min;
+    return Math.floor(this.#random() * (max - min)) + min;
   }
 
   /**

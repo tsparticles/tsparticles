@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
 import type { IDrag } from "../Interfaces/IDrag.js";
 
 const defaultMomentumFactor = 0.03,
@@ -16,8 +16,12 @@ export class Drag implements IDrag, IOptionLoader<IDrag> {
       return;
     }
 
-    loadProperty(this, "momentumFactor", data.momentumFactor);
+    if (data.momentumFactor !== undefined) {
+      this.momentumFactor = data.momentumFactor;
+    }
 
-    loadProperty(this, "preserveMomentum", data.preserveMomentum);
+    if (data.preserveMomentum !== undefined) {
+      this.preserveMomentum = data.preserveMomentum;
+    }
   }
 }

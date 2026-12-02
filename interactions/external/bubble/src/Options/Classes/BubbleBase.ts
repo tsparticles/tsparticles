@@ -4,11 +4,10 @@ import {
   type RecursivePartial,
   type SingleOrMultiple,
   executeOnSingleOrMultiple,
-  isArray,
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IBubbleBase } from "../Interfaces/IBubbleBase.js";
 
 /** Bubble base options class */
@@ -39,7 +38,7 @@ export abstract class BubbleBase implements IBubbleBase, IOptionLoader<IBubbleBa
     loadRangeProperty(this, "opacity", data.opacity);
 
     if (data.color !== undefined) {
-      const sourceColor = isArray(this.color) ? undefined : this.color;
+      const sourceColor = Array.isArray(this.color) ? undefined : this.color;
 
       this.color = executeOnSingleOrMultiple(data.color, color => {
         return OptionsColor.create(sourceColor, color);

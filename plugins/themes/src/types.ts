@@ -1,23 +1,26 @@
-import type { Container, IOptions, Options } from "@tsparticles/engine";
 import type { ITheme } from "./Options/Interfaces/ITheme.js";
 import type { Theme } from "./Options/Classes/Theme.js";
 import type { ThemeMode } from "./ThemeMode.js";
 
 /** Themes plugin options interface */
-export type IThemesOptions = IOptions & {
+export interface IThemesOptions {
   /** The theme configurations */
   themes?: ITheme[];
-};
+}
 
 /** Themes plugin options class */
-export type ThemesOptions = Options & {
+export interface ThemesOptions {
+  /** Default themes selected by mode. */
+  defaultThemes: { dark?: string; light?: string };
   /** Finds the default theme for the given mode */
   findDefaultTheme?: (mode: ThemeMode) => Theme | undefined;
   /** Sets the active theme by name */
   setTheme?: (name?: string) => void;
   /** The array of theme configurations */
   themes?: Theme[];
-};
+  /** Loads options from a theme. */
+  load(data?: object): void;
+}
 
 /** Theme event listeners handlers */
 export interface ThemeEventListenersHandlers {
@@ -28,11 +31,12 @@ export interface ThemeEventListenersHandlers {
 }
 
 /** Container with theme capabilities */
-export type ThemesContainer = Container & {
+export interface ThemesContainer {
   /** The actual theme options */
   actualOptions: ThemesOptions;
   /** The currently active theme name */
   currentTheme?: string;
+  destroyed: boolean;
   /** Loads a theme by name */
   loadTheme?: (name?: string) => Promise<void>;
   /** Manages media query listeners */
@@ -45,4 +49,5 @@ export type ThemesContainer = Container & {
   themeMatchMedia?: MediaQueryList;
   /** The maximum width for responsive theme */
   themesMaxWidth?: number;
-};
+  refresh(): Promise<void>;
+}

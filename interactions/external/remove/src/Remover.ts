@@ -6,7 +6,8 @@ import {
   type Modes,
 } from "@tsparticles/plugin-interactivity";
 import type { IRemoveMode, RemoveContainer, RemoveMode } from "./Types.js";
-import { type RecursivePartial, getRangeValue, isInArray, loadOptionProperty } from "@tsparticles/engine";
+import { type RecursivePartial, getRangeValue, isInArray, loadOptionProperty } from "@tsparticles/core";
+
 import { Remove } from "./Options/Classes/Remove.js";
 
 const removeMode = "remove";
@@ -30,16 +31,12 @@ export class Remover extends ExternalInteractorBase<RemoveContainer> {
         return;
       }
 
-      const removeNb = getRangeValue(options.interactivity.modes.remove.quantity);
+      const removeNb = getRangeValue(options.interactivity.modes.remove.quantity, container.engine.getRandomFn());
 
       for (let i = 0; i < removeNb; i++) {
         container.particles.get(i)?.destroy();
       }
     };
-  }
-
-  clear(): void {
-    // do nothing
   }
 
   init(): void {
@@ -64,9 +61,5 @@ export class Remover extends ExternalInteractorBase<RemoveContainer> {
     ...sources: RecursivePartial<(IModes & IRemoveMode) | undefined>[]
   ): void {
     loadOptionProperty(options, "remove", Remove, ...sources);
-  }
-
-  reset(): void {
-    // do nothing
   }
 }

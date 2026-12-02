@@ -1,4 +1,4 @@
-import { type IShapeDrawData, doublePI, originPoint } from "@tsparticles/engine";
+import { type IShapeDrawData, doublePI, originPoint } from "@tsparticles/core";
 import type { CircleParticle } from "./CircleParticle.js";
 
 const minAngle = 0;

@@ -1,4 +1,5 @@
-import type { IDelta, OutMode, OutModeDirection, Particle } from "@tsparticles/engine";
+import type { IParticle, OutMode, OutModeDirection } from "./Types.js";
+import type { IDelta } from "@tsparticles/core";
 
 /** Out mode manager interface */
 export interface IOutModeManager {
@@ -6,5 +7,10 @@ export interface IOutModeManager {
   modes: (OutMode | keyof typeof OutMode)[];
 
   /** Updates the particle based on the out mode */
-  update(particle: Particle, direction: OutModeDirection, delta: IDelta, outMode: OutMode | keyof typeof OutMode): void;
+  update(
+    particle: IParticle,
+    direction: OutModeDirection,
+    delta: IDelta,
+    outMode: OutMode | keyof typeof OutMode,
+  ): void;
 }

@@ -1,28 +1,23 @@
 import {
-  DrawLayer,
-  type IContainerPlugin,
-  type PluginManager,
-  getLogger,
-  getStyleFromRgb,
+  type IColorProvider,
+  getStyleFromOklch,
   originPoint,
-  rangeColorToRgb,
+  rangeColorToOklch,
   safeDocument,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { BackgroundMaskContainer } from "./types.js";
 
-export class BackgroundMaskPluginInstance implements IContainerPlugin {
-  readonly layer: DrawLayer = DrawLayer.BackgroundMask;
-
+export class BackgroundMaskPluginInstance {
+  readonly #colorProvider: IColorProvider;
   readonly #container;
   #coverColorStyle?: string;
   #coverImage?: { image: HTMLImageElement; opacity: number };
   #defaultCompositeValue?: GlobalCompositeOperation;
   #maskElement?: HTMLCanvasElement | OffscreenCanvas | HTMLVideoElement | HTMLImageElement | null;
-  readonly #maskWarnings = new Set<string>();
-  readonly #pluginManager;
 
-  constructor(pluginManager: PluginManager, container: BackgroundMaskContainer) {
-    this.#pluginManager = pluginManager;
+  readonly #maskWarnings = new Set<string>();
+  constructor(colorProvider: IColorProvider, container: BackgroundMaskContainer) {
+    this.#colorProvider = colorProvider;
     this.#container = container;
   }
 
@@ -131,20 +126,16 @@ export class BackgroundMaskPluginInstance implements IContainerPlugin {
       color = cover?.color;
 
     if (color) {
-      const coverRgb = rangeColorToRgb(this.#pluginManager, color);
+      const coverOklch = rangeColorToOklch(this.#colorProvider, color);
 
-      if (coverRgb) {
-        const coverColor = {
-          ...coverRgb,
-          a: cover.opacity,
-        };
-
-        this.#coverColorStyle = getStyleFromRgb(
-          coverColor,
+      if (coverOklch) {
+        this.#coverColorStyle = getStyleFromOklch(
+          coverOklch,
           this.#container.hdr,
-          coverColor.a,
+          cover.opacity,
           this.#container.peakNits,
           this.#container.hdrMode,
+          this.#container.outputColorSpace,
         );
       }
     } else if (cover?.image) {
@@ -185,7 +176,7 @@ export class BackgroundMaskPluginInstance implements IContainerPlugin {
     }
 
     this.#maskWarnings.add(key);
-    getLogger().warning(`[tsParticles BackgroundMask] ${message}`);
+    this.#container.engine.getLogger().warning(`[tsParticles BackgroundMask] ${message}`);
   };
 
   readonly #resolveMaskElement = (): void => {

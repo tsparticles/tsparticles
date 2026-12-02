@@ -1,25 +1,18 @@
-import {
-  type Container,
-  type IShapeDrawData,
-  type IShapeDrawer,
-  type Particle,
-  getRangeValue,
-} from "@tsparticles/engine";
-import type { IStarShape } from "./IStarShape.js";
-import type { StarParticle } from "./StarParticle.js";
+import { type IShapeDrawData, type IShapeDrawer, getRangeValue } from "@tsparticles/core";
+import type { StarContainer, StarParticle } from "./StarParticle.js";
 import { drawStar } from "./Utils.js";
 
 const defaultInset = 2,
   defaultSides = 5;
 
 /** Star shape drawer plugin */
-export class StarDrawer implements IShapeDrawer<StarParticle> {
+export class StarDrawer implements IShapeDrawer {
   /**
    * Draws the star shape
    * @param data - The data to handle
    */
-  draw(data: IShapeDrawData<StarParticle>): void {
-    drawStar(data);
+  draw(data: IShapeDrawData): void {
+    drawStar({ ...data, particle: data.particle as StarParticle });
   }
 
   /**
@@ -27,10 +20,11 @@ export class StarDrawer implements IShapeDrawer<StarParticle> {
    * @param particle - The particle to process
    * @returns The numeric value
    */
-  getSidesCount(particle: Particle): number {
-    const star = particle.shapeData as IStarShape | undefined;
+  getSidesCount(particle: { shapeData?: unknown }): number {
+    const starParticle = particle as StarParticle,
+      star = starParticle.shapeData;
 
-    return Math.round(getRangeValue(star?.sides ?? defaultSides));
+    return Math.round(getRangeValue(star?.sides ?? defaultSides, starParticle.container.engine.getRandomFn()));
   }
 
   /**
@@ -38,9 +32,9 @@ export class StarDrawer implements IShapeDrawer<StarParticle> {
    * @param _container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(_container: Container, particle: StarParticle): void {
-    const star = particle.shapeData as IStarShape | undefined;
+  particleInit(container: StarContainer, particle: StarParticle): void {
+    const star = particle.shapeData;
 
-    particle.starInset = getRangeValue(star?.inset ?? defaultInset);
+    particle.starInset = getRangeValue(star?.inset ?? defaultInset, container.engine.getRandomFn());
   }
 }

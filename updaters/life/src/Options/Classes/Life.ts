@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { ILife } from "../Interfaces/ILife.js";
 import { LifeDelay } from "./LifeDelay.js";
 import { LifeDuration } from "./LifeDuration.js";

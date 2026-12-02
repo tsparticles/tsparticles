@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Heat Haze",
@@ -7,13 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#FFEECC",
-        "#FFDDAA",
-        "#FFCC88",
-        "#FFE8BB",
-        "#FFFFEE",
-      ],
+      value: ["#FFEECC", "#FFDDAA", "#FFCC88", "#FFE8BB", "#FFFFEE"],
     },
   },
 };

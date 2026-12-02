@@ -1,6 +1,6 @@
 import type { ISide } from "./ISide.js";
-import type { Particle } from "@tsparticles/engine";
 import { PolygonDrawerBase } from "./PolygonDrawerBase.js";
+import type { PolygonParticle } from "./PolygonParticle.js";
 
 const sides = 3,
   yFactor = 2.66,
@@ -22,7 +22,7 @@ export class TriangleDrawer extends PolygonDrawerBase {
    * @param radius - The radius
    * @returns The result
    */
-  getSidesData(_particle: Particle, radius: number): ISide {
+  getSidesData(_particle: PolygonParticle, radius: number): ISide {
     return {
       count: {
         denominator: 1,

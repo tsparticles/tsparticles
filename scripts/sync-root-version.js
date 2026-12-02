@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
  * @returns {undefined | { oldVersion: string, newVersion: string, path: string }} The applied change, if any.
  */
 export function syncRootVersion() {
-  const enginePkg = JSON.parse(readFileSync(join(root, "engine", "package.json"), "utf-8"));
+  const enginePkg = JSON.parse(readFileSync(join(root, "foundation", "engine", "package.json"), "utf-8"));
   const rootPkgPath = join(root, "package.json");
   const rootPkg = JSON.parse(readFileSync(rootPkgPath, "utf-8"));
 

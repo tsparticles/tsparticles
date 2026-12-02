@@ -1,11 +1,11 @@
-import type { Container, IContainerPlugin, IPlugin } from "@tsparticles/engine";
+import type { IExportJSONContainer, IExportPluginInstance } from "./types.js";
 
 /** JSON export plugin */
-export class ExportJSONPlugin implements IPlugin {
+export class ExportJSONPlugin {
   /** Plugin ID */
   readonly id = "export-json";
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: IExportJSONContainer): Promise<IExportPluginInstance> {
     const { ExportJSONPluginInstance } = await import("./ExportJSONPluginInstance.js");
 
     return new ExportJSONPluginInstance(container);

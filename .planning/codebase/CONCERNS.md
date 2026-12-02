@@ -19,7 +19,7 @@
 **Global singleton and global namespace mutation:**
 
 - Issue: Multiple bundles mutate `globalThis` directly for runtime API exposure.
-- Files: `engine/src/index.ts`, `engine/src/bundle.ts`, `bundles/confetti/src/confetti.ts`, `bundles/fireworks/src/fireworks.ts`, `bundles/pjs/src/index.ts`
+- Files: `foundation/engine/src/index.ts`, `foundation/engine/src/bundle.ts`, `bundles/confetti/src/confetti.ts`, `bundles/fireworks/src/fireworks.ts`, `bundles/pjs/src/index.ts`
 - Impact: Cross-bundle collisions and brittle embedding behavior when multiple builds are loaded on one page.
 - Fix approach: Keep global assignment only in explicit legacy entrypoints, and prefer factory exports for modern module consumers.
 
@@ -42,7 +42,7 @@
 **Axis offset mismatch in bounds checks:**
 
 - Symptoms: Boundary checks can use swapped offsets (`offset.x` in height/top check and `offset.y` in width/right check), producing incorrect inside/outside evaluation.
-- Files: `engine/src/Utils/Utils.ts`
+- Files: `foundation/engine/src/Utils/Utils.ts`
 - Trigger: Any non-zero `offset` values passed into `areBoundsInside(...)` for directional checks.
 - Workaround: Avoid non-zero asymmetric offsets until the axis usage is corrected.
 
@@ -65,7 +65,7 @@
 **Unrestricted remote fetch inputs in runtime options:**
 
 - Risk: Runtime config can trigger network fetches for arbitrary URLs (config JSON, SVG, images, audio, GIF), enabling untrusted remote content loading.
-- Files: `engine/src/Core/Engine.ts`, `plugins/polygonMask/src/PolygonMaskInstance.ts`, `paths/svg/src/SVGPathGenerator.ts`, `shapes/image/src/Utils.ts`, `shapes/image/src/GifUtils/Utils.ts`, `plugins/sounds/src/SoundsPluginInstance.ts`
+- Files: `foundation/engine/src/Core/Engine.ts`, `plugins/polygonMask/src/PolygonMaskInstance.ts`, `paths/svg/src/SVGPathGenerator.ts`, `shapes/image/src/Utils.ts`, `shapes/image/src/GifUtils/Utils.ts`, `plugins/sounds/src/SoundsPluginInstance.ts`
 - Current mitigation: Response status checks exist in some paths; no URL allowlist/origin policy enforcement is present.
 - Recommendations: Validate/allowlist URL origins at option load boundaries and add a documented secure-default policy for external asset loading.
 
@@ -110,7 +110,7 @@
 
 **Runtime behavior depends on global environment assumptions:**
 
-- Files: `engine/src/Utils/Utils.ts`, `engine/src/index.ts`, `engine/src/bundle.ts`
+- Files: `foundation/engine/src/Utils/Utils.ts`, `foundation/engine/src/index.ts`, `foundation/engine/src/bundle.ts`
 - Why fragile: `safeDocument()` returns `globalThis.document` directly and entrypoints mutate globals.
 - Safe modification: Add environment guards before DOM access and keep module exports usable without global side effects.
 - Test coverage: Current tests are concentrated under `utils/tests/src/tests/*` and do not provide broad multi-package SSR/non-browser validation.
@@ -160,7 +160,7 @@
 
 **Tests are concentrated in a single package:**
 
-- What's not tested: Cross-package integration behavior across `engine/`, `plugins/`, `paths/`, `shapes/`, and `interactions/` at workspace level.
+- What's not tested: Cross-package integration behavior across `foundation/engine/`, `plugins/`, `paths/`, `shapes/`, and `interactions/` at workspace level.
 - Files: `utils/tests/src/tests/Options.ts`, `utils/tests/src/tests/Particle.ts`, `utils/tests/src/tests/Particles.ts`, `utils/tests/src/tests/Utils.ts`, `utils/tests/src/tests/deepExtend.test.ts`, `utils/tests/src/tests/memoize.test.ts`
 - Risk: Package-local changes can pass utility-focused tests while breaking integration flows.
 - Priority: Medium

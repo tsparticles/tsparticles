@@ -1,24 +1,20 @@
-import {
-  type Container,
-  type IContainerPlugin,
-  type IPlugin,
-  type RecursivePartial,
-  deepExtend,
-} from "@tsparticles/engine";
 import type {
   IInteractivityOptions,
   IInteractivityParticlesOptions,
   InteractivityContainer,
+  InteractivityContainerPluginInstance,
   InteractivityOptions,
   InteractivityParticlesOptions,
+  InteractivityPluginContract,
   InteractivityPluginManager,
 } from "./types.js";
+import { type RecursivePartial, deepExtend } from "@tsparticles/core";
 import type { IInteractivity } from "./Options/Interfaces/IInteractivity.js";
 import type { IParticleInteractorBase } from "./Interfaces/IParticleInteractorBase.js";
 import { Interactivity } from "./Options/Classes/Interactivity.js";
 
 /** Interactivity plugin class implementing IPlugin */
-export class InteractivityPlugin implements IPlugin {
+export class InteractivityPlugin implements InteractivityPluginContract {
   readonly id = "interactivity";
 
   readonly #pluginManager;
@@ -27,7 +23,7 @@ export class InteractivityPlugin implements IPlugin {
     this.#pluginManager = pluginManager;
   }
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: InteractivityContainer): Promise<InteractivityContainerPluginInstance> {
     const { InteractivityPluginInstance } = await import("./InteractivityPluginInstance.js");
 
     return new InteractivityPluginInstance(this.#pluginManager, container);

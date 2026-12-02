@@ -2,26 +2,26 @@ import {
   type BaseRange,
   Circle,
   type ICoordinates,
-  type PluginManager,
+  type IPluginManager,
   Rectangle,
   type RecursivePartial,
   Vector,
   clamp,
+  getDistance,
   half,
-  hypot,
   isInArray,
   loadOptionProperty,
   millisecondsToSeconds,
   minRadius,
   safeDocument,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import {
   type DivEvent,
   DivType,
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityRuntimeParticle,
   type Modes,
   divMode,
   divModeExecute,
@@ -44,31 +44,31 @@ const repulseMode = "repulse",
 
 interface IRepulseRestoreData {
   lastInteractionTime: number;
-  target: Vector;
+  target: InteractivityRuntimeParticle["position"];
 }
 
 /**
  * Particle repulse manager
  */
-export class Repulser extends ExternalInteractorBase<RepulseContainer> {
+export class Repulser extends ExternalInteractorBase<RepulseContainer, InteractivityRuntimeParticle> {
   handleClickMode: (mode: string, interactivityData: IInteractivityData) => void;
 
   readonly #clickVec: Vector;
-  readonly #interactedThisFrame;
+  readonly #interactedThisFrame: Set<InteractivityRuntimeParticle>;
   #maxDistance;
   readonly #normVec: Vector;
-  readonly #pluginManager;
-  readonly #restoreData;
+  readonly #pluginManager: IPluginManager;
+  readonly #restoreData: Map<InteractivityRuntimeParticle, IRepulseRestoreData>;
 
-  constructor(pluginManager: PluginManager, container: RepulseContainer) {
+  constructor(pluginManager: IPluginManager, container: RepulseContainer) {
     super(container);
 
     this.#pluginManager = pluginManager;
     this.#maxDistance = 0;
     this.#normVec = Vector.origin;
-    this.#interactedThisFrame = new Set<InteractivityParticle>();
+    this.#interactedThisFrame = new Set<InteractivityRuntimeParticle>();
     this.#clickVec = Vector.origin;
-    this.#restoreData = new Map<InteractivityParticle, IRepulseRestoreData>();
+    this.#restoreData = new Map<InteractivityRuntimeParticle, IRepulseRestoreData>();
 
     container.repulse ??= { particles: [] };
 
@@ -110,10 +110,6 @@ export class Repulser extends ExternalInteractorBase<RepulseContainer> {
 
   get maxDistance(): number {
     return this.#maxDistance;
-  }
-
-  clear(): void {
-    // do nothing
   }
 
   init(): void {
@@ -170,7 +166,7 @@ export class Repulser extends ExternalInteractorBase<RepulseContainer> {
    * @param particle - The particle to process
    * @returns The boolean value
    */
-  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityParticle): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       options = container.actualOptions,
       mouse = interactivityData.mouse,
@@ -204,10 +200,6 @@ export class Repulser extends ExternalInteractorBase<RepulseContainer> {
     ...sources: RecursivePartial<(IModes & IRepulseMode) | undefined>[]
   ): void {
     loadOptionProperty(options, "repulse", Repulse, ...sources);
-  }
-
-  reset(): void {
-    // do nothing
   }
 
   #clickRepulse(interactivityData: IInteractivityData): void {
@@ -311,7 +303,7 @@ export class Repulser extends ExternalInteractorBase<RepulseContainer> {
     for (const particle of query) {
       const dx = particle.position.x - position.x,
         dy = particle.position.y - position.y,
-        distance = hypot(dx, dy),
+        distance = getDistance({ x: 0, y: 0 }, { x: dx, y: dy }),
         repulseFactor = clamp(easingFunc(easingOffset - distance / repulseRadius) * velocity, minSpeed, maxSpeed);
 
       this.#normVec.x = !distance ? velocity : (dx / distance) * repulseFactor;
@@ -414,7 +406,7 @@ export class Repulser extends ExternalInteractorBase<RepulseContainer> {
     });
   }
 
-  #trackInteractedParticle(particle: InteractivityParticle): void {
+  #trackInteractedParticle(particle: InteractivityRuntimeParticle): void {
     this.#interactedThisFrame.add(particle);
 
     const restore = this.container.actualOptions.interactivity?.modes.repulse?.restore;

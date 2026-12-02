@@ -1,4 +1,4 @@
-import { type ICoordinates, doublePI, half } from "@tsparticles/engine";
+import { type ICoordinates, doublePI, half } from "@tsparticles/core";
 
 const defaultRotation = 0;
 
@@ -13,7 +13,10 @@ export function polygon(sides: number, radius: number, rot = defaultRotation): I
     path: ICoordinates[] = [];
 
   for (let i = 0; i < sides; i++) {
-    path.push({ x: Math.cos(i * step + rot) * radius, y: Math.sin(i * step + rot) * radius });
+    path.push({
+      x: Math.cos(i * step + rot) * radius,
+      y: Math.sin(i * step + rot) * radius,
+    });
   }
 
   return path;

@@ -1,4 +1,4 @@
-import type { IValueWithRandom } from "@tsparticles/engine";
+import type { IValueWithRandom } from "@tsparticles/core";
 
 /** The life delay options */
 export interface ILifeDelay extends IValueWithRandom {

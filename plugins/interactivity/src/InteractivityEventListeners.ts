@@ -1,13 +1,5 @@
-import {
-  type IContainerPlugin,
-  type ICoordinates,
-  double,
-  executeOnSingleOrMultiple,
-  lengthOffset,
-  manageListener,
-  safeDocument,
-  visibilityChangeEvent,
-} from "@tsparticles/engine";
+import { type ICoordinates, double, executeOnSingleOrMultiple, lengthOffset } from "@tsparticles/core";
+import type { InteractivityContainer, InteractivityContainerPlugin } from "./types.js";
 import {
   mouseDownEvent,
   mouseLeaveEvent,
@@ -19,11 +11,32 @@ import {
   touchStartEvent,
 } from "./InteractivityConstants.js";
 import type { IInteractivityData } from "./Interfaces/IInteractivityData.js";
-import type { InteractivityContainer } from "./types.js";
 import { InteractivityDetect } from "./Enums/InteractivityDetect.js";
 
-const touchDelay = 500;
+const touchDelay = 500,
+  tapMaxDuration = 300,
+  visibilityChangeEvent = "visibilitychange";
 
+function safeDocument(): Document | undefined {
+  return typeof document === "undefined" ? undefined : document;
+}
+
+function manageListener(
+  element: HTMLElement | Node | Window | typeof globalThis,
+  event: string,
+  handler: EventListenerOrEventListenerObject,
+  add: boolean,
+  options?: boolean | AddEventListenerOptions,
+): void {
+  if (add) {
+    const addOptions: AddEventListenerOptions =
+      typeof options === "boolean" ? { passive: true, capture: options } : (options ?? { passive: true });
+
+    element.addEventListener(event, handler, addOptions);
+  } else {
+    element.removeEventListener(event, handler, options);
+  }
+}
 interface IInteractionManager {
   handleClickMode: (mode: string) => void;
   interactivityData: IInteractivityData;
@@ -47,9 +60,10 @@ interface InteractivityEventListenersHandlers {
  */
 export class InteractivityEventListeners {
   #canPush = true;
-  readonly #clickPositionPlugins: IContainerPlugin[];
+  readonly #clickPositionPlugins: InteractivityContainerPlugin[];
   readonly #container;
   readonly #handlers: InteractivityEventListenersHandlers;
+  #interactionId = 0;
   readonly #interactionManager: IInteractionManager;
   readonly #touches: Map<number, number>;
 
@@ -74,6 +88,11 @@ export class InteractivityEventListeners {
         this.#mouseTouchMove(e);
       },
       mouseUp: (e): void => {
+        /* touch pointers fire touchend right after, which handles the click with tap detection */
+        if ((e as PointerEvent).pointerType === "touch") {
+          return;
+        }
+
         this.#mouseTouchClick(e);
       },
       touchStart: (e): void => {
@@ -151,8 +170,12 @@ export class InteractivityEventListeners {
     }
 
     if (e.type === "touchend") {
+      const interactionId = this.#interactionId;
+
       setTimeout(() => {
-        this.#mouseTouchFinish();
+        if (this.#interactionId === interactionId) {
+          this.#mouseTouchFinish();
+        }
       }, touchDelay);
     }
   }
@@ -218,7 +241,9 @@ export class InteractivityEventListeners {
 
     this.#manageInteractivityListeners(add);
 
-    manageListener(document, visibilityChangeEvent, handlers.visibilityChange, add, false);
+    if (typeof document !== "undefined") {
+      manageListener(document, visibilityChangeEvent, handlers.visibilityChange, add, false);
+    }
   }
 
   /**
@@ -229,6 +254,7 @@ export class InteractivityEventListeners {
     const { interactivityData } = this.#interactionManager,
       { mouse } = interactivityData;
 
+    this.#interactionId++;
     mouse.clicking = true;
     mouse.downPosition = mouse.position;
   }
@@ -386,16 +412,62 @@ export class InteractivityEventListeners {
     const evt = e as TouchEvent,
       touches = Array.from(evt.changedTouches);
 
+    let isTap = true,
+      endedPosition: ICoordinates | undefined;
+
     for (const touch of touches) {
+      const startTime = this.#touches.get(touch.identifier);
+
+      if (startTime !== undefined && performance.now() - startTime >= tapMaxDuration) {
+        isTap = false;
+      }
+
+      // Boundary events may clear the hover position before touchend. Recover
+      // coordinates only from a touch tracked by this listener. As with touchmove,
+      // the last tracked changed touch wins. Existing hover position takes precedence.
+      // Movement/tap guards still apply and hover state is not retained.
+      const canvas = this.#container.canvas.domElement;
+
+      if (startTime !== undefined && canvas) {
+        const rect = canvas.getBoundingClientRect(),
+          ratio = this.#container.retina.pixelRatio;
+
+        endedPosition = { x: (touch.clientX - rect.left) * ratio, y: (touch.clientY - rect.top) * ratio };
+      }
+
       this.#touches.delete(touch.identifier);
     }
 
-    this.#mouseTouchClick(e);
+    if (isTap) {
+      const { mouse } = this.#interactionManager.interactivityData,
+        restoreBoundaryState = !mouse.position && !!endedPosition,
+        wasInside = mouse.inside;
+
+      // Synchronous click consumers (including push) read mouse.position.
+      // Expose the fallback for dispatch only, then preserve boundary cleanup.
+      if (restoreBoundaryState) {
+        mouse.position = endedPosition;
+      }
+
+      try {
+        this.#mouseTouchClick(e);
+      } finally {
+        if (restoreBoundaryState && mouse.position === endedPosition) {
+          delete mouse.position;
+          mouse.inside = wasInside;
+        }
+      }
+    } else {
+      /* a long tap behaves like a movement: finish without firing click events */
+      this.#mouseTouchFinish();
+    }
   }
 
   #touchStart(e: Event): void {
     const evt = e as TouchEvent,
       touches = Array.from(evt.changedTouches);
+
+    this.#interactionId++;
 
     for (const touch of touches) {
       this.#touches.set(touch.identifier, performance.now());

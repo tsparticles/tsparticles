@@ -1,11 +1,12 @@
+import type { ICoordinates, IOptionsColor } from "@tsparticles/core";
 import type {
   IInteractivityOptions,
   InteractivityContainer,
   InteractivityOptions,
+  InteractivityParticle,
 } from "@tsparticles/plugin-interactivity";
 import type { IInfection } from "./Options/Interfaces/IInfection.js";
 import type { Infection } from "./Options/Classes/Infection.js";
-import type { Particle } from "@tsparticles/engine";
 
 interface IInfecter {
   startInfection(particle: InfectableParticle, stage: number): void;
@@ -28,8 +29,15 @@ export interface IParticleInfection {
 export type InfectableContainer = InteractivityContainer & {
   /** The actual infection options */
   actualOptions: InfectionOptions;
-  /** The infecter instance */
+  /** The engine's random providers used by infection selection and propagation. */
+  engine: {
+    getRandom(): number;
+    getRandomFn(): () => number;
+  };
   infecter?: IInfecter;
+  particles: InteractivityContainer["particles"] & {
+    filter(predicate: (particle: InfectableParticle) => boolean): InfectableParticle[];
+  };
 };
 
 /** Infection plugin options interface */
@@ -45,6 +53,18 @@ export type InfectionOptions = InteractivityOptions & {
 };
 
 /** Particle with infection data */
-export type InfectableParticle = Particle & {
+export type InfectableParticle = InteractivityParticle & {
+  destroyed: boolean;
   infection?: IParticleInfection;
+  spawning: boolean;
+  getPosition(): ICoordinates;
+  getRadius(): number;
 };
+
+/** Container plugin hooks implemented by the infection plugin. */
+export interface InfectionContainerPlugin {
+  particleCreated(particle: InfectableParticle): void;
+  particleFillColor(particle: InfectableParticle): string | IOptionsColor | undefined;
+  particlesSetup(): void;
+  particleStrokeColor(particle: InfectableParticle): string | IOptionsColor | undefined;
+}

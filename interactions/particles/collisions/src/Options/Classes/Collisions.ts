@@ -1,14 +1,14 @@
 import {
   type IOptionLoader,
-  ParticlesBounce,
   type RangeValue,
   type RecursivePartial,
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { CollisionMode } from "../../CollisionMode.js";
 import { CollisionsAbsorb } from "./CollisionsAbsorb.js";
+import { CollisionsBounce } from "./CollisionsBounce.js";
 import { CollisionsFluid } from "./CollisionsFluid.js";
 import { CollisionsOverlap } from "./CollisionsOverlap.js";
 import type { ICollisions } from "../Interfaces/ICollisions.js";
@@ -20,7 +20,7 @@ export class Collisions implements ICollisions, IOptionLoader<ICollisions> {
   /** The collisions absorb options */
   readonly absorb = new CollisionsAbsorb();
   /** The collisions bounce options */
-  readonly bounce = new ParticlesBounce();
+  readonly bounce = new CollisionsBounce();
   /** Enables collisions */
   enable = false;
   /** The collisions fluid options, used by the `fluid` collision mode */

@@ -1,4 +1,5 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IColorPluginEngine } from "./types.js";
+import type { IEngine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
@@ -6,12 +7,13 @@ declare const __VERSION__: string;
  * This function is used to load the hex color plugin
  * @param engine - The engine that will use the plugin
  */
-export async function loadHexColorPlugin(engine: Engine): Promise<void> {
+export async function loadHexColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(async e => {
-    const { HexColorManager } = await import("./HexColorManager.js");
+    const colorEngine = e as IColorPluginEngine,
+      { HexColorManager } = await import("./HexColorManager.js");
 
-    e.pluginManager.addColorManager("hex", new HexColorManager());
+    colorEngine.addColorManager("hex", new HexColorManager());
   });
 }

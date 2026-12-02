@@ -1,0 +1,22 @@
+E12 static audit — path family and animation utilities (2026-11-27)
+
+All 14 path packages have no direct @tsparticles/engine references in source, package.json, or package.dist.json:
+- paths/branches
+- paths/brownian
+- paths/curlNoise
+- paths/curves
+- paths/fractalNoise
+- paths/grid
+- paths/levy
+- paths/perlinNoise
+- paths/polygon
+- paths/random
+- paths/simplexNoise
+- paths/spiral
+- paths/svg
+- paths/zigzag
+
+The @tsparticles/animation-utils source, test, and package manifests also no longer import or depend directly on engine. Its public structural inputs and animation enums are now exported by core.
+
+Static checks passed: package JSON parsing, source/manifest scans, pnpm lock importer validation, YAML parsing, and git diff --check.
+No updated Nx project graph is claimed. Nx and its pnpm virtual store are absent from node_modules, so the latest core, engine, SVG path, and animation-utils changes have not been built or test-run.

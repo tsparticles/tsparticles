@@ -9,8 +9,9 @@ declare const __VERSION__: string;
 export async function loadEmittersInteraction(engine: EmittersEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e: EmittersEngine) => {
-    const [
+  await engine.pluginManager.register(async e => {
+    const emittersEngine = e as EmittersEngine,
+      [
         { ensureInteractivityPluginLoaded },
         { addEmittersShapesManager },
         { getEmittersInstancesManager },
@@ -19,16 +20,16 @@ export async function loadEmittersInteraction(engine: EmittersEngine): Promise<v
         import("./addEmittersShapesManager.js"),
         import("./getEmittersInstancesManager.js"),
       ]),
-      instancesManager = await getEmittersInstancesManager(e);
+      instancesManager = await getEmittersInstancesManager(emittersEngine);
 
-    ensureInteractivityPluginLoaded(e);
+    ensureInteractivityPluginLoaded(emittersEngine);
 
-    await addEmittersShapesManager(e);
+    await addEmittersShapesManager(emittersEngine);
 
-    e.pluginManager.addInteractor?.("externalEmitters", async container => {
+    emittersEngine.pluginManager.addInteractor?.("externalEmitters", async container => {
       const { EmittersInteractor } = await import("./EmittersInteractor.js");
 
-      return new EmittersInteractor(instancesManager, container as EmitterContainer);
+      return new EmittersInteractor(instancesManager, container as unknown as EmitterContainer);
     });
   });
 }

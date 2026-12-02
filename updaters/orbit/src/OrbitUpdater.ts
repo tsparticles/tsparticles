@@ -1,21 +1,20 @@
 import {
+  type IColorProvider,
   type IDelta,
-  type IParticleUpdater,
-  type PluginManager,
   type RecursivePartial,
-  defaultOpacity,
   doublePI,
   getRangeValue,
   half,
   loadOptionProperty,
-  rangeColorToHsl,
-} from "@tsparticles/engine";
+  rangeColorToOklch,
+} from "@tsparticles/core";
 import type { IOrbitParticlesOptions, OrbitContainer, OrbitParticle, OrbitParticlesOptions } from "./Types.js";
 import { Orbit } from "./Options/Classes/Orbit.js";
 import { OrbitType } from "./Enums.js";
 import { drawEllipse } from "./Utils.js";
 
 const defaultOrbitSpeed = 0,
+  defaultOpacity = 1,
   halfPI = Math.PI * half,
   piAndAHalf = Math.PI + halfPI,
   startAngle = 0,
@@ -23,7 +22,7 @@ const defaultOrbitSpeed = 0,
   defaultRotation = 0;
 
 /** Orbit updater plugin */
-export class OrbitUpdater implements IParticleUpdater {
+export class OrbitUpdater {
   /** The particles container */
   readonly #container;
   /** The plugin manager */
@@ -34,7 +33,7 @@ export class OrbitUpdater implements IParticleUpdater {
    * @param pluginManager - The plugin manager
    * @param container - The container to handle
    */
-  constructor(pluginManager: PluginManager, container: OrbitContainer) {
+  constructor(pluginManager: IColorProvider, container: OrbitContainer) {
     this.#pluginManager = pluginManager;
     this.#container = container;
   }
@@ -113,20 +112,29 @@ export class OrbitUpdater implements IParticleUpdater {
       particlesOptions = particle.options,
       orbitOptions = particlesOptions.orbit;
 
+    particle.orbitAnimationSpeed = undefined;
+    particle.orbitColor = undefined;
+    particle.orbitOpacity = undefined;
+    particle.orbitRotation = undefined;
+    particle.orbitWidth = undefined;
+    particle.retina.orbitRadius = undefined;
+
     if (!orbitOptions?.enable) {
       return;
     }
 
-    particle.orbitRotation = getRangeValue(orbitOptions.rotation.value);
-    particle.orbitColor = rangeColorToHsl(this.#pluginManager, orbitOptions.color);
+    particle.orbitRotation = getRangeValue(orbitOptions.rotation.value, this.#container.engine.getRandomFn());
+    particle.orbitColor = rangeColorToOklch(this.#pluginManager, orbitOptions.color);
     particle.retina.orbitRadius =
-      orbitOptions.radius !== undefined ? getRangeValue(orbitOptions.radius) * container.retina.pixelRatio : undefined;
+      orbitOptions.radius !== undefined
+        ? getRangeValue(orbitOptions.radius, this.#container.engine.getRandomFn()) * container.retina.pixelRatio
+        : undefined;
     container.retina.orbitRadius = particle.retina.orbitRadius;
     particle.orbitAnimationSpeed = orbitOptions.animation.enable
-      ? getRangeValue(orbitOptions.animation.speed)
+      ? getRangeValue(orbitOptions.animation.speed, this.#container.engine.getRandomFn())
       : defaultOrbitSpeed;
-    particle.orbitWidth = getRangeValue(orbitOptions.width);
-    particle.orbitOpacity = getRangeValue(orbitOptions.opacity);
+    particle.orbitWidth = getRangeValue(orbitOptions.width, this.#container.engine.getRandomFn());
+    particle.orbitOpacity = getRangeValue(orbitOptions.opacity, this.#container.engine.getRandomFn());
   }
 
   /**

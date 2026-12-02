@@ -1,3 +1,3 @@
-import type { CustomEventArgs } from "@tsparticles/engine";
+import type { CustomEventArgs } from "./types.js";
 
 export type FilterFunction = (args: CustomEventArgs) => boolean;

@@ -1,4 +1,4 @@
-import { type Container, type IEffectDrawer, type IShapeDrawData, isNull } from "@tsparticles/engine";
+import { type IEffectDrawer, type IShapeDrawData, isNull } from "@tsparticles/core";
 import type { FilterParticle } from "./FilterParticle.js";
 
 /** CSS filter effect drawer plugin */
@@ -50,12 +50,27 @@ export class FilterDrawer implements IEffectDrawer<FilterParticle> {
       `${blurString} ${brightnessString} ${contrastString} ${dropShadowString} ${grayscaleString} ${hueRotateString} ${invertString} ${opacityString} ${saturateString} ${sepiaString} ${urlString}`.trim();
   }
 
+  /** Clears filter-specific state before a particle enters the pool. */
+  particleDestroy(particle: FilterParticle): void {
+    particle.filterBlur = undefined;
+    particle.filterBrightness = undefined;
+    particle.filterContrast = undefined;
+    particle.filterDropShadow = undefined;
+    particle.filterGrayscale = undefined;
+    particle.filterHueRotate = undefined;
+    particle.filterInvert = undefined;
+    particle.filterOpacity = undefined;
+    particle.filterSaturate = undefined;
+    particle.filterSepia = undefined;
+    particle.filterUrl = undefined;
+  }
+
   /**
    * Initializes filter-related particle properties
    * @param _container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(_container: Container, particle: FilterParticle): void {
+  particleInit(_container: unknown, particle: FilterParticle): void {
     const effectData = particle.effectData;
 
     if (!effectData) {

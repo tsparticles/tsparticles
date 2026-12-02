@@ -1,47 +1,52 @@
-import type {
-  Container,
-  IHsl,
-  IParticleRetinaProps,
-  IParticlesOptions,
-  Particle,
-  ParticlesOptions,
-  Retina,
-} from "@tsparticles/engine";
+import type { HdrMode, ICoordinates, IOklcha } from "@tsparticles/core";
 import type { IOrbit } from "./Options/Interfaces/IOrbit.js";
 import type { Orbit } from "./Options/Classes/Orbit.js";
 
 /** Orbit particles options interface */
-export type IOrbitParticlesOptions = IParticlesOptions & {
+export interface IOrbitParticlesOptions {
   /** Orbit options */
   orbit?: IOrbit;
-};
+}
 
 /** Orbit particles options */
-export type OrbitParticlesOptions = ParticlesOptions & {
+export interface OrbitParticlesOptions {
   /** Orbit options */
   orbit?: Orbit;
-};
+}
 
 /** Orbit retina extension type */
-export type OrbitRetina = Retina & {
+export interface OrbitRetina {
   /** Orbit radius */
   orbitRadius?: number;
-};
+  pixelRatio: number;
+}
 
 /** Orbit container extension type */
-export type OrbitContainer = Container & {
+export interface OrbitContainer {
+  canvas: {
+    render: {
+      draw(callback: (context: OffscreenCanvasRenderingContext2D) => void): void;
+    };
+  };
+  engine: { getRandomFn(): () => number };
+  hdr: boolean;
+  hdrMode?: HdrMode;
+  outputColorSpace?: PredefinedColorSpace;
+  peakNits?: number;
   /** Orbit retina */
   retina: OrbitRetina;
-};
+}
 
 /** Orbit particle extension type */
-export type OrbitParticle = Particle & {
+export interface OrbitParticle {
+  destroyed: boolean;
+  id: number;
   /** Orbit particles options */
   options: OrbitParticlesOptions;
   /** Orbit animation speed */
   orbitAnimationSpeed?: number;
   /** Orbit color */
-  orbitColor?: IHsl;
+  orbitColor?: IOklcha;
   /** Orbit opacity */
   orbitOpacity?: number;
   /** Orbit rotation */
@@ -49,8 +54,13 @@ export type OrbitParticle = Particle & {
   /** Orbit width */
   orbitWidth?: number;
   /** Orbit retina properties */
-  retina: IParticleRetinaProps & {
+  retina: {
     /** Orbit radius */
     orbitRadius?: number;
+    pixelRatio: number;
   };
-};
+  spawning: boolean;
+  getFillColor(): IOklcha | undefined;
+  getPosition(): ICoordinates;
+  getRadius(): number;
+}

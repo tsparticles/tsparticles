@@ -1,5 +1,5 @@
 import { CardDrawer } from "./CardDrawer.js";
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine as Engine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 

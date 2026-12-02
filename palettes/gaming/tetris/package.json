@@ -119,12 +119,12 @@
     "./package.json": "./dist/package.json"
   },
   "prettier": "@tsparticles/prettier-config",
-  "dependencies": {
-    "@tsparticles/engine": "workspace:*"
-  },
-  "type": "module",
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
     "@tsparticles/cli-command-build": "workspace:*"
+  },
+  "type": "module",
+  "dependencies": {
+    "@tsparticles/core": "workspace:*"
   }
 }

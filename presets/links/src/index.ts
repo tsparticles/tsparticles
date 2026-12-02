@@ -11,8 +11,9 @@ const presetName = "links";
  */
 export async function loadLinksPreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
+    // The callback uses this live Engine instance, though register types it as IEngine.
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
       (async (): Promise<void> => {
         await loadInteractivityPlugin(e);
         await loadParticlesLinksInteraction(e);

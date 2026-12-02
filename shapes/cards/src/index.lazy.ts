@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IEngine as Engine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
@@ -14,9 +14,6 @@ export async function loadCardsShape(engine: Engine): Promise<void> {
       import("./suits.lazy.js"),
     ]);
 
-    await Promise.all([
-      loadFullCardsShape(e),
-      loadCardSuitsShape(e),
-    ]);
+    await Promise.all([loadFullCardsShape(e), loadCardSuitsShape(e)]);
   });
 }

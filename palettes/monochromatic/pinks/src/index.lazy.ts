@@ -1,11 +1,11 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IEngine } from "@tsparticles/core";
 
 const paletteName = "pinks";
 
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadPinksPalette(engine: Engine): Promise<void> {
+export async function loadPinksPalette(engine: IEngine): Promise<void> {
   await engine.pluginManager.register(async e => {
     const { options } = await import("./options.js");
 

@@ -1,18 +1,20 @@
-import type { Container, IOptions, Options } from "@tsparticles/engine";
 import type { IResponsive } from "./Options/Interfaces/IResponsive.js";
 import type { Responsive } from "./Options/Classes/Responsive.js";
 
-export type IResponsiveOptions = IOptions & {
+export interface IResponsiveOptions {
   responsive?: IResponsive[];
-};
+}
 
-export type ResponsiveOptions = Options & {
+export interface ResponsiveOptions {
   responsive?: Responsive[];
-  setResponsive?: (width: number, pxRatio: number, defaultOptions: IOptions) => number | undefined;
-};
+  setResponsive?: (width: number, pxRatio: number, defaultOptions: object) => number | undefined;
+  load(data?: object): void;
+}
 
-export type ResponsiveContainer = Container & {
+export interface ResponsiveContainer {
   actualOptions: ResponsiveOptions;
-
+  canvas: { size: { width: number } };
+  options: object;
   responsiveMaxWidth?: number;
-};
+  retina: { pixelRatio: number };
+}

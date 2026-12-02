@@ -1,4 +1,4 @@
-import type { Particle } from "@tsparticles/engine";
+import type { MoveParticle } from "@tsparticles/plugin-move";
 import type { SpiralDirection } from "./SpiralDirection.js";
 
 /**
@@ -19,6 +19,6 @@ export interface SpiralData {
   radius: number;
 }
 
-export interface SpiralParticle extends Particle {
+export interface SpiralParticle extends MoveParticle {
   spiral?: SpiralData;
 }

@@ -1,14 +1,14 @@
 import {
   type IOptionLoader,
   OptionsColor,
-  type PluginManager,
   type RecursivePartial,
   isNull,
   isString,
   loadProperty,
-  stringToAlpha,
-} from "@tsparticles/engine";
+  rangeColorToOklch,
+} from "@tsparticles/core";
 import type { IPolygonMaskDrawStroke } from "../Interfaces/IPolygonMaskDrawStroke.js";
+import type { PolygonMaskPluginManager } from "../../types.js";
 
 /** The polygon mask draw stroke options */
 export class PolygonMaskDrawStroke implements IPolygonMaskDrawStroke, IOptionLoader<IPolygonMaskDrawStroke> {
@@ -22,7 +22,7 @@ export class PolygonMaskDrawStroke implements IPolygonMaskDrawStroke, IOptionLoa
   /** The plugin manager */
   readonly #pluginManager;
 
-  constructor(pluginManager: PluginManager) {
+  constructor(pluginManager: PolygonMaskPluginManager) {
     this.#pluginManager = pluginManager;
   }
 
@@ -34,7 +34,7 @@ export class PolygonMaskDrawStroke implements IPolygonMaskDrawStroke, IOptionLoa
     this.color = OptionsColor.create(this.color, data.color);
 
     if (isString(this.color.value)) {
-      this.opacity = stringToAlpha(this.#pluginManager, this.color.value) ?? this.opacity;
+      this.opacity = rangeColorToOklch(this.#pluginManager, this.color.value)?.a ?? this.opacity;
     }
 
     loadProperty(this, "opacity", data.opacity);

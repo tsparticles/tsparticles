@@ -1,4 +1,4 @@
-import type { IParticlesOptions, Particle, ParticlesOptions } from "@tsparticles/engine";
+import type { IAnimationParticle, ICoordinates, IDimension } from "@tsparticles/core";
 import type { ILife } from "./Options/Interfaces/ILife.js";
 import type { Life } from "./Options/Classes/Life.js";
 
@@ -17,21 +17,39 @@ export interface IParticleLife {
 }
 
 /** Life particles options interface */
-export type ILifeParticlesOptions = IParticlesOptions & {
+export interface ILifeParticlesOptions {
   /** Life options */
   life?: ILife;
-};
+}
 
 /** Life particles options */
-export type LifeParticlesOptions = ParticlesOptions & {
+export interface LifeParticlesOptions {
   /** Life options */
   life?: Life;
-};
+}
 
 /** Life particle extension type */
-export type LifeParticle = Particle & {
+export interface LifeParticle extends IAnimationParticle {
+  container: LifeContainer;
+  destroyed: boolean;
   /** Life animation state */
   life?: IParticleLife;
   /** Life particles options */
   options: LifeParticlesOptions;
-};
+  position: ICoordinates;
+  spawning: boolean;
+  reset(): void;
+}
+
+export interface LifeContainer {
+  canvas: {
+    size: IDimension;
+  };
+  engine: {
+    getRandom(): number;
+    getRandomFn(): () => number;
+  };
+  retina: {
+    reduceFactor: number;
+  };
+}

@@ -46,7 +46,7 @@ pnpm --filter "@tsparticles/template-scaffold" run prebuild 2>&1
 pnpm --filter "@tsparticles/template-${TEMPLATE}" run prebuild 2>&1
 
 # ---- 2. Read versions -------------------------------------------
-ENGINE_VERSION=$(node -p "require('${ROOT_DIR}/engine/package.json').version")
+ENGINE_VERSION=$(node -p "require('${ROOT_DIR}/foundation/engine/package.json').version")
 echo "    Engine version: ${ENGINE_VERSION}"
 
 # ---- 3. Prepare target directory --------------------------------
@@ -58,23 +58,23 @@ build_pkg_map() {
   node -e "
     const fs = require('fs');
     const path = require('path');
-    const dirs = ['bundles','plugins','shapes','updaters','interactions','effects','paths','presets','wrappers','integrations','utils'];
+    const dirs = ['foundation','bundles','plugins','shapes','updaters','interactions','effects','paths','presets','wrappers','integrations','utils'];
     let map = {};
     for (const d of dirs) {
       try {
-        for (const sub of fs.readdirSync(d)) {
-          const pj = path.join(d, sub, 'package.json');
+        const group = path.join('${ROOT_DIR}', d);
+        for (const sub of fs.readdirSync(group)) {
+          const packageDir = path.join(group, sub);
+          const pj = path.join(packageDir, 'package.json');
           try {
             const pkg = JSON.parse(fs.readFileSync(pj, 'utf-8'));
             if (pkg.name && pkg.name.startsWith('@tsparticles/')) {
-              map[pkg.name] = path.join('${ROOT_DIR}', d, sub);
+              map[pkg.name] = packageDir;
             }
           } catch(e) {}
         }
       } catch(e) {}
     }
-    const eng = JSON.parse(fs.readFileSync(path.join('${ROOT_DIR}', 'engine', 'package.json'), 'utf-8'));
-    map[eng.name] = path.join('${ROOT_DIR}', 'engine');
     console.log(JSON.stringify(map));
   "
 }

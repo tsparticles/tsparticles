@@ -1,5 +1,25 @@
-import type { Particle, RangeValue, Vector } from "@tsparticles/engine";
+import type { HdrMode, IDimension, RangeValue, Vector, Vector3d } from "@tsparticles/core";
 import type { IRibbonData } from "./IRibbonData.js";
+
+export interface IRibbonContainer {
+  canvas: { size: IDimension };
+  engine: { getRandom: () => number; getRandomFn: () => () => number };
+  hdr: boolean;
+  hdrMode: HdrMode;
+  outputColorSpace: PredefinedColorSpace;
+  peakNits: number;
+}
+
+interface IRibbonColorChannel {
+  value: number;
+}
+
+export interface IRibbonColorAnimation {
+  a: number;
+  c: IRibbonColorChannel;
+  h: IRibbonColorChannel;
+  l: IRibbonColorChannel;
+}
 
 export interface IRibbonPoint {
   force: Vector;
@@ -7,7 +27,13 @@ export interface IRibbonPoint {
   velocity: Vector;
 }
 
-export type RibbonParticle = Particle & {
+export interface RibbonParticle {
+  container: IRibbonContainer;
+  fillColor?: IRibbonColorAnimation;
+  getPosition: () => Vector3d;
+  justWarped: boolean;
+  options: { move: { enable: boolean } };
+  position: Vector;
   ribbonBackColor?: string;
   ribbonBounds?: Vector;
   ribbonCountConfig?: RangeValue;
@@ -25,4 +51,5 @@ export type RibbonParticle = Particle & {
   ribbonTime?: number;
   ribbonVelocityInherit?: number;
   shapeData?: IRibbonData;
-};
+  velocity: Vector;
+}

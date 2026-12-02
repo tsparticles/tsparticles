@@ -8,7 +8,7 @@ Este proyecto ahora se envía desde un único repositorio: `tsparticles/tspartic
 
 - Raíz de Monorepo: <https://github.com/tsparticles/tsparticles>
 - Paquetes: <https://github.com/tsparticles/tsparticles/tree/main/bundles>
-- Motor: <https://github.com/tsparticles/tsparticles/tree/main/engine>
+- Motor: <https://github.com/tsparticles/tsparticles/tree/main/foundation/engine>
 - Envoltorios: <https://github.com/tsparticles/tsparticles/tree/main/wrappers>
 - Preajustes: <https://github.com/tsparticles/tsparticles/tree/main/presets>
 - Paletas: <https://github.com/tsparticles/tsparticles/tree/main/palettes>

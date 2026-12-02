@@ -1,0 +1,3 @@
+Preset composer correction — supersedes the earlier facade migration checkpoint
+
+The earlier static checkpoint redirected preset engine imports through `@tsparticles/basic`; the repository owner clarified that presets build integrated bundles and must depend directly on engine. That facade migration has been reverted. Current source imports, `bundle.ts` createEngine imports, workspace/distribution manifests, and pnpm importers now retain direct `@tsparticles/engine` dependencies for all 22 presets. `@tsparticles/basic` remains where presets load the basic feature set; its entrypoints no longer re-export engine APIs for preset consumers. Current validation is recorded in [`after-preset-composer-correction-static.txt`](after-preset-composer-correction-static.txt).

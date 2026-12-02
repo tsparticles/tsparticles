@@ -1,15 +1,27 @@
-import type { Container, IOptions, Options } from "@tsparticles/engine";
+import type { HdrMode } from "@tsparticles/core";
 import type { ITrail } from "./Options/Interfaces/ITrail.js";
 import type { Trail } from "./Options/Classes/Trail.js";
 
-export type ITrailOptions = IOptions & {
+export interface ITrailOptions {
   trail?: ITrail;
-};
+}
 
-export type TrailOptions = Options & {
+export interface TrailOptions {
   trail?: Trail;
-};
+  load(data?: object): void;
+}
 
-export type TrailContainer = Container & {
+export interface TrailContainer {
   actualOptions: TrailOptions;
-};
+  canvas: {
+    render: {
+      paintBase(style: string): void;
+      paintImage(image: HTMLImageElement, opacity: number): void;
+    };
+  };
+  engine: { getLogger(): { error(error: unknown): void } };
+  hdr: boolean;
+  hdrMode?: HdrMode;
+  outputColorSpace?: PredefinedColorSpace;
+  peakNits?: number;
+}

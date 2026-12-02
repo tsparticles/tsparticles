@@ -4,7 +4,7 @@ import {
   type SingleOrMultiple,
   executeOnSingleOrMultiple,
   isNull,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { ClickEvent } from "./ClickEvent.js";
 import { DivEvent } from "./DivEvent.js";
 import { HoverEvent } from "./HoverEvent.js";

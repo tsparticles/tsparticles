@@ -5,7 +5,7 @@ import {
   type RecursivePartial,
   isNull,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IOpacityAnimation } from "../Interfaces/IOpacityAnimation.js";
 
 /**

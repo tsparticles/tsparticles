@@ -1,4 +1,4 @@
-import { type IShapeDrawData, originPoint } from "@tsparticles/engine";
+import { type IShapeDrawData, originPoint } from "@tsparticles/core";
 
 const loopSizeFactor = 0.55;
 

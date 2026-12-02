@@ -3,12 +3,12 @@ import {
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityRuntimeParticle,
   type Modes,
   isDivModeEnabled,
   mouseMoveEvent,
 } from "@tsparticles/plugin-interactivity";
-import { type RecursivePartial, isInArray, loadOptionProperty } from "@tsparticles/engine";
+import { type RecursivePartial, isInArray, loadOptionProperty } from "@tsparticles/core";
 import { divDestroy, mouseDestroy } from "./Utils.js";
 import { Destroy } from "./Options/Classes/Destroy.js";
 
@@ -26,10 +26,6 @@ export class Destroyer extends ExternalInteractorBase<DestroyContainer> {
 
   get maxDistance(): number {
     return this.#maxDistance;
-  }
-
-  clear(): void {
-    // do nothing
   }
 
   init(): void {
@@ -66,7 +62,7 @@ export class Destroyer extends ExternalInteractorBase<DestroyContainer> {
     }
   }
 
-  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityParticle): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       options = container.actualOptions,
       mouse = interactivityData.mouse,
@@ -89,9 +85,5 @@ export class Destroyer extends ExternalInteractorBase<DestroyContainer> {
     ...sources: RecursivePartial<(IModes & IDestroyMode) | undefined>[]
   ): void {
     loadOptionProperty(options, "destroy", Destroy, ...sources);
-  }
-
-  reset(): void {
-    // do nothing
   }
 }

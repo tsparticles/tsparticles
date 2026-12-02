@@ -1,0 +1,27 @@
+E12 direct engine dependents — 2026-11-28
+
+The extension inventory covers 349 packages under palettes, plugins, shapes,
+paths, effects, interactions, updaters, utilities, and presets. Current state:
+326 packages have no direct `@tsparticles/engine` edge; 23 do. The direct edges
+are classified as intended composers or engine tests below. `utils/configs` has
+migrated to core.
+
+Intended engine composers (22 integrated presets):
+
+- Presets (22): ambient, bigCircles, bubbles, confetti, confettiCannon, confettiExplosions, confettiFalling, confettiParade, fire, firefly, fireworks, fountain, hyperspace, links, matrix, meteors, party, seaAnemone, snow, squares, stars, triangles.
+- Each preset's `src/bundle.ts` imports and exports `createEngine`; its eager
+  and lazy loader APIs use Engine and option contracts from engine. Direct
+  engine dependencies in workspace/distribution manifests and pnpm importers
+  are required for these integrated bundles.
+
+Intentional test consumer (1):
+
+- `utils/tests` imports engine classes and public exports to exercise engine
+  behavior directly.
+
+Boundary enforcement scans independent extension roots including utilities,
+with `utils/tests` explicitly exempted. It checks every preset separately for
+engine dependencies in both manifests and a bundle entry importing
+`createEngine` from engine. The CLI preset generator and scaffold follow the
+same composition contract. Static boundary, manifest/importer, and
+`git diff --check` pass; no build or test is claimed.

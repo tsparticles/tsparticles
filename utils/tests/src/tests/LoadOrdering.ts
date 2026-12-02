@@ -1,10 +1,11 @@
-import { type Container, type IPlugin, tsParticles } from "@tsparticles/engine";
+import { type Container, type IPlugin, createEngine } from "@tsparticles/engine";
 import { describe, expect, it } from "vitest";
-import { Engine } from "../../../../engine/src/Core/Engine.js";
+import { Engine } from "../../../../foundation/engine/src/Core/Engine/Engine.js";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const canvasWidth = 400,
+const tsParticles = createEngine(),
+  canvasWidth = 400,
   canvasHeight = 300,
   noParticles = 0;
 
@@ -54,7 +55,7 @@ describe("container load ordering", () => {
     let nestedInitialization: Promise<void> | undefined, initializedInsideLoader: boolean | undefined;
 
     await manager.register(e => {
-      nestedInitialization = e.init();
+      nestedInitialization = (e as Engine).init();
       initializedInsideLoader = manager.initialized;
     });
 
@@ -71,8 +72,8 @@ describe("container load ordering", () => {
       firstLoaderEngine: Engine | undefined;
 
     await engine.pluginManager.register(async e => {
-      firstLoaderEngine = e;
-      await e.init();
+      firstLoaderEngine = e as Engine;
+      await (e as Engine).init();
       loaderContinued = true;
     });
     await engine.pluginManager.register(e => {
@@ -89,7 +90,10 @@ describe("container load ordering", () => {
 
     const container = await engine.load({
       element: createCustomCanvas(canvasWidth, canvasHeight) as unknown as HTMLCanvasElement,
-      options: { autoPlay: false, particles: { number: { value: noParticles } } },
+      options: {
+        autoPlay: false,
+        particles: { number: { value: noParticles } },
+      },
     });
 
     try {
@@ -194,7 +198,10 @@ describe("container load ordering", () => {
       }
     });
 
-    const [first, second] = await Promise.allSettled([engine.init(), engine.init()]);
+    const [first, second] = await Promise.allSettled([
+      engine.init(),
+      engine.init(),
+    ]);
 
     expect(first.status).to.equal("rejected");
     expect(second.status).to.equal("rejected");
@@ -309,14 +316,23 @@ describe("container load ordering", () => {
     try {
       const firstElement = document.createElement("div"),
         secondElement = document.createElement("div"),
-        options = { autoPlay: false, particles: { number: { value: noParticles } } },
-        firstContainer = await tsParticles.load({ element: firstElement, options });
+        options = {
+          autoPlay: false,
+          particles: { number: { value: noParticles } },
+        },
+        firstContainer = await tsParticles.load({
+          element: firstElement,
+          options,
+        });
 
       if (firstContainer) {
         containers.push(firstContainer);
       }
 
-      const secondContainer = await tsParticles.load({ element: secondElement, options });
+      const secondContainer = await tsParticles.load({
+        element: secondElement,
+        options,
+      });
 
       if (secondContainer) {
         containers.push(secondContainer);
@@ -328,7 +344,10 @@ describe("container load ordering", () => {
       expect(firstElement.id).toBe("");
       expect(secondElement.id).toBe("");
 
-      const reloaded = await tsParticles.load({ element: firstElement, options });
+      const reloaded = await tsParticles.load({
+        element: firstElement,
+        options,
+      });
 
       if (reloaded) {
         containers.push(reloaded);
@@ -356,7 +375,10 @@ describe("container load ordering", () => {
       newer = loadContainer(id);
 
     try {
-      const [olderContainer, newerContainer] = await Promise.all([older, newer]);
+      const [olderContainer, newerContainer] = await Promise.all([
+        older,
+        newer,
+      ]);
 
       expect(olderContainer).toBeUndefined();
       expect(newerContainer).toBeDefined();

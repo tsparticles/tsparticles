@@ -1,4 +1,4 @@
-import { type ISourceOptions, OutMode } from "@tsparticles/engine";
+import { type ISourceOptions, OutMode } from "@tsparticles/core";
 
 const options: ISourceOptions = {
   key: "emitter",

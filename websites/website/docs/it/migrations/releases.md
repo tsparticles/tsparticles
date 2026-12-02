@@ -8,7 +8,7 @@ Questo progetto ora viene fornito da un unico repository: `tsparticles/tsparticl
 
 - Radice monorepo: <https://github.com/tsparticles/tsparticles>
 - Pacchetti: <https://github.com/tsparticles/tsparticles/tree/main/bundles>
-- Motore: <https://github.com/tsparticles/tsparticles/tree/main/engine>
+- Motore: <https://github.com/tsparticles/tsparticles/tree/main/foundation/engine>
 - Wrapper: <https://github.com/tsparticles/tsparticles/tree/main/wrappers>
 - Preimpostazioni: <https://github.com/tsparticles/tsparticles/tree/main/presets>
 - Tavolozze: <https://github.com/tsparticles/tsparticles/tree/main/palettes>

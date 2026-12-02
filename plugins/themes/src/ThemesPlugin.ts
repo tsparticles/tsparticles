@@ -1,26 +1,21 @@
-import {
-  type Container,
-  type IContainerPlugin,
-  type IPlugin,
-  type RecursivePartial,
-  safeMatchMedia,
-} from "@tsparticles/engine";
 import type { IThemesOptions, ThemesContainer, ThemesOptions } from "./types.js";
+import { type RecursivePartial, safeMatchMedia } from "@tsparticles/core";
 import { Theme } from "./Options/Classes/Theme.js";
 import { ThemeMode } from "./ThemeMode.js";
+import type { ThemesPluginInstance } from "./ThemesPluginInstance.js";
 
 /**
  */
-export class ThemesPlugin implements IPlugin {
+export class ThemesPlugin {
   readonly id = "theme";
 
-  async getPlugin(container: ThemesContainer): Promise<IContainerPlugin> {
+  async getPlugin(container: ThemesContainer): Promise<ThemesPluginInstance> {
     const { ThemesPluginInstance } = await import("./ThemesPluginInstance.js");
 
     return new ThemesPluginInstance(container);
   }
 
-  loadOptions(_container: Container, options: ThemesOptions, source?: RecursivePartial<IThemesOptions>): void {
+  loadOptions(_container: unknown, options: ThemesOptions, source?: RecursivePartial<IThemesOptions>): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }

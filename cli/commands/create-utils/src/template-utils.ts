@@ -7,6 +7,7 @@ import path from "node:path";
 export interface IProjectMetadata {
   description: string;
   directory: string;
+  engineIndependent?: boolean;
   packageName: string;
   repoUrl: string;
   unpkgFileName: string;
@@ -19,25 +20,50 @@ export interface IProjectMetadata {
  */
 export async function updatePackageFile(destPath: string, metadata: IProjectMetadata): Promise<void> {
   await updateJsonFile<Record<string, unknown>>(path.join(destPath, "package.json"), data => {
-    const publishConfig = (data["publishConfig"] ?? {}) as Record<string, unknown>;
+    const publishConfig = (data["publishConfig"] ?? {}) as Record<string, unknown>,
+      updated = {
+        ...data,
+        name: metadata.packageName,
+        description: metadata.description,
+        repository: {
+          type: "git",
+          url: `git+${metadata.repoUrl}`,
+          directory: metadata.directory,
+        },
+        bugs: {
+          url: metadata.repoUrl.replace(/\.git$/, "/issues"),
+        },
+        publishConfig: {
+          ...publishConfig,
+          access: "public",
+        },
+        private: undefined,
+      };
+
+    if (!metadata.engineIndependent) {
+      return updated;
+    }
+
+    const dependencies = {
+        ...((data["dependencies"] ?? {}) as Record<string, string>),
+      },
+      devDependencies = {
+        ...((data["devDependencies"] ?? {}) as Record<string, string>),
+      },
+      peerDependencies = {
+        ...((data["peerDependencies"] ?? {}) as Record<string, string>),
+      };
+
+    delete dependencies["@tsparticles/engine"];
+    delete devDependencies["@tsparticles/engine"];
+    delete peerDependencies["@tsparticles/engine"];
+    dependencies["@tsparticles/core"] = "^4.6.0";
 
     return {
-      ...data,
-      name: metadata.packageName,
-      description: metadata.description,
-      repository: {
-        type: "git",
-        url: `git+${metadata.repoUrl}`,
-        directory: metadata.directory,
-      },
-      bugs: {
-        url: metadata.repoUrl.replace(/\.git$/, "/issues"),
-      },
-      publishConfig: {
-        ...publishConfig,
-        access: "public",
-      },
-      private: undefined,
+      ...updated,
+      dependencies,
+      devDependencies,
+      peerDependencies,
     };
   });
 
@@ -59,25 +85,45 @@ export async function updatePackageFile(destPath: string, metadata: IProjectMeta
  */
 export async function updatePackageDistFile(destPath: string, metadata: IProjectMetadata): Promise<void> {
   await updateJsonFile<Record<string, unknown>>(path.join(destPath, "package.dist.json"), data => {
-    const publishConfig = (data["publishConfig"] ?? {}) as Record<string, unknown>;
+    const publishConfig = (data["publishConfig"] ?? {}) as Record<string, unknown>,
+      updated = {
+        ...data,
+        name: metadata.packageName,
+        description: metadata.description,
+        repository: {
+          type: "git",
+          url: `git+${metadata.repoUrl}`,
+          directory: metadata.directory,
+        },
+        bugs: {
+          url: metadata.repoUrl.replace(/\.git$/, "/issues"),
+        },
+        publishConfig: {
+          ...publishConfig,
+          access: "public",
+        },
+        private: undefined,
+      };
+
+    if (!metadata.engineIndependent) {
+      return updated;
+    }
+
+    const dependencies = {
+        ...((data["dependencies"] ?? {}) as Record<string, string>),
+      },
+      peerDependencies = {
+        ...((data["peerDependencies"] ?? {}) as Record<string, string>),
+      };
+
+    delete dependencies["@tsparticles/engine"];
+    delete peerDependencies["@tsparticles/engine"];
+    dependencies["@tsparticles/core"] = "^4.6.0";
 
     return {
-      ...data,
-      name: metadata.packageName,
-      description: metadata.description,
-      repository: {
-        type: "git",
-        url: `git+${metadata.repoUrl}`,
-        directory: metadata.directory,
-      },
-      bugs: {
-        url: metadata.repoUrl.replace(/\.git$/, "/issues"),
-      },
-      publishConfig: {
-        ...publishConfig,
-        access: "public",
-      },
-      private: undefined,
+      ...updated,
+      dependencies,
+      peerDependencies,
     };
   });
 

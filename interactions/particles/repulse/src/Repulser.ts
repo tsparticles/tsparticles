@@ -1,39 +1,18 @@
-import type { IRepulseParticlesOptions, RepulseParticlesOptions } from "./Types.js";
-import { type InteractivityContainer, ParticlesInteractorBase } from "@tsparticles/plugin-interactivity";
-import {
-  type Particle,
-  type RecursivePartial,
-  Vector,
-  clamp,
-  getRangeValue,
-  identity,
-  loadOptionProperty,
-  minDistance,
-  minVelocity,
-} from "@tsparticles/engine";
+import type { IRepulseParticlesOptions, RepulseContainer, RepulseParticle, RepulseParticlesOptions } from "./Types.js";
+import { type RecursivePartial, Vector, clamp, getRangeValue, identity, loadOptionProperty } from "@tsparticles/core";
+import { ParticlesInteractorBase } from "@tsparticles/plugin-interactivity";
 import { ParticlesRepulse } from "./Options/Classes/ParticlesRepulse.js";
 
-/** Repulse particle extension type */
-export type RepulseParticle = Particle & {
-  options: RepulseParticlesOptions;
-  /** Repulse interaction data for this particle */
-  repulse?: {
-    /** Repulse distance */
-    distance: number;
-    /** Repulse factor */
-    factor: number;
-    /** Repulse speed */
-    speed: number;
-  };
-};
+const minDistance = 0,
+  minVelocity = 0;
 
 /** Particles repulse interactor */
-export class Repulser extends ParticlesInteractorBase {
+export class Repulser extends ParticlesInteractorBase<RepulseContainer, RepulseParticle> {
   #maxDistance;
   readonly #normVec: Vector;
   readonly #velocityVec: Vector;
 
-  constructor(container: InteractivityContainer) {
+  constructor(container: RepulseContainer) {
     super(container);
 
     this.#maxDistance = 0;
@@ -63,7 +42,7 @@ export class Repulser extends ParticlesInteractorBase {
         return;
       }
 
-      const repulseDistance = getRangeValue(repulseOpt1.distance);
+      const repulseDistance = getRangeValue(repulseOpt1.distance, container.engine.getRandomFn());
 
       if (repulseDistance > this.maxDistance) {
         this.#maxDistance = repulseDistance;
@@ -71,8 +50,8 @@ export class Repulser extends ParticlesInteractorBase {
 
       p1.repulse = {
         distance: repulseDistance * container.retina.pixelRatio,
-        speed: getRangeValue(repulseOpt1.speed),
-        factor: getRangeValue(repulseOpt1.factor),
+        speed: getRangeValue(repulseOpt1.speed, container.engine.getRandomFn()),
+        factor: getRangeValue(repulseOpt1.factor, container.engine.getRandomFn()),
       };
     }
 
@@ -118,9 +97,5 @@ export class Repulser extends ParticlesInteractorBase {
     ...sources: (RecursivePartial<IRepulseParticlesOptions> | undefined)[]
   ): void {
     loadOptionProperty(options, "repulse", ParticlesRepulse, ...sources);
-  }
-
-  reset(): void {
-    // do nothing
   }
 }

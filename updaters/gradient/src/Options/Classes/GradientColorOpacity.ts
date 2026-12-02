@@ -1,13 +1,13 @@
 import {
-  type IAnimatable,
   type IAnimation,
   type IOptionLoader,
   type RangeValue,
   type RecursivePartial,
   isNull,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { GradientColorOpacityAnimation } from "./GradientColorOpacityAnimation.js";
+import type { IAnimatable } from "../Interfaces/IAnimatable.js";
 import type { IGradientColorOpacity } from "../Interfaces/Gradients.js";
 import type { IGradientColorOpacityAnimation } from "../Interfaces/IOptionsGradient.js";
 

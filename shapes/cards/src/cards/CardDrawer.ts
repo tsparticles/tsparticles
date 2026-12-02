@@ -1,19 +1,27 @@
-import { type Container, type IShapeDrawData, type IShapeDrawer, deepExtend } from "@tsparticles/engine";
+import { type HdrMode, type IShapeDrawData, type IShapeDrawer, deepExtend } from "@tsparticles/core";
 import type { CardParticle } from "../CardParticle.js";
 import type { ICardData } from "../ICardData.js";
 import { drawRoundedCard } from "../utils.js";
 
+interface CardContainer {
+  canvas: { render: { settings?: CanvasRenderingContext2DSettings } };
+  hdr: boolean;
+  hdrMode?: HdrMode;
+  outputColorSpace?: PredefinedColorSpace;
+  peakNits?: number;
+}
+
 /** Card drawer plugin */
 export class CardDrawer implements IShapeDrawer<CardParticle> {
   /** The particles container */
-  readonly #container;
+  readonly #container: CardContainer;
 
   /**
    * CardDrawer constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
-    this.#container = container;
+  constructor(container: unknown) {
+    this.#container = container as CardContainer;
   }
 
   /**
@@ -41,9 +49,18 @@ export class CardDrawer implements IShapeDrawer<CardParticle> {
       container.canvas.render.settings,
       container.peakNits,
       container.hdrMode,
+      container.outputColorSpace,
     );
 
     context.globalAlpha = defaultOpacity;
+  }
+
+  /**
+   * Releases copied card data when the particle enters the pool
+   * @param particle - The particle to process
+   */
+  particleDestroy(particle: CardParticle): void {
+    delete particle.cardData;
   }
 
   /**
@@ -51,7 +68,7 @@ export class CardDrawer implements IShapeDrawer<CardParticle> {
    * @param _container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(_container: Container, particle: CardParticle): void {
+  particleInit(_container: CardContainer, particle: CardParticle): void {
     const shape = particle.shapeData;
 
     if (!shape) {

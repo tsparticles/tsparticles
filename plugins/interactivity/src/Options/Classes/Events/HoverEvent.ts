@@ -4,7 +4,7 @@ import {
   type SingleOrMultiple,
   isNull,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IHoverEvent } from "../../Interfaces/Events/IHoverEvent.js";
 
 /**

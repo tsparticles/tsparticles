@@ -5,8 +5,7 @@
  * message template in {@link "./ErrorMessages.js"} and to one row on the website errors
  * page (`https://particles.js.org/errors/#TSP-xxxx`).
  *
- * The collisions interaction registers these codes at load time through
- * `addErrorMessages(ErrorMessages)`, so they never grow the engine catalog.
+ * The interaction keeps this catalog package-local.
  */
 export const ErrorCodes = {
   /** The particle overlaps and cannot be placed */

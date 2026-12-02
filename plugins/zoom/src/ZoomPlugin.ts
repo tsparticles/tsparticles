@@ -1,19 +1,20 @@
-import type { Container, IContainerPlugin, IPlugin, RecursivePartial } from "@tsparticles/engine";
-import type { IZoomOptions, ZoomOptions } from "./types.js";
+import type { IZoomOptions, ZoomContainer, ZoomOptions } from "./types.js";
+import type { RecursivePartial } from "@tsparticles/core";
 import { Zoom } from "./Options/Classes/Zoom.js";
+import type { ZoomPluginInstance } from "./ZoomPluginInstance.js";
 
 /**
  */
-export class ZoomPlugin implements IPlugin {
+export class ZoomPlugin {
   readonly id = "zoom";
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: ZoomContainer): Promise<ZoomPluginInstance> {
     const { ZoomPluginInstance } = await import("./ZoomPluginInstance.js");
 
     return new ZoomPluginInstance(container);
   }
 
-  loadOptions(_container: Container, options: ZoomOptions, source?: RecursivePartial<IZoomOptions>): void {
+  loadOptions(_container: ZoomContainer, options: ZoomOptions, source?: RecursivePartial<IZoomOptions>): void {
     if (!this.needsPlugin()) {
       return;
     }

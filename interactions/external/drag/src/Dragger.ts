@@ -3,23 +3,21 @@ import {
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityRuntimeParticle,
   type Modes,
 } from "@tsparticles/plugin-interactivity";
 import {
   type ICoordinates,
   type IDelta,
-  type Particle,
   type RecursivePartial,
-  defaultFps,
-  getDistanceSq,
   isInArray,
   loadOptionProperty,
   millisecondsToSeconds,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { Drag } from "./Options/Classes/Drag.js";
 
 const clickReleaseDelayMs = 50,
+  defaultFps = 60,
   defaultMomentumFactor = 0.03,
   dragMode = "drag",
   firstSampleIndex = 0,
@@ -28,6 +26,13 @@ const clickReleaseDelayMs = 50,
   minSamplesForMomentum = 2,
   momentumToVelocityFactor = millisecondsToSeconds / defaultFps,
   zeroValue = 0;
+
+function getDistanceSq(pointA: ICoordinates, pointB: ICoordinates): number {
+  const dx = pointA.x - pointB.x,
+    dy = pointA.y - pointB.y;
+
+  return dx * dx + dy * dy;
+}
 
 interface MomentumSample {
   t: number;
@@ -47,7 +52,7 @@ interface MomentumSample {
 export class Dragger extends ExternalInteractorBase<DragContainer> {
   readonly maxDistance = 0;
 
-  #draggedParticle?: Particle;
+  #draggedParticle?: InteractivityRuntimeParticle;
   #dragStartClickingFalseTime?: number;
   #dragStartClickTime?: number;
   #grabOffset?: ICoordinates;
@@ -55,15 +60,6 @@ export class Dragger extends ExternalInteractorBase<DragContainer> {
   #momentumSamples: MomentumSample[] = [];
   #mouseDownHandled = false;
   #savedVelocity?: ICoordinates;
-
-  // eslint-disable-next-line @typescript-eslint/no-useless-constructor
-  constructor(container: DragContainer) {
-    super(container);
-  }
-
-  clear(_particle: InteractivityParticle, _delta: IDelta): void {
-    // do nothing
-  }
 
   init(): void {
     // do nothing
@@ -164,7 +160,9 @@ export class Dragger extends ExternalInteractorBase<DragContainer> {
     };
     this.#savedVelocity = { x: closest.velocity.x, y: closest.velocity.y };
     this.#dragStartClickingFalseTime = undefined;
-    this.#momentumSamples = [{ x: mousePos.x, y: mousePos.y, t: performance.now() }];
+    this.#momentumSamples = [
+      { x: mousePos.x, y: mousePos.y, t: performance.now() },
+    ];
 
     closest.velocity.x = zeroValue;
     closest.velocity.y = zeroValue;
@@ -175,7 +173,7 @@ export class Dragger extends ExternalInteractorBase<DragContainer> {
     closest.misplaced = false;
   }
 
-  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityParticle): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       mouse = interactivityData.mouse,
       events = (particle?.interactivity ?? container.actualOptions.interactivity)?.events;
@@ -191,10 +189,6 @@ export class Dragger extends ExternalInteractorBase<DragContainer> {
     loadOptionProperty(options, "drag", Drag, ...sources);
   }
 
-  reset(_interactivityData: IInteractivityData, _particle: InteractivityParticle): void {
-    // do nothing - release logic is handled in interact()
-  }
-
   /**
    * Finds the closest particle under the cursor within its radius
    * @param interactivityData - The interactivity data
@@ -203,14 +197,14 @@ export class Dragger extends ExternalInteractorBase<DragContainer> {
   #findParticleUnderCursor(
     interactivityData: IInteractivityData,
     mousePos?: { x: number; y: number },
-  ): Particle | undefined {
+  ): InteractivityRuntimeParticle | undefined {
     if (!mousePos) {
       return;
     }
 
     const candidates = this.container.particles.filter(p => this.isEnabled(interactivityData, p));
 
-    let closest: Particle | undefined,
+    let closest: InteractivityRuntimeParticle | undefined,
       closestDist = Infinity;
 
     for (const candidate of candidates) {

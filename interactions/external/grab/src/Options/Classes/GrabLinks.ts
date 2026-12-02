@@ -5,7 +5,7 @@ import {
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IGrabLinks } from "../Interfaces/IGrabLinks.js";
 
 /** Grab links options class */

@@ -1,4 +1,8 @@
-import type { IAnimatable, IAnimation, IOptionsColor, IValueWithRandom, RangeValue } from "@tsparticles/engine";
+import type { IAnimation, IOptionsColor, IValueWithRandom, RangeValue } from "@tsparticles/core";
+
+interface IAnimatable<T> {
+  animation: T;
+}
 
 /**
  * [[include:Options/Particles/Orbit.md]]

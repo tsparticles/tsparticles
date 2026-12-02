@@ -1,4 +1,4 @@
-import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/engine";
+import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/core";
 import { drawPath } from "@tsparticles/path-utils";
 import { paths } from "../paths.js";
 

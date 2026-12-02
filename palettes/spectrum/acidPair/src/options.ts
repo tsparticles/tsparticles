@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Acid Pair",
@@ -7,10 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#00ff44",
-        "#aa00ff",
-      ],
+      value: ["#00ff44", "#aa00ff"],
     },
   },
 };

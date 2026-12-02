@@ -1,16 +1,17 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IEngine } from "@tsparticles/core";
+import type { SoundsEngine } from "./types.js";
 
 declare const __VERSION__: string;
 
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadSoundsPlugin(engine: Engine): Promise<void> {
+export async function loadSoundsPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(async e => {
     const { SoundsPlugin } = await import("./SoundsPlugin.js");
 
-    e.pluginManager.addPlugin(new SoundsPlugin(e));
+    e.pluginManager.addPlugin(new SoundsPlugin(e as SoundsEngine));
   });
 }

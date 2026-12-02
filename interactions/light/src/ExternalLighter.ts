@@ -4,30 +4,26 @@ import {
   type IModes,
   type Modes,
 } from "@tsparticles/plugin-interactivity";
-import type { ILightMode, LightContainer, LightMode, LightParticle } from "./Types.js";
 import {
-  type PluginManager,
+  type IColorProvider,
   type RecursivePartial,
   isInArray,
   loadOptionProperty,
-  rangeColorToRgb,
-} from "@tsparticles/engine";
+  rangeColorToOklch,
+} from "@tsparticles/core";
+import type { ILightMode, LightContainer, LightMode, LightParticle } from "./Types.js";
 import { drawLight, lightMode } from "./Utils.js";
 import { Light } from "./Options/Classes/Light.js";
 
 /** External light interactor */
 export class ExternalLighter extends ExternalInteractorBase<LightContainer> {
   readonly maxDistance = 0;
-  readonly #pluginManager;
+  readonly #pluginManager: IColorProvider;
 
-  constructor(pluginManager: PluginManager, container: LightContainer) {
+  constructor(pluginManager: IColorProvider, container: LightContainer) {
     super(container);
 
     this.#pluginManager = pluginManager;
-  }
-
-  clear(): void {
-    // do nothing
   }
 
   init(): void {
@@ -70,8 +66,8 @@ export class ExternalLighter extends ExternalInteractorBase<LightContainer> {
       const lightGradient = interactivity.modes.light.area.gradient;
 
       container.canvas.mouseLight = {
-        start: rangeColorToRgb(this.#pluginManager, lightGradient.start),
-        stop: rangeColorToRgb(this.#pluginManager, lightGradient.stop),
+        start: rangeColorToOklch(this.#pluginManager, lightGradient.start),
+        stop: rangeColorToOklch(this.#pluginManager, lightGradient.stop),
       };
     }
 
@@ -82,7 +78,7 @@ export class ExternalLighter extends ExternalInteractorBase<LightContainer> {
     loadOptionProperty(options, "light", Light, ...sources);
   }
 
-  reset(): void {
-    // do nothing
+  override reset(): void {
+    // Keep the reset-phase isEnabled call that samples the mouse gradient.
   }
 }

@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import { options } from "./options.js";
 
 const paletteName = "nuclear-glow";
@@ -6,7 +6,7 @@ const paletteName = "nuclear-glow";
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadNuclearGlowPalette(engine: Engine): Promise<void> {
+export async function loadNuclearGlowPalette(engine: IEngine): Promise<void> {
   await engine.pluginManager.register(e => {
     e.pluginManager.addPalette(paletteName, options);
   });

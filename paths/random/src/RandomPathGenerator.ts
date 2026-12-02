@@ -1,4 +1,4 @@
-import { Vector, getRandomInRange } from "@tsparticles/engine";
+import { Vector, getRangeValue } from "@tsparticles/core";
 import type { IMovePathGenerator } from "@tsparticles/plugin-move";
 
 const minRandom = -1,
@@ -18,9 +18,11 @@ export class RandomPathGenerator implements IMovePathGenerator {
    * Generates a random movement vector
    * @returns The result
    */
-  generate(): Vector {
-    this.#res.x = getRandomInRange(minRandom, maxRandom);
-    this.#res.y = getRandomInRange(minRandom, maxRandom);
+  generate(particle: Parameters<IMovePathGenerator["generate"]>[0]): Vector {
+    const random = particle.container.engine.getRandomFn();
+
+    this.#res.x = getRangeValue({ min: minRandom, max: maxRandom }, random);
+    this.#res.y = getRangeValue({ min: minRandom, max: maxRandom }, random);
 
     return this.#res;
   }

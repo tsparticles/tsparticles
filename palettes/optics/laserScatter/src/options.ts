@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Laser Scatter",
@@ -7,13 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#FF0000",
-        "#FF3300",
-        "#FF6600",
-        "#FFFFFF",
-        "#FFCCCC",
-      ],
+      value: ["#FF0000", "#FF3300", "#FF6600", "#FFFFFF", "#FFCCCC"],
     },
   },
 };

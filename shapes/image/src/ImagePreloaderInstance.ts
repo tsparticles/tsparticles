@@ -1,7 +1,6 @@
-import type { ImageContainer, ImageEngine } from "./types.js";
-import type { IContainerPlugin } from "@tsparticles/engine";
+import type { IImageContainerPlugin, ImageContainer, ImageEngine } from "./types.js";
 
-export class ImagePreloaderInstance implements IContainerPlugin {
+export class ImagePreloaderInstance implements IImageContainerPlugin {
   readonly #container;
   readonly #engine;
 

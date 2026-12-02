@@ -1,22 +1,18 @@
 import type { AbsorberInstance, OrbitingParticle } from "./AbsorberInstance.js";
 import {
-  type IContainerPlugin,
   type ICoordinates,
   type IDelta,
-  type Particle,
   RotateDirection,
   Vector,
-  calcPositionOrRandomFromSize,
   clamp,
   executeOnSingleOrMultiple,
   half,
   identity,
-  isArray,
   minRadius,
-  minVelocity,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { AbsorberContainer } from "./AbsorberContainer.js";
 import type { AbsorbersInstancesManager } from "./AbsorbersInstancesManager.js";
+import type { IAbsorbersContainerPlugin } from "./types.js";
 
 /**
  * The orbit field built out of every `orbits` absorber of the container, each one weighted by the
@@ -34,11 +30,12 @@ interface IOrbitField {
   size: number;
 }
 
-const maxDegreeAngle = 360;
+const maxDegreeAngle = 360,
+  minVelocity = 0;
 
 /**
  */
-export class AbsorbersPluginInstance implements IContainerPlugin {
+export class AbsorbersPluginInstance implements IAbsorbersContainerPlugin {
   readonly #container;
   readonly #instancesManager;
 
@@ -47,6 +44,10 @@ export class AbsorbersPluginInstance implements IContainerPlugin {
     this.#instancesManager = instancesManager;
 
     this.#instancesManager.initContainer(container);
+  }
+
+  destroy(): void {
+    this.#instancesManager.destroyContainer(this.#container);
   }
 
   draw(context: OffscreenCanvasRenderingContext2D): void {
@@ -61,16 +62,15 @@ export class AbsorbersPluginInstance implements IContainerPlugin {
         await this.#instancesManager.addAbsorber(this.#container, absorber);
       });
 
-    if (isArray(promises)) {
+    if (Array.isArray(promises)) {
       await Promise.all(promises);
     } else {
       await promises;
     }
   }
 
-  particleUpdate(particle: Particle, delta: IDelta): void {
-    const absorbers = this.#instancesManager.getArray(this.#container),
-      orbiting = particle as OrbitingParticle;
+  particleUpdate(orbiting: OrbitingParticle, delta: IDelta): void {
+    const absorbers = this.#instancesManager.getArray(this.#container);
 
     if (!absorbers.length) {
       return;
@@ -92,7 +92,7 @@ export class AbsorbersPluginInstance implements IContainerPlugin {
     for (const absorber of absorbers) {
       absorber.attract(orbiting, delta);
 
-      if (particle.destroyed) {
+      if (orbiting.destroyed) {
         return;
       }
     }
@@ -193,7 +193,10 @@ export class AbsorbersPluginInstance implements IContainerPlugin {
    * @param particle - the particle to recycle
    */
   #recycleParticle(particle: OrbitingParticle): void {
-    particle.position.setTo(calcPositionOrRandomFromSize({ size: this.#container.canvas.size }));
+    particle.position.setTo({
+      x: this.#container.engine.getRandom() * this.#container.canvas.size.width,
+      y: this.#container.engine.getRandom() * this.#container.canvas.size.height,
+    });
     particle.velocity.setTo(particle.initialVelocity);
     particle.absorberOrbit = undefined;
     particle.absorberOrbitDirection = undefined;

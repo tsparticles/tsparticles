@@ -1,21 +1,22 @@
 import type { EmittersEngine } from "@tsparticles/plugin-emitters/lazy";
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IEngine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadEmittersShapeCanvas(engine: Engine): Promise<void> {
+export async function loadEmittersShapeCanvas(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e: EmittersEngine) => {
-    const { ensureEmittersPluginLoaded } = await import("@tsparticles/plugin-emitters/lazy");
+  await engine.pluginManager.register(async e => {
+    const emittersEngine = e as EmittersEngine,
+      { ensureEmittersPluginLoaded } = await import("@tsparticles/plugin-emitters/lazy");
 
-    ensureEmittersPluginLoaded(e);
+    ensureEmittersPluginLoaded(emittersEngine);
 
     const { EmittersCanvasShapeGenerator } = await import("./EmittersCanvasShapeGenerator.js");
 
-    e.pluginManager.addEmitterShapeGenerator?.("canvas", new EmittersCanvasShapeGenerator());
+    emittersEngine.pluginManager.addEmitterShapeGenerator?.("canvas", new EmittersCanvasShapeGenerator());
   });
 }

@@ -1,4 +1,4 @@
-import type { IColor, RecursivePartial } from "@tsparticles/engine";
+import type { IColor, RecursivePartial } from "@tsparticles/core";
 import type { IBackgroundMaskCover } from "./IBackgroundMaskCover.js";
 
 /**

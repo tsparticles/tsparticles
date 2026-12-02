@@ -3,24 +3,28 @@ import {
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityRuntimeParticle,
   type Modes,
 } from "@tsparticles/plugin-interactivity";
 import {
   type ICoordinates,
   type IDelta,
+  type IOklcha,
   type RecursivePartial,
   Vector,
   degToRad,
   double,
   doublePI,
   getDistance,
-  getRandomInRange,
+  getRangeValue,
+  getStyleFromOklch,
   identity,
   loadOptionProperty,
   none,
+  percentDenominator,
   quarter,
-} from "@tsparticles/engine";
+  rangeColorToOklch,
+} from "@tsparticles/core";
 import { Cannon } from "./Options/Classes/Cannon.js";
 
 enum CannonState {
@@ -36,7 +40,17 @@ const cannonMode = "cannon",
   powerRadiusMaxFactor = identity / powerRadiusMaxDenominator,
   minTapsLength = 2,
   piDeg = 180,
-  minDistance = 0;
+  minDistance = 0,
+  // Alpha from the previous #ffffff80 input fallback, retained exactly.
+  cannonFallbackAlphaByte = 0x80,
+  fullAlphaByte = 0xff,
+  cannonFallbackAlpha = cannonFallbackAlphaByte / fullAlphaByte,
+  cannonFallbackColor: IOklcha = {
+    a: cannonFallbackAlpha,
+    c: 0,
+    h: 0,
+    l: percentDenominator,
+  };
 
 /**
  * Computes the angle in radians between two points.
@@ -70,8 +84,8 @@ interface CannonData {
   /** Spread half-angle in radians */
   spread: number;
 
-  /** CSS color for the aiming line */
-  vectorColor: string;
+  /** Canonical aiming-line color */
+  vectorColor: IOklcha;
 
   /** Velocity multiplier from drag distance */
   velocityFactor: number;
@@ -102,7 +116,7 @@ interface CannonGesture {
  * - `minParticles` — minimum burst size regardless of drag length (default 5)
  * - `maxParticles` — cap for burst size (default 200)
  * - `drawVector` — whether to render the aiming line while dragging (default true)
- * - `vectorColor` — CSS color for the aiming line (default "#ffffff80")
+ * - `vectorColor` — registered-engine color input for the aiming line (default "#ffffff80")
  */
 export class Cannoner extends ExternalInteractorBase<CannonContainer> {
   readonly maxDistance = 0;
@@ -118,19 +132,10 @@ export class Cannoner extends ExternalInteractorBase<CannonContainer> {
   #state: CannonState = CannonState.idle;
 
   /**
-   * {@inheritDoc ExternalInteractorBase}
-   * @param container - The container to handle
-   */
-  // eslint-disable-next-line @typescript-eslint/no-useless-constructor
-  constructor(container: CannonContainer) {
-    super(container);
-  }
-
-  /**
    * @param _particle - The particle to process
    * @param _delta - The delta time
    */
-  clear(_particle: InteractivityParticle, _delta: IDelta): void {
+  override clear(_particle: InteractivityRuntimeParticle, _delta: IDelta): void {
     // nothing to clear per-particle
   }
 
@@ -145,7 +150,7 @@ export class Cannoner extends ExternalInteractorBase<CannonContainer> {
       minParticles: options.minParticles,
       maxParticles: options.maxParticles,
       drawVector: options.drawVector,
-      vectorColor: options.vectorColor,
+      vectorColor: rangeColorToOklch(this.container.engine, options.vectorColor) ?? cannonFallbackColor,
     };
   }
 
@@ -223,9 +228,6 @@ export class Cannoner extends ExternalInteractorBase<CannonContainer> {
    * @param _interactivityData - The interactivity data
    * @param _particle - The particle to process
    */
-  reset(_interactivityData: IInteractivityData, _particle: InteractivityParticle): void {
-    // nothing to reset
-  }
 
   // ── Private helpers ────────────────────────────────────────────────────────
   /**
@@ -241,6 +243,14 @@ export class Cannoner extends ExternalInteractorBase<CannonContainer> {
       }
 
       const { origin, current } = this.#gesture,
+        vectorStyle = getStyleFromOklch(
+          opts.vectorColor,
+          this.container.hdr,
+          1,
+          this.container.peakNits,
+          this.container.hdrMode,
+          this.container.outputColorSpace,
+        ),
         pxRatio = this.container.retina.pixelRatio,
         dragDist = getDistance(origin, current),
         // Clamp to maxDragDistance so visual feedback matches actual force
@@ -250,7 +260,7 @@ export class Cannoner extends ExternalInteractorBase<CannonContainer> {
         clampedY = origin.y + (current.y - origin.y) * clampRatio;
 
       ctx.save();
-      ctx.strokeStyle = opts.vectorColor;
+      ctx.strokeStyle = vectorStyle;
       ctx.lineWidth = double * pxRatio;
       ctx.beginPath();
       ctx.moveTo(origin.x, origin.y);
@@ -262,7 +272,7 @@ export class Cannoner extends ExternalInteractorBase<CannonContainer> {
 
       ctx.beginPath();
       ctx.arc(origin.x, origin.y, radius, minAngle, doublePI);
-      ctx.strokeStyle = opts.vectorColor;
+      ctx.strokeStyle = vectorStyle;
       ctx.lineWidth = double * pxRatio;
       ctx.stroke();
       ctx.restore();
@@ -297,8 +307,9 @@ export class Cannoner extends ExternalInteractorBase<CannonContainer> {
       toDeg = piDeg / Math.PI;
 
     for (let i = 0; i < count; i++) {
-      const spreadAngle = launchAngle + getRandomInRange(-opts.spread, opts.spread),
-        speed = getRandomInRange(velocity * quarter, velocity);
+      const random = this.container.engine.getRandomFn(),
+        spreadAngle = launchAngle + getRangeValue({ min: -opts.spread, max: opts.spread }, random),
+        speed = getRangeValue({ min: velocity * quarter, max: velocity }, random);
 
       // addParticle expects logical (non-retina) coords
       // direction is in degrees, convert once per particle from the cached radian value

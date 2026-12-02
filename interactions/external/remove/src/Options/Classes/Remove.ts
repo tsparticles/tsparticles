@@ -4,7 +4,8 @@ import {
   type RecursivePartial,
   isNull,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
+
 import type { IRemove } from "../Interfaces/IRemove.js";
 
 /** Remove mode options class */

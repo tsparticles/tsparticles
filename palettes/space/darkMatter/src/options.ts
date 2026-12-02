@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Dark Matter",
@@ -7,13 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#111111",
-        "#1a1a1a",
-        "#002200",
-        "#00AA00",
-        "#00FF00",
-      ],
+      value: ["#111111", "#1a1a1a", "#002200", "#00AA00", "#00FF00"],
     },
   },
 };

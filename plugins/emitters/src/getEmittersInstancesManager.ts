@@ -1,13 +1,13 @@
-import type { Engine, PluginManager } from "@tsparticles/engine";
+import type { EmittersEngine, EmittersPluginManager } from "./EmittersEngine.js";
 import type { EmittersInstancesManager } from "./EmittersInstancesManager.js";
 
-const instancesManagers = new WeakMap<PluginManager, Promise<EmittersInstancesManager>>();
+const instancesManagers = new WeakMap<EmittersPluginManager, Promise<EmittersInstancesManager>>();
 
 /**
  * @param e - The engine instance providing the plugin manager.
  * @returns A promise that resolves to the emitters instances manager for the engine's plugin manager.
  */
-export function getEmittersInstancesManager(e: Engine): Promise<EmittersInstancesManager> {
+export function getEmittersInstancesManager(e: EmittersEngine): Promise<EmittersInstancesManager> {
   const pluginManager = e.pluginManager;
 
   let manager = instancesManagers.get(pluginManager);

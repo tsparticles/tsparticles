@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull, isNumber, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, isNumber, loadProperty } from "@tsparticles/core";
 import type { IAbsorberSplit } from "../Interfaces/IAbsorberSplit.js";
 
 const defaultQuantity = 4,

@@ -1,4 +1,4 @@
-import type { IShapeValues, SingleOrMultiple } from "@tsparticles/engine";
+import type { IShapeValues, SingleOrMultiple } from "@tsparticles/core";
 
 /** Single emoji shape options */
 export interface ISingleEmojiShape {

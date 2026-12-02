@@ -8,7 +8,7 @@
 
 - Корень монорепо: <https://github.com/tsparticles/tsparticles>
 - Пакеты: <https://github.com/tsparticles/tsparticles/tree/main/bundles>
-- Движок: <https://github.com/tsparticles/tsparticles/tree/main/engine>
+- Движок: <https://github.com/tsparticles/tsparticles/tree/main/foundation/engine>
 - Обертки: <https://github.com/tsparticles/tsparticles/tree/main/wrappers>
 - Пресеты: <https://github.com/tsparticles/tsparticles/tree/main/presets>
 - Палитры: <https://github.com/tsparticles/tsparticles/tree/main/palettes>

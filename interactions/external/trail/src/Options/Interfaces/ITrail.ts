@@ -1,5 +1,6 @@
-import type { IParticlesOptions, RecursivePartial } from "@tsparticles/engine";
+import type { IInteractivityParticlesOptions } from "@tsparticles/plugin-interactivity";
 import type { ITrailColorCoords } from "./ITrailColorCoords.js";
+import type { RecursivePartial } from "@tsparticles/core";
 
 /** Trail mode options */
 export interface ITrail {
@@ -8,7 +9,7 @@ export interface ITrail {
   /** Trail emission delay in seconds */
   delay: number;
   /** Trail particles options */
-  particles?: RecursivePartial<IParticlesOptions>;
+  particles?: RecursivePartial<IInteractivityParticlesOptions>;
   /** Whether to pause trail when mouse stops moving */
   pauseOnStop: boolean;
   /** Number of particles to emit per trail step */

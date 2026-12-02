@@ -1,4 +1,4 @@
-import type { ICoordinates, IDimension } from "@tsparticles/engine";
+import type { ICoordinates, IDimension } from "@tsparticles/core";
 import type { IEmitterShape } from "./IEmitterShape.js";
 import type { IRandomPositionData } from "./IRandomPositionData.js";
 
@@ -66,5 +66,5 @@ export abstract class EmitterShapeBase<TOptions = unknown> implements IEmitterSh
    * Gets a random position within or on the perimeter of the shape
    * @returns the random position data, or null if unavailable
    */
-  abstract randomPosition(): IRandomPositionData | null;
+  abstract randomPosition(random: () => number): IRandomPositionData | null;
 }

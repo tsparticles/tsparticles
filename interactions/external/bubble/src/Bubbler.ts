@@ -2,12 +2,8 @@ import type { BubbleContainer, BubbleMode, IBubbleMode } from "./Types.js";
 import {
   Circle,
   type IDelta,
-  type Particle,
-  type PluginManager,
   Rectangle,
   type RecursivePartial,
-  colorMix,
-  defaultRatio,
   double,
   getDistance,
   getDistanceSq,
@@ -16,17 +12,17 @@ import {
   itemFromSingleOrMultiple,
   loadOptionProperty,
   millisecondsToSeconds,
-  rangeColorToHsl,
-  rgbToHsl,
+  mixOklch,
+  rangeColorToOklch,
   safeDocument,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import {
   type DivEvent,
   DivType,
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityRuntimeParticle,
   type Modes,
   divMode,
   divModeExecute,
@@ -56,13 +52,11 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
   handleClickMode: (mode: string, interactivityData: IInteractivityData) => void;
 
   #maxDistance;
-  readonly #modifiers = new WeakMap<Particle, BubbleModifier>();
-  readonly #pluginManager;
+  readonly #modifiers = new WeakMap<InteractivityRuntimeParticle, BubbleModifier>();
 
-  constructor(pluginManager: PluginManager, container: BubbleContainer) {
+  constructor(container: BubbleContainer) {
     super(container);
 
-    this.#pluginManager = pluginManager;
     this.#maxDistance = 0;
 
     container.bubble ??= {};
@@ -82,7 +76,7 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
     return this.#maxDistance;
   }
 
-  clear(particle: Particle, _delta: IDelta, force?: boolean): void {
+  override clear(particle: InteractivityRuntimeParticle, _delta: IDelta, force?: boolean): void {
     const mod = this.#modifiers.get(particle);
 
     if (mod?.inRange && !force) {
@@ -94,7 +88,7 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
     this.#modifiers.delete(particle);
   }
 
-  getOrCreateModifier(particle: Particle): BubbleModifier {
+  getOrCreateModifier(particle: InteractivityRuntimeParticle): BubbleModifier {
     let mod = this.#modifiers.get(particle);
 
     if (!mod) {
@@ -157,7 +151,7 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
     }
   }
 
-  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityParticle): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       options = container.actualOptions,
       mouse = interactivityData.mouse,
@@ -184,7 +178,7 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
     loadOptionProperty(options, "bubble", Bubble, ...sources);
   }
 
-  reset(_interactivityData: IInteractivityData, particle: Particle): void {
+  override reset(_interactivityData: IInteractivityData, particle: InteractivityRuntimeParticle): void {
     const mod = this.#modifiers.get(particle);
 
     if (mod) {
@@ -320,7 +314,7 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
     }
   }
 
-  #hoverBubbleColor(particle: Particle, ratio: number, divBubble?: BubbleDiv): void {
+  #hoverBubbleColor(particle: InteractivityRuntimeParticle, ratio: number, divBubble?: BubbleDiv): void {
     const options = this.container.actualOptions,
       bubbleOptions = divBubble ?? options.interactivity?.modes.bubble,
       mod = this.getOrCreateModifier(particle);
@@ -336,9 +330,14 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
         return;
       }
 
-      const bubbleColor = itemFromSingleOrMultiple(modeColor);
+      const bubbleColor = itemFromSingleOrMultiple(
+        modeColor,
+        undefined,
+        undefined,
+        this.container.engine.getRandomFn(),
+      );
 
-      mod.finalColor = rangeColorToHsl(this.#pluginManager, bubbleColor);
+      mod.finalColor = rangeColorToOklch(this.container.engine, bubbleColor);
     }
 
     if (!mod.finalColor) {
@@ -352,7 +351,7 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
       const pColor = particle.getFillColor();
 
       if (pColor) {
-        const mixedColor = rgbToHsl(colorMix(pColor, mod.finalColor, ratioOffset - ratio, ratio, this.container.hdr));
+        const mixedColor = mixOklch(pColor, mod.finalColor, ratioOffset - ratio, ratio);
 
         mod.fillColor = mixedColor;
         mod.strokeColor = mixedColor;
@@ -366,7 +365,7 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
     }
   }
 
-  #hoverBubbleOpacity(particle: Particle, ratio: number, divBubble?: BubbleDiv): void {
+  #hoverBubbleOpacity(particle: InteractivityRuntimeParticle, ratio: number, divBubble?: BubbleDiv): void {
     const container = this.container,
       options = container.actualOptions,
       modeOpacity = divBubble?.opacity ?? options.interactivity?.modes.bubble?.opacity;
@@ -385,7 +384,7 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
     }
   }
 
-  #hoverBubbleSize(particle: Particle, ratio: number, divBubble?: BubbleDiv): void {
+  #hoverBubbleSize(particle: InteractivityRuntimeParticle, ratio: number, divBubble?: BubbleDiv): void {
     const container = this.container,
       modeSize = divBubble?.size ? divBubble.size * container.retina.pixelRatio : container.retina.bubbleModeSize;
 
@@ -403,7 +402,7 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
     }
   }
 
-  #process(particle: Particle, mouseDistanceSq: number, timeSpent: number, data: Interfaces): void {
+  #process(particle: InteractivityRuntimeParticle, mouseDistanceSq: number, timeSpent: number, data: Interfaces): void {
     const container = this.container,
       bubbleParam = data.bubbleObj.optValue,
       options = container.actualOptions,
@@ -518,13 +517,13 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
         }
 
         /* size */
-        this.#hoverBubbleSize(particle, defaultRatio, divBubble);
+        this.#hoverBubbleSize(particle, ratioOffset, divBubble);
 
         /* opacity */
-        this.#hoverBubbleOpacity(particle, defaultRatio, divBubble);
+        this.#hoverBubbleOpacity(particle, ratioOffset, divBubble);
 
         /* color */
-        this.#hoverBubbleColor(particle, defaultRatio, divBubble);
+        this.#hoverBubbleColor(particle, ratioOffset, divBubble);
       }
     });
   }

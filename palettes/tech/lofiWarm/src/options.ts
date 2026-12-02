@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Lo-Fi Warm",
@@ -7,14 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#AA6633",
-        "#CC8844",
-        "#FFAA55",
-        "#FFCCAA",
-        "#FFE8CC",
-        "#886633",
-      ],
+      value: ["#AA6633", "#CC8844", "#FFAA55", "#FFCCAA", "#FFE8CC", "#886633"],
     },
   },
 };

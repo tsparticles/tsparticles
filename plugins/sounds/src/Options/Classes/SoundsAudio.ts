@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull, isObject, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { ISoundsAudio } from "../Interfaces/ISoundsAudio.js";
 
 export class SoundsAudio implements ISoundsAudio, IOptionLoader<ISoundsAudio> {
@@ -10,7 +10,7 @@ export class SoundsAudio implements ISoundsAudio, IOptionLoader<ISoundsAudio> {
       return;
     }
 
-    if (isObject(data)) {
+    if (typeof data === "object") {
       loadProperty(this, "loop", data.loop);
 
       if (data.source !== undefined) {

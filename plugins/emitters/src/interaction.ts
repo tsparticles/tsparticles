@@ -13,15 +13,16 @@ declare const __VERSION__: string;
 export async function loadEmittersInteraction(engine: EmittersEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e: EmittersEngine) => {
-    const instancesManager = await getEmittersInstancesManager(e);
+  await engine.pluginManager.register(async e => {
+    const emittersEngine = e as EmittersEngine,
+      instancesManager = await getEmittersInstancesManager(emittersEngine);
 
-    ensureInteractivityPluginLoaded(e);
+    ensureInteractivityPluginLoaded(emittersEngine);
 
-    await addEmittersShapesManager(e);
+    await addEmittersShapesManager(emittersEngine);
 
-    e.pluginManager.addInteractor?.("externalEmitters", container => {
-      return Promise.resolve(new EmittersInteractor(instancesManager, container as EmitterContainer));
+    emittersEngine.pluginManager.addInteractor?.("externalEmitters", container => {
+      return Promise.resolve(new EmittersInteractor(instancesManager, container as unknown as EmitterContainer));
     });
   });
 }

@@ -1,9 +1,17 @@
 import type { ISpiralData } from "./ISpiralData.js";
-import type { Particle } from "@tsparticles/engine";
 
-export type SpiralParticle = Particle & {
+export interface SpiralParticle {
   shapeData?: ISpiralData;
   spiralInnerRadius?: number;
   spiralLineSpacing?: number;
   spiralWidthFactor?: number;
-};
+}
+
+export interface SpiralContainer {
+  engine: {
+    getRandomFn(): () => number;
+  };
+  retina: {
+    pixelRatio: number;
+  };
+}

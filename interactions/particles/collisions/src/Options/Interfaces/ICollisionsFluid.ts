@@ -1,4 +1,4 @@
-import type { RangeValue } from "@tsparticles/engine";
+import type { RangeValue } from "@tsparticles/core";
 
 /**
  * Collisions fluid options, used by the `fluid` collision mode

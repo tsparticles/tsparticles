@@ -1,4 +1,4 @@
-import { ValueWithRandom } from "@tsparticles/engine";
+import { ValueWithRandom } from "@tsparticles/core";
 
 /** Split rate options class */
 export class SplitRate extends ValueWithRandom {

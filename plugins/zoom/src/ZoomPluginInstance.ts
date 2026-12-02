@@ -1,10 +1,10 @@
-import { DrawLayer, type IContainerPlugin, type IShapeDrawData, defaultZoom } from "@tsparticles/engine";
+import type { IShapeDrawData } from "@tsparticles/core";
 import type { ZoomContainer } from "./types.js";
 import { ZoomEventListeners } from "./ZoomEventListeners.js";
 
-export class ZoomPluginInstance implements IContainerPlugin {
-  readonly layer: DrawLayer = DrawLayer.CanvasSetup;
+const defaultZoom = 1;
 
+export class ZoomPluginInstance {
   readonly #container;
   readonly #listeners;
 

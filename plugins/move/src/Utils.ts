@@ -1,21 +1,17 @@
 import {
-  type Container,
   type IDelta,
-  type Move,
-  type Particle,
   RotateDirection,
   clamp,
   doublePI,
   getDistance,
-  getRandom,
   getRangeValue,
   half,
   identity,
-  minVelocity,
-} from "@tsparticles/engine";
-import type { MoveParticle } from "./Types.js";
+} from "@tsparticles/core";
+import type { IMoveOptions, MoveContainer, MoveParticle } from "./Types.js";
 
-const moveSpeedFactor = 60,
+const minVelocity = 0,
+  moveSpeedFactor = 60,
   minSpinRadius = 0,
   spinFactor = 0.01,
   defaultPathDelay = 0,
@@ -61,14 +57,14 @@ export function applyDistance(particle: MoveParticle): void {
       hDistance &&
       ((pos.x < initialPosition.x && vel.x < minVelocity) || (pos.x > initialPosition.x && vel.x > minVelocity))
     ) {
-      vel.x *= -getRandom();
+      vel.x *= -particle.container.engine.getRandom();
     }
 
     if (
       vDistance &&
       ((pos.y < initialPosition.y && vel.y < minVelocity) || (pos.y > initialPosition.y && vel.y > minVelocity))
     ) {
-      vel.y *= -getRandom();
+      vel.y *= -particle.container.engine.getRandom();
     }
   }
 }
@@ -85,7 +81,7 @@ export function applyDistance(particle: MoveParticle): void {
  */
 export function move(
   particle: MoveParticle,
-  moveOptions: Move,
+  moveOptions: IMoveOptions,
   moveSpeed: number,
   maxSpeed: number,
   moveDrift: number,
@@ -183,7 +179,7 @@ export function move(
  * @param moveSpeed - The moveSpeed
  * @param reduceFactor - The reduceFactor
  */
-export function spin(container: Container, particle: MoveParticle, moveSpeed: number, reduceFactor: number): void {
+export function spin(container: MoveContainer, particle: MoveParticle, moveSpeed: number, reduceFactor: number): void {
   if (!particle.spin) {
     return;
   }
@@ -253,7 +249,7 @@ export function applyPath(particle: MoveParticle, delta: IDelta): void {
  * @param particle - The particle to process
  * @returns proximity speed factor
  */
-export function getProximitySpeedFactor(particle: Particle): number {
+export function getProximitySpeedFactor(particle: MoveParticle): number {
   const mod = particle.getModifier("slow");
 
   return mod?.enabled ? (mod.speedFactor ?? identity) : identity;
@@ -263,7 +259,7 @@ export function getProximitySpeedFactor(particle: Particle): number {
  * @param container - The container to handle
  * @param particle - The particle to process
  */
-export function initSpin(container: Container, particle: MoveParticle): void {
+export function initSpin(container: MoveContainer, particle: MoveParticle): void {
   const options = particle.options,
     spinOptions = options.move.spin;
 
@@ -279,14 +275,14 @@ export function initSpin(container: Container, particle: MoveParticle): void {
     },
     pos = particle.getPosition(),
     distance = getDistance(pos, spinCenter),
-    spinAcceleration = getRangeValue(spinOptions.acceleration);
+    spinAcceleration = getRangeValue(spinOptions.acceleration, container.engine.getRandomFn());
 
   particle.retina.spinAcceleration = spinAcceleration * container.retina.pixelRatio;
 
   particle.spin = {
     center: spinCenter,
     direction: particle.velocity.x >= minVelocity ? RotateDirection.clockwise : RotateDirection.counterClockwise,
-    angle: getRandom() * doublePI,
+    angle: container.engine.getRandom() * doublePI,
     radius: distance,
     acceleration: particle.retina.spinAcceleration,
   };

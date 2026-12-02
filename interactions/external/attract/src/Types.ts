@@ -1,4 +1,4 @@
-import type { InteractivityContainer, InteractivityParticle } from "@tsparticles/plugin-interactivity";
+import type { InteractivityRuntimeContainer, InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import type { Attract } from "./Options/Classes/Attract.js";
 import type { AttractOptions } from "./Options/Classes/AttractOptions.js";
 import type { IAttract } from "./Options/Interfaces/IAttract.js";
@@ -20,11 +20,11 @@ export interface IContainerAttract {
   clicking?: boolean;
   count?: number;
   finish?: boolean;
-  particles: InteractivityParticle[];
+  particles: InteractivityRuntimeParticle[];
 }
 
 /** Attract container interface */
-export type AttractContainer = InteractivityContainer & {
+export type AttractContainer = InteractivityRuntimeContainer & {
   actualOptions: AttractOptions;
   attract?: IContainerAttract;
   retina: {
