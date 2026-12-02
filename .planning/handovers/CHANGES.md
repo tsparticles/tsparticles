@@ -1,5 +1,23 @@
 # Worker handoff verification
 
+## Initial host metrics (B1)
+
+Pass `canvasMetrics` beside `element` when loading a transferred OffscreenCanvas. Measure the element on the page before sending the surface to its worker.
+
+```ts
+await engine.load({
+  element: canvas,
+  canvasMetrics: { width: 96, height: 64, pixelRatio: 2 },
+  options,
+});
+```
+
+The engine snapshots the measurements before its first await. Width and height are finite nonnegative logical pixels. The display scale must be finite and positive. The engine rounds backing dimensions down to whole pixels after applying the effective scale, and reuses the snapshot on refresh or reset. Invalid measurements reject before superseding a same-ID load. A DOM canvas uses its own layout.
+
+The browser fixture below also runs two host-measured worker cases. At display DPR 2, both Retina settings matched their corresponding DOM controls for bitmap hash, screenshot hash, particle count and startup RNG calls. Two refreshes retained the original surface and dimensions in each case. The unit regressions cover fractional DPR, caller mutation, invalid loads and resetting Retina off and back on. [Browser trace](evidence/worker-basic/initial-metrics.json)
+
+Next implement B2 using the same logical-to-backing calculation. Begin with a DPR-only update and two consecutive resizes before a simulation tick. See [§6 of the plan](WORKER-SUPPORT-PLAN.md#6-layout-and-retina-worked-assignment).
+
 ## Standalone Basic startup
 
 On the worker branch at `ae406cfbea`, the Retina-off control passed and the default worker failed inside `engine.load` with `devicePixelRatio is not defined`. The first engine change uses scale one for a standalone bitmap and only subscribes to global resize when a DOM canvas provides layout. The DOM path still measures layout and uses display DPR.
@@ -23,9 +41,9 @@ For the historic failure, build Basic from `ae406cfbea` in a separate checkout a
 
 The matching controls drew five particles, produced 323 red bitmap pixels and 1,173 red screenshot pixels, consumed 25 startup RNG draws, and left zero containers after destruction. The worker and page controls also matched on SHA-256 of the full RGBA bitmap and the page screenshot. The fixture recomputes both comparisons within each browser run. The receipts include the bundle SHA-256 and Chrome version. [Baseline trace](evidence/worker-basic/baseline.json) · [Changed engine trace](evidence/worker-basic/standalone.json)
 
-The candidate compiler gate at `67a17a3a52` exited 1 after all 30 baseline controls passed. It still reports 1,263 unwaived in-graph findings. The standalone runtime test is green, while the combined engine source still reads the DOM display DPR in Retina’s HTML branch (TS7017 in the WebWorker-only compile). B1 should move that measurement to the DOM side when it introduces per-scene metrics. The full Vitest suite passed 1,024 tests across 66 files. Downstream builds passed, including the Electron and Angular demos on a separate retry outside the sandbox. [Candidate compiler gate](evidence/worker-basic/compiler-gate.json)
+The candidate compiler gate at `67a17a3a52` exited 1 after all 30 baseline controls passed. It still reports 1,263 unwaived in-graph findings. The standalone runtime test is green, while the combined engine source still reads the DOM display DPR in Retina’s HTML branch (TS7017 in the WebWorker-only compile). B1 subsequently moved display scale lookup to CanvasManager. The full Vitest suite passed 1,024 tests across 66 files. Downstream builds passed, including the Electron and Angular demos on a separate retry outside the sandbox. [Candidate compiler gate](evidence/worker-basic/compiler-gate.json)
 
-The next engine task is initial host metrics and refresh parity. Managed routing, live resize, transport, third-party providers and package qualification remain open. See the [implementation checkpoint](WORKER-SUPPORT-PLAN.md#how-to-use-this-handoff).
+Managed routing, live resize, transport, third-party providers and package qualification remain open. See the [implementation checkpoint](WORKER-SUPPORT-PLAN.md#how-to-use-this-handoff).
 
 ## Historical static verification
 

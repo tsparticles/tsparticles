@@ -1,9 +1,10 @@
 import { ErrorCodes, getErrorMessage } from "../../Utils/ErrorUtils.js";
 import { cloneStyle, getFullScreenStyle, safeMatchMedia, safeMutationObserver } from "../../Utils/Utils.js";
-import { defaultZoom, generatedAttribute, half } from "../Utils/Constants.js";
+import { defaultRatio, defaultZoom, generatedAttribute, half } from "../Utils/Constants.js";
 import { getOklchStyle, rangeColorToOklch } from "../../Utils/ColorUtils.js";
 import type { Container } from "../Container/Container.js";
 import { HdrMode } from "../../Enums/Modes/HdrMode.js";
+import type { ICanvasMetrics } from "../Interfaces/ILoadParams.js";
 import type { IContainerPlugin } from "../Interfaces/IContainerPlugin.js";
 import type { ICoordinates } from "../Interfaces/ICoordinates.js";
 import type { IDimension } from "../Interfaces/IDimension.js";
@@ -155,6 +156,7 @@ export class CanvasManager {
    */
   zoom = defaultZoom;
 
+  readonly #canvasMetrics?: Readonly<ICanvasMetrics>;
   readonly #container;
   #generated;
   #hdrListenerGeneration = 0;
@@ -175,8 +177,10 @@ export class CanvasManager {
    * Constructor of canvas manager
    * @param pluginManager - the engine managing the whole library
    * @param container - the parent container
+   * @param canvasMetrics - initial direct surface measurements
    */
-  constructor(pluginManager: PluginManager, container: Container) {
+  constructor(pluginManager: PluginManager, container: Container, canvasMetrics?: ICanvasMetrics) {
+    this.#canvasMetrics = canvasMetrics ? { ...canvasMetrics } : undefined;
     this.#pluginManager = pluginManager;
     this.#container = container;
     this.render = new RenderManager(pluginManager, container, this);
@@ -196,6 +200,11 @@ export class CanvasManager {
     this.#generated = false;
     this.#resizePlugins = [];
     this.#pointerEvents = "none";
+  }
+
+  /** Display scale before the scene's Retina preference is applied. */
+  get displayPixelRatio(): number {
+    return this.domElement ? globalThis.devicePixelRatio : (this.#canvasMetrics?.pixelRatio ?? defaultRatio);
   }
 
   get #fullScreen(): boolean {
@@ -345,22 +354,17 @@ export class CanvasManager {
       this.#originalStyle = cloneStyle(domElement.style);
     }
 
-    const standardSize = this.#standardSize,
-      renderCanvas = this.renderCanvas;
+    const renderCanvas = this.renderCanvas;
+
+    this.size.width = renderCanvas.width;
+    this.size.height = renderCanvas.height;
 
     if (domElement) {
-      standardSize.height = domElement.offsetHeight;
-      standardSize.width = domElement.offsetWidth;
+      this.resize();
     } else {
-      standardSize.height = renderCanvas.height;
-      standardSize.width = renderCanvas.width;
+      this.#standardSize.width = this.#canvasMetrics?.width ?? renderCanvas.width;
+      this.#standardSize.height = this.#canvasMetrics?.height ?? renderCanvas.height;
     }
-
-    const pxRatio = this.#container.retina.pixelRatio,
-      retinaSize = this.size;
-
-    renderCanvas.height = retinaSize.height = standardSize.height * pxRatio;
-    renderCanvas.width = retinaSize.width = standardSize.width * pxRatio;
   }
 
   /**
@@ -368,48 +372,45 @@ export class CanvasManager {
    * @returns true if the size changed
    */
   resize(): boolean {
-    const element = this.domElement;
+    const element = this.domElement,
+      renderCanvas = this.renderCanvas;
 
-    if (!element) {
+    if (!renderCanvas || (!element && !this.#canvasMetrics)) {
       return false;
     }
 
     const container = this.#container,
-      renderCanvas = this.renderCanvas;
-
-    if (renderCanvas === undefined) {
-      return false;
-    }
-
-    const currentSize = container.canvas.#standardSize,
-      newSize = {
-        width: element.offsetWidth,
-        height: element.offsetHeight,
-      },
-      pxRatio = container.retina.pixelRatio,
-      retinaSize = {
-        width: newSize.width * pxRatio,
-        height: newSize.height * pxRatio,
-      };
+      currentSize = this.#standardSize,
+      width = element?.offsetWidth ?? currentSize.width,
+      height = element?.offsetHeight ?? currentSize.height,
+      ratio = container.retina.pixelRatio,
+      bitmapWidth = Math.floor(width * ratio),
+      bitmapHeight = Math.floor(height * ratio);
 
     if (
-      newSize.height === currentSize.height &&
-      newSize.width === currentSize.width &&
-      retinaSize.height === renderCanvas.height &&
-      retinaSize.width === renderCanvas.width
+      height === currentSize.height &&
+      width === currentSize.width &&
+      bitmapHeight === renderCanvas.height &&
+      bitmapWidth === renderCanvas.width
     ) {
       return false;
     }
 
     const oldSize = { ...currentSize };
 
-    currentSize.height = newSize.height;
-    currentSize.width = newSize.width;
+    currentSize.height = height;
+    currentSize.width = width;
 
-    const canvasSize = this.size;
+    if (renderCanvas.width !== bitmapWidth) {
+      renderCanvas.width = bitmapWidth;
+    }
 
-    renderCanvas.width = canvasSize.width = retinaSize.width;
-    renderCanvas.height = canvasSize.height = retinaSize.height;
+    if (renderCanvas.height !== bitmapHeight) {
+      renderCanvas.height = bitmapHeight;
+    }
+
+    this.size.width = bitmapWidth;
+    this.size.height = bitmapHeight;
 
     if (this.#container.started) {
       container.particles.setResizeFactor({

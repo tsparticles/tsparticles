@@ -8,7 +8,7 @@ const source = await readFile(process.env.BASIC_BUNDLE ?? "bundles/basic/dist/ts
 const baseline = process.argv.includes("--baseline");
 
 // The page and the worker execute this same scene against the same built bundle.
-async function startScene(canvas, detectRetina) {
+async function startScene(canvas, detectRetina, canvasMetrics) {
   const engine = tsParticles.createEngine();
   let phase = "registration",
     seed = 123456789,
@@ -37,6 +37,7 @@ async function startScene(canvas, detectRetina) {
     const container = await engine.load({
       id: "worker-basic",
       element: canvas,
+      canvasMetrics,
       options: {
         ...(detectRetina === false && { detectRetina }),
         fullScreen: { enable: false },
@@ -73,6 +74,16 @@ async function startScene(canvas, detectRetina) {
         ownsCanvas: (container.canvas.domElement ?? surface) === canvas,
         startupRandomCalls,
       },
+      async refresh() {
+        await container.refresh();
+        container.pause();
+        return {
+          width: surface.width,
+          height: surface.height,
+          ratio: container.retina.pixelRatio,
+          sameSurface: container.canvas.renderCanvas === surface,
+        };
+      },
       destroy() {
         container.destroy();
         return { remaining: engine.items.length, events };
@@ -82,9 +93,9 @@ async function startScene(canvas, detectRetina) {
     return { result: { phase, error: error.message, remaining: engine.items.length } };
   }
 }
-async function runWorker({ data: { canvas, detectRetina } }) {
-  const scene = await startScene(canvas, detectRetina);
-  self.onmessage = () => postMessage(scene.destroy());
+async function runWorker({ data: { canvas, detectRetina, canvasMetrics } }) {
+  const scene = await startScene(canvas, detectRetina, canvasMetrics);
+  self.onmessage = async ({ data }) => postMessage(data === "refresh" ? await scene.refresh() : scene.destroy());
   postMessage(scene.result);
 }
 
@@ -106,11 +117,17 @@ try {
   await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
   const origin = "http://127.0.0.1:" + server.address().port;
   const traces = [];
-  for (const [realm, detectRetina] of [
+  for (const [realm, detectRetina, hostMetrics] of [
     ["page", false],
     ["worker", false],
     ["worker", undefined],
     ["page", undefined],
+    ...(baseline
+      ? []
+      : [
+          ["worker", false, true],
+          ["worker", undefined, true],
+        ]),
   ]) {
     const page = await browser.newPage();
     try {
@@ -118,7 +135,7 @@ try {
       await page.goto(origin);
       if (realm === "page") await page.addScriptTag({ url: origin + "/page.js" });
       const result = await page.evaluate(
-        async (realm, detectRetina) => {
+        async (realm, detectRetina, hostMetrics) => {
           const element = document.querySelector("canvas");
           if (realm === "page") {
             const scene = await startScene(element, detectRetina);
@@ -139,16 +156,20 @@ try {
               };
               worker.postMessage(message, transfer);
             });
+          const canvasMetrics = hostMetrics
+            ? { width: element.offsetWidth, height: element.offsetHeight, pixelRatio: devicePixelRatio }
+            : undefined;
           const canvas = element.transferControlToOffscreen();
-          return window.exchange({ canvas, detectRetina }, [canvas]);
+          return window.exchange({ canvas, detectRetina, canvasMetrics }, [canvas]);
         },
         realm,
         detectRetina,
+        hostMetrics,
       );
       if (baseline && realm === "worker" && detectRetina !== false) {
         assert.deepEqual(result, { phase: "load", error: "devicePixelRatio is not defined", remaining: 0 });
       } else {
-        const ratio = realm === "page" && detectRetina !== false ? 2 : 1;
+        const ratio = (realm === "page" || hostMetrics) && detectRetina !== false ? 2 : 1;
         assert.equal(result.error, undefined, result.phase);
         assert.equal(result.count, 5);
         assert.equal(result.width, 96 * ratio);
@@ -169,26 +190,36 @@ try {
           return data.filter((value, i) => i % 4 === 0 && value > 200 && data[i + 1] < 50 && data[i + 2] < 50).length;
         }, screenshot);
         assert.ok(visibleRed > 0, "red particles on the page placeholder");
-        const cleanup = await page.evaluate(() => window.exchange("destroy"));
-        assert.equal(cleanup.remaining, 0);
-        assert.deepEqual(cleanup.events, [
-          "containerBuilt",
-          "containerInit",
-          "particlesSetup",
-          "containerStarted",
-          "containerPlay",
-          "containerPaused",
-          "containerStopped",
-          "containerDestroyed",
-        ]);
         Object.assign(result, {
           visibleRed,
           screenshotSha256: createHash("sha256").update(screenshot, "base64").digest("hex"),
-          ...cleanup,
         });
-        if (realm === "worker") assert.deepEqual(result, traces[0].result, "match local Retina-off control");
+        if (realm === "worker") {
+          const control = traces.find((trace) => trace.realm === "page" && trace.result.ratio === ratio);
+          for (const [field, value] of Object.entries(result)) assert.deepEqual(value, control.result[field], field);
+        }
+        const refreshes = [];
+        if (hostMetrics) {
+          for (let i = 0; i < 2; i++) {
+            const refreshed = await page.evaluate(() => window.exchange("refresh"));
+            assert.deepEqual(refreshed, { width: 96 * ratio, height: 64 * ratio, ratio, sameSurface: true });
+            refreshes.push(refreshed);
+          }
+          result.refreshes = refreshes;
+        }
+        const cleanup = await page.evaluate(() => window.exchange("destroy"));
+        assert.equal(cleanup.remaining, 0);
+        const started = ["containerInit", "particlesSetup", "containerStarted", "containerPlay", "containerPaused"];
+        assert.deepEqual(cleanup.events, [
+          "containerBuilt",
+          ...started,
+          ...refreshes.flatMap(() => ["containerStopped", ...started]),
+          "containerStopped",
+          "containerDestroyed",
+        ]);
+        Object.assign(result, cleanup);
       }
-      traces.push({ realm, detectRetina: detectRetina ?? "default", result });
+      traces.push({ realm, detectRetina: detectRetina ?? "default", ...(hostMetrics && { hostMetrics }), result });
     } finally {
       await page.close();
     }

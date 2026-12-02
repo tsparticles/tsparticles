@@ -7,6 +7,7 @@ import type { Engine } from "../Engine/Engine.js";
 import { EventListeners } from "./EventListeners.js";
 import { EventType } from "../../Enums/Types/EventType.js";
 import { HdrMode } from "../../Enums/Modes/HdrMode.js";
+import type { ICanvasMetrics } from "../Interfaces/ILoadParams.js";
 import type { IContainerPlugin } from "../Interfaces/IContainerPlugin.js";
 import type { IDelta } from "../Interfaces/IDelta.js";
 import type { IEffectDrawer } from "../Interfaces/IEffectDrawer.js";
@@ -24,6 +25,8 @@ import { toEnumValue } from "../../Utils/TypeUtils.js";
 
 /** Container constructor parameters */
 export interface ContainerParams {
+  /** Initial measurements captured by the engine for a direct surface. */
+  canvasMetrics?: ICanvasMetrics;
   /** Event dispatch callback */
   dispatchCallback: (eventType: string, args?: CustomEventArgs) => void;
   /** The owning engine and its runtime services */
@@ -243,7 +246,7 @@ export class Container {
     this.shapeDrawers = new Map();
     this.particleUpdaters = [];
     this.retina = new Retina(this);
-    this.canvas = new CanvasManager(this.#pluginManager, this);
+    this.canvas = new CanvasManager(this.#pluginManager, this, params.canvasMetrics);
     this.particles = new ParticlesManager(this.#pluginManager, this);
     /* tsParticles variables with default values */
     this.#options = loadContainerOptions(this.#pluginManager, this);

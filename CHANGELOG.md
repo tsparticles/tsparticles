@@ -25,6 +25,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 ### Features
 
+- Accept initial `canvasMetrics` (logical width, height and display pixel ratio) in `engine.load` for direct OffscreenCanvas rendering. The same measurements apply across refreshes and Retina option resets.
+
 - Add lifetime color transitions for fill and stroke, with OKLCH interpolation, alpha and a shared rendering path for SDR and HDR.
 
 ### Bug fixes

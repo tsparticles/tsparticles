@@ -1,4 +1,5 @@
 import { ErrorCodes, getErrorMessage } from "../../Utils/ErrorUtils.js";
+import type { ICanvasMetrics, ILoadParams } from "../Interfaces/ILoadParams.js";
 import type {
   IColorManager,
   IColorManagerRegistrar,
@@ -18,12 +19,42 @@ import type { Container } from "../Container/Container.js";
 import type { CustomEventArgs } from "../../Types/CustomEventArgs.js";
 import type { CustomEventListener } from "../../Types/CustomEventListener.js";
 import { EventDispatcher } from "../../Utils/EventDispatcher.js";
-import type { ILoadParams } from "../Interfaces/ILoadParams.js";
 import type { ILogger } from "../../Utils/LogUtils.js";
 import type { IParticlesOptions } from "../../Options/Interfaces/Particles/IParticlesOptions.js";
 import { PluginManager } from "./PluginManager.js";
 import { loadParticlesOptions as createParticlesOptions } from "../../Utils/ParticlesOptionsLoader.js";
 import { getRandomValue } from "../../Utils/RandomUtils.js";
+
+/**
+ * Captures host measurements before an asynchronous load can replace an existing scene.
+ * @param metrics - caller-owned measurements
+ * @param element - requested render target
+ * @returns the validated snapshot for the new container
+ */
+function captureCanvasMetrics(metrics: ICanvasMetrics, element: ILoadParams["element"]): ICanvasMetrics {
+  if (typeof OffscreenCanvas === "undefined" || !(element instanceof OffscreenCanvas)) {
+    throw new TypeError("canvasMetrics requires an explicit OffscreenCanvas");
+  }
+
+  const { width, height, pixelRatio } = metrics,
+    maxCanvasDimension = 0xffffffff;
+
+  if (!Number.isFinite(pixelRatio) || pixelRatio <= 0) {
+    throw new RangeError("canvasMetrics.pixelRatio must be finite and positive");
+  }
+
+  for (const dimension of [width, height]) {
+    if (
+      !Number.isFinite(dimension) ||
+      dimension < 0 ||
+      Math.floor(dimension * Math.max(1, pixelRatio)) > maxCanvasDimension
+    ) {
+      throw new RangeError("canvasMetrics dimensions must produce a valid unsigned canvas size");
+    }
+  }
+
+  return { width, height, pixelRatio };
+}
 
 interface CanvasOwnership {
   [canvasOwner]?: Container;
@@ -218,10 +249,13 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
    * @returns A Promise with the {@link Container} object created
    */
   async load(params: ILoadParams): Promise<Container | undefined> {
+    const element = params.element,
+      canvasMetrics =
+        params.canvasMetrics === undefined ? undefined : captureCanvasMetrics(params.canvasMetrics, element);
     let domSourceElement: HTMLElement | undefined;
 
-    if (typeof HTMLElement !== "undefined" && params.element instanceof HTMLElement) {
-      domSourceElement = params.element;
+    if (typeof HTMLElement !== "undefined" && element instanceof HTMLElement) {
+      domSourceElement = element;
     }
 
     /* the sequence is assigned before the first await, so the loads are ordered by when they were requested */
@@ -267,8 +301,8 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
       }
 
       const sourceCanvas: OwnedCanvas =
-          typeof OffscreenCanvas !== "undefined" && params.element instanceof OffscreenCanvas
-            ? params.element
+          typeof OffscreenCanvas !== "undefined" && element instanceof OffscreenCanvas
+            ? element
             : getCanvasFromContainer(getDomContainer(id, domSourceElement)),
         owner = sourceCanvas[canvasOwner] ?? sourceCanvas[transferredCanvasKey]?.[canvasOwner];
 
@@ -285,6 +319,7 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
         oldItem = oldIndex >= loadMinIndex ? this.item(oldIndex) : undefined,
         oldWasPlaying = (oldItem?.animationStatus && oldItem.options.autoPlay) ?? false,
         newItem = new Container({
+          canvasMetrics,
           engine: this,
           dispatchCallback: (eventType, args): void => {
             this.dispatchEvent(eventType, args);
