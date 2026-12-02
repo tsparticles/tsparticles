@@ -25,6 +25,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 ### Features
 
+- Add host preflight support for managed worker profiles; a failed or unavailable profile stays local before canvas transfer.
+
 - Add a root `worker` option and the first managed scene host/worker transport for Basic bundles. `@tsparticles/engine/host` exposes scene handles and metrics, while `@tsparticles/engine/worker` and `@tsparticles/basic/worker-profile` provide the module-worker runtime entry.
 
 - Add `observeCanvasMetrics` to `@tsparticles/engine/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.

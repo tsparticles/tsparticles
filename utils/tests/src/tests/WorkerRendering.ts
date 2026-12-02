@@ -1,5 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { createSceneHost, isWorkerSceneHandle } from "../../../../foundation/engine/src/host.js";
+import {
+  createSceneHost,
+  defineContract,
+  hostContractRegistry,
+  isWorkerSceneHandle,
+} from "../../../../foundation/engine/src/host.js";
 import { InteractionManager } from "../../../../plugins/interactivity/src/InteractionManager.js";
 import type { InteractivityContainer } from "../../../../plugins/interactivity/src/types.js";
 import { TestOffscreenCanvas } from "../Fixture/OffscreenCanvas.js";
@@ -169,6 +174,62 @@ it("routes worker:true through the scene host and exposes lifecycle acknowledgem
   }
 
   expect(host.get("worker-scene")).toBeUndefined();
+});
+
+it("rejects preflight and keeps the fallback load local before worker construction", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    transfer = vi.fn(() => surface);
+
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: transfer,
+  });
+
+  const host = createSceneHost({
+      engine,
+      profile: {
+        prepare(): Promise<boolean> {
+          return Promise.resolve(false);
+        },
+        createWorker: (): Worker => {
+          throw new Error("worker construction must not run");
+        },
+      },
+    }),
+    scene = await host.load({
+      id: "preflight-fallback",
+      element: canvas,
+      options: { worker: true, autoPlay: false, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(false);
+    expect(scene).toBeDefined();
+    expect(transfer).toHaveBeenCalled();
+  } finally {
+    await Promise.resolve(scene?.destroy());
+  }
+});
+
+it("validates and isolates host contract registrations", () => {
+  const contract = defineContract("@example/panel-size", 1),
+    registry = hostContractRegistry,
+    factory = vi.fn(() => ({ current: null }));
+
+  expect(contract).toEqual({ id: "@example/panel-size", major: 1 });
+  expect(() => defineContract("", 0)).toThrow(RangeError);
+  expect(registry.isProvided(contract)).toBe(false);
+
+  registry.provide(contract, factory);
+  expect(registry.isProvided(contract)).toBe(true);
+  expect(registry.open(contract)).toEqual({ current: null });
+  expect(registry.open(contract)).toEqual({ current: null });
+  expect(() => {
+    registry.provide(contract, () => ({ other: true }));
+  }).toThrow("different host provider");
 });
 
 it("routes worker:false through the local engine continuation", async () => {

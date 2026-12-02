@@ -1,11 +1,67 @@
 import type { ICanvasMetrics, ILoadParams } from "./Core/Interfaces/ILoadParams.js";
-import { getCanvasFromContainer, getDomContainer } from "./Utils/Utils.js";
 import type { Container } from "./Core/Container/Container.js";
 import type { Engine } from "./Core/Engine/Engine.js";
 import type { ILoadRequest } from "./Core/Interfaces/ILoadRequest.js";
 import type { IResizeEvent } from "./Options/Interfaces/IResizeEvent.js";
 
 const workerReplyTimeout = 8000;
+
+function getManagedCanvas(element: ILoadParams["element"], id: string): HTMLCanvasElement {
+  if (typeof HTMLElement === "undefined") {
+    throw new TypeError("Managed worker scenes require an HTML canvas");
+  }
+
+  if (element instanceof HTMLCanvasElement) {
+    return element;
+  }
+
+  if (element instanceof HTMLElement) {
+    const existing = element.getElementsByTagName("canvas").item(0);
+
+    if (existing) {
+      return existing;
+    }
+
+    const canvas = element.ownerDocument.createElement("canvas");
+
+    element.appendChild(canvas);
+
+    return canvas;
+  }
+
+  const documentElement = typeof document === "undefined" ? undefined : document;
+
+  if (!documentElement) {
+    throw new TypeError("Managed worker scenes require a document");
+  }
+
+  const existing = documentElement.getElementById(id);
+
+  if (existing instanceof HTMLCanvasElement) {
+    return existing;
+  }
+
+  if (existing instanceof HTMLElement) {
+    const found = existing.getElementsByTagName("canvas").item(0);
+
+    if (found) {
+      return found;
+    }
+
+    const canvas = documentElement.createElement("canvas");
+
+    existing.appendChild(canvas);
+
+    return canvas;
+  }
+
+  const canvas = documentElement.createElement("canvas");
+
+  canvas.id = id;
+  documentElement.body.append(canvas);
+
+  return canvas;
+}
 
 /** Snapshot returned by a managed worker scene. */
 export interface WorkerSceneSnapshot {
@@ -29,7 +85,55 @@ export interface WorkerSceneHandle {
 /** Creates the dedicated worker used by a managed profile. */
 export interface WorkerProfile {
   createWorker(): Worker;
+  prepare?(params: ILoadParams): Promise<boolean>;
 }
+
+/** Portable host/worker service contract descriptor. */
+export interface HostContract {
+  readonly id: string;
+  readonly major: number;
+}
+
+/** Defines a package-qualified host/worker contract. */
+export function defineContract(id: string, major: number): HostContract {
+  if (!id || !Number.isInteger(major) || major <= 0) {
+    throw new RangeError("A host contract requires a nonempty ID and positive integer major");
+  }
+
+  return Object.freeze({ id, major });
+}
+
+interface HostContractFactory {
+  readonly contract: HostContract;
+  readonly factory: (contract: HostContract) => unknown;
+}
+
+/** Registers host providers independently for each scene host. */
+export class HostContractRegistry {
+  readonly #factories = new Map<string, HostContractFactory>();
+
+  isProvided(contract: HostContract): boolean {
+    return this.#factories.has(`${contract.id}@${contract.major.toString()}`);
+  }
+
+  open(contract: HostContract): unknown {
+    return this.#factories.get(`${contract.id}@${contract.major.toString()}`)?.factory(contract);
+  }
+
+  provide(contract: HostContract, factory: (contract: HostContract) => unknown): void {
+    const key = `${contract.id}@${contract.major.toString()}`,
+      existing = this.#factories.get(key);
+
+    if (existing && existing.factory !== factory) {
+      throw new Error(`A different host provider is already registered for ${key}`);
+    }
+
+    this.#factories.set(key, { contract, factory });
+  }
+}
+
+/** Shared host registry; profiles may also use an isolated registry instance. */
+export const hostContractRegistry = new HostContractRegistry();
 
 export interface SceneHostOptions {
   readonly engine: Engine;
@@ -180,6 +284,22 @@ export function createSceneHost(options: SceneHostOptions): {
         return engine.continueLoad(request);
       }
 
+      if (options.profile.prepare) {
+        let prepared: boolean;
+
+        try {
+          prepared = await options.profile.prepare(params);
+        } catch (error) {
+          engine.getLogger().warning("Managed worker preflight failed", error);
+
+          return engine.continueLoad(request);
+        }
+
+        if (!prepared) {
+          return engine.continueLoad(request);
+        }
+      }
+
       const handle = await attachWorker(engine, options.profile, request, () => {
         workers.delete(request.id);
       });
@@ -212,7 +332,7 @@ async function attachWorker(
   let canvas: HTMLCanvasElement;
 
   try {
-    canvas = getCanvasFromContainer(getDomContainer(request.id, domSourceElement));
+    canvas = getManagedCanvas(domSourceElement ?? request.element, request.id);
   } catch {
     return engine.continueLoad(request);
   }

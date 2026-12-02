@@ -24,7 +24,9 @@ The core options now include `worker?: boolean`. `createSceneHost` at `@tspartic
 
 `@tsparticles/engine/worker` provides `installWorkerRuntime`, and `@tsparticles/basic/worker-profile` exports the Basic profile plus a configurable URL factory. The Basic worker entry registers `loadBasic` inside the dedicated runtime.
 
-Verification passed for 67 Vitest files and 1,045 tests, including WorkerRendering transport cases. Engine and Basic builds passed, and the packed host consumer passed ESM, CommonJS, SSR and TypeScript checks. The Chromium worker fixture remained blocked by a 30-second timeout even in baseline mode when run through the local Chromium executable; it did not complete assertions and is not recorded as passing.
+The Chrome/158.0.8127.89 fixture now passes with the real managed Basic worker and host metrics. Page and worker Retina-off traces match backing and visible pixels; the Retina-on worker matches the page baseline. The host metrics fixture observes two scenes, coalesces writes and retains only the survivor after teardown.
+
+Preflight and contract registry coverage is included in `WorkerRendering.ts`. Verification passed for 67 Vitest files and 1,047 tests, including local fallback and worker transport cases. Engine and Basic builds pass, and the packed host consumer passes ESM, CommonJS, SSR and TypeScript checks.
 
 **Handoff for the next implementation agent.** Follow §12.2 and change 2 of §12.4. Extract shared load-generation admission and a local continuation receiving the already-selected options. Preserve the existing `Engine.load` signature, anonymous element ID reuse, cancellation and ownership rollback. A selected value of `undefined` is a valid default configuration; use the generation check to distinguish supersession. Exercise the continuation with an indexed remote config, a local fallback array, and two competing loads. Assert one fetch, the baseline RNG count, a single surviving scene and zero transfer by the losing load. The production managed host and handshake still need implementation.
 
