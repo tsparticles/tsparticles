@@ -347,7 +347,14 @@ export class CanvasManager {
     this.domElement = domCanvas;
     this.#generated = domCanvas ? domCanvas.dataset[generatedAttribute] === "true" : false;
     if (domCanvas) {
-      this.renderCanvas = (allowTransfer ? getTransferredCanvas(domCanvas) : domCanvas) as unknown as OffscreenCanvas;
+      const transferred = (domCanvas as HTMLCanvasElement & { [transferredCanvasKey]?: OffscreenCanvas })[
+        transferredCanvasKey
+      ];
+      let surface = transferred;
+
+      surface ??= allowTransfer ? getTransferredCanvas(domCanvas) : (domCanvas as unknown as OffscreenCanvas);
+
+      this.renderCanvas = surface;
     } else {
       this.renderCanvas = canvas as OffscreenCanvas;
     }

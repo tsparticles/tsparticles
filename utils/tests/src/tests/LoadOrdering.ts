@@ -455,7 +455,9 @@ describe("container load ordering", () => {
   it("preserves an undefined selected result as default options", async () => {
     const engine = createEngine(),
       random = vi.fn().mockReturnValue(0),
-      fetchConfig = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json([]));
+      fetchConfig = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json([])),
+      defaultFpsLimit = 120,
+      localFpsLimit = 15;
 
     engine.setRandom(random);
     try {
@@ -463,7 +465,7 @@ describe("container load ordering", () => {
           id: "prepared-default",
           element: document.createElement("canvas"),
           url: "/empty-array",
-          options: { autoPlay: false, particles: { number: { value: noParticles } } },
+          options: { autoPlay: false, fpsLimit: localFpsLimit, particles: { number: { value: noParticles } } },
         }),
         draws = random.mock.calls.length,
         scene = request ? await engine.continueLoad(request) : undefined;
@@ -472,6 +474,7 @@ describe("container load ordering", () => {
       expect(fetchConfig).toHaveBeenCalledOnce();
       expect(random).toHaveBeenCalledTimes(draws);
       expect(scene).toBeDefined();
+      expect(scene?.actualOptions.fpsLimit).toBe(defaultFpsLimit);
       expect(engine.items).toEqual([scene]);
     } finally {
       fetchConfig.mockRestore();
@@ -544,6 +547,8 @@ describe("container load ordering", () => {
     const engine = createEngine(),
       oldCanvas = document.createElement("canvas"),
       transfer = vi.spyOn(oldCanvas, "transferControlToOffscreen"),
+      newerCanvas = document.createElement("canvas"),
+      newerTransfer = vi.spyOn(newerCanvas, "transferControlToOffscreen"),
       entered = Promise.withResolvers<RequestInit["signal"]>(),
       replies = [
         Promise.withResolvers<Response>(),
@@ -571,7 +576,7 @@ describe("container load ordering", () => {
         signal = await entered.promise,
         newerRequestPromise = engine.prepareLoad({
           id: "prepared-race",
-          element: document.createElement("canvas"),
+          element: newerCanvas,
           url: "/new",
           options,
         });
@@ -587,6 +592,7 @@ describe("container load ordering", () => {
 
       expect(fetchConfig).toHaveBeenCalledTimes(2);
       expect(transfer).not.toHaveBeenCalled();
+      expect(newerTransfer).toHaveBeenCalledOnce();
       expect(olderScene).toBeUndefined();
       expect(newerScene?.actualOptions.fpsLimit).toBe(fps60);
       expect(engine.items).toEqual([newerScene]);
@@ -595,6 +601,7 @@ describe("container load ordering", () => {
       replies[1].resolve(Response.json(options));
       fetchConfig.mockRestore();
       transfer.mockRestore();
+      newerTransfer.mockRestore();
       engine.items[0]?.destroy();
     }
   });

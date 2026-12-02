@@ -672,6 +672,10 @@ export class Container {
       return this.#startPromise;
     }
 
+    if (playOnStart === false) {
+      this.#paused = true;
+    }
+
     const generation = ++this.#startGeneration;
     let cancel!: () => void;
     const cancelled = new Promise<void>(resolve => {

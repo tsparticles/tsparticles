@@ -12,15 +12,16 @@ interface AttachMessage {
   element: OffscreenCanvas;
   id: string;
   options?: ISourceOptions;
+  requestId?: number;
   type: "attach";
 }
 
 type RuntimeMessage =
   | AttachMessage
-  | { type: "destroy" }
-  | { type: "pause" }
-  | { type: "play" }
-  | { metrics: ICanvasMetrics; type: "resize" };
+  | { requestId?: number; type: "destroy" }
+  | { requestId?: number; type: "pause" }
+  | { requestId?: number; type: "play" }
+  | { metrics: ICanvasMetrics; requestId?: number; type: "resize" };
 
 type WorkerScope = typeof globalThis & {
   onmessage: ((event: MessageEvent<unknown>) => void) | null;
@@ -53,12 +54,16 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
       const id = value["id"],
         element = value["element"];
 
-      return typeof id === "string" && typeof element === "object"
+      return typeof id === "string" &&
+        typeof element === "object" &&
+        element !== null &&
+        typeof (element as { getContext?: unknown }).getContext === "function"
         ? {
             canvasMetrics: value["canvasMetrics"] as ICanvasMetrics | undefined,
             element: element as OffscreenCanvas,
             id,
             options: value["options"] as ISourceOptions | undefined,
+            requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined,
             type,
           }
         : undefined;
@@ -66,9 +71,15 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
     case "destroy":
     case "pause":
     case "play":
-      return { type };
+      return { requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined, type };
     case "resize":
-      return isCanvasMetrics(value["metrics"]) ? { metrics: value["metrics"], type: "resize" } : undefined;
+      return isCanvasMetrics(value["metrics"])
+        ? {
+            metrics: value["metrics"],
+            requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined,
+            type: "resize",
+          }
+        : undefined;
     default:
       return undefined;
   }
@@ -81,19 +92,45 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
 export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
   const scope = globalThis as WorkerScope,
     engine = createEngine();
-  let container: Awaited<ReturnType<Engine["load"]>> | undefined;
+  let container: Awaited<ReturnType<Engine["load"]>> | undefined,
+    attachReserved = false;
 
   scope.onmessage = event => {
     const message = toRuntimeMessage(event.data);
 
     if (!message) {
-      scope.postMessage({ type: "ack", ok: false, error: "invalid worker message" });
+      if (isRecord(event.data) && event.data["type"] === "attach") {
+        scope.postMessage({
+          type: "error",
+          error: "invalid OffscreenCanvas attach target",
+          requestId: typeof event.data["requestId"] === "number" ? event.data["requestId"] : undefined,
+        });
+      } else {
+        scope.postMessage({
+          type: "ack",
+          ok: false,
+          error: "invalid worker message",
+          requestId:
+            isRecord(event.data) && typeof event.data["requestId"] === "number" ? event.data["requestId"] : undefined,
+        });
+      }
 
       return;
     }
 
     void (async (): Promise<void> => {
       if (message.type === "attach") {
+        if (attachReserved || container) {
+          scope.postMessage({
+            type: "error",
+            error: "worker scene slot is already reserved or occupied",
+            requestId: message.requestId,
+          });
+
+          return;
+        }
+
+        attachReserved = true;
         try {
           await (profile.register ? profile.register(engine) : undefined);
           container = await engine.load({
@@ -104,7 +141,8 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           } satisfies ILoadParams);
 
           if (!container) {
-            scope.postMessage({ type: "error", error: "worker load was superseded" });
+            attachReserved = false;
+            scope.postMessage({ type: "error", error: "worker load was superseded", requestId: message.requestId });
 
             return;
           }
@@ -117,11 +155,14 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
             width: surface?.width,
             height: surface?.height,
             ratio: container.retina.pixelRatio,
+            requestId: message.requestId,
           });
         } catch (error) {
+          attachReserved = false;
           scope.postMessage({
             type: "error",
             error: error instanceof Error ? error.message : String(error),
+            requestId: message.requestId,
           });
         }
 
@@ -129,7 +170,12 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
       }
 
       if (!container) {
-        scope.postMessage({ type: "ack", ok: false, error: "worker scene is not attached" });
+        scope.postMessage({
+          type: "ack",
+          ok: false,
+          error: "worker scene is not attached",
+          requestId: message.requestId,
+        });
 
         return;
       }
@@ -144,7 +190,8 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
         } else {
           container.destroy();
           container = undefined;
-          scope.postMessage({ type: "destroyed", remaining: engine.items.length });
+          attachReserved = false;
+          scope.postMessage({ type: "destroyed", remaining: engine.items.length, requestId: message.requestId });
 
           return;
         }
@@ -159,12 +206,14 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           height: surface?.height,
           ratio: container.retina.pixelRatio,
           playing: container.animationStatus,
+          requestId: message.requestId,
         });
       } catch (error) {
         scope.postMessage({
           type: "ack",
           ok: false,
           error: error instanceof Error ? error.message : String(error),
+          requestId: message.requestId,
         });
       }
     })();

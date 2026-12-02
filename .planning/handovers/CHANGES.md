@@ -30,7 +30,7 @@ Preflight and contract registry coverage is included in `WorkerRendering.ts`. Ve
 
 The missing-provider fallback now passes `allowCanvasTransfer=false` through `ILoadRequest` to `CanvasManager.loadCanvas`. A local HTML scene uses the original canvas directly and does not call `transferControlToOffscreen`. Required provider declarations, competing registrations and preflight errors are covered by WorkerRendering tests.
 
-**Handoff for the next implementation agent.** Follow §12.2 and change 2 of §12.4. Extract shared load-generation admission and a local continuation receiving the already-selected options. Preserve the existing `Engine.load` signature, anonymous element ID reuse, cancellation and ownership rollback. A selected value of `undefined` is a valid default configuration; use the generation check to distinguish supersession. Exercise the continuation with an indexed remote config, a local fallback array, and two competing loads. Assert one fetch, the baseline RNG count, a single surviving scene and zero transfer by the losing load. The production managed host and handshake still need implementation.
+**Completed handoff state.** Shared load admission, `Engine.continueLoad`, the local fallback and the managed host/Basic transport are implemented. The remaining work is the provider handshake, service calls/watches and the production session protocol. Preserve the existing public `Engine.load` signature, anonymous element reuse and canvas rollback, and keep the §12.2 generation and §12.4 transport/rollback evidence as the guardrails.
 
 ## Page-owned canvas measurements
 

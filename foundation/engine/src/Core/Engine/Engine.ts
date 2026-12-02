@@ -294,11 +294,30 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
   }
 
   /**
+   * Releases the admission owned by an admitted load without starting a container.
+   * @param request - the admitted load request
+   */
+  // eslint-disable-next-line @typescript-eslint/member-ordering
+  cancelLoad(request: ILoadRequest): void {
+    const { generation, id, signal } = request;
+
+    if (this.#loadSequences.get(id) === generation) {
+      this.#loadSequences.delete(id);
+    }
+
+    const loadController = this.#loadAbortControllers.get(id);
+
+    if (loadController?.signal === signal) {
+      this.#loadAbortControllers.delete(id);
+    }
+  }
+
+  /**
    * Continues an admitted load locally using the already-selected options.
    * @param request - the admitted load request
    * @returns the local container, or undefined if the request is superseded or destroyed
    */
-  // eslint-disable-next-line @typescript-eslint/member-ordering
+
   async continueLoad(request: ILoadRequest): Promise<Container | undefined> {
     const { allowCanvasTransfer = true, canvasMetrics, element, generation, id, isCurrent, selectedOptions } = request;
 
@@ -388,6 +407,16 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
           ownedRenderCanvas[canvasOwner] = newItem;
         }
         await newItem.start();
+
+        if (!isCurrent() || this.#loadSequences.get(id) !== generation) {
+          try {
+            newItem.destroy(false);
+          } catch (error: unknown) {
+            this.getLogger().warning("Error cleaning up superseded container load", error);
+          }
+
+          return undefined;
+        }
       } catch (error) {
         try {
           newItem.destroy(false);
