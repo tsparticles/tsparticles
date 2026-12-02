@@ -401,6 +401,93 @@ describe("container load ordering", () => {
     }
   });
 
+  it.each([
+    { reason: "malformed JSON", response: () => new Response("{") },
+    { reason: "non-object array entry", response: () => Response.json([{}, null]) },
+    { reason: "HTTP failure", response: () => new Response(null, { status: 404 }) },
+  ])("selects one fallback before generating a canvas after $reason", async ({ response }) => {
+    const engine = createEngine(),
+      element = document.createElement("div"),
+      fetchConfig = vi.spyOn(globalThis, "fetch").mockResolvedValue(response()),
+      error = vi.fn(),
+      options = { autoPlay: false, particles: { number: { value: noParticles } } },
+      second = 0.75,
+      selectedFps = 60,
+      random = vi
+        .fn()
+        .mockImplementationOnce(() => {
+          expect(element.querySelector("canvas")).toBeNull();
+
+          return second;
+        })
+        .mockReturnValue(0);
+    let drawsBeforeStart: number | undefined;
+
+    engine.setLogger({ error });
+    engine.setRandom(random);
+    engine.addEventListener("containerBuilt", () => {
+      drawsBeforeStart = random.mock.calls.length;
+    });
+    try {
+      const scene = await engine.load({
+        element,
+        id: "fallback",
+        url: "/unusable",
+        options: [
+          { ...options, fpsLimit: 30 },
+          { ...options, fpsLimit: selectedFps },
+        ],
+      });
+
+      expect(scene?.actualOptions.fpsLimit).toBe(selectedFps);
+      expect(drawsBeforeStart).toBe(1);
+      expect(error).toHaveBeenCalledOnce();
+      expect(fetchConfig).toHaveBeenCalledOnce();
+      expect(element.querySelector("canvas")).toBe(scene?.canvas.domElement);
+    } finally {
+      fetchConfig.mockRestore();
+      engine.items[0]?.destroy();
+    }
+  });
+
+  it("skips array selection and DOM creation for stale JSON without AbortController", async () => {
+    const engine = createEngine(),
+      oldHost = document.createElement("div"),
+      entered = Promise.withResolvers<boolean>(),
+      response = Promise.withResolvers<Response>(),
+      fetchConfig = vi.spyOn(globalThis, "fetch").mockImplementation(() => {
+        entered.resolve(true);
+
+        return response.promise;
+      }),
+      options = { autoPlay: false, particles: { number: { value: noParticles } } },
+      random = vi.fn().mockReturnValue(0),
+      id = "selection-generation",
+      remote = Response.json([options, options]);
+
+    engine.setRandom(random);
+    vi.stubGlobal("AbortController", undefined);
+    try {
+      const older = engine.load({ id, element: oldHost, url: "/slow", options: [options] });
+
+      await entered.promise;
+      const newer = await engine.load({ id, element: document.createElement("canvas"), options }),
+        draws = random.mock.calls.length;
+
+      response.resolve(remote);
+      expect(await older).toBeUndefined();
+      expect(random).toHaveBeenCalledTimes(draws);
+      expect(oldHost.childElementCount).toBe(0);
+      expect(newer).toBeDefined();
+      expect(engine.items).toEqual([newer]);
+    } finally {
+      response.resolve(remote);
+      vi.unstubAllGlobals();
+      fetchConfig.mockRestore();
+      engine.items[0]?.destroy();
+    }
+  });
+
   it("discards late URL data before transferring the superseded canvas or starting its fallback", async () => {
     const engine = createEngine(),
       oldCanvas = document.createElement("canvas"),

@@ -7,12 +7,7 @@ import type {
   RecursivePartial,
 } from "@tsparticles/core";
 import { canvasOwner, transferredCanvasKey } from "../Canvas/CanvasOwnership.js";
-import {
-  getCanvasFromContainer,
-  getDataFromUrl,
-  getDomContainer,
-  itemFromSingleOrMultiple,
-} from "../../Utils/Utils.js";
+import { getCanvasFromContainer, getDomContainer } from "../../Utils/Utils.js";
 import { loadMinIndex, loadRandomFactor, none, one, removeDeleteCount, removeMinIndex } from "../Utils/Constants.js";
 import type { Container } from "../Container/Container.js";
 import type { CustomEventArgs } from "../../Types/CustomEventArgs.js";
@@ -25,6 +20,7 @@ import { PluginManager } from "./PluginManager.js";
 import { captureCanvasMetrics } from "../Canvas/CanvasMetrics.js";
 import { loadParticlesOptions as createParticlesOptions } from "../../Utils/ParticlesOptionsLoader.js";
 import { getRandomValue } from "../../Utils/RandomUtils.js";
+import { selectLoadOptions } from "./selectLoadOptions.js";
 
 interface CanvasOwnership {
   [canvasOwner]?: Container;
@@ -245,28 +241,19 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
       this.#loadAbortControllers.set(id, loadController);
     }
 
+    const isCurrent = (): boolean => !loadController?.signal.aborted && this.#loadSequences.get(id) === loadSequence;
+
     try {
       await this.init();
 
-      if (loadController?.signal.aborted || this.#loadSequences.get(id) !== loadSequence) {
+      if (!isCurrent()) {
         return undefined;
       }
 
       const { Container } = await import("../Container/Container.js"),
-        { index, url } = params,
-        options = url
-          ? await getDataFromUrl({
-              fallback: params.options,
-              index,
-              logger: this.getLogger(),
-              random: this.getRandomFn(),
-              signal: loadController?.signal,
-              url,
-            })
-          : params.options;
+        currentOptions = await selectLoadOptions(this, params, isCurrent, loadController?.signal);
 
-      if (loadController?.signal.aborted || this.#loadSequences.get(id) !== loadSequence) {
-        /* a newer load for the same id was requested while this one was waiting, so this result is discarded */
+      if (!isCurrent()) {
         return undefined;
       }
 
@@ -283,8 +270,7 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
       let ownedRenderCanvas: OwnedCanvas | undefined;
 
       /* elements */
-      const currentOptions = itemFromSingleOrMultiple(options, index, undefined, this.getRandomFn()),
-        { items } = this,
+      const { items } = this,
         oldIndex = items.findIndex(v => v.id.description === id),
         oldItem = oldIndex >= loadMinIndex ? this.item(oldIndex) : undefined,
         oldWasPlaying = (oldItem?.animationStatus && oldItem.options.autoPlay) ?? false,

@@ -1,5 +1,15 @@
 # Worker handoff verification
 
+## Source selection before canvas acquisition
+
+`Engine.load` now calls the internal `selectLoadOptions` helper before looking up, creating or transferring a canvas. Explicit indices, random URL and config selections, fetch fallback and the engine logger retain their existing semantics. Selection now precedes the canvas ownership check, so a randomly selected config can consume a draw even if the canvas is subsequently rejected.
+
+`LoadOrdering.ts` verifies that malformed JSON, a non-object array entry and an HTTP failure each select the fallback array exactly once while the host is still empty. A separate race completes a stale JSON request without AbortController and checks that it consumes no selection draw and creates no DOM node.
+
+Verification passed for all 1,039 tests in 67 files, the downstream builds, the real two-worker Chrome fixture and the packed host consumer.
+
+**Handoff for the next implementation agent.** Follow §12.2 and change 2 of §12.4. Extract shared load-generation admission and a local continuation receiving the already-selected options. Preserve the existing `Engine.load` signature, anonymous element ID reuse, cancellation and ownership rollback. A selected value of `undefined` is a valid default configuration; use the generation check to distinguish supersession. Exercise the continuation with an indexed remote config, a local fallback array, and two competing loads. Assert one fetch, the baseline RNG count, a single surviving scene and zero transfer by the losing load. The production managed host and handshake still need implementation.
+
 ## Page-owned canvas measurements
 
 Import `observeCanvasMetrics` from `@tsparticles/engine/host`. Pass the page canvas, its resize policy (`enable` and `delay` in seconds), and a callback bound to that scene. Use `subscription.initialMetrics` in the initial load and call `subscription.disconnect()` before replacing or destroying the scene. The callback receives subsequent snapshots. A disabled subscription still supplies initial metrics.
