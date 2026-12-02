@@ -235,6 +235,37 @@ it("validates and isolates host contract registrations", () => {
   registry.clear();
 });
 
+it("settles host calls and latest-value watches with cancellation", async () => {
+  const registry = new HostContractRegistry(),
+    contract = defineContract("@example/panel-size", 1),
+    controller = new AbortController();
+
+  registry.provideCall(contract, "measure", input => ({ width: (input as { width: number }).width }));
+  const call = await registry.call(contract, "measure", { width: 42 });
+
+  expect(call).toEqual({ width: 42 });
+
+  let disposeCalls = 0,
+    subscribeCalls = 0;
+
+  registry.provideWatch(contract, "size", (_input, sink) => {
+    subscribeCalls++;
+    sink.initial({ width: 42 });
+    sink.update({ width: 64 });
+
+    return () => {
+      disposeCalls++;
+    };
+  });
+  const subscribed = registry.watch<{ width: number }>(contract, "size", { target: "panel" }, controller.signal);
+
+  expect(subscribeCalls).toBe(1);
+  expect(subscribed.current).toEqual({ width: 64 });
+  subscribed.close();
+  controller.abort();
+  expect(disposeCalls).toBe(1);
+});
+
 it("falls back locally before transfer for a missing required provider", async () => {
   vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
   const engine = createEngine(),
