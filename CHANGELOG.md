@@ -29,6 +29,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 ### Bug fixes
 
+- Start Basic on a standalone `OffscreenCanvas` with default Retina settings. Direct surfaces use their supplied bitmap dimensions and a pixel ratio of one, including on high-DPI pages.
+
 - Isolate nested particle drawing and restore transforms/alpha on draw failures; release destroyed rendering contexts and ignore retired canvas observers/HDR callbacks.
 - Allow interactivity startup and teardown in workers without `document` or `HTMLElement`; keep DOM canvas transfer and export surfaces unchanged.
 - Reuse the fixed numeric draw-layer sequence instead of enumerating enum names on every clear, preserving live hook lookup and callback order.

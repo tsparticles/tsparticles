@@ -1,5 +1,5 @@
 import { type Container, type IPlugin, createEngine } from "@tsparticles/engine";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Engine } from "../../../../foundation/engine/src/Core/Engine/Engine.js";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
@@ -359,6 +359,78 @@ describe("container load ordering", () => {
       for (const container of containers) {
         container.destroy();
       }
+    }
+  });
+
+  it.each([
+    { index: 3, url: "/second", fpsLimit: 60, draws: 0 },
+    { index: undefined, url: "/second", fpsLimit: 30, draws: 2 },
+  ])("selects the URL and the returned options once with index $index", async expected => {
+    const engine = createEngine(),
+      chooseSecondUrl = 0.75,
+      random = vi.fn().mockReturnValueOnce(chooseSecondUrl).mockReturnValue(0),
+      options = { autoPlay: false, particles: { number: { value: noParticles } } },
+      fetchConfig = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        Response.json([
+          { ...options, fpsLimit: 30 },
+          { ...options, fpsLimit: 60 },
+        ]),
+      );
+    let drawsBeforeStart: number | undefined;
+
+    engine.setRandom(random);
+    engine.addEventListener("containerBuilt", () => {
+      drawsBeforeStart = random.mock.calls.length;
+    });
+    try {
+      const scene = await engine.load({
+        id: "selected-source",
+        element: document.createElement("canvas"),
+        options: { ...options, fpsLimit: 1 },
+        url: ["/first", "/second"],
+        index: expected.index,
+      });
+
+      expect(fetchConfig).toHaveBeenCalledOnce();
+      expect(fetchConfig.mock.calls[0]?.[0]).toBe(expected.url);
+      expect(drawsBeforeStart).toBe(expected.draws);
+      expect(scene?.actualOptions.fpsLimit).toBe(expected.fpsLimit);
+    } finally {
+      fetchConfig.mockRestore();
+      engine.items[0]?.destroy();
+    }
+  });
+
+  it("discards late URL data before transferring the superseded canvas or starting its fallback", async () => {
+    const engine = createEngine(),
+      oldCanvas = document.createElement("canvas"),
+      transfer = vi.spyOn(oldCanvas, "transferControlToOffscreen"),
+      entered = Promise.withResolvers<RequestInit["signal"]>(),
+      reply = Promise.withResolvers<Response>(),
+      fetchConfig = vi.spyOn(globalThis, "fetch").mockImplementation((_input, init) => {
+        entered.resolve(init?.signal);
+
+        return reply.promise;
+      }),
+      options = { autoPlay: false, particles: { number: { value: noParticles } } },
+      id = "superseded-url";
+
+    try {
+      const older = engine.load({ id, element: oldCanvas, url: "/slow", options }),
+        signal = await entered.promise,
+        newer = await engine.load({ id, element: document.createElement("canvas"), options });
+
+      expect(signal?.aborted).toBe(true);
+      reply.resolve(Response.json(options));
+      expect(await older).toBeUndefined();
+      expect(transfer).not.toHaveBeenCalled();
+      expect(newer).toBeDefined();
+      expect(engine.items).toEqual([newer]);
+    } finally {
+      reply.resolve(Response.json(options));
+      fetchConfig.mockRestore();
+      transfer.mockRestore();
+      engine.items[0]?.destroy();
     }
   });
 

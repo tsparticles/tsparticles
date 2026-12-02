@@ -1,0 +1,114 @@
+{
+  "browser": "Chrome/158.0.8127.89",
+  "bundleSha256": "9a44ced28fd529ece2fa4f5ba33f46f597cfa59678fee16311a4d3fb54b45b12",
+  "traces": [
+    {
+      "realm": "page",
+      "detectRetina": false,
+      "result": {
+        "count": 5,
+        "bitmapSha256": "4bc79b362d0d8c66123b5a13208a7c9cc1d4b651f52259dbafa8d725ca9f08b2",
+        "red": 323,
+        "width": 96,
+        "height": 64,
+        "ratio": 1,
+        "ownsCanvas": true,
+        "startupRandomCalls": 25,
+        "visibleRed": 1173,
+        "screenshotSha256": "a213f3ba92c5016e3b55ae1e79365b299678d0684fb7153cd477488c26066d2b",
+        "remaining": 0,
+        "events": [
+          "containerBuilt",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerDestroyed"
+        ]
+      }
+    },
+    {
+      "realm": "worker",
+      "detectRetina": false,
+      "result": {
+        "count": 5,
+        "bitmapSha256": "4bc79b362d0d8c66123b5a13208a7c9cc1d4b651f52259dbafa8d725ca9f08b2",
+        "red": 323,
+        "width": 96,
+        "height": 64,
+        "ratio": 1,
+        "ownsCanvas": true,
+        "startupRandomCalls": 25,
+        "visibleRed": 1173,
+        "screenshotSha256": "a213f3ba92c5016e3b55ae1e79365b299678d0684fb7153cd477488c26066d2b",
+        "remaining": 0,
+        "events": [
+          "containerBuilt",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerDestroyed"
+        ]
+      }
+    },
+    {
+      "realm": "worker",
+      "detectRetina": "default",
+      "result": {
+        "count": 5,
+        "bitmapSha256": "4bc79b362d0d8c66123b5a13208a7c9cc1d4b651f52259dbafa8d725ca9f08b2",
+        "red": 323,
+        "width": 96,
+        "height": 64,
+        "ratio": 1,
+        "ownsCanvas": true,
+        "startupRandomCalls": 25,
+        "visibleRed": 1173,
+        "screenshotSha256": "a213f3ba92c5016e3b55ae1e79365b299678d0684fb7153cd477488c26066d2b",
+        "remaining": 0,
+        "events": [
+          "containerBuilt",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerDestroyed"
+        ]
+      }
+    },
+    {
+      "realm": "page",
+      "detectRetina": "default",
+      "result": {
+        "count": 5,
+        "bitmapSha256": "7370eaa4c8b93879e1620bf6891dbfecd867aa1314a29154f81b6c9bab23606c",
+        "red": 1355,
+        "width": 192,
+        "height": 128,
+        "ratio": 2,
+        "ownsCanvas": true,
+        "startupRandomCalls": 25,
+        "visibleRed": 1351,
+        "screenshotSha256": "1b4f27073689a0413988107e1ebb3a1c9ebee7ee8ecb4a693afac747d9d21b80",
+        "remaining": 0,
+        "events": [
+          "containerBuilt",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerDestroyed"
+        ]
+      }
+    }
+  ]
+}

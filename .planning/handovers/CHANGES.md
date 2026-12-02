@@ -1,6 +1,33 @@
 # Worker handoff verification
 
-Audited `79acabd0a3`; review checkout `0d5cda28ff`. Only static tooling and synthetic unit controls executed.
+## Standalone Basic startup
+
+On the worker branch at `ae406cfbea`, the Retina-off control passed and the default worker failed inside `engine.load` with `devicePixelRatio is not defined`. The first engine change uses scale one for a standalone bitmap and only subscribes to global resize when a DOM canvas provides layout. The DOM path still measures layout and uses display DPR.
+
+Reproduce from the repository root with Node, pnpm and Chrome available to Puppeteer. Set `PUPPETEER_EXECUTABLE_PATH` when using a system Chrome installation.
+
+```sh
+pnpm nx run @tsparticles/basic:build --skipNxCache
+node .planning/handovers/evidence/tools/check-worker-basic.mjs
+pnpm --filter @tsparticles/tests exec vitest run src/tests/WorkerRendering.ts src/tests/ResizeLifecycle.ts src/tests/LoadOrdering.ts
+```
+
+For the historic failure, build Basic from `ae406cfbea` in a separate checkout and run the same fixture with `BASIC_BUNDLE=/absolute/path/to/old/bundle.min.js` and `--baseline`. Both runs serve the built Basic browser bundle locally and start a dedicated module worker. The fixture transfers a visible canvas once, waits three animation callbacks, pauses, inspects the bitmap and page screenshot, then requests destruction. A seeded scene compares startup RNG calls and lifecycle events. The page viewport is 96 × 64 CSS pixels at display DPR 2.
+
+| Case                   | Baseline                                  | First engine change |
+| ---------------------- | ----------------------------------------- | ------------------- |
+| DOM, Retina off        | 96 × 64                                   | 96 × 64             |
+| Worker, Retina off     | Matches DOM control                       | Matches DOM control |
+| Worker, default Retina | Fails during load, zero containers remain | Matches DOM control |
+| DOM, default Retina    | 192 × 128                                 | 192 × 128           |
+
+The matching controls drew five particles, produced 323 red bitmap pixels and 1,173 red screenshot pixels, consumed 25 startup RNG draws, and left zero containers after destruction. The worker and page controls also matched on SHA-256 of the full RGBA bitmap and the page screenshot. The fixture recomputes both comparisons within each browser run. The receipts include the bundle SHA-256 and Chrome version. [Baseline trace](evidence/worker-basic/baseline.json) · [Changed engine trace](evidence/worker-basic/standalone.json)
+
+The next engine task is initial host metrics and refresh parity. Managed routing, live resize, transport, third-party providers and package qualification remain open. See the [implementation checkpoint](WORKER-SUPPORT-PLAN.md#how-to-use-this-handoff).
+
+## Historical static verification
+
+Audited `79acabd0a3` at review checkout `0d5cda28ff`. The original run covered static tooling and synthetic unit controls.
 
 ## 1. Compiler gate
 

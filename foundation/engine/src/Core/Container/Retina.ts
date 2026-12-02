@@ -23,14 +23,13 @@ export class Retina {
    */
   init(): void {
     const container = this.#container,
-      options = container.actualOptions;
+      element = container.canvas.domElement;
 
-    this.pixelRatio = options.detectRetina ? devicePixelRatio : defaultRatio;
+    this.pixelRatio = element && container.actualOptions.detectRetina ? globalThis.devicePixelRatio : defaultRatio;
     this.reduceFactor = defaultReduceFactor;
 
     const ratio = this.pixelRatio,
-      canvas = container.canvas,
-      element = canvas.domElement;
+      canvas = container.canvas;
 
     if (element) {
       canvas.size.width = element.offsetWidth * ratio;

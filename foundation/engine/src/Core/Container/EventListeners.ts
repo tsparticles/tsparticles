@@ -120,7 +120,9 @@ export class EventListeners {
     }
 
     if (typeof ResizeObserver === "undefined") {
-      manageListener(globalThis, resizeEvent, handlers.resize, add);
+      if (container.canvas.domElement) {
+        manageListener(globalThis, resizeEvent, handlers.resize, add);
+      }
 
       return;
     }
