@@ -18,7 +18,15 @@ parser.add_argument("browser",choices=["chromium","firefox","webkit"])
 parser.add_argument("firefox_app",nargs="?")
 parser.add_argument("--hardware",type=Path,required=True,help="Owner-supplied JSON with exact model, cpu, memory and gpu")
 parser.add_argument("--run",required=True,help="Unique build/hardware/run key")
+parser.add_argument("--audit", type=Path, default=tools.parent / "worker-audit/diagnostics.json",
+                    help="Diagnostics for the audited source revision")
+parser.add_argument("--finding-id", action="append", default=[],
+                    help="Exact waiverFindings[].id exercised by this run; repeat for each proved finding")
 args=parser.parse_args()
+audit=json.loads(args.audit.read_text())
+known_ids={row["id"] for row in audit["waiverFindings"]}
+if set(args.finding_id) - known_ids:
+    parser.error("unknown --finding-id for audit revision " + audit["commit"])
 hardware=json.loads(args.hardware.read_text())
 browser=args.browser
 apps = {
@@ -56,9 +64,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server, tempfile.Temporar
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
     if binary:
-        args = ["--headless", "--no-remote", "--profile", profile] if browser == "firefox" else [
+        browser_args = ["--headless", "--no-remote", "--profile", profile] if browser == "firefox" else [
             "--headless", "--no-first-run", "--disable-extensions", "--user-data-dir=" + profile]
-        command = [str(Path(bundle) / "Contents/MacOS" / binary), *args, url]
+        command = [str(Path(bundle) / "Contents/MacOS" / binary), *browser_args, url]
     else:
         command = ["swift", str(tools / "worker-svg-webkit.swift"), url]
     with tempfile.TemporaryFile() as logs:
@@ -83,7 +91,8 @@ result.update(browser=browser, version=version, executed=received.is_set(),
               osBuild=subprocess.check_output(["sw_vers", "-buildVersion"], text=True).strip(),
               architecture=platform.machine(),
               runner={"webkit": "system WebKit framework via Swift WKWebView", "chromium": "installed branded Google Chrome headless", "firefox": "branded Firefox headless, disposable profile"}[browser])
-result.update(fixtureId="SVG-1@"+args.run, hardware=hardware)
+result.update(fixtureId="SVG-1@"+args.run, hardware=hardware, revision=audit["commit"],
+              findingIds=args.finding_id if received.is_set() else [])
 result.setdefault("results", [])
 print(json.dumps(result, indent=2))
 sys.exit(0 if received.is_set() else 2)

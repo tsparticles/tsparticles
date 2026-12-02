@@ -1,3 +1,5 @@
+import { scanDomSymbols } from "./worker-dom-symbols.mjs";
+import { deriveGraph } from "./worker-entry-graph.mjs";
 import { validateResult } from "./worker-owner-result.mjs";
 import { evaluateGate, findingId } from "./worker-waiver-gate.mjs";
 import assert from "node:assert/strict";
@@ -67,6 +69,8 @@ test("reconciliation rejects equal-sized swapped sets, membership drift and dupl
 test("owner result schema rejects missing metadata and unsupported execution claims", () => {
   const valid = {
     fixtureId: "unit-only",
+    revision: "a".repeat(40),
+    findingIds: [],
     browser: "synthetic",
     version: "test",
     os: "test",
@@ -129,4 +133,69 @@ test("gate fails proposed and stale entries; only a matching executed, passing r
     { results: [{ kind: "synthetic", pass: false }] },
   ])
     assert.equal(run([f], [w], { ...evidence, ...patch }).failed, true);
+});
+
+test("DOM propagation follows source overload implementations and literal-union index keys", (t) => {
+  const temp = mkdtempSync(join(tmpdir(), "worker-dom-test-"));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  writeFileSync(
+    join(temp, "fixture.ts"),
+    `
+    declare const element: Element, flag: boolean, unknownKey: string;
+    function inspect(n: number): void;
+    function inspect(n: string): void;
+    function inspect(n: number | string) { element[flag ? "querySelectorAll" : "getBoundingClientRect"]; }
+    function middle() { inspect(1); }
+    function caller() { middle(); }
+    function other() { element[unknownKey]; }
+    declare function ambientOnly(): void;
+    function unrelated() { ambientOnly(); }
+  `,
+  );
+  const findings = scanDomSymbols(temp, [{ root: "fixture", source: ["fixture.ts"] }], {
+    types: [],
+    lib: ["lib.es2022.d.ts", "lib.webworker.d.ts"],
+  });
+  for (const [owner, label] of [
+    ["inspect", "direct"],
+    ["middle", "propagated"],
+    ["caller", "propagated"],
+  ]) {
+    const site = findings.find((f) => f.owner === owner && f.label === label);
+    for (const member of ["querySelectorAll", "getBoundingClientRect"])
+      assert.ok(
+        site?.declarations.some((d) => d.endsWith("." + member)),
+        owner + ": " + member,
+      );
+  }
+  assert.ok(!findings.some((f) => ["other", "unrelated"].includes(f.owner)));
+});
+
+test("profile discovery requires a loader-body registration and resolves imported callees by binding", (t) => {
+  const temp = mkdtempSync(join(tmpdir(), "worker-graph-test-"));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const files = {
+    "bundles/eager": `import { loadThing, loadThing as run } from "one"; import * as api from "two";
+      export function loadEager() { api.register(); run(); api.loadThing(); ({loadThing(){}}).loadThing(); }
+      function shadow(loadThing: () => void) { loadThing(); }`,
+    "bundles/lazy": `export function loadLazy() { return () => register(); } register();`,
+    "plugins/one": "export function loadThing() {}",
+    "plugins/two": "export function register() {}",
+  };
+  const packages = Object.entries(files).map(([root, code]) => {
+    const file = root + "/src/index.ts";
+    mkdirSync(join(temp, root, "src"), { recursive: true });
+    writeFileSync(join(temp, file), code);
+    return { root, dist: { name: root.split("/")[1] }, source: [file] };
+  });
+  const graph = deriveGraph(
+    temp,
+    packages,
+    packages.map(({ root }) => ({ root, h: "", p: "" })),
+  );
+  assert.deepEqual(graph.profiles, ["bundles/eager"]);
+  assert.deepEqual(
+    graph.packages["bundles/eager"].calls.map((c) => c.dependency),
+    ["plugins/two", "plugins/one", "plugins/two", undefined, undefined],
+  );
 });

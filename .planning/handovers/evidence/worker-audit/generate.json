@@ -23,6 +23,12 @@
     "outsideGraph": 105
   },
   "invalidWaiverEvidence": [],
+  "reconciliation": {
+    "gitManifests": 625,
+    "pnpmProjects": 460,
+    "missing": 0,
+    "extra": 0
+  },
   "control": {
     "file": "foundation/engine/src/Core/Container/Retina.ts",
     "line": 28,

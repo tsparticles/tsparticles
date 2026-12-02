@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
-function table(directory, file) {
-  const text = readFileSync(join(directory, file), "utf8");
+function table(directory, file, prepared) {
+  const text = prepared?.get(join(directory, file)) ?? readFileSync(join(directory, file), "utf8");
   const block = text.split("<!-- worker-audit:start -->")[1]?.split("<!-- worker-audit:end -->")[0];
   if (!block) throw Error("Missing inventory in " + file);
   return block.split("\n");
@@ -13,7 +13,7 @@ function compare(label, expected, actual) {
   const extra = [...actual].filter((x) => !expected.has(x));
   if (missing.length || extra.length) throw Error(label + ": " + JSON.stringify({ missing, extra }));
 }
-export function checkLedger(directory, temp, files) {
+export function checkLedger(directory, temp, files, prepared) {
   const all = new Set(),
     workspace = new Set();
   function add(root, project) {
@@ -22,7 +22,7 @@ export function checkLedger(directory, temp, files) {
     if (project) workspace.add(root);
   }
   let family;
-  for (const line of table(directory, "WORKER-PACKAGE-AUDIT.md")) {
+  for (const line of table(directory, "WORKER-PACKAGE-AUDIT.md", prepared)) {
     if (line.startsWith("## ")) family = line.split(" ")[1].toLowerCase();
     if (!line.startsWith("| ") || /^\| (Directory|---)/.test(line)) continue;
     for (const item of line.split("|")[1].trim().split(", ")) {
@@ -31,7 +31,7 @@ export function checkLedger(directory, temp, files) {
       add(join(family, match[1]), true);
     }
   }
-  for (const line of table(directory, "WORKER-WORKSPACE-LEDGER.md")) {
+  for (const line of table(directory, "WORKER-WORKSPACE-LEDGER.md", prepared)) {
     if (!line.startsWith("| ") || /^\| (Directory|---)/.test(line)) continue;
     const [, group, membership, dirs] = line.split("|").map((x) => x.trim());
     if (!["workspace", "nested"].includes(membership)) throw Error("Invalid membership: " + line);

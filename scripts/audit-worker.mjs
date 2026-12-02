@@ -115,6 +115,7 @@ function classification(token, name, checker) {
   }
   return "unguarded";
 }
+const prepared = new Map();
 async function generated(file, table) {
   checkTableCells(file, table);
   const path = join(docs, file),
@@ -129,7 +130,7 @@ async function generated(file, table) {
     parser: "markdown",
   });
   if (check && next !== old) throw Error("Stale generated table: " + path);
-  if (!check) writeFileSync(path, next);
+  prepared.set(path, next);
 }
 async function audit() {
   const archive = join(temp, "source.tar");
@@ -337,7 +338,6 @@ async function audit() {
     if (isBaseline) canonicalServiceControls(saved);
     if (isBaseline) checkGolden(saved, [...findings, ...helpers]);
   }
-  const reconciliation = check ? checkLedger(docs, temp, files) : undefined;
   await generated("WORKER-PACKAGE-AUDIT.md", sections.join("\n"));
   const remaining = files.filter((f) => /(^|\/)package\.json$/.test(f) && !roots.includes(f.slice(0, -13)));
   const globs = [
@@ -364,7 +364,7 @@ async function audit() {
           " | " +
           membership +
           " | " +
-          fs.map((f) => (f === "package.json" ? "." : f.slice(group.length + 1, -13))).join(", ") +
+          fs.map((f) => (f === "package.json" ? "." : f.slice(group.length + 1, -13) || ".")).join(", ") +
           " |"
         );
       }),
@@ -397,19 +397,22 @@ async function audit() {
   const slotPath = join(docs, "evidence/worker-audit/owner-slots.json");
   const slotsJson = JSON.stringify(slots, null, 2) + "\n";
   if (check && read(slotPath) !== slotsJson) throw Error("Stale owner evidence slots");
-  if (!check) writeFileSync(slotPath, slotsJson);
+  prepared.set(slotPath, slotsJson);
+  const reconciliation = checkLedger(docs, temp, files, prepared);
   const previous = JSON.parse(gunzipSync(readFileSync(join(docs, "evidence/worker-audit/pass2-diagnostics.json.gz"))));
   const historical = Map.groupBy(previous.helpers, (e) => e.root);
   const comparable = previous.commit === commit && previous.typescript === ts.version;
   const counts = rows.map((r) => {
-    const old = comparable ? previous.counts.find((c) => c.root === r.root)?.added : undefined;
+    const past = comparable ? previous.counts.find((c) => c.root === r.root) : undefined;
+    const old = past?.added;
     if (comparable && old === undefined) throw Error("Missing historical count: " + r.root);
     return {
       root: r.root,
       worker: r.before,
       previousH: old,
       previousHNames: comparable ? new Set((historical.get(r.root) ?? []).map((e) => e.name)).size : undefined,
-      previousP: comparable ? 0 : undefined,
+      previousP: past?.pSites ?? null,
+      previousPNames: past?.pNames ?? null,
       hSites: r.hSites,
       pSites: r.pSites,
       hNames: r.h ? r.h.split(",").length : 0,
@@ -420,7 +423,7 @@ async function audit() {
     [
       r.worker,
       r.previousH === undefined ? "—" : r.previousHNames + "/" + r.previousH,
-      r.previousP === undefined ? "—" : "0/0",
+      r.previousP === null || r.previousPNames === null ? "—" : r.previousPNames + "/" + r.previousP,
       r.hNames + "/" + r.hSites,
       r.pNames + "/" + r.pSites,
     ].join(" | "),
@@ -436,7 +439,7 @@ async function audit() {
   );
   if (process.argv.includes("--gate") && gate.failed) process.exitCode = 1;
   if (details)
-    writeFileSync(
+    prepared.set(
       resolve(details),
       JSON.stringify(
         {
@@ -455,6 +458,9 @@ async function audit() {
         2,
       ) + "\n",
     );
+  if (check && details && read(resolve(details)) !== prepared.get(resolve(details)))
+    throw Error("Stale diagnostics: " + details);
+  if (!check) for (const [path, content] of prepared) writeFileSync(path, content);
   console.log(
     JSON.stringify(
       {

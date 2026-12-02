@@ -44,7 +44,10 @@ export function scanDomSymbols(temp, packages, options) {
   }
 
   function references(node) {
-    if (ts.isIdentifier(node) || (ts.isStringLiteralLike(node) && ts.isElementAccessExpression(node.parent))) {
+    if (
+      ts.isIdentifier(node) ||
+      (node.parent && ts.isElementAccessExpression(node.parent) && node.parent.argumentExpression === node)
+    ) {
       const found = new Set(origins(checker.getSymbolAtLocation(node)));
       const access = node.parent;
       let names = [];
@@ -69,6 +72,14 @@ export function scanDomSymbols(temp, packages, options) {
   // Stop at callback boundaries: a callback is a separate body and is scanned at its own source sites.
   const bodies = new Map(),
     pending = [];
+  function implementation(decl) {
+    if (!decl || decl.getSourceFile().isDeclarationFile) return;
+    if (decl.body) return decl;
+    const siblings = ts.isConstructorDeclaration(decl)
+      ? decl.parent.members.filter(ts.isConstructorDeclaration)
+      : decl.symbol?.declarations;
+    return siblings?.find((candidate) => candidate.body && !candidate.getSourceFile().isDeclarationFile);
+  }
   function bodyFor(decl) {
     if (!decl?.body || decl.getSourceFile().isDeclarationFile) return;
     if (bodies.has(decl)) return bodies.get(decl);
@@ -78,7 +89,7 @@ export function scanDomSymbols(temp, packages, options) {
       if (ts.isFunctionLike(node)) return;
       for (const key of references(node)) entry.keys.add(key);
       if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
-        const dependency = bodyFor(checker.getResolvedSignature(node)?.declaration);
+        const dependency = bodyFor(implementation(checker.getResolvedSignature(node)?.declaration));
         dependency?.callers.add(entry);
       }
       ts.forEachChild(node, scan);
@@ -123,7 +134,7 @@ export function scanDomSymbols(temp, packages, options) {
           const decl = checker.getResolvedSignature(node)?.declaration;
           if (decl) {
             record(token, origins(decl.symbol ?? (decl.name && checker.getSymbolAtLocation(decl.name))), "direct");
-            record(token, [...(bodies.get(decl)?.keys ?? [])], "propagated");
+            record(token, [...(bodies.get(implementation(decl))?.keys ?? [])], "propagated");
           }
         }
         ts.forEachChild(node, walk);

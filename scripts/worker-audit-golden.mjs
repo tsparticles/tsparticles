@@ -130,15 +130,17 @@ export function checkWaiverControl() {
     pass: "DOM",
     class: "H",
   };
+  let fixtureRead = false;
   const result = evaluateGate(
     [f],
     [{ ...f, state: "host-assisted", reference: "BRIDGE §6", owner: "fixture", reason: "control", status: "proposed" }],
     [f.package],
     "test",
     () => {
-      throw Error("unexpected fixture read");
+      fixtureRead = true;
     },
   );
+  if (fixtureRead) throw Error("Proposed waiver read a fixture");
   if (!result.failed || result.summary.unwaived !== 1 || result.summary.proposed !== 1)
     throw Error("Failed proposed waiver control");
 }

@@ -15,7 +15,7 @@
 
 Before editing loaders/hooks, apply [§12](#12-implementation-decisions-and-failure-oracles) routing, initialization, recovery and race oracles.
 
-Start with the [ledger](WORKER-WORKSPACE-LEDGER.md) and [runtime audit](WORKER-PACKAGE-AUDIT.md). Apply the [closing states](#8-feature-inventory-and-completion-accounting) to every feature and consumer; Basic is an internal milestone.
+Start with the [ledger](WORKER-WORKSPACE-LEDGER.md) and [runtime audit](WORKER-PACKAGE-AUDIT.md). Apply the [closing states](#8-feature-inventory-and-completion-accounting) to every feature and consumer; Basic is an internal milestone. For final sign-off, require native or host-assisted coverage for every supported runtime feature except an inherently local §8 contract with an explicit §10 product decision and a passing compatibility test. A whole-scene fallback leaves the worker feature open even when its local routing test passes.
 
 Assignments/traces are written only unless [execution records](CHANGES.md) say otherwise.
 
@@ -97,7 +97,7 @@ A–E and Basic H define internal ordering. Complete F/G and §11 before public 
 Implement C1/C2 in the [bridge](WORKER-HOST-BRIDGE.md). Serve plugin requests while awaiting ready. Validate discriminated messages at ingress. Scope request IDs, stream sequences, deadlines and generations to sessions. Negotiate version, profile and operations; probe 2D on a throwaway surface. Prepare registration descriptors and options before transfer; attach with latest metrics. Distinguish readiness from first presentation. Serialize conflicting commands; apply ordered environment and input before their dependent tick.
 
 1. Exercise new → preparing → attaching → ready → disposing → disposed. Cancel each asynchronous phase, settle every promise, discard stale results and release transferables. Distinguish command failure, prior-scene usability, cancellation and terminal failure.
-2. Report the first noncloneable option path to D-FB, including functions, DOM elements and instances. Validate plain source data, explicitly owned transferables and subsequently resolved worker options separately. Register worker-local factories by ID. Test eager, lazy, duplicate and failed/retried registration.
+2. On the page, bind supported element fields in the selected public source (including `canvasMask.element`) to opaque, session-scoped target keys in the transport payload. Then validate plain data and explicitly owned transferables. Reject the first remaining noncloneable value (including an unbound DOM node, function or live instance) and report its option path to D-FB. Separately check enabled feature requirements for resolved presets and worker-authored options before the first side effect. Register worker-local factories by ID. Test eager, lazy, duplicate and failed/retried registration.
 3. Preserve fetch fallback/abort. Test page, worker entry and relative assets under three different directories with an explicit asset base.
 4. Gate on fake-transport reorder, duplicate disposal, stale generation and lost reply; real-channel clone/transfer; script failure, timeout, error/messageerror, unmount during attach and late export. Bound busy/hidden queues. Basic requires zero steady-state frame, particle or hook RPC.
 

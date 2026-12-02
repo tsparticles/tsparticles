@@ -4,6 +4,15 @@ import ts from "typescript";
 
 const mapping = JSON.parse(readFileSync(new URL("./worker-service-map.json", import.meta.url)));
 export function deriveGraph(temp, packages, rows) {
+  const program = ts.createProgram(
+    packages.flatMap((p) => p.source.map((f) => join(temp, f))),
+    {
+      noLib: true,
+      noResolve: true,
+      types: [],
+    },
+  );
+  const checker = program.getTypeChecker();
   const names = new Map(packages.map((p) => [p.dist.name, p.root]));
   const graph = {},
     profiles = [];
@@ -17,23 +26,34 @@ export function deriveGraph(temp, packages, rows) {
     ].sort();
     const calls = [];
     for (const file of source.filter((f) => !f.endsWith(".d.ts"))) {
-      const sf = ts.createSourceFile(file, readFileSync(join(temp, file), "utf8"), ts.ScriptTarget.Latest, true);
+      const sf = program.getSourceFile(join(temp, file));
       const imports = new Map();
+      const eagerRegistrations = new Set();
       for (const s of sf.statements)
         if (ts.isImportDeclaration(s) && s.importClause && !s.importClause.isTypeOnly) {
           const bindings = s.importClause.namedBindings;
+          const bind = (id, name) =>
+            imports.set(checker.getSymbolAtLocation(id), { from: s.moduleSpecifier.text, name });
+          if (s.importClause.name) bind(s.importClause.name);
+          if (bindings && ts.isNamespaceImport(bindings)) bind(bindings.name);
           if (bindings && ts.isNamedImports(bindings))
-            for (const e of bindings.elements) if (!e.isTypeOnly) imports.set(e.name.text, s.moduleSpecifier.text);
+            for (const e of bindings.elements) if (!e.isTypeOnly) bind(e.name, (e.propertyName ?? e.name).text);
         }
       function visit(n) {
         if (ts.isCallExpression(n)) {
-          const id = ts.isIdentifier(n.expression)
-            ? n.expression.text
-            : ts.isPropertyAccessExpression(n.expression)
-              ? n.expression.name.text
-              : "";
+          const callee = n.expression;
+          const member = ts.isPropertyAccessExpression(callee);
+          let receiver = member ? callee.expression : callee;
+          while (ts.isPropertyAccessExpression(receiver)) receiver = receiver.expression;
+          const binding = ts.isIdentifier(receiver) ? imports.get(checker.getSymbolAtLocation(receiver)) : undefined;
+          const id = member ? callee.name.text : ts.isIdentifier(callee) ? (binding?.name ?? callee.text) : "";
           if (/^(load[A-Z]|ensure[A-Z]|addInteractor$|addPlugin$|register$)/.test(id)) {
-            const spec = imports.get(id);
+            const spec = binding?.from;
+            if (id === "register") {
+              const loader = ts.findAncestor(n, ts.isFunctionLike);
+              if (loader?.body && ts.findAncestor(n, (ancestor) => ancestor === loader.body))
+                eagerRegistrations.add(loader);
+            }
             calls.push({
               file,
               line: sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1,
@@ -59,13 +79,7 @@ export function deriveGraph(temp, packages, rows) {
             ts.isFunctionDeclaration(s) &&
             s.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword) &&
             /^load[A-Z]/.test(s.name?.text) &&
-            calls.some(
-              (c) =>
-                c.file === file &&
-                c.call === "register" &&
-                c.line >= sf.getLineAndCharacterOfPosition(s.getStart(sf)).line + 1 &&
-                c.line <= sf.getLineAndCharacterOfPosition(s.end).line + 1,
-            ),
+            eagerRegistrations.has(s),
         )
       )
         profiles.push(root);
