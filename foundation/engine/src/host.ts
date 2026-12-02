@@ -84,8 +84,16 @@ export interface WorkerSceneHandle {
 
 /** Creates the dedicated worker used by a managed profile. */
 export interface WorkerProfile {
+  requirements?: readonly HostContractRequirement[];
   createWorker(): Worker;
   prepare?(params: ILoadParams): Promise<boolean>;
+}
+
+/** A provider requirement declared by a worker profile or plugin package. */
+export interface HostContractRequirement {
+  readonly contract: HostContract;
+  readonly optionPath: string;
+  readonly required: boolean;
 }
 
 /** Portable host/worker service contract descriptor. */
@@ -111,6 +119,10 @@ interface HostContractFactory {
 /** Registers host providers independently for each scene host. */
 export class HostContractRegistry {
   readonly #factories = new Map<string, HostContractFactory>();
+
+  clear(): void {
+    this.#factories.clear();
+  }
 
   isProvided(contract: HostContract): boolean {
     return this.#factories.has(`${contract.id}@${contract.major.toString()}`);
@@ -138,6 +150,7 @@ export const hostContractRegistry = new HostContractRegistry();
 export interface SceneHostOptions {
   readonly engine: Engine;
   readonly profile?: WorkerProfile;
+  readonly registry?: HostContractRegistry;
 }
 
 /** Returns true for a managed worker scene handle. */
@@ -282,6 +295,29 @@ export function createSceneHost(options: SceneHostOptions): {
 
       if (request.selectedOptions?.worker !== true || !options.profile) {
         return engine.continueLoad(request);
+      }
+
+      const registry = options.registry ?? hostContractRegistry,
+        missingRequirements = options.profile.requirements?.filter(
+          requirement => requirement.required && !registry.isProvided(requirement.contract),
+        );
+
+      if (missingRequirements && missingRequirements.length > 0) {
+        const requirement = missingRequirements.at(0);
+
+        if (!requirement) {
+          return engine.continueLoad(request);
+        }
+
+        const key = `${requirement.contract.id}@${requirement.contract.major.toString()}`;
+
+        engine
+          .getLogger()
+          .warning(
+            `Managed worker provider ${key} is unavailable for ${requirement.optionPath}; using local rendering`,
+          );
+
+        return engine.continueLoad({ ...request, allowCanvasTransfer: false });
       }
 
       if (options.profile.prepare) {

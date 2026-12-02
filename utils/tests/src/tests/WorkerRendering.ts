@@ -1,10 +1,11 @@
-import { afterEach, expect, it, vi } from "vitest";
 import {
+  HostContractRegistry,
   createSceneHost,
   defineContract,
   hostContractRegistry,
   isWorkerSceneHandle,
 } from "../../../../foundation/engine/src/host.js";
+import { afterEach, expect, it, vi } from "vitest";
 import { InteractionManager } from "../../../../plugins/interactivity/src/InteractionManager.js";
 import type { InteractivityContainer } from "../../../../plugins/interactivity/src/types.js";
 import { TestOffscreenCanvas } from "../Fixture/OffscreenCanvas.js";
@@ -219,6 +220,7 @@ it("validates and isolates host contract registrations", () => {
     registry = hostContractRegistry,
     factory = vi.fn(() => ({ current: null }));
 
+  registry.clear();
   expect(contract).toEqual({ id: "@example/panel-size", major: 1 });
   expect(() => defineContract("", 0)).toThrow(RangeError);
   expect(registry.isProvided(contract)).toBe(false);
@@ -230,6 +232,46 @@ it("validates and isolates host contract registrations", () => {
   expect(() => {
     registry.provide(contract, () => ({ other: true }));
   }).toThrow("different host provider");
+  registry.clear();
+});
+
+it("falls back locally before transfer for a missing required provider", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const engine = createEngine(),
+    registry = new HostContractRegistry(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    transfer = vi.fn(() => surface),
+    contract = defineContract("@example/panel-size", 1);
+
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: transfer,
+  });
+
+  const host = createSceneHost({
+      engine,
+      registry,
+      profile: {
+        createWorker: (): Worker => {
+          throw new Error("worker construction must not run");
+        },
+        requirements: [{ contract, optionPath: "particles.panel.enable", required: true }],
+      },
+    }),
+    scene = await host.load({
+      id: "missing-provider",
+      element: canvas,
+      options: { worker: true, autoPlay: false, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(false);
+    expect(scene).toBeDefined();
+    expect(transfer).not.toHaveBeenCalled();
+  } finally {
+    await Promise.resolve(scene?.destroy());
+  }
 });
 
 it("routes worker:false through the local engine continuation", async () => {

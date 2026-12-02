@@ -273,6 +273,7 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
       admitted = true;
 
       return {
+        allowCanvasTransfer: true,
         canvasMetrics,
         element,
         generation,
@@ -299,7 +300,7 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
    */
   // eslint-disable-next-line @typescript-eslint/member-ordering
   async continueLoad(request: ILoadRequest): Promise<Container | undefined> {
-    const { canvasMetrics, element, generation, id, isCurrent, selectedOptions } = request;
+    const { allowCanvasTransfer = true, canvasMetrics, element, generation, id, isCurrent, selectedOptions } = request;
 
     if (!isCurrent() || this.#loadSequences.get(id) !== generation) {
       return undefined;
@@ -381,7 +382,7 @@ export class Engine implements IColorManagerRegistrar, IEngine, IParticleOptions
       /* Canvas setup and start share the same failure cleanup boundary. */
       try {
         sourceCanvas[canvasOwner] = newItem;
-        newItem.canvas.loadCanvas(sourceCanvas);
+        newItem.canvas.loadCanvas(sourceCanvas, allowCanvasTransfer);
         ownedRenderCanvas = newItem.canvas.renderCanvas;
         if (ownedRenderCanvas) {
           ownedRenderCanvas[canvasOwner] = newItem;

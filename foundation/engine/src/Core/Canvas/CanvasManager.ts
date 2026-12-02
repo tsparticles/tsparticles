@@ -337,7 +337,7 @@ export class CanvasManager {
    * Loads the canvas HTML element
    * @param canvas - the canvas source element or OffscreenCanvas
    */
-  loadCanvas(canvas: HTMLCanvasElement | OffscreenCanvas): void {
+  loadCanvas(canvas: HTMLCanvasElement | OffscreenCanvas, allowTransfer = true): void {
     if (this.#generated && this.domElement) {
       this.domElement.remove();
     }
@@ -346,7 +346,11 @@ export class CanvasManager {
 
     this.domElement = domCanvas;
     this.#generated = domCanvas ? domCanvas.dataset[generatedAttribute] === "true" : false;
-    this.renderCanvas = domCanvas ? getTransferredCanvas(domCanvas) : (canvas as OffscreenCanvas);
+    if (domCanvas) {
+      this.renderCanvas = (allowTransfer ? getTransferredCanvas(domCanvas) : domCanvas) as unknown as OffscreenCanvas;
+    } else {
+      this.renderCanvas = canvas as OffscreenCanvas;
+    }
 
     const domElement = this.domElement;
 
