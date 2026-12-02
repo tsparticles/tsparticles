@@ -18,6 +18,14 @@ Verification passed for all 1,039 tests in 67 files, the downstream builds, the 
 
 Checkpoint verification: 67 Vitest files and 1,043 tests passed, the engine build passed, and 455 downstream build tasks passed.
 
+## Minimal managed Basic transport
+
+The core options now include `worker?: boolean`. `createSceneHost` at `@tsparticles/engine/host` admits `Engine.prepareLoad` requests, routes `worker:true` to a profile, transfers the HTML canvas, and exposes `pause`, `play`, `updateMetrics` and `destroy` through `WorkerSceneHandle`. `worker:false` and absent profiles continue through `Engine.continueLoad` locally.
+
+`@tsparticles/engine/worker` provides `installWorkerRuntime`, and `@tsparticles/basic/worker-profile` exports the Basic profile plus a configurable URL factory. The Basic worker entry registers `loadBasic` inside the dedicated runtime.
+
+Verification passed for 67 Vitest files and 1,045 tests, including WorkerRendering transport cases. Engine and Basic builds passed, and the packed host consumer passed ESM, CommonJS, SSR and TypeScript checks. The Chromium worker fixture remained blocked by a 30-second timeout even in baseline mode when run through the local Chromium executable; it did not complete assertions and is not recorded as passing.
+
 **Handoff for the next implementation agent.** Follow §12.2 and change 2 of §12.4. Extract shared load-generation admission and a local continuation receiving the already-selected options. Preserve the existing `Engine.load` signature, anonymous element ID reuse, cancellation and ownership rollback. A selected value of `undefined` is a valid default configuration; use the generation check to distinguish supersession. Exercise the continuation with an indexed remote config, a local fallback array, and two competing loads. Assert one fetch, the baseline RNG count, a single surviving scene and zero transfer by the losing load. The production managed host and handshake still need implementation.
 
 ## Page-owned canvas measurements

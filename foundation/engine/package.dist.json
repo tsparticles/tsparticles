@@ -105,6 +105,13 @@
       "require": "./cjs/host.js",
       "default": "./esm/host.js"
     },
+    "./worker": {
+      "types": "./types/worker.d.ts",
+      "browser": "./esm/worker.js",
+      "import": "./esm/worker.js",
+      "require": "./cjs/worker.js",
+      "default": "./esm/worker.js"
+    },
     "./lazy": {
       "types": "./types/index.lazy.d.ts",
       "browser": "./esm/index.lazy.js",

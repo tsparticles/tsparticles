@@ -1,8 +1,12 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { createSceneHost, isWorkerSceneHandle } from "../../../../foundation/engine/src/host.js";
 import { InteractionManager } from "../../../../plugins/interactivity/src/InteractionManager.js";
 import type { InteractivityContainer } from "../../../../plugins/interactivity/src/types.js";
 import { TestOffscreenCanvas } from "../Fixture/OffscreenCanvas.js";
 import { createEngine } from "@tsparticles/engine";
+
+const workerSurfaceWidth = 96,
+  workerSurfaceHeight = 64;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -56,6 +60,148 @@ it("keeps a standalone bitmap at scale one across refresh on a high-DPI page", a
     add.mockRestore();
   }
   expect(engine.items).toHaveLength(0);
+});
+
+it("routes worker:true through the scene host and exposes lifecycle acknowledgements", async () => {
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight);
+
+  Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
+  Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+
+  class MockWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: { metrics?: unknown; type: string }): void {
+      if (message.type === "attach") {
+        queueMicrotask(() => {
+          this.emit({ type: "ready" });
+        });
+      } else if (message.type === "resize") {
+        queueMicrotask(() => {
+          this.emit({
+            type: "ack",
+            ok: true,
+            count: 5,
+            width: workerSurfaceWidth,
+            height: workerSurfaceHeight,
+            ratio: 1,
+          });
+        });
+      } else if (message.type === "destroy") {
+        queueMicrotask(() => {
+          this.emit({ type: "destroyed" });
+        });
+      } else {
+        queueMicrotask(() => {
+          this.emit({
+            type: "ack",
+            ok: true,
+            count: 5,
+            width: workerSurfaceWidth,
+            height: workerSurfaceHeight,
+            ratio: 1,
+          });
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+
+    private emit(data: Record<string, unknown>): void {
+      for (const listener of this.listeners) {
+        listener({ data } as MessageEvent<Record<string, unknown>>);
+      }
+    }
+  }
+
+  vi.stubGlobal("Worker", MockWorker);
+  vi.stubGlobal("ResizeObserver", undefined);
+
+  const host = createSceneHost({
+      engine,
+      profile: { createWorker: (): Worker => new MockWorker() as unknown as Worker },
+    }),
+    scene = await host.load({
+      id: "worker-scene",
+      element: canvas,
+      options: {
+        worker: true,
+        autoPlay: false,
+        resize: { enable: false },
+        particles: { number: { value: 5 } },
+      },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(true);
+    expect(host.get("worker-scene")).toBe(scene);
+    if (!isWorkerSceneHandle(scene)) {
+      return;
+    }
+
+    expect(await scene.pause()).toMatchObject({ count: 5, ratio: 1 });
+    expect(await scene.updateMetrics({ width: 96, height: 64, pixelRatio: 1 })).toMatchObject({
+      width: 96,
+      height: 64,
+    });
+  } finally {
+    if (isWorkerSceneHandle(scene)) {
+      await scene.destroy();
+    } else {
+      scene?.destroy();
+    }
+  }
+
+  expect(host.get("worker-scene")).toBeUndefined();
+});
+
+it("routes worker:false through the local engine continuation", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const engine = createEngine(),
+    host = createSceneHost({
+      engine,
+      profile: {
+        createWorker: (): Worker => {
+          throw new Error("worker construction must not run");
+        },
+      },
+    }),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight);
+
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+
+  const scene = await host.load({
+    id: "local-scene",
+    element: canvas,
+    options: { worker: false, autoPlay: false, particles: { number: { value: 0 } } },
+  });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(false);
+    expect(scene).toBeDefined();
+  } finally {
+    await Promise.resolve(scene?.destroy());
+  }
 });
 
 it("captures fractional host metrics before load and reapplies the display scale on reset", async () => {

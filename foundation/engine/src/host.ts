@@ -1,5 +1,45 @@
-import type { ICanvasMetrics } from "./Core/Interfaces/ILoadParams.js";
+import type { ICanvasMetrics, ILoadParams } from "./Core/Interfaces/ILoadParams.js";
+import { getCanvasFromContainer, getDomContainer } from "./Utils/Utils.js";
+import type { Container } from "./Core/Container/Container.js";
+import type { Engine } from "./Core/Engine/Engine.js";
+import type { ILoadRequest } from "./Core/Interfaces/ILoadRequest.js";
 import type { IResizeEvent } from "./Options/Interfaces/IResizeEvent.js";
+
+const workerReplyTimeout = 8000;
+
+/** Snapshot returned by a managed worker scene. */
+export interface WorkerSceneSnapshot {
+  readonly count: number;
+  readonly height: number | undefined;
+  readonly ratio: number;
+  readonly width: number | undefined;
+}
+
+/** A managed scene attached to a dedicated worker. */
+export interface WorkerSceneHandle {
+  readonly generation: number;
+  readonly id: string;
+  readonly isWorkerScene: true;
+  destroy(): Promise<WorkerSceneSnapshot | undefined>;
+  pause(): Promise<WorkerSceneSnapshot | undefined>;
+  play(): Promise<WorkerSceneSnapshot | undefined>;
+  updateMetrics(metrics: ICanvasMetrics): Promise<WorkerSceneSnapshot | undefined>;
+}
+
+/** Creates the dedicated worker used by a managed profile. */
+export interface WorkerProfile {
+  createWorker(): Worker;
+}
+
+export interface SceneHostOptions {
+  readonly engine: Engine;
+  readonly profile?: WorkerProfile;
+}
+
+/** Returns true for a managed worker scene handle. */
+export function isWorkerSceneHandle(scene: Container | WorkerSceneHandle | undefined): scene is WorkerSceneHandle {
+  return scene !== undefined && "isWorkerScene" in scene && scene.isWorkerScene;
+}
 
 /** A page-owned canvas measurement subscription for one scene. */
 export interface CanvasMetricsSubscription {
@@ -111,4 +151,247 @@ export function observeCanvasMetrics(
   }
 
   return { initialMetrics: { ...previous }, disconnect };
+}
+
+/**
+ * Creates a page facade that routes explicitly selected worker loads.
+ * @param options - engine and optional worker profile
+ * @returns a scene host
+ */
+export function createSceneHost(options: SceneHostOptions): {
+  get(id: string): Container | WorkerSceneHandle | undefined;
+  load(params: ILoadParams): Promise<Container | WorkerSceneHandle | undefined>;
+} {
+  const engine = options.engine,
+    workers = new Map<string, WorkerSceneHandle>();
+
+  return {
+    get(id: string): Container | WorkerSceneHandle | undefined {
+      return workers.get(id) ?? engine.items.find(item => item.id.description === id);
+    },
+    async load(params: ILoadParams): Promise<Container | WorkerSceneHandle | undefined> {
+      const request = await engine.prepareLoad(params);
+
+      if (!request) {
+        return undefined;
+      }
+
+      if (request.selectedOptions?.worker !== true || !options.profile) {
+        return engine.continueLoad(request);
+      }
+
+      const handle = await attachWorker(engine, options.profile, request, () => {
+        workers.delete(request.id);
+      });
+
+      if (isWorkerSceneHandle(handle)) {
+        workers.set(handle.id, handle);
+      }
+
+      return handle;
+    },
+  };
+}
+
+async function attachWorker(
+  engine: Engine,
+  profile: WorkerProfile,
+  request: ILoadRequest,
+  onDestroy: () => void,
+): Promise<Container | WorkerSceneHandle | undefined> {
+  if (!request.isCurrent()) {
+    return undefined;
+  }
+
+  let domSourceElement: HTMLElement | undefined;
+
+  if (typeof HTMLElement !== "undefined" && request.element instanceof HTMLElement) {
+    domSourceElement = request.element;
+  }
+
+  let canvas: HTMLCanvasElement;
+
+  try {
+    canvas = getCanvasFromContainer(getDomContainer(request.id, domSourceElement));
+  } catch {
+    return engine.continueLoad(request);
+  }
+
+  let worker: Worker;
+
+  try {
+    worker = profile.createWorker();
+  } catch {
+    return engine.continueLoad(request);
+  }
+
+  const metrics = request.canvasMetrics ?? {
+    width: canvas.offsetWidth,
+    height: canvas.offsetHeight,
+    pixelRatio: canvas.ownerDocument.defaultView?.devicePixelRatio ?? 1,
+  };
+  let active = true,
+    pending = Promise.resolve<WorkerSceneSnapshot | undefined>(undefined),
+    observation: CanvasMetricsSubscription;
+
+  try {
+    observation = observeCanvasMetrics(
+      canvas,
+      { enable: request.selectedOptions?.resize?.enable !== false, delay: request.selectedOptions?.resize?.delay ?? 0 },
+      nextMetrics => {
+        pending = pending.then(() => send("resize", { metrics: nextMetrics }));
+      },
+    );
+  } catch (error) {
+    worker.terminate();
+    engine.getLogger().warning("Error observing managed worker canvas", error);
+
+    return engine.continueLoad(request);
+  }
+
+  if (!request.isCurrent()) {
+    worker.terminate();
+    observation.disconnect();
+
+    return undefined;
+  }
+
+  let surface: OffscreenCanvas;
+
+  try {
+    surface = canvas.transferControlToOffscreen();
+  } catch (error) {
+    worker.terminate();
+    observation.disconnect();
+    engine.getLogger().warning("Error transferring managed worker canvas", error);
+
+    return engine.continueLoad(request);
+  }
+
+  const send = (
+      type: "pause" | "play" | "resize" | "destroy",
+      extra: Record<string, unknown> = {},
+    ): Promise<WorkerSceneSnapshot | undefined> =>
+      new Promise((resolve, reject) => {
+        if (!active) {
+          resolve(undefined);
+
+          return;
+        }
+
+        const timer = globalThis.setTimeout(() => {
+            reject(new Error("worker reply timeout"));
+          }, workerReplyTimeout),
+          receive = (event: MessageEvent<{ error?: string; ok?: boolean; type?: string }>): void => {
+            const message = event.data;
+
+            if (message.type === "ack" || message.type === "destroyed") {
+              globalThis.clearTimeout(timer);
+              worker.removeEventListener("message", receive);
+              if (message.type === "destroyed") {
+                resolve(undefined);
+              } else if (message.ok) {
+                resolve(snapshot(event.data));
+              } else {
+                reject(new Error(message.error ?? "worker command failed"));
+              }
+            }
+          };
+
+        worker.addEventListener("message", receive);
+        worker.postMessage({ type, ...extra });
+      }),
+    handle: WorkerSceneHandle = {
+      id: request.id,
+      generation: request.generation,
+      isWorkerScene: true,
+      async destroy(): Promise<WorkerSceneSnapshot | undefined> {
+        if (!active) {
+          return undefined;
+        }
+
+        observation.disconnect();
+        const result = await send("destroy");
+
+        active = false;
+        onDestroy();
+        worker.terminate();
+
+        return result;
+      },
+      async pause(): Promise<WorkerSceneSnapshot | undefined> {
+        return send("pause");
+      },
+      async play(): Promise<WorkerSceneSnapshot | undefined> {
+        return send("play");
+      },
+      async updateMetrics(nextMetrics: ICanvasMetrics): Promise<WorkerSceneSnapshot | undefined> {
+        return send("resize", { metrics: nextMetrics });
+      },
+    },
+    ready = new Promise<WorkerSceneHandle | undefined>((resolve, reject) => {
+      const timer = globalThis.setTimeout(() => {
+          worker.terminate();
+          active = false;
+          observation.disconnect();
+          reject(new Error("worker attach timeout"));
+        }, workerReplyTimeout),
+        receive = (event: MessageEvent<{ error?: string; type?: string }>): void => {
+          if (event.data.type === "ready") {
+            globalThis.clearTimeout(timer);
+            worker.removeEventListener("message", receive);
+            resolve(handle);
+          } else if (event.data.type === "error") {
+            globalThis.clearTimeout(timer);
+            worker.removeEventListener("message", receive);
+            worker.terminate();
+            active = false;
+            observation.disconnect();
+            reject(new Error(event.data.error ?? "worker attach failed"));
+          }
+        };
+
+      worker.addEventListener("message", receive);
+      worker.postMessage(
+        {
+          type: "attach",
+          id: request.id,
+          element: surface,
+          canvasMetrics: metrics,
+          options: request.selectedOptions,
+        },
+        [surface],
+      );
+    });
+
+  try {
+    const handleResult = await ready;
+
+    if (handleResult) {
+      return handleResult;
+    }
+  } catch (error) {
+    engine.getLogger().warning("Error attaching managed worker scene", error);
+  }
+
+  return undefined;
+}
+
+function snapshot(message: unknown): WorkerSceneSnapshot | undefined {
+  if (!message || typeof message !== "object") {
+    return undefined;
+  }
+
+  const record = message as Record<string, unknown>;
+
+  if (typeof record["count"] !== "number" || typeof record["ratio"] !== "number") {
+    return undefined;
+  }
+
+  return {
+    count: record["count"],
+    height: typeof record["height"] === "number" ? record["height"] : undefined,
+    ratio: record["ratio"],
+    width: typeof record["width"] === "number" ? record["width"] : undefined,
+  };
 }
