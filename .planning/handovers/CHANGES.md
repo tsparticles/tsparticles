@@ -23,6 +23,8 @@ For the historic failure, build Basic from `ae406cfbea` in a separate checkout a
 
 The matching controls drew five particles, produced 323 red bitmap pixels and 1,173 red screenshot pixels, consumed 25 startup RNG draws, and left zero containers after destruction. The worker and page controls also matched on SHA-256 of the full RGBA bitmap and the page screenshot. The fixture recomputes both comparisons within each browser run. The receipts include the bundle SHA-256 and Chrome version. [Baseline trace](evidence/worker-basic/baseline.json) · [Changed engine trace](evidence/worker-basic/standalone.json)
 
+The candidate compiler gate at `67a17a3a52` exited 1 after all 30 baseline controls passed. It still reports 1,263 unwaived in-graph findings. The standalone runtime test is green, while the combined engine source still reads the DOM display DPR in Retina’s HTML branch (TS7017 in the WebWorker-only compile). B1 should move that measurement to the DOM side when it introduces per-scene metrics. The full Vitest suite passed 1,024 tests across 66 files. Downstream builds passed, including the Electron and Angular demos on a separate retry outside the sandbox. [Candidate compiler gate](evidence/worker-basic/compiler-gate.json)
+
 The next engine task is initial host metrics and refresh parity. Managed routing, live resize, transport, third-party providers and package qualification remain open. See the [implementation checkpoint](WORKER-SUPPORT-PLAN.md#how-to-use-this-handoff).
 
 ## Historical static verification
