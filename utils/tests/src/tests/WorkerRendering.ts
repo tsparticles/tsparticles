@@ -336,6 +336,84 @@ it("routes worker:true through the scene host and exposes lifecycle acknowledgem
   expect(host.get("worker-scene")).toBeUndefined();
 });
 
+it("returns a cloneable export Blob through the managed handle", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    blob = new Blob(["png"], { type: "image/png" });
+
+  Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
+  Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+
+  class ExportWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      if (message.type === "attach") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "ready" } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      } else if (message.type === "export") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({
+              data: { type: "ack", ok: true, count: 0, ratio: 1, blob },
+            } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      } else if (message.type === "destroy") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "destroyed" } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Worker", ExportWorker);
+  const host = createSceneHost({
+      engine,
+      profile: { createWorker: (): Worker => new ExportWorker() as unknown as Worker },
+    }),
+    scene = await host.load({
+      id: "g1-export",
+      element: canvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(true);
+    if (isWorkerSceneHandle(scene)) {
+      expect(await scene.export("png")).toBe(blob);
+    }
+  } finally {
+    if (isWorkerSceneHandle(scene)) {
+      await scene.destroy();
+    }
+  }
+});
+
 it("cancels queued audio cues and exposes ready locked muted state", async () => {
   const registry = new HostContractRegistry(),
     audioContract = defineContract("@example/audio", 1),

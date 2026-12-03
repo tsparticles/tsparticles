@@ -79,6 +79,7 @@ function getManagedCanvas(element: ILoadParams["element"], id: string): HTMLCanv
 
 /** Snapshot returned by a managed worker scene. */
 export interface WorkerSceneSnapshot {
+  readonly blob?: Blob;
   readonly count: number;
   readonly height: number | undefined;
   readonly ratio: number;
@@ -196,6 +197,7 @@ export interface WorkerSceneHandle {
   readonly id: string;
   readonly isWorkerScene: true;
   destroy(): Promise<WorkerSceneSnapshot | undefined>;
+  export(type: string, options?: Record<string, unknown>): Promise<Blob | undefined>;
   pause(): Promise<WorkerSceneSnapshot | undefined>;
   play(): Promise<WorkerSceneSnapshot | undefined>;
   updateMetrics(metrics: ICanvasMetrics): Promise<WorkerSceneSnapshot | undefined>;
@@ -893,7 +895,7 @@ async function attachWorker(
   let commandQueue: Promise<void> = Promise.resolve();
 
   const executeSend = (
-      type: "pause" | "play" | "resize" | "destroy" | "visibility" | "pointer" | "wheel",
+      type: "pause" | "play" | "resize" | "destroy" | "visibility" | "pointer" | "wheel" | "export",
       extra: Record<string, unknown>,
       requestId: number,
     ): Promise<WorkerSceneSnapshot | undefined> =>
@@ -905,7 +907,7 @@ async function attachWorker(
         }
 
         const receive = (
-            event: MessageEvent<{ error?: string; ok?: boolean; requestId?: number; type?: string }>,
+            event: MessageEvent<{ blob?: Blob; error?: string; ok?: boolean; requestId?: number; type?: string }>,
           ): void => {
             const message = event.data;
 
@@ -939,7 +941,7 @@ async function attachWorker(
         }
       }),
     send = (
-      type: "pause" | "play" | "resize" | "destroy" | "visibility" | "pointer" | "wheel",
+      type: "pause" | "play" | "resize" | "destroy" | "visibility" | "pointer" | "wheel" | "export",
       extra: Record<string, unknown> = {},
     ): Promise<WorkerSceneSnapshot | undefined> => {
       const requestId = ++nextRequestId,
@@ -990,6 +992,11 @@ async function attachWorker(
       },
       async updateWheel(record: WorkerWheelRecord): Promise<WorkerSceneSnapshot | undefined> {
         return send("wheel", { record });
+      },
+      async export(type: string, options: Record<string, unknown> = {}): Promise<Blob | undefined> {
+        const snapshot = await send("export", { exportType: type, options });
+
+        return snapshot?.blob;
       },
     };
 
@@ -1107,6 +1114,7 @@ function snapshot(message: unknown): WorkerSceneSnapshot | undefined {
   }
 
   return {
+    blob: record["blob"] instanceof Blob ? record["blob"] : undefined,
     count: record["count"],
     height: typeof record["height"] === "number" ? record["height"] : undefined,
     ratio: record["ratio"],

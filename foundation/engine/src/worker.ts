@@ -78,6 +78,7 @@ type RuntimeMessage =
   | { requestId?: number; type: "pause" }
   | { requestId?: number; type: "play" }
   | { record: WorkerPointerRecord; requestId?: number; type: "pointer" }
+  | { exportType: string; options: Record<string, unknown>; requestId?: number; type: "export" }
   | { record: WorkerWheelRecord; requestId?: number; type: "wheel" }
   | { hidden: boolean; requestId?: number; type: "visibility" }
   | { metrics: ICanvasMetrics; requestId?: number; type: "resize" };
@@ -179,6 +180,15 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
           }
         : undefined;
     }
+    case "export":
+      return typeof value["exportType"] === "string" && isRecord(value["options"])
+        ? {
+            exportType: value["exportType"],
+            options: value["options"],
+            requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined,
+            type: "export",
+          }
+        : undefined;
     case "resize":
       return isCanvasMetrics(value["metrics"])
         ? {
@@ -565,6 +575,19 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           }
         } else if (message.type === "wheel") {
           // Wheel normalization and zoom min/max stay host/worker-local until plugin replay is extracted.
+        } else if (message.type === "export") {
+          const blob = await container.export(message.exportType, message.options);
+
+          scope.postMessage({
+            type: "ack",
+            ok: true,
+            blob,
+            count: container.particles.count,
+            ratio: container.retina.pixelRatio,
+            requestId: message.requestId,
+          });
+
+          return;
         } else if (message.type === "resize") {
           await container.canvas.updateMetrics(message.metrics);
         } else {

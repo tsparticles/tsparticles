@@ -52,6 +52,8 @@ F5 adds normalized wheel records and a pure `normalizeWheelZoom` helper for ctrl
 
 G1 defines cloneable audio cue/state types and cancels a locked queued cue through the host call/watch registry. Real Web Audio activation remains page-owned and Basic providers remain opt-in.
 
+G1 export now exposes `WorkerSceneHandle.export(type, options)`; worker runtime runs `container.export`, returns a cloneable Blob and rejects unsupported formats through the same ack/error boundary. Transfer failure cleanup remains page-owned.
+
 F4 adds an immutable click-hit subscription primitive: each subscription has an ID, idempotent close and bounded `query(record)` returning cloneable hit summaries. The host answers zero-hit/unsupported queries explicitly; no native Event or live Particle crosses realms.
 
 **Completed handoff state.** Shared load admission, `Engine.continueLoad`, the local fallback and the managed host/Basic transport are implemented. The remaining work is the provider handshake, service calls/watches and the production session protocol. Preserve the existing public `Engine.load` signature, anonymous element reuse and canvas rollback, and keep the §12.2 generation and §12.4 transport/rollback evidence as the guardrails.
