@@ -19,6 +19,16 @@ function getManagedCanvas(element: ILoadParams["element"], id: string): HTMLCanv
     return element;
   }
 
+  if (
+    element !== undefined &&
+    "ownerDocument" in element &&
+    "tagName" in element &&
+    typeof element.tagName === "string" &&
+    element.tagName.toLowerCase() === "canvas"
+  ) {
+    return element as HTMLCanvasElement;
+  }
+
   if (element instanceof HTMLElement) {
     const existing = element.getElementsByTagName("canvas").item(0);
 
@@ -425,7 +435,22 @@ export function createSceneHost(options: SceneHostOptions): {
       }
 
       if (request.selectedOptions?.worker !== true || !options.profile) {
-        return engine.continueLoad(request);
+        const previous = workers.get(request.id),
+          local = await engine.continueLoad(request);
+
+        if (previous) {
+          try {
+            await previous.destroy();
+          } catch (error: unknown) {
+            engine.getLogger().warning("Error retiring replaced worker scene", error);
+          }
+        }
+
+        if (workers.get(request.id) === previous) {
+          workers.delete(request.id);
+        }
+
+        return local;
       }
 
       const registry = options.registry ?? hostContractRegistry,
@@ -474,6 +499,16 @@ export function createSceneHost(options: SceneHostOptions): {
       });
 
       if (isWorkerSceneHandle(handle)) {
+        const previous = workers.get(handle.id);
+
+        if (previous && previous !== handle) {
+          try {
+            await previous.destroy();
+          } catch (error: unknown) {
+            engine.getLogger().warning("Error retiring replaced worker scene", error);
+          }
+        }
+
         workers.set(handle.id, handle);
       }
 
@@ -501,6 +536,7 @@ async function attachWorker(
     return engine.continueLoad(request);
   }
 
+  let hostBridgeActive = true;
   const hostWatches = new Map<
       number,
       {
@@ -508,7 +544,7 @@ async function attachWorker(
       }
     >(),
     hostListener = (event: MessageEvent<unknown>): void => {
-      if (!isRecord(event.data)) {
+      if (!hostBridgeActive || !isRecord(event.data)) {
         return;
       }
 
@@ -533,14 +569,18 @@ async function attachWorker(
         void registry
           .call({ id: contract["id"], major: contract["major"] }, operation, input)
           .then(result => {
-            worker.postMessage({ type: "host-call-result", requestId, result });
+            if (hostBridgeActive) {
+              worker.postMessage({ type: "host-call-result", requestId, result });
+            }
           })
           .catch((error: unknown) => {
-            worker.postMessage({
-              type: "host-call-error",
-              requestId,
-              error: error instanceof Error ? error.message : String(error),
-            });
+            if (hostBridgeActive) {
+              worker.postMessage({
+                type: "host-call-error",
+                requestId,
+                error: error instanceof Error ? error.message : String(error),
+              });
+            }
           });
       } else if (type === "host-watch") {
         const subscriptionId = event.data["subscriptionId"],
@@ -565,10 +605,14 @@ async function attachWorker(
             input,
             new AbortController().signal,
             value => {
-              worker.postMessage({ type: "host-watch-initial", subscriptionId, value });
+              if (hostBridgeActive) {
+                worker.postMessage({ type: "host-watch-initial", subscriptionId, value });
+              }
             },
             value => {
-              worker.postMessage({ type: "host-watch-update", subscriptionId, value });
+              if (hostBridgeActive) {
+                worker.postMessage({ type: "host-watch-update", subscriptionId, value });
+              }
             },
           );
 
@@ -592,6 +636,7 @@ async function attachWorker(
 
   worker.addEventListener("message", hostListener);
   const closeHostBridge = (): void => {
+    hostBridgeActive = false;
     worker.removeEventListener("message", hostListener);
     for (const subscription of hostWatches.values()) {
       subscription.close();
