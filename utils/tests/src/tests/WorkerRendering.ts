@@ -177,6 +177,79 @@ it("routes worker:true through the scene host and exposes lifecycle acknowledgem
   expect(host.get("worker-scene")).toBeUndefined();
 });
 
+it("publishes page visibility changes to the managed worker", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    posted: Record<string, unknown>[] = [];
+
+  Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
+  Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+  Object.defineProperty(document, "hidden", { configurable: true, value: false });
+
+  class VisibilityWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      posted.push(message);
+      if (message.type === "attach") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "ready" } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      } else {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "ack", ok: true } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Worker", VisibilityWorker);
+  const host = createSceneHost({
+      engine,
+      profile: { createWorker: (): Worker => new VisibilityWorker() as unknown as Worker },
+    }),
+    scene = await host.load({
+      id: "visibility",
+      element: canvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  Object.defineProperty(document, "hidden", { configurable: true, value: true });
+  document.dispatchEvent(new Event("visibilitychange"));
+  await vi.waitFor(() => {
+    expect(posted.some(message => message.type === "visibility" && message.hidden === true)).toBe(true);
+  });
+
+  if (isWorkerSceneHandle(scene)) {
+    await scene.destroy();
+  } else {
+    scene?.destroy();
+  }
+});
+
 it("rejects preflight and keeps the fallback load local before worker construction", async () => {
   vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
   const engine = createEngine(),

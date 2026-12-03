@@ -669,7 +669,8 @@ async function attachWorker(
     surface: OffscreenCanvas,
     metrics: ICanvasMetrics,
     attached = false,
-    latestMetrics: ICanvasMetrics | undefined;
+    latestMetrics: ICanvasMetrics | undefined,
+    visibilityListener: (() => void) | undefined;
 
   if (typeof OffscreenCanvas !== "undefined" && request.element instanceof OffscreenCanvas) {
     surface = request.element;
@@ -725,6 +726,10 @@ async function attachWorker(
       );
     } catch (error) {
       closeHostBridge();
+      if (visibilityListener) {
+        document.removeEventListener("visibilitychange", visibilityListener);
+        visibilityListener = undefined;
+      }
       worker.terminate();
       engine.cancelLoad(request);
       engine.getLogger().warning("Error observing managed worker canvas", error);
@@ -734,6 +739,10 @@ async function attachWorker(
 
     if (!request.isCurrent()) {
       closeHostBridge();
+      if (visibilityListener) {
+        document.removeEventListener("visibilitychange", visibilityListener);
+        visibilityListener = undefined;
+      }
       worker.terminate();
       observation.disconnect();
       engine.cancelLoad(request);
@@ -759,7 +768,7 @@ async function attachWorker(
   let commandQueue: Promise<void> = Promise.resolve();
 
   const executeSend = (
-      type: "pause" | "play" | "resize" | "destroy",
+      type: "pause" | "play" | "resize" | "destroy" | "visibility",
       extra: Record<string, unknown>,
       requestId: number,
     ): Promise<WorkerSceneSnapshot | undefined> =>
@@ -805,7 +814,7 @@ async function attachWorker(
         }
       }),
     send = (
-      type: "pause" | "play" | "resize" | "destroy",
+      type: "pause" | "play" | "resize" | "destroy" | "visibility",
       extra: Record<string, unknown> = {},
     ): Promise<WorkerSceneSnapshot | undefined> => {
       const requestId = ++nextRequestId,
@@ -828,6 +837,10 @@ async function attachWorker(
         }
 
         observation.disconnect();
+        if (visibilityListener) {
+          document.removeEventListener("visibilitychange", visibilityListener);
+          visibilityListener = undefined;
+        }
         try {
           return await send("destroy");
         } finally {
@@ -847,10 +860,25 @@ async function attachWorker(
       async updateMetrics(nextMetrics: ICanvasMetrics): Promise<WorkerSceneSnapshot | undefined> {
         return send("resize", { metrics: nextMetrics });
       },
-    },
-    readyPromise = new Promise<WorkerSceneHandle | undefined>((resolve, reject) => {
+    };
+
+  if (typeof document !== "undefined") {
+    visibilityListener = (): void => {
+      if (active) {
+        pending = pending.catch(() => undefined).then(() => send("visibility", { hidden: document.hidden }));
+      }
+    };
+    document.addEventListener("visibilitychange", visibilityListener);
+  }
+
+  const readyPromise: Promise<WorkerSceneHandle | undefined> = new Promise<WorkerSceneHandle | undefined>(
+    (resolve, reject) => {
       const timer = globalThis.setTimeout(() => {
           closeHostBridge();
+          if (visibilityListener) {
+            document.removeEventListener("visibilitychange", visibilityListener);
+            visibilityListener = undefined;
+          }
           worker.terminate();
           active = false;
           observation.disconnect();
@@ -923,19 +951,17 @@ async function attachWorker(
         engine.cancelLoad(request);
         reject(error instanceof Error ? error : new Error("worker attach could not be posted"));
       }
-    });
+    },
+  );
 
-  try {
-    const handleResult = await readyPromise;
+  return readyPromise.then(
+    handleResult => handleResult,
+    (error: unknown) => {
+      engine.getLogger().warning("Error attaching managed worker scene", error);
 
-    if (handleResult) {
-      return handleResult;
-    }
-  } catch (error) {
-    engine.getLogger().warning("Error attaching managed worker scene", error);
-  }
-
-  return undefined;
+      return undefined;
+    },
+  );
 }
 
 function snapshot(message: unknown): WorkerSceneSnapshot | undefined {

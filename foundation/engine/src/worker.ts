@@ -41,6 +41,7 @@ type RuntimeMessage =
   | { requestId?: number; type: "destroy" }
   | { requestId?: number; type: "pause" }
   | { requestId?: number; type: "play" }
+  | { hidden: boolean; requestId?: number; type: "visibility" }
   | { metrics: ICanvasMetrics; requestId?: number; type: "resize" };
 
 type WorkerScope = typeof globalThis & {
@@ -94,6 +95,14 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
     case "pause":
     case "play":
       return { requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined, type };
+    case "visibility":
+      return typeof value["hidden"] === "boolean"
+        ? {
+            hidden: value["hidden"],
+            requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined,
+            type: "visibility",
+          }
+        : undefined;
     case "resize":
       return isCanvasMetrics(value["metrics"])
         ? {
@@ -396,6 +405,13 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           container.pause();
         } else if (message.type === "play") {
           container.play();
+        } else if (message.type === "visibility") {
+          container.pageHidden = message.hidden;
+          if (message.hidden) {
+            container.pause();
+          } else if (container.actualOptions.pauseOnBlur) {
+            container.play(true);
+          }
         } else if (message.type === "resize") {
           await container.canvas.updateMetrics(message.metrics);
         } else {
