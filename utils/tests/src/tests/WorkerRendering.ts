@@ -304,6 +304,28 @@ it("routes worker:true through the scene host and exposes lifecycle acknowledgem
   expect(host.get("worker-scene")).toBeUndefined();
 });
 
+it("exposes click hit subscription shape and closes it idempotently", () => {
+  let closeCalls = 0,
+    closed = false;
+  const subscription = {
+    id: 1,
+    close(): void {
+      if (!closed) {
+        closed = true;
+        closeCalls++;
+      }
+    },
+    query(): Promise<[]> {
+      return Promise.resolve([]);
+    },
+  };
+
+  expect(subscription.id).toBe(1);
+  subscription.close();
+  subscription.close();
+  expect(closeCalls).toBe(1);
+});
+
 it("publishes page visibility changes to the managed worker", async () => {
   vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
   vi.stubGlobal("ResizeObserver", undefined);

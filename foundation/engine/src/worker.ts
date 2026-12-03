@@ -30,8 +30,21 @@ export interface WorkerPointerRecord {
   readonly y: number | undefined;
 }
 
+export interface WorkerClickHit {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface WorkerClickSubscription {
+  readonly id: number;
+  close(): void;
+  query(record: WorkerPointerRecord): Promise<WorkerClickHit[]>;
+}
+
 export interface WorkerHostClient {
   call(contract: WorkerHostContract, operation: string, input: unknown, signal?: AbortSignal): Promise<unknown>;
+  subscribeClicks(): WorkerClickSubscription;
   watch<T>(
     contract: WorkerHostContract,
     stream: string,
@@ -302,6 +315,37 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
             );
           }
         });
+      },
+      subscribeClicks(): WorkerClickSubscription {
+        const subscriptionId = ++nextHostSubscriptionId;
+
+        return {
+          id: subscriptionId,
+          close(): void {
+            scope.postMessage({ type: "host-click-close", subscriptionId });
+          },
+          query(record: WorkerPointerRecord): Promise<WorkerClickHit[]> {
+            const requestId = ++nextHostRequestId;
+
+            return new Promise((resolve, reject) => {
+              callRequests.set(requestId, value => {
+                if (Array.isArray(value)) {
+                  resolve(value as WorkerClickHit[]);
+                } else {
+                  reject(new Error("Invalid worker click hit response"));
+                }
+              });
+              callErrors.set(requestId, reject);
+              try {
+                scope.postMessage({ type: "host-click-query", subscriptionId, record, requestId });
+              } catch (error) {
+                callRequests.delete(requestId);
+                callErrors.delete(requestId);
+                reject(error instanceof Error ? error : new Error("Click query could not be posted"));
+              }
+            });
+          },
+        };
       },
     };
 

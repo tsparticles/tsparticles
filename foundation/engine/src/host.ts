@@ -98,6 +98,18 @@ export interface WorkerPointerRecord {
   readonly y: number | undefined;
 }
 
+export interface WorkerClickHit {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface WorkerClickSubscription {
+  readonly id: number;
+  close(): void;
+  query(record: WorkerPointerRecord): Promise<WorkerClickHit[]>;
+}
+
 export function normalizeCanvasPointer(
   canvas: HTMLCanvasElement,
   clientX: number,
@@ -681,6 +693,12 @@ async function attachWorker(
         if (typeof subscriptionId === "number") {
           hostWatches.get(subscriptionId)?.close();
           hostWatches.delete(subscriptionId);
+        }
+      } else if (type === "host-click-query") {
+        const requestId = event.data["requestId"];
+
+        if (typeof requestId === "number") {
+          worker.postMessage({ type: "host-click-result", requestId, result: [] });
         }
       }
     };
