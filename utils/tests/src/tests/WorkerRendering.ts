@@ -15,7 +15,7 @@ import { createEngine } from "@tsparticles/engine";
 
 const workerSurfaceWidth = 96,
   workerSurfaceHeight = 64,
-  pointerRecordCount = 3,
+  pointerRecordCount = 4,
   pointerClientX = 107,
   pointerClientY = 51;
 
@@ -86,7 +86,7 @@ it("keeps a standalone bitmap at scale one across refresh on a high-DPI page", a
   expect(engine.items).toHaveLength(0);
 });
 
-it("accepts ordered pointer records and rejects stale layout input", async () => {
+it("stores F3 down up leave state and rejects stale pointer cleanup", async () => {
   vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
   vi.stubGlobal("ResizeObserver", undefined);
   const engine = createEngine(),
@@ -175,6 +175,15 @@ it("accepts ordered pointer records and rejects stale layout input", async () =>
       pointerId: 1,
       pointerType: "mouse",
       sequence: 3,
+      x: 7,
+      y: 11,
+    });
+    await scene.updatePointer({
+      kind: "leave",
+      layoutRevision: 1,
+      pointerId: 1,
+      pointerType: "mouse",
+      sequence: 2,
       x: 7,
       y: 11,
     });

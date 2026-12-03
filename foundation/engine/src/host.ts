@@ -86,11 +86,14 @@ export interface WorkerSceneSnapshot {
 }
 
 export interface WorkerPointerRecord {
+  readonly clickTime?: number;
+  readonly interactionId?: number;
   readonly kind: "move" | "down" | "up" | "leave";
   readonly layoutRevision: number;
   readonly pointerId: number | undefined;
   readonly pointerType: string | undefined;
   readonly sequence: number;
+  readonly tapDuration?: number;
   readonly x: number | undefined;
   readonly y: number | undefined;
 }

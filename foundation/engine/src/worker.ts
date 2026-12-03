@@ -18,11 +18,14 @@ export interface WorkerHostWatchSubscription<T> {
 }
 
 export interface WorkerPointerRecord {
+  readonly clickTime?: number;
+  readonly interactionId?: number;
   readonly kind: "move" | "down" | "up" | "leave";
   readonly layoutRevision: number;
   readonly pointerId: number | undefined;
   readonly pointerType: string | undefined;
   readonly sequence: number;
+  readonly tapDuration?: number;
   readonly x: number | undefined;
   readonly y: number | undefined;
 }
@@ -161,7 +164,9 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
     pointerDownPosition: { x: number; y: number } | undefined,
     pointerClickPosition: { x: number; y: number } | undefined,
     pointerInside = false,
-    pointerClicking = false;
+    pointerClicking = false,
+    pointerInteractionId = 0,
+    pointerClickTime: number | undefined;
   const callRequests = new Map<number, (value: unknown) => void>(),
     callErrors = new Map<number, (error: Error) => void>(),
     watchResolvers = new Map<
@@ -473,6 +478,8 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
                 if (record.kind === "down") {
                   pointerClicking = true;
                   pointerDownPosition = { ...pointerPosition };
+                  pointerInteractionId = record.interactionId ?? pointerInteractionId + 1;
+                  pointerClickTime = record.clickTime;
                 } else if (record.kind === "up") {
                   pointerClickPosition = { ...pointerPosition };
                   pointerClicking = false;
@@ -503,9 +510,11 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           playing: container.animationStatus,
           pointer: {
             clicking: pointerClicking,
+            clickTime: pointerClickTime,
             clickPosition: pointerClickPosition,
             downPosition: pointerDownPosition,
             inside: pointerInside,
+            interactionId: pointerInteractionId,
             position: pointerPosition,
             layoutRevision: pointerLayoutRevision,
             sequence: pointerSequence,
