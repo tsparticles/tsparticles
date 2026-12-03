@@ -644,8 +644,17 @@ async function attachWorker(
   const closeHostBridge = (): void => {
     hostBridgeActive = false;
     worker.removeEventListener("message", hostListener);
-    for (const controller of hostCalls.values()) {
+    for (const [requestId, controller] of hostCalls) {
       controller.abort();
+      try {
+        worker.postMessage({
+          type: "host-call-error",
+          requestId,
+          error: "Host bridge closed",
+        });
+      } catch {
+        // The worker may already be closed; its pending call is rejected by teardown locally.
+      }
     }
     hostCalls.clear();
     for (const subscription of hostWatches.values()) {
