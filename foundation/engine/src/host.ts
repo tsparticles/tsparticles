@@ -217,6 +217,18 @@ export interface HostContractRequirement {
   readonly required: boolean;
 }
 
+export interface WorkerAudioCue {
+  readonly cueId: string;
+  readonly generation: number;
+  readonly volume: number;
+}
+
+export interface WorkerAudioState {
+  readonly muted: boolean;
+  readonly ready: boolean;
+  readonly state: "locked" | "muted" | "ready";
+}
+
 export interface HostContractWatchSink<T> {
   close(): void;
   initial(value: T): void;

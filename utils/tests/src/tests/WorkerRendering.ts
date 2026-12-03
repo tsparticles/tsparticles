@@ -336,6 +336,42 @@ it("routes worker:true through the scene host and exposes lifecycle acknowledgem
   expect(host.get("worker-scene")).toBeUndefined();
 });
 
+it("cancels queued audio cues and exposes ready locked muted state", async () => {
+  const registry = new HostContractRegistry(),
+    audioContract = defineContract("@example/audio", 1),
+    controller = new AbortController(),
+    cues: unknown[] = [];
+
+  registry.provideWatch(audioContract, "state", (_input, sink) => {
+    sink.initial({ state: "locked", ready: false, muted: false });
+
+    return () => undefined;
+  });
+  registry.provideCall(audioContract, "play", input => {
+    cues.push(input);
+
+    return { queued: false };
+  });
+  const state = registry.watch<{ muted: boolean; ready: boolean; state: string }>(
+      audioContract,
+      "state",
+      {},
+      controller.signal,
+    ),
+    result = await registry.call(audioContract, "play", {
+      cueId: "explosion-1",
+      generation: 1,
+      volume: 0.5,
+    });
+
+  expect(state.current).toEqual({ state: "locked", ready: false, muted: false });
+  expect(result).toEqual({ queued: false });
+  expect(cues).toEqual([{ cueId: "explosion-1", generation: 1, volume: 0.5 }]);
+
+  state.close();
+  controller.abort();
+});
+
 it("exposes click hit subscription shape and closes it idempotently", () => {
   let closeCalls = 0,
     closed = false;
