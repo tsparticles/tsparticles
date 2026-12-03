@@ -48,6 +48,8 @@ type WorkerScope = typeof globalThis & {
   postMessage(message: unknown, transfer?: Transferable[]): void;
 };
 
+const hostOperationTimeout = 8000;
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -143,6 +145,23 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
         return new Promise((resolve, reject) => {
           callRequests.set(requestId, resolve);
           callErrors.set(requestId, reject);
+          const timer = setTimeout(() => {
+              callRequests.delete(requestId);
+              callErrors.delete(requestId);
+              reject(new Error("Host call timed out"));
+            }, hostOperationTimeout),
+            settleResolve = resolve;
+
+          callRequests.set(requestId, value => {
+            clearTimeout(timer);
+            settleResolve(value);
+          });
+          const settleReject = reject;
+
+          callErrors.set(requestId, error => {
+            clearTimeout(timer);
+            settleReject(error);
+          });
           try {
             scope.postMessage({ type: "host-call", contract, operation, input, requestId });
           } catch (error) {
@@ -167,19 +186,27 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
         return new Promise((resolve, reject) => {
           let current: T | undefined,
             closed = false;
-          const subscription: WorkerHostWatchSubscription<T> = {
-            get current(): T | undefined {
-              return current;
-            },
-            close(): void {
-              if (closed) {
-                return;
-              }
+          const timer = setTimeout(() => {
+              watchResolvers.delete(subscriptionId);
+              watchSubscriptions.delete(subscriptionId);
+              reject(new Error("Host watch timed out"));
+            }, hostOperationTimeout),
+            subscription: WorkerHostWatchSubscription<T> = {
+              get current(): T | undefined {
+                return current;
+              },
+              close(): void {
+                if (closed) {
+                  return;
+                }
 
-              closed = true;
-              scope.postMessage({ type: "host-watch-close", subscriptionId });
-            },
-          };
+                closed = true;
+                clearTimeout(timer);
+                watchResolvers.delete(subscriptionId);
+                watchSubscriptions.delete(subscriptionId);
+                scope.postMessage({ type: "host-watch-close", subscriptionId });
+              },
+            };
 
           watchSubscriptions.set(subscriptionId, {
             close(): void {
@@ -192,8 +219,13 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
             },
           });
           watchResolvers.set(subscriptionId, {
-            reject,
+            reject: error => {
+              clearTimeout(timer);
+              watchSubscriptions.delete(subscriptionId);
+              reject(error);
+            },
             resolve: value => {
+              clearTimeout(timer);
               resolve(value as WorkerHostWatchSubscription<T>);
             },
           });

@@ -543,6 +543,7 @@ async function attachWorker(
         close(): void;
       }
     >(),
+    hostCalls = new Map<number, AbortController>(),
     hostListener = (event: MessageEvent<unknown>): void => {
       if (!hostBridgeActive || !isRecord(event.data)) {
         return;
@@ -566,14 +567,19 @@ async function attachWorker(
           return;
         }
 
+        const controller = new AbortController();
+
+        hostCalls.set(requestId, controller);
         void registry
-          .call({ id: contract["id"], major: contract["major"] }, operation, input)
+          .call({ id: contract["id"], major: contract["major"] }, operation, input, controller.signal)
           .then(result => {
+            hostCalls.delete(requestId);
             if (hostBridgeActive) {
               worker.postMessage({ type: "host-call-result", requestId, result });
             }
           })
           .catch((error: unknown) => {
+            hostCalls.delete(requestId);
             if (hostBridgeActive) {
               worker.postMessage({
                 type: "host-call-error",
@@ -638,6 +644,10 @@ async function attachWorker(
   const closeHostBridge = (): void => {
     hostBridgeActive = false;
     worker.removeEventListener("message", hostListener);
+    for (const controller of hostCalls.values()) {
+      controller.abort();
+    }
+    hostCalls.clear();
     for (const subscription of hostWatches.values()) {
       subscription.close();
     }

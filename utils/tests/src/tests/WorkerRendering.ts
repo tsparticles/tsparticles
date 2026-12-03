@@ -245,6 +245,30 @@ it("settles host calls and latest-value watches with cancellation", async () => 
 
   expect(call).toEqual({ width: 42 });
 
+  const slowController = new AbortController();
+
+  registry.provideCall(contract, "slow", (_input, signal) => {
+    return new Promise((_resolve, reject) => {
+      if (signal.aborted) {
+        reject(new DOMException("Host call was cancelled", "AbortError"));
+
+        return;
+      }
+
+      signal.addEventListener(
+        "abort",
+        () => {
+          reject(new DOMException("Host call was cancelled", "AbortError"));
+        },
+        { once: true },
+      );
+    });
+  });
+  const slowCall = registry.call(contract, "slow", {}, slowController.signal);
+
+  slowController.abort();
+  await expect(slowCall).rejects.toThrow("Host call was cancelled");
+
   let disposeCalls = 0,
     subscribeCalls = 0;
 
