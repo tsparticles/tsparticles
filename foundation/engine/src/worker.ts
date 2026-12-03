@@ -42,6 +42,16 @@ export interface WorkerClickSubscription {
   query(record: WorkerPointerRecord): Promise<WorkerClickHit[]>;
 }
 
+export interface WorkerWheelRecord {
+  readonly ctrlKey: boolean;
+  readonly deltaY: number;
+  readonly layoutRevision: number;
+  readonly metaKey: boolean;
+  readonly sequence: number;
+  readonly x: number;
+  readonly y: number;
+}
+
 export interface WorkerHostClient {
   call(contract: WorkerHostContract, operation: string, input: unknown, signal?: AbortSignal): Promise<unknown>;
   subscribeClicks(): WorkerClickSubscription;
@@ -68,6 +78,7 @@ type RuntimeMessage =
   | { requestId?: number; type: "pause" }
   | { requestId?: number; type: "play" }
   | { record: WorkerPointerRecord; requestId?: number; type: "pointer" }
+  | { record: WorkerWheelRecord; requestId?: number; type: "wheel" }
   | { hidden: boolean; requestId?: number; type: "visibility" }
   | { metrics: ICanvasMetrics; requestId?: number; type: "resize" };
 
@@ -144,6 +155,27 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
             record: record as unknown as WorkerPointerRecord,
             requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined,
             type: "pointer",
+          }
+        : undefined;
+    }
+    case "wheel": {
+      if (!isRecord(value["record"])) {
+        return undefined;
+      }
+
+      const wheel = value["record"];
+
+      return typeof wheel["ctrlKey"] === "boolean" &&
+        typeof wheel["deltaY"] === "number" &&
+        typeof wheel["layoutRevision"] === "number" &&
+        typeof wheel["metaKey"] === "boolean" &&
+        typeof wheel["sequence"] === "number" &&
+        typeof wheel["x"] === "number" &&
+        typeof wheel["y"] === "number"
+        ? {
+            record: wheel as unknown as WorkerWheelRecord,
+            requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined,
+            type: "wheel",
           }
         : undefined;
     }
@@ -531,6 +563,8 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
               }
             }
           }
+        } else if (message.type === "wheel") {
+          // Wheel normalization and zoom min/max stay host/worker-local until plugin replay is extracted.
         } else if (message.type === "resize") {
           await container.canvas.updateMetrics(message.metrics);
         } else {

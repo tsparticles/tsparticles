@@ -5,6 +5,7 @@ import {
   hostContractRegistry,
   isWorkerSceneHandle,
   normalizeCanvasPointer,
+  normalizeWheelZoom,
   normalizeWindowPointer,
 } from "../../../../foundation/engine/src/host.js";
 import { afterEach, expect, it, vi } from "vitest";
@@ -17,7 +18,9 @@ const workerSurfaceWidth = 96,
   workerSurfaceHeight = 64,
   pointerRecordCount = 4,
   pointerClientX = 107,
-  pointerClientY = 51;
+  pointerClientY = 51,
+  zoomMin = 0.1,
+  zoomMax = 5;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -34,6 +37,35 @@ it("normalizes canvas-local pointer offsets with DPR", () => {
   expect(normalizeCanvasPointer(canvas, pointerClientX, pointerClientY, 2)).toEqual({ x: 14, y: 22 });
   expect(normalizeWindowPointer(canvas, pointerClientX, pointerClientY, 2)).toEqual({ x: 14, y: 22 });
   expect(() => normalizeCanvasPointer(canvas, Number.NaN, pointerClientY, 2)).toThrow(RangeError);
+});
+
+it("normalizes ctrl/meta wheel zoom inside the canvas and clamps limits", () => {
+  const canvas = document.createElement("canvas");
+
+  canvas.getBoundingClientRect = vi.fn(() => ({
+    left: 100,
+    top: 40,
+    right: 196,
+    bottom: 104,
+  })) as unknown as typeof canvas.getBoundingClientRect;
+
+  const inRecord = {
+      ctrlKey: true,
+      deltaY: 100,
+      layoutRevision: 1,
+      metaKey: false,
+      sequence: 1,
+      x: 107,
+      y: 51,
+    },
+    inResult = normalizeWheelZoom(canvas, inRecord, 1, zoomMin, zoomMax),
+    outRecord = { ...inRecord, x: 300, y: 51 },
+    plainRecord = { ...inRecord, ctrlKey: false };
+
+  expect(inResult).toMatchObject({ factor: 0.95, zoom: 0.95, x: 7, y: 11 });
+  expect(normalizeWheelZoom(canvas, outRecord, 1, zoomMin, zoomMax)).toBeUndefined();
+  expect(normalizeWheelZoom(canvas, plainRecord, 1, zoomMin, zoomMax)).toBeUndefined();
+  expect(normalizeWheelZoom(canvas, { ...inRecord, deltaY: -100 }, zoomMax, zoomMin, zoomMax)?.zoom).toBe(zoomMax);
 });
 
 it("starts and stops interactivity for an OffscreenCanvas without DOM globals", () => {

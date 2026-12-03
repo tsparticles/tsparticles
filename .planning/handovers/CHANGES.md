@@ -48,6 +48,8 @@ F2 canvas/window normalization uses the canvas client rect and display DPR for t
 
 F3 adds interaction ID, click time and tap duration fields to normalized pointer records. Worker state tracks down/up leave cleanup and rejects stale interaction cleanup by layout revision/sequence.
 
+F5 adds normalized wheel records and a pure `normalizeWheelZoom` helper for ctrl/meta, canvas containment, 0.95/1.05 direction, display DPR center and zoom clamping. Native preventDefault and touch-pinch replay remain separate browser evidence.
+
 F4 adds an immutable click-hit subscription primitive: each subscription has an ID, idempotent close and bounded `query(record)` returning cloneable hit summaries. The host answers zero-hit/unsupported queries explicitly; no native Event or live Particle crosses realms.
 
 **Completed handoff state.** Shared load admission, `Engine.continueLoad`, the local fallback and the managed host/Basic transport are implemented. The remaining work is the provider handshake, service calls/watches and the production session protocol. Preserve the existing public `Engine.load` signature, anonymous element reuse and canvas rollback, and keep the §12.2 generation and §12.4 transport/rollback evidence as the guardrails.
