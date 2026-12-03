@@ -38,6 +38,8 @@ Host calls now carry AbortSignal cancellation, pending call/watch entries have b
 
 When the managed bridge closes, pending host calls receive `Host bridge closed` immediately and watch subscriptions drain without late updates.
 
+D1 external-provider isolation is covered in `WorkerRendering.ts`: a provider present in one scene registry admits worker attach, while a separate registry missing the same contract falls back locally with zero canvas transfer. The two scenes use independent engines/registries and do not share workers or ownership.
+
 **Completed handoff state.** Shared load admission, `Engine.continueLoad`, the local fallback and the managed host/Basic transport are implemented. The remaining work is the provider handshake, service calls/watches and the production session protocol. Preserve the existing public `Engine.load` signature, anonymous element reuse and canvas rollback, and keep the §12.2 generation and §12.4 transport/rollback evidence as the guardrails.
 
 ## Page-owned canvas measurements
