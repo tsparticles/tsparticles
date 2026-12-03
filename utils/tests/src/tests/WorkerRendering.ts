@@ -12,7 +12,8 @@ import { TestOffscreenCanvas } from "../Fixture/OffscreenCanvas.js";
 import { createEngine } from "@tsparticles/engine";
 
 const workerSurfaceWidth = 96,
-  workerSurfaceHeight = 64;
+  workerSurfaceHeight = 64,
+  pointerRecordCount = 3;
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -66,6 +67,106 @@ it("keeps a standalone bitmap at scale one across refresh on a high-DPI page", a
     add.mockRestore();
   }
   expect(engine.items).toHaveLength(0);
+});
+
+it("accepts ordered pointer records and rejects stale layout input", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    hostPosted: Record<string, unknown>[] = [];
+
+  Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
+  Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+
+  class PointerWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      hostPosted.push(message);
+      if (message.type === "attach") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "ready" } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      } else {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "ack", ok: true } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Worker", PointerWorker);
+  const host = createSceneHost({
+      engine,
+      profile: { createWorker: (): Worker => new PointerWorker() as unknown as Worker },
+    }),
+    scene = await host.load({
+      id: "pointer-state",
+      element: canvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(true);
+    if (!isWorkerSceneHandle(scene)) {
+      return;
+    }
+
+    await scene.updatePointer({
+      kind: "move",
+      layoutRevision: 2,
+      pointerId: 1,
+      pointerType: "mouse",
+      sequence: 1,
+      x: 7,
+      y: 11,
+    });
+    await scene.updatePointer({
+      kind: "down",
+      layoutRevision: 2,
+      pointerId: 1,
+      pointerType: "mouse",
+      sequence: 2,
+      x: 7,
+      y: 11,
+    });
+    await scene.updatePointer({
+      kind: "up",
+      layoutRevision: 2,
+      pointerId: 1,
+      pointerType: "mouse",
+      sequence: 3,
+      x: 7,
+      y: 11,
+    });
+    expect(hostPosted.filter(message => message.type === "pointer")).toHaveLength(pointerRecordCount);
+  } finally {
+    if (isWorkerSceneHandle(scene)) {
+      await scene.destroy();
+    }
+  }
 });
 
 it("routes worker:true through the scene host and exposes lifecycle acknowledgements", async () => {

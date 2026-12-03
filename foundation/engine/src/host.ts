@@ -85,6 +85,16 @@ export interface WorkerSceneSnapshot {
   readonly width: number | undefined;
 }
 
+export interface WorkerPointerRecord {
+  readonly kind: "move" | "down" | "up" | "leave";
+  readonly layoutRevision: number;
+  readonly pointerId: number | undefined;
+  readonly pointerType: string | undefined;
+  readonly sequence: number;
+  readonly x: number | undefined;
+  readonly y: number | undefined;
+}
+
 /** A managed scene attached to a dedicated worker. */
 export interface WorkerSceneHandle {
   readonly generation: number;
@@ -94,6 +104,7 @@ export interface WorkerSceneHandle {
   pause(): Promise<WorkerSceneSnapshot | undefined>;
   play(): Promise<WorkerSceneSnapshot | undefined>;
   updateMetrics(metrics: ICanvasMetrics): Promise<WorkerSceneSnapshot | undefined>;
+  updatePointer(record: WorkerPointerRecord): Promise<WorkerSceneSnapshot | undefined>;
 }
 
 /** Creates the dedicated worker used by a managed profile. */
@@ -768,7 +779,7 @@ async function attachWorker(
   let commandQueue: Promise<void> = Promise.resolve();
 
   const executeSend = (
-      type: "pause" | "play" | "resize" | "destroy" | "visibility",
+      type: "pause" | "play" | "resize" | "destroy" | "visibility" | "pointer",
       extra: Record<string, unknown>,
       requestId: number,
     ): Promise<WorkerSceneSnapshot | undefined> =>
@@ -814,7 +825,7 @@ async function attachWorker(
         }
       }),
     send = (
-      type: "pause" | "play" | "resize" | "destroy" | "visibility",
+      type: "pause" | "play" | "resize" | "destroy" | "visibility" | "pointer",
       extra: Record<string, unknown> = {},
     ): Promise<WorkerSceneSnapshot | undefined> => {
       const requestId = ++nextRequestId,
@@ -859,6 +870,9 @@ async function attachWorker(
       },
       async updateMetrics(nextMetrics: ICanvasMetrics): Promise<WorkerSceneSnapshot | undefined> {
         return send("resize", { metrics: nextMetrics });
+      },
+      async updatePointer(record: WorkerPointerRecord): Promise<WorkerSceneSnapshot | undefined> {
+        return send("pointer", { record });
       },
     };
 

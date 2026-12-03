@@ -42,6 +42,8 @@ D1 external-provider isolation is covered in `WorkerRendering.ts`: a provider pr
 
 The page host now forwards `visibilitychange` into the managed worker command queue and removes the listener on destroy or failed attach. Worker runtime state applies `pageHidden` and preserves the existing pause-on-blur policy.
 
+F1 normalized input starts in the managed host: `WorkerPointerRecord` carries kind, sequence, layout revision, pointer identity and optional coordinates. Worker runtime rejects stale layout/sequence records and tracks move/down/up/leave state without porting application click modes.
+
 **Completed handoff state.** Shared load admission, `Engine.continueLoad`, the local fallback and the managed host/Basic transport are implemented. The remaining work is the provider handshake, service calls/watches and the production session protocol. Preserve the existing public `Engine.load` signature, anonymous element reuse and canvas rollback, and keep the §12.2 generation and §12.4 transport/rollback evidence as the guardrails.
 
 ## Page-owned canvas measurements

@@ -17,6 +17,16 @@ export interface WorkerHostWatchSubscription<T> {
   close(): void;
 }
 
+export interface WorkerPointerRecord {
+  readonly kind: "move" | "down" | "up" | "leave";
+  readonly layoutRevision: number;
+  readonly pointerId: number | undefined;
+  readonly pointerType: string | undefined;
+  readonly sequence: number;
+  readonly x: number | undefined;
+  readonly y: number | undefined;
+}
+
 export interface WorkerHostClient {
   call(contract: WorkerHostContract, operation: string, input: unknown, signal?: AbortSignal): Promise<unknown>;
   watch<T>(
@@ -41,6 +51,7 @@ type RuntimeMessage =
   | { requestId?: number; type: "destroy" }
   | { requestId?: number; type: "pause" }
   | { requestId?: number; type: "play" }
+  | { record: WorkerPointerRecord; requestId?: number; type: "pointer" }
   | { hidden: boolean; requestId?: number; type: "visibility" }
   | { metrics: ICanvasMetrics; requestId?: number; type: "resize" };
 
@@ -103,6 +114,23 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
             type: "visibility",
           }
         : undefined;
+    case "pointer": {
+      if (!isRecord(value["record"])) {
+        return undefined;
+      }
+
+      const record = value["record"];
+
+      return typeof record["kind"] === "string" &&
+        typeof record["layoutRevision"] === "number" &&
+        typeof record["sequence"] === "number"
+        ? {
+            record: record as unknown as WorkerPointerRecord,
+            requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined,
+            type: "pointer",
+          }
+        : undefined;
+    }
     case "resize":
       return isCanvasMetrics(value["metrics"])
         ? {
@@ -126,7 +154,14 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
   let container: Awaited<ReturnType<Engine["load"]>> | undefined,
     attachReserved = false,
     nextHostRequestId = 0,
-    nextHostSubscriptionId = 0;
+    nextHostSubscriptionId = 0,
+    pointerSequence = 0,
+    pointerLayoutRevision = 0,
+    pointerPosition: { x: number; y: number } | undefined,
+    pointerDownPosition: { x: number; y: number } | undefined,
+    pointerClickPosition: { x: number; y: number } | undefined,
+    pointerInside = false,
+    pointerClicking = false;
   const callRequests = new Map<number, (value: unknown) => void>(),
     callErrors = new Map<number, (error: Error) => void>(),
     watchResolvers = new Map<
@@ -412,6 +447,39 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           } else if (container.actualOptions.pauseOnBlur) {
             container.play(true);
           }
+        } else if (message.type === "pointer") {
+          const record = message.record;
+
+          if (record.sequence < pointerSequence || record.layoutRevision < pointerLayoutRevision) {
+            // Discard stale input without changing pointer state.
+          } else {
+            pointerSequence = record.sequence;
+            pointerLayoutRevision = record.layoutRevision;
+            if (record.kind === "leave") {
+              pointerInside = false;
+              pointerClicking = false;
+              pointerPosition = undefined;
+              pointerDownPosition = undefined;
+              pointerClickPosition = undefined;
+            } else {
+              const x = record.x,
+                y = record.y;
+
+              if (x === undefined || y === undefined) {
+                // Ignore move/down/up records without both coordinates.
+              } else {
+                pointerInside = true;
+                pointerPosition = { x, y };
+                if (record.kind === "down") {
+                  pointerClicking = true;
+                  pointerDownPosition = { ...pointerPosition };
+                } else if (record.kind === "up") {
+                  pointerClickPosition = { ...pointerPosition };
+                  pointerClicking = false;
+                }
+              }
+            }
+          }
         } else if (message.type === "resize") {
           await container.canvas.updateMetrics(message.metrics);
         } else {
@@ -433,6 +501,15 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           height: surface?.height,
           ratio: container.retina.pixelRatio,
           playing: container.animationStatus,
+          pointer: {
+            clicking: pointerClicking,
+            clickPosition: pointerClickPosition,
+            downPosition: pointerDownPosition,
+            inside: pointerInside,
+            position: pointerPosition,
+            layoutRevision: pointerLayoutRevision,
+            sequence: pointerSequence,
+          },
           requestId: message.requestId,
         });
       } catch (error) {
