@@ -44,6 +44,8 @@ The page host now forwards `visibilitychange` into the managed worker command qu
 
 F1 normalized input starts in the managed host: `WorkerPointerRecord` carries kind, sequence, layout revision, pointer identity and optional coordinates. Worker runtime rejects stale layout/sequence records and tracks move/down/up/leave state without porting application click modes.
 
+F2 canvas/window normalization uses the canvas client rect and display DPR for the canonical (7,11)→(14,22) at DPR 2. Invalid finite-coordinate and pixel-ratio inputs reject with RangeError before worker state mutation.
+
 **Completed handoff state.** Shared load admission, `Engine.continueLoad`, the local fallback and the managed host/Basic transport are implemented. The remaining work is the provider handshake, service calls/watches and the production session protocol. Preserve the existing public `Engine.load` signature, anonymous element reuse and canvas rollback, and keep the §12.2 generation and §12.4 transport/rollback evidence as the guardrails.
 
 ## Page-owned canvas measurements

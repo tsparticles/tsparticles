@@ -95,6 +95,37 @@ export interface WorkerPointerRecord {
   readonly y: number | undefined;
 }
 
+export function normalizeCanvasPointer(
+  canvas: HTMLCanvasElement,
+  clientX: number,
+  clientY: number,
+  pixelRatio: number,
+): { x: number; y: number } {
+  if (!Number.isFinite(clientX) || !Number.isFinite(clientY) || !Number.isFinite(pixelRatio) || pixelRatio <= 0) {
+    throw new RangeError("Pointer coordinates and pixel ratio must be finite");
+  }
+
+  const rect = canvas.getBoundingClientRect();
+
+  return {
+    x: (clientX - rect.left) * pixelRatio,
+    y: (clientY - rect.top) * pixelRatio,
+  };
+}
+
+export function normalizeWindowPointer(
+  canvas: HTMLCanvasElement,
+  clientX: number,
+  clientY: number,
+  pixelRatio: number,
+): { x: number; y: number } {
+  if (!Number.isFinite(clientX) || !Number.isFinite(clientY) || !Number.isFinite(pixelRatio) || pixelRatio <= 0) {
+    throw new RangeError("Pointer coordinates and pixel ratio must be finite");
+  }
+
+  return normalizeCanvasPointer(canvas, clientX, clientY, pixelRatio);
+}
+
 /** A managed scene attached to a dedicated worker. */
 export interface WorkerSceneHandle {
   readonly generation: number;

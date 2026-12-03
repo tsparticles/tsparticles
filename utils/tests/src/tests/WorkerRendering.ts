@@ -4,6 +4,8 @@ import {
   defineContract,
   hostContractRegistry,
   isWorkerSceneHandle,
+  normalizeCanvasPointer,
+  normalizeWindowPointer,
 } from "../../../../foundation/engine/src/host.js";
 import { afterEach, expect, it, vi } from "vitest";
 import { InteractionManager } from "../../../../plugins/interactivity/src/InteractionManager.js";
@@ -13,10 +15,25 @@ import { createEngine } from "@tsparticles/engine";
 
 const workerSurfaceWidth = 96,
   workerSurfaceHeight = 64,
-  pointerRecordCount = 3;
+  pointerRecordCount = 3,
+  pointerClientX = 107,
+  pointerClientY = 51;
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it("normalizes canvas-local pointer offsets with DPR", () => {
+  const canvas = document.createElement("canvas");
+
+  canvas.getBoundingClientRect = vi.fn(() => ({
+    left: 100,
+    top: 40,
+  })) as unknown as typeof canvas.getBoundingClientRect;
+
+  expect(normalizeCanvasPointer(canvas, pointerClientX, pointerClientY, 2)).toEqual({ x: 14, y: 22 });
+  expect(normalizeWindowPointer(canvas, pointerClientX, pointerClientY, 2)).toEqual({ x: 14, y: 22 });
+  expect(() => normalizeCanvasPointer(canvas, Number.NaN, pointerClientY, 2)).toThrow(RangeError);
 });
 
 it("starts and stops interactivity for an OffscreenCanvas without DOM globals", () => {
