@@ -1,0 +1,78 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "revision": "e8b1c8236a80e9f56a26719eb56a4abd55a3af6f",
+  "traces": [
+    {
+      "preset": "links",
+      "result": {
+        "count": 5,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "snow",
+      "result": {
+        "count": 5,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "confettiCannon",
+      "result": {
+        "count": 5,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "party",
+      "result": {
+        "count": 6,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "fireworks",
+      "result": {
+        "count": 82,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "fire",
+      "result": {
+        "count": 5,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    }
+  ]
+}

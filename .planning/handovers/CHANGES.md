@@ -142,6 +142,14 @@ Chrome `158.0.8127.108` qualified all four official bundles with a real dedicate
 
 Bundle raw sizes: Basic 128,358 bytes, Slim 199,063 bytes, Full 247,345 bytes and All 483,881 bytes. Packed consumer checks validate the worker subpath export maps for Basic, Slim, Full and All in addition to engine/host/worker ESM, CommonJS, SSR and TypeScript imports.
 
+## K preset and plugin completion
+
+Chrome `158.0.8127.108` loaded All plus each high-risk preset bundle in a fresh dedicated worker. Links, snow, confettiCannon, party, fireworks and fire each registered their preset, loaded a visible 96 x 64 OffscreenCanvas scene and destroyed cleanly with zero engine items. Particle counts were 5 for links/snow/confettiCannon/fire, 6 for party and 82 for fireworks. An unknown `worker-unknown-preset` name remained unregistered in every run.
+
+[Preset fixture](evidence/tools/check-worker-presets.mjs) · [Preset profile](evidence/worker-presets/preset-profile.json)
+
+Open K coverage: the remaining preset families and cross-plugin combinations are not yet closed; this fixture qualifies the All runtime and the six explicitly requested high-risk preset chains, not the full preset/package inventory.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
