@@ -86,7 +86,7 @@ The next integration point is the managed attach handshake. Buffer the latest me
 
 ## H4 evidence and performance gate
 
-Checkpoint revision: `49a79ce70d70146e40ba302d339e25eb18133414`. Branch: `v5-worker`.
+Checkpoint revision: `1e88030e61a3ea278718dc9ae4705f29cd69935a`. Branch: `v5-worker`.
 
 ### Completed evidence
 
@@ -99,6 +99,8 @@ Checkpoint revision: `49a79ce70d70146e40ba302d339e25eb18133414`. Branch: `v5-wor
 - Commit/push: commit `4b2b3d0f4d732e1b5eb5b8f6646143c43fc96155` pushed to `origin/v5-worker` for Draft PR #6035.
 - Chrome parity: DOM and worker traces matched for Retina-off and Retina-on backing pixels, visible red pixels, particle count, RNG calls and teardown. The two-scene host fixture delivered metrics and retained only the survivor after teardown.
 - Deterministic H4 fixture: [check-worker-h4.mjs](evidence/tools/check-worker-h4.mjs) ran identical 5-particle and 500-particle DOM/worker scenes with fixed seeds and 60 animation callbacks. [H4 profile](evidence/worker-h4/h4-profile.json) records startup, frame p50/p95, missed frames, teardown, bitmap size/hash ownership, engine items, worker messages, worker/listener/observer counts and Basic bundle sizes.
+- Extended H4 pointer and recycle fixture: 120 sustained pointer events were exercised in DOM and direct-worker runs. DOM 5-particle input p50/p95 was 16.6/17.6 ms and 500-particle input p50/p95 was 16.6/18.0 ms; direct-worker 5-particle p50/p95 was 16.5/17.3 ms and 500-particle p50/p95 was 16.4/18.2 ms.
+- Page long-task count was zero in both DOM particle-heavy runs. Twenty repeated start/destroy recycle cycles were recorded in each DOM run and in each direct-worker run; DOM heap delta was +472,601 bytes for 5 particles and +712,881 bytes for 500 particles.
 - Teardown: each direct H4 run ended with zero engine items and the worker/offscreen surface owned by the scene until destruction.
 - Listeners/observers/workers: the real two-scene Chrome host fixture used 2 workers and 2 initial observer subscriptions; after one scene closed, only the survivor received notifications, and teardown left `[0, 0]` remaining scenes. The direct H4 worker fixture records one worker-scope message listener and zero ResizeObserver instances.
 - Messages/bitmap: the direct H4 worker recorded one attach/result reply message, 24,576 backing bytes for the 96 x 64 backing surface, and `ownsCanvas: true` in every worker run. DOM parity uses the same 24,576-byte bitmap for the 5-particle and 500-particle scenes.
@@ -118,13 +120,14 @@ pnpm nx show projects --json | jq -r '.[]' | grep -vE 'cli|website|palette' | xa
 
 ### Open limits
 
-- Sustained native pointer replay is not yet represented by the direct H4 worker fixture; the existing pointer unit fixtures and managed-host transport remain the evidence for that path.
+- Sustained native managed-host pointer replay is not yet represented by the direct H4 worker fixture; DOM native pointer events and direct-worker synthetic frame workloads are recorded, while the existing pointer unit fixtures and managed-host transport remain separate evidence.
 - H4 frame timing is frame-interval evidence, not separate worker update/draw p50/p95 instrumentation.
 - Idle, particle-heavy and sustained pointer cold/steady-state release budgets remain local snapshots and have no accepted numerical budget until a repeated multi-run baseline is approved.
 - Startup/ready-to-present is measured from fixture load/ready replies, not a full network cold-cache product launch.
-- Memory growth across repeated start/reset/destroy and native page long-task/input-latency traces are not yet released as complete H4 evidence.
+- Worker heap growth is not yet measured independently from the page; the direct-worker recycle run records engine-item cleanup and 20 successful recycles, not worker heap bytes.
+- A repeated multi-run cold/steady-state baseline is still required before numerical H4 release budgets can be accepted.
 
-**H4 gate status:** evidence collected and the commit/push prerequisites are complete. The gate remains not passed because native sustained-pointer replay, memory repetition, and page long-task/input-latency evidence are not yet complete or explicitly accepted.
+**H4 gate status:** evidence collected and the commit/push prerequisites are complete. The gate remains not passed until managed-host sustained-pointer replay and accepted cold/steady-state numerical budgets are complete.
 
 ## Live canvas metrics (B2)
 

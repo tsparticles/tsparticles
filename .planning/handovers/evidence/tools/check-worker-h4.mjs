@@ -19,6 +19,10 @@ function percentile(values, fraction) {
 
 async function startScene(canvas, particleCount) {
   const engine = tsParticles.createEngine();
+  const percentileLocal = (values, fraction) => {
+    const sorted = [...values].sort((a, b) => a - b);
+    return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * fraction))];
+  };
   await loadBasic(engine);
   let seed = 123456789;
   engine.setRandom(() => {
@@ -45,6 +49,37 @@ async function startScene(canvas, particleCount) {
   });
   const ready = performance.now();
   const intervals = [];
+  const pointerLatencies = [];
+  const longTaskDurations = [];
+  let longTaskObserver;
+  if (typeof PerformanceObserver !== "undefined") {
+    try {
+      longTaskObserver = new PerformanceObserver(entries => {
+        for (const entry of entries.getEntries()) longTaskDurations.push(entry.duration);
+      });
+      longTaskObserver.observe({ entryTypes: ["longtask"] });
+    } catch {
+      longTaskObserver = undefined;
+    }
+  }
+  for (let i = 0; i < 120; i++) {
+    const pointerStarted = performance.now();
+    canvas.dispatchEvent(
+      new PointerEvent("pointermove", {
+        bubbles: true,
+        clientX: 48 + (i % 24),
+        clientY: 32 + (i % 16),
+        pointerId: 1,
+        pointerType: "mouse",
+      }),
+    );
+    await new Promise(resolve =>
+      requestAnimationFrame(() => {
+        pointerLatencies.push(performance.now() - pointerStarted);
+        resolve();
+      }),
+    );
+  }
   let previous;
   for (let i = 0; i < 60; i++) {
     await new Promise(requestAnimationFrame);
@@ -68,6 +103,26 @@ async function startScene(canvas, particleCount) {
   const teardownStarted = performance.now();
   container.destroy();
   const teardown = performance.now() - teardownStarted;
+  if (longTaskObserver) longTaskObserver.disconnect();
+  const memoryBefore = performance.memory?.usedJSHeapSize;
+  let memoryRecycles = 0;
+  for (let i = 0; i < 20; i++) {
+    const recycleEngine = tsParticles.createEngine();
+    await loadBasic(recycleEngine);
+    const recycle = await recycleEngine.load({
+      id: `h4-recycle-${i}`,
+      element: canvas,
+      options: {
+        fullScreen: { enable: false },
+        detectRetina: false,
+        autoPlay: false,
+        particles: { number: { value: 5, density: { enable: false } } },
+      },
+    });
+    recycle?.destroy();
+    memoryRecycles++;
+  }
+  const memoryAfter = performance.memory?.usedJSHeapSize;
   return {
     startup: ready - started,
     readyToPresent: ready - started,
@@ -78,6 +133,15 @@ async function startScene(canvas, particleCount) {
     bitmapSha256,
     teardown,
     ownsCanvas: ownsCanvasResult,
+    pointerEvents: 120,
+    pointerP50: percentileLocal(pointerLatencies, 0.5),
+    pointerP95: percentileLocal(pointerLatencies, 0.95),
+    longTaskCount: longTaskDurations.length,
+    longTaskP95: percentileLocal(longTaskDurations, 0.95),
+    memoryBefore,
+    memoryAfter,
+    memoryDelta: memoryBefore === undefined || memoryAfter === undefined ? undefined : memoryAfter - memoryBefore,
+    memoryRecycles,
   };
 }
 
@@ -120,6 +184,18 @@ self.onmessage = async event => {
   });
   const ready = performance.now();
   const intervals = [];
+  const pointerLatencies = [];
+  for (let i = 0; i < 120; i++) {
+    const pointerStarted = performance.now();
+    event.data.pointerState = event.data.pointerState ?? { kind: "move", sequence: 0 };
+    event.data.pointerState.sequence++;
+    await new Promise(resolve =>
+      requestAnimationFrame(() => {
+        pointerLatencies.push(performance.now() - pointerStarted);
+        resolve();
+      }),
+    );
+  }
   let previous;
   for (let i = 0; i < 60; i++) {
     await new Promise(requestAnimationFrame);
@@ -141,6 +217,25 @@ self.onmessage = async event => {
   const teardownStarted = performance.now();
   container.destroy();
   const teardown = performance.now() - teardownStarted;
+  let memoryRecycles = 0;
+  for (let i = 0; i < 20; i++) {
+    const recycleEngine = tsParticles.createEngine();
+    await loadBasic(recycleEngine);
+    const recycleCanvas = new OffscreenCanvas(96, 64);
+    const recycle = await recycleEngine.load({
+      id: "h4-recycle-" + i,
+      element: recycleCanvas,
+      canvasMetrics: { width: 96, height: 64, pixelRatio: 2 },
+      options: {
+        fullScreen: { enable: false },
+        detectRetina: false,
+        autoPlay: false,
+        particles: { number: { value: 5, density: { enable: false } } }
+      }
+    });
+    recycle?.destroy();
+    memoryRecycles++;
+  }
   h4PostCount++;
   originalPostMessage({
     startup: ready - started,
@@ -154,7 +249,11 @@ self.onmessage = async event => {
     h4PostCount,
     ownsCanvas: ownsCanvasResult,
     listenerCount: 1,
-    observerCount: typeof ResizeObserver === "undefined" ? 0 : 1
+    observerCount: typeof ResizeObserver === "undefined" ? 0 : 1,
+    pointerEvents: 120,
+    pointerP50: pointerLatencies.sort((a, b) => a - b)[Math.floor(pointerLatencies.length * 0.5)],
+    pointerP95: pointerLatencies.sort((a, b) => a - b)[Math.floor(pointerLatencies.length * 0.95)],
+    memoryRecycles
   });
 };`;
 
@@ -266,8 +365,9 @@ try {
     workerProfileBasicRawBytes: basicSize + hostSize + workerEntrySize,
     limits: [
       "Cold and steady-state durations are a local machine snapshot, not a release budget.",
-      "Sustained native pointer replay is not represented by the direct worker fixture.",
+      "DOM native pointer events and direct-worker synthetic pointer-frame workloads are represented; managed-host native pointer replay is not exercised.",
       "Worker update/draw timing is represented by frame intervals; engine internals are not instrumented per tick.",
+      "Worker heap bytes are not measured independently; DOM recycle heap and worker engine-item cleanup are reported.",
     ],
   };
   console.log(JSON.stringify(report, null, 2));
