@@ -168,6 +168,12 @@ The Vue 3 wrapper now accepts `worker` and `workerProfile`, renders `<canvas>` f
 
 Vue 3 verification passed the lifecycle suite and package build/typecheck.
 
+## L Svelte wrapper managed-worker surface
+
+The Svelte wrapper now accepts `worker` and `workerProfile`, renders a canvas for managed scenes and a div for DOM scenes, and routes worker loads through `createSceneHost`. The particles-loaded event accepts Container or WorkerSceneHandle, reactive worker/profile/id/options/url changes reload the scene, and destroy/unmount releases both scene types.
+
+Svelte verification passed lifecycle tests and the package build/check path.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
