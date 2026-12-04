@@ -180,6 +180,12 @@ The Solid wrapper now accepts `worker` and `workerProfile`, routes scene loads t
 
 Solid verification passed contract/lifecycle tests and the tsup build/lint/typecheck pipeline.
 
+## L Lit and Web Components managed-worker surface
+
+Lit and the plain Web Components wrapper now accept `worker`/`workerProfile` (plus `data-worker` on Web Components), render or reuse a canvas in worker mode and route loads through `createSceneHost`. The active scene can be a Container or WorkerSceneHandle and disconnect/reload cleanup destroys either type.
+
+Lit tests/build passed. Web Components passed 10 Vitest tests, including worker canvas/scene-host routing and legacy theme/load/cleanup behavior.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
