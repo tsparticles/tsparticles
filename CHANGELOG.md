@@ -49,6 +49,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Add `worker` and `workerProfile` support to Lit and plain Web Components wrappers, with canvas host routing and WorkerSceneHandle event typing.
 
+- Update Next.js and Angular demo callbacks for `Container | WorkerSceneHandle | undefined` wrapper results.
+
 - Add `worker` and `workerProfile` inputs to the Angular wrapper, with scene-host canvas routing and WorkerSceneHandle event typing.
 
 - Add `observeCanvasMetrics` to `@tsparticles/engine/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.

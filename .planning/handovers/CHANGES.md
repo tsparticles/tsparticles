@@ -204,6 +204,20 @@ The VitePress guide now includes `guide/worker-support.md` and a sidebar entry f
 
 The scaffold React template now includes `src/particles.worker.ts`, a Slim worker runtime registration and `createSlimWorkerProfile` wiring. `VITE_TSPARTICLES_WORKER=1` selects managed worker rendering; omitted or false keeps local DOM rendering. The scaffold template package build passed.
 
+## Final release verification
+
+Final verification on branch `v5-worker`:
+
+- 67 Vitest files and 1058 tests passed.
+- Packed engine/host consumer passed ESM, CommonJS, SSR and WebWorker/DOM TypeScript checks.
+- Chrome `158.0.8127.108` passed Basic DOM/worker parity and all bundle/preset fixture paths.
+- Engine, Basic, official bundle, React/Preact/Vue/Svelte/Solid/Lit/Web Components/Angular wrapper builds and tests passed.
+- Affected build/lint set passed 485 tasks.
+- Downstream build set passed 455 tasks.
+- The Next.js and Angular demos were corrected to accept `Container | WorkerSceneHandle | undefined` callback values and rebuilt successfully.
+
+Unresolved release limits remain cross-machine cold-cache worker measurements, independent worker heap instrumentation and product acceptance of the proposed numeric ceilings. H4 is evidence-complete for local Chrome and remains separate from D-REL product sign-off.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
