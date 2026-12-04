@@ -35,6 +35,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Add Chrome preset-worker evidence for all 22 official preset packages in a fresh All-runtime engine.
 
+- Add `worker` and `workerProfile` props to the React wrapper, with managed-worker canvas routing and WorkerSceneHandle callback typing.
+
 - Add `observeCanvasMetrics` to `@tsparticles/engine/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.
 
 - Update a running OffscreenCanvas scene with `container.canvas.updateMetrics({ width, height, pixelRatio })`. Layout changes compose between frames. Effective DPR changes rebuild scale-dependent state and preserve playback.

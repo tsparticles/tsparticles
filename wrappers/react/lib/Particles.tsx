@@ -1,12 +1,14 @@
 import type { Container } from "@tsparticles/engine";
+import { createSceneHost } from "@tsparticles/engine/host";
+import type { WorkerSceneHandle } from "@tsparticles/engine/host";
 import { FC, useEffect, useRef } from "react";
 import type { IParticlesProps } from "./IParticlesProps";
 import { useParticlesProvider } from "./ParticlesProvider";
 
 const Particles: FC<IParticlesProps> = props => {
-  const { className, id, options, particlesLoaded, style, url } = props;
+  const { className, id, options, particlesLoaded, style, url, worker, workerProfile } = props;
   const { engine, loaded } = useParticlesProvider();
-  const containerRef = useRef<Container | undefined>(undefined);
+  const containerRef = useRef<Container | WorkerSceneHandle | undefined>(undefined);
 
   useEffect(() => {
     if (!loaded) {
@@ -17,8 +19,18 @@ const Particles: FC<IParticlesProps> = props => {
 
     let cancelled = false;
 
-    void engine
-      .load({ id: particleId, url, options })
+    const canvas = worker ? (document.getElementById(particleId) as HTMLCanvasElement | null) : undefined;
+    const loading =
+      worker && canvas
+        ? createSceneHost({ engine, ...(workerProfile && { profile: workerProfile }) }).load({
+            id: particleId,
+            element: canvas,
+            url,
+            options: { ...options, worker: true },
+          })
+        : engine.load({ id: particleId, url, options });
+
+    void loading
       .then(c => {
         if (cancelled) {
           /* a newer effect owns the animation now, so a container from this load is not referenced anymore */
@@ -27,7 +39,7 @@ const Particles: FC<IParticlesProps> = props => {
           return;
         }
 
-        if (c?.destroyed) {
+        if (c && "destroyed" in c && c.destroyed) {
           return;
         }
 
@@ -56,14 +68,18 @@ const Particles: FC<IParticlesProps> = props => {
     return () => {
       cancelled = true;
 
-      containerRef.current?.destroy();
+      void containerRef.current?.destroy();
 
       containerRef.current = undefined;
     };
-  }, [engine, id, loaded, options, particlesLoaded, url]);
+  }, [engine, id, loaded, options, particlesLoaded, url, worker, workerProfile]);
 
   /* An unfinished load still owns its canvas until its cleanup completes. */
-  return <div key={id ?? "tsparticles"} id={id ?? "tsparticles"} className={className} style={style}></div>;
+  return worker ? (
+    <canvas key={id ?? "tsparticles"} id={id ?? "tsparticles"} className={className} style={style}></canvas>
+  ) : (
+    <div key={id ?? "tsparticles"} id={id ?? "tsparticles"} className={className} style={style}></div>
+  );
 };
 
 export default Particles;

@@ -150,6 +150,12 @@ Chrome `158.0.8127.108` loaded All plus all 22 preset bundles in a fresh dedicat
 
 The preset inventory is now complete for package-level loading and registration. Cross-plugin combinations, repeated re-registration, alias/camelCase matrices and live reset/feature-action behavior remain separate K plugin-completion work.
 
+## L React wrapper managed-worker surface
+
+The React wrapper now accepts `worker?: boolean` and `workerProfile?: WorkerProfile`. Worker mode renders a real `<canvas>` host and routes through `createSceneHost`; DOM mode preserves the existing `<div>` host and local `Engine.load` path. The `particlesLoaded` callback now accepts `Container | WorkerSceneHandle`, and unmount cleanup destroys either scene type.
+
+React verification passed 11 Vitest tests, including a worker profile/load assertion and canvas-host teardown coverage; the wrapper build passed. Remaining wrapper waves and framework-specific callback semantics are tracked by the section-L inventory.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
