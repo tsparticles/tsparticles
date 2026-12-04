@@ -156,6 +156,12 @@ The React wrapper now accepts `worker?: boolean` and `workerProfile?: WorkerProf
 
 React verification passed 11 Vitest tests, including a worker profile/load assertion and canvas-host teardown coverage; the wrapper build passed. Remaining wrapper waves and framework-specific callback semantics are tracked by the section-L inventory.
 
+## L Preact wrapper managed-worker surface
+
+The Preact wrapper now accepts `worker?: boolean` and `workerProfile?: WorkerProfile`, routes managed scenes through `createSceneHost`, accepts `Container | WorkerSceneHandle` in callback/ref types and destroys both scene types on unmount. DOM rendering and local `Engine.load` remain the default.
+
+Preact verification passed 8 Vitest tests, including managed-worker host routing and handle teardown; the Preact build/lint pipeline passed.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
