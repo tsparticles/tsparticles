@@ -5,12 +5,28 @@ import { readFile } from "node:fs/promises";
 import puppeteer from "puppeteer";
 
 const presets = [
-  ["links", "loadLinksPreset"],
-  ["snow", "loadSnowPreset"],
+  ["ambient", "loadAmbientPreset"],
+  ["bigCircles", "loadBigCirclesPreset"],
+  ["bubbles", "loadBubblesPreset"],
+  ["confetti", "loadConfettiPreset"],
   ["confettiCannon", "loadConfettiCannonPreset"],
-  ["party", "loadPartyPreset"],
-  ["fireworks", "loadFireworksPreset"],
+  ["confettiExplosions", "loadConfettiExplosionsPreset"],
+  ["confettiFalling", "loadConfettiFallingPreset"],
+  ["confettiParade", "loadConfettiParadePreset"],
   ["fire", "loadFirePreset"],
+  ["firefly", "loadFireflyPreset"],
+  ["fireworks", "loadFireworksPreset"],
+  ["fountain", "loadFountainPreset"],
+  ["hyperspace", "loadHyperspacePreset"],
+  ["links", "loadLinksPreset"],
+  ["matrix", "loadMatrixPreset"],
+  ["meteors", "loadMeteorsPreset"],
+  ["snow", "loadSnowPreset"],
+  ["party", "loadPartyPreset"],
+  ["seaAnemone", "loadSeaAnemonePreset"],
+  ["squares", "loadSquaresPreset"],
+  ["stars", "loadStarsPreset"],
+  ["triangles", "loadTrianglesPreset"],
 ];
 const browser = await puppeteer.launch({
   executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,

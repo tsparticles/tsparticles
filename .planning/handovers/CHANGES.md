@@ -144,11 +144,11 @@ Bundle raw sizes: Basic 128,358 bytes, Slim 199,063 bytes, Full 247,345 bytes an
 
 ## K preset and plugin completion
 
-Chrome `158.0.8127.108` loaded All plus each high-risk preset bundle in a fresh dedicated worker. Links, snow, confettiCannon, party, fireworks and fire each registered their preset, loaded a visible 96 x 64 OffscreenCanvas scene and destroyed cleanly with zero engine items. Particle counts were 5 for links/snow/confettiCannon/fire, 6 for party and 82 for fireworks. An unknown `worker-unknown-preset` name remained unregistered in every run.
+Chrome `158.0.8127.108` loaded All plus all 22 preset bundles in a fresh dedicated worker. Ambient, bigCircles, bubbles, confetti, confettiCannon, confettiExplosions, confettiFalling, confettiParade, fire, firefly, fireworks, fountain, hyperspace, links, matrix, meteors, snow, party, seaAnemone, squares, stars and triangles each registered their preset, loaded a visible 96 x 64 OffscreenCanvas scene and destroyed cleanly with zero engine items. Particle counts ranged from 4 to 155 by preset. An unknown `worker-unknown-preset` name remained unregistered in every run.
 
 [Preset fixture](evidence/tools/check-worker-presets.mjs) · [Preset profile](evidence/worker-presets/preset-profile.json)
 
-Open K coverage: the remaining preset families and cross-plugin combinations are not yet closed; this fixture qualifies the All runtime and the six explicitly requested high-risk preset chains, not the full preset/package inventory.
+The preset inventory is now complete for package-level loading and registration. Cross-plugin combinations, repeated re-registration, alias/camelCase matrices and live reset/feature-action behavior remain separate K plugin-completion work.
 
 ## Live canvas metrics (B2)
 

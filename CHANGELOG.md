@@ -33,7 +33,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Publish managed `worker-profile` and `worker` subpaths for the Basic, Slim, Full and All official bundles.
 
-- Add Chrome preset-worker evidence for links, snow, confettiCannon, party, fireworks and fire in a fresh All-runtime engine.
+- Add Chrome preset-worker evidence for all 22 official preset packages in a fresh All-runtime engine.
 
 - Add `observeCanvasMetrics` to `@tsparticles/engine/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.
 

@@ -1,7 +1,163 @@
 {
   "browser": "Chrome/158.0.8127.108",
-  "revision": "e8b1c8236a80e9f56a26719eb56a4abd55a3af6f",
+  "revision": "1918d75111db4cf39dc272f03723a04323ef5a69",
   "traces": [
+    {
+      "preset": "ambient",
+      "result": {
+        "count": 5,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "bigCircles",
+      "result": {
+        "count": 5,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "bubbles",
+      "result": {
+        "count": 6,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "confetti",
+      "result": {
+        "count": 55,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "confettiCannon",
+      "result": {
+        "count": 5,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "confettiExplosions",
+      "result": {
+        "count": 155,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "confettiFalling",
+      "result": {
+        "count": 5,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "confettiParade",
+      "result": {
+        "count": 121,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "fire",
+      "result": {
+        "count": 5,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "firefly",
+      "result": {
+        "count": 5,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "fireworks",
+      "result": {
+        "count": 4,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "fountain",
+      "result": {
+        "count": 13,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "hyperspace",
+      "result": {
+        "count": 13,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
     {
       "preset": "links",
       "result": {
@@ -15,7 +171,7 @@
       }
     },
     {
-      "preset": "snow",
+      "preset": "matrix",
       "result": {
         "count": 5,
         "registered": true,
@@ -27,7 +183,19 @@
       }
     },
     {
-      "preset": "confettiCannon",
+      "preset": "meteors",
+      "result": {
+        "count": 7,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "snow",
       "result": {
         "count": 5,
         "registered": true,
@@ -51,9 +219,9 @@
       }
     },
     {
-      "preset": "fireworks",
+      "preset": "seaAnemone",
       "result": {
-        "count": 82,
+        "count": 15,
         "registered": true,
         "unknownRegistered": false,
         "width": 96,
@@ -63,7 +231,31 @@
       }
     },
     {
-      "preset": "fire",
+      "preset": "squares",
+      "result": {
+        "count": 6,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "stars",
+      "result": {
+        "count": 5,
+        "registered": true,
+        "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "preset": "triangles",
       "result": {
         "count": 5,
         "registered": true,
