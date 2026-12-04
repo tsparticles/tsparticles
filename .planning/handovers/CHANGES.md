@@ -192,6 +192,10 @@ Angular now exposes `worker` and `workerProfile` inputs, switches between canvas
 
 Angular verification passed 10 Vitest tests and the Angular package build.
 
+## M primary worker documentation
+
+The root, Engine and Basic READMEs now include managed-worker quick starts with `createSceneHost`, `createBasicWorkerProfile`, `installWorkerRuntime` and `loadBasic`. Direct `Engine.load(...)` is documented as the local DOM path; worker mode is opt-in and application-owned worker entries register plugins inside the worker.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
