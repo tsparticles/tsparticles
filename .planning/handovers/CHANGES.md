@@ -218,6 +218,10 @@ Final verification on branch `v5-worker`:
 
 Unresolved release limits remain cross-machine cold-cache worker measurements, independent worker heap instrumentation and product acceptance of the proposed numeric ceilings. H4 is evidence-complete for local Chrome and remains separate from D-REL product sign-off.
 
+## M MCP tooling worker guidance
+
+The MCP options and bundle guides now expose the root `worker` option, Basic/Slim/Full/All worker subpaths and local fallback rules. MCP test/build passed.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.

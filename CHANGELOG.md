@@ -51,6 +51,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Update Next.js and Angular demo callbacks for `Container | WorkerSceneHandle | undefined` wrapper results.
 
+- Update MCP options and bundle guides with managed-worker route and fallback guidance.
+
 - Add `worker` and `workerProfile` inputs to the Angular wrapper, with scene-host canvas routing and WorkerSceneHandle event typing.
 
 - Add `observeCanvasMetrics` to `@tsparticles/engine/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.

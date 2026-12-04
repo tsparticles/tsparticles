@@ -13,5 +13,7 @@ describe("getOptionsGuideResource", () => {
     expect(guide).toContain(
       "HSL saturation and OKLCH chroma use different units",
     );
+    expect(guide).toContain("`worker`");
+    expect(guide).toContain("managed dedicated-worker rendering");
   });
 });
