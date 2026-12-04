@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -35,16 +35,30 @@ try {
       { cwd: consumer, stdio: "inherit" },
     );
   }
+  execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      'const { installWorkerRuntime } = await import("@tsparticles/engine/worker"); if (typeof installWorkerRuntime !== "function") throw Error("missing worker export");',
+    ],
+    { cwd: consumer, stdio: "inherit" },
+  );
   const fixture = join(consumer, "consumer.mts");
   writeFileSync(
     fixture,
     `import { observeCanvasMetrics } from "@tsparticles/engine/host";
 import type { ICanvasMetrics } from "@tsparticles/engine";
+import type { WorkerHostClient, WorkerRuntimeProfile } from "@tsparticles/engine/worker";
 declare const canvas: HTMLCanvasElement;
 declare function send(metrics: ICanvasMetrics): void;
 const sub = observeCanvasMetrics(canvas, { enable: true, delay: 0.1 }, send);
 send(sub.initialMetrics);
 sub.disconnect();
+declare const host: WorkerHostClient;
+declare const profile: WorkerRuntimeProfile;
+void host;
+void profile;
 `,
   );
   execFileSync(
@@ -52,6 +66,10 @@ sub.disconnect();
     ["exec", "tsc", "--ignoreConfig", "--noEmit", "--strict", "--skipLibCheck", "--module", "NodeNext", fixture],
     { stdio: "inherit" },
   );
+  const basicPackage = JSON.parse(readFileSync(resolve("bundles/basic/package.dist.json"), "utf8"));
+  if (!basicPackage.exports["./worker-profile"] || !basicPackage.exports["./worker"]) {
+    throw Error("Basic worker export maps are incomplete");
+  }
   console.log("Packed engine/host passed ESM, CommonJS, SSR import and TypeScript consumer checks.");
 } finally {
   rmSync(consumer, { recursive: true, force: true });

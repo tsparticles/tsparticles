@@ -54,6 +54,8 @@ G1 defines cloneable audio cue/state types and cancels a locked queued cue throu
 
 G1 export now exposes `WorkerSceneHandle.export(type, options)`; worker runtime runs `container.export`, returns a cloneable Blob and rejects unsupported formats through the same ack/error boundary. Transfer failure cleanup remains page-owned.
 
+H1 packed consumer checks now cover `@tsparticles/engine/host` and `@tsparticles/engine/worker` in ESM/CommonJS/SSR and TypeScript callers. Basic package export maps require both `./worker-profile` and `./worker`.
+
 F4 adds an immutable click-hit subscription primitive: each subscription has an ID, idempotent close and bounded `query(record)` returning cloneable hit summaries. The host answers zero-hit/unsupported queries explicitly; no native Event or live Particle crosses realms.
 
 **Completed handoff state.** Shared load admission, `Engine.continueLoad`, the local fallback and the managed host/Basic transport are implemented. The remaining work is the provider handshake, service calls/watches and the production session protocol. Preserve the existing public `Engine.load` signature, anonymous element reuse and canvas rollback, and keep the §12.2 generation and §12.4 transport/rollback evidence as the guardrails.
