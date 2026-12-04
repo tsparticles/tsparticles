@@ -112,6 +112,20 @@
       "require": "./dist/cjs/index.lazy.js",
       "default": "./dist/esm/index.lazy.js"
     },
+    "./worker-profile": {
+      "types": "./dist/types/worker-profile.d.ts",
+      "browser": "./dist/esm/worker-profile.js",
+      "import": "./dist/esm/worker-profile.js",
+      "require": "./dist/cjs/worker-profile.js",
+      "default": "./dist/esm/worker-profile.js"
+    },
+    "./worker": {
+      "types": "./dist/types/worker.d.ts",
+      "browser": "./dist/esm/worker.js",
+      "import": "./dist/esm/worker.js",
+      "require": "./dist/cjs/worker.js",
+      "default": "./dist/esm/worker.js"
+    },
     "./package.json": "./dist/package.json"
   },
   "dependencies": {

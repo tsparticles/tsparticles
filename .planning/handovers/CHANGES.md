@@ -134,6 +134,14 @@ The `demo/vanilla` Basic page now exposes `/basic` for DOM rendering and `/basic
 
 Chrome verification used the Google Chrome executable and showed an active colored particle canvas in both routes. The worker route rendered the same 30-particle Big Particles scene through `OffscreenCanvas`; the DOM route remained on the HTML canvas. The demo build passed and the worker/demo scripts passed `node --check`.
 
+## J official bundle worker entries
+
+Slim, Full and All now publish `./worker-profile` and `./worker` subpaths with the same module-worker pattern as Basic. Their worker entries register `loadSlim`, `loadFull` and `loadAll`; their profile factories resolve an application-supplied module-worker URL relative to `document.baseURI`.
+
+Chrome `158.0.8127.108` qualified all four official bundles with a real dedicated worker, a 96 x 64 OffscreenCanvas, five deterministic red circles and teardown. Basic rendered 427 red pixels, Slim 397, Full 316 and All 316. Every run returned five particles, a 96 x 64 surface, zero remaining engine items and worker bitmap ownership. [Bundle profile](evidence/worker-bundles/bundle-profile.json) · [Browser fixture](evidence/tools/check-worker-bundles.mjs)
+
+Bundle raw sizes: Basic 128,358 bytes, Slim 199,063 bytes, Full 247,345 bytes and All 483,881 bytes. Packed consumer checks validate the worker subpath export maps for Basic, Slim, Full and All in addition to engine/host/worker ESM, CommonJS, SSR and TypeScript imports.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.

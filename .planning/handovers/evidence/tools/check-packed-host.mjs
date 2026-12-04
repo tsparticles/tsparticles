@@ -5,19 +5,29 @@ import { join, resolve } from "node:path";
 
 const consumer = mkdtempSync(join(tmpdir(), "tsparticles-host-"));
 try {
-  for (const name of ["core", "engine"]) {
+  for (const name of ["core", "engine", "basic", "slim", "full", "all"]) {
+    const packageDirectory =
+      name === "core" || name === "engine"
+        ? join("foundation", name)
+        : join("bundles", name);
+    const packageName =
+      name === "full" ? "tsparticles" : name === "core" || name === "engine" ? `@tsparticles/${name}` : `@tsparticles/${name}`;
     const packed = JSON.parse(
       execFileSync(
         "npm",
         ["pack", "--ignore-scripts", "--json", "--pack-destination", consumer, "--cache", join(consumer, "cache")],
         {
-          cwd: resolve("foundation", name, "dist"),
+          cwd: resolve(packageDirectory, "dist"),
           encoding: "utf8",
         },
       ),
     );
     const [archive] = Object.values(packed);
-    const destination = join(consumer, "node_modules", "@tsparticles", name);
+    const destination = join(
+      consumer,
+      "node_modules",
+      ...packageName.split("/"),
+    );
     mkdirSync(destination, { recursive: true });
     execFileSync("tar", ["-xzf", join(consumer, archive.filename), "--strip-components=1", "-C", destination]);
   }
@@ -84,6 +94,12 @@ void profile;
   const basicPackage = JSON.parse(readFileSync(resolve("bundles/basic/package.dist.json"), "utf8"));
   if (!basicPackage.exports["./worker-profile"] || !basicPackage.exports["./worker"]) {
     throw Error("Basic worker export maps are incomplete");
+  }
+  for (const name of ["slim", "full", "all"]) {
+    const bundlePackage = JSON.parse(readFileSync(resolve("bundles", name, "package.dist.json"), "utf8"));
+    if (!bundlePackage.exports["./worker-profile"] || !bundlePackage.exports["./worker"]) {
+      throw Error(`${name} worker export maps are incomplete`);
+    }
   }
   console.log("Packed engine/host passed ESM, CommonJS, SSR import and TypeScript consumer checks.");
 } finally {

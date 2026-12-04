@@ -31,6 +31,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Add a managed-worker toggle to the vanilla Basic demo, with separate DOM and worker routes and a worker entry served by the demo.
 
+- Publish managed `worker-profile` and `worker` subpaths for the Basic, Slim, Full and All official bundles.
+
 - Add `observeCanvasMetrics` to `@tsparticles/engine/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.
 
 - Update a running OffscreenCanvas scene with `container.canvas.updateMetrics({ width, height, pixelRatio })`. Layout changes compose between frames. Effective DPR changes rebuild scale-dependent state and preserve playback.
