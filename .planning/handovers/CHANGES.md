@@ -96,6 +96,7 @@ Checkpoint revision: `49a79ce70d70146e40ba302d339e25eb18133414`. Branch: `v5-wor
 - Downstream build: 455 tasks passed across the non-CLI/non-website/non-palette project selection.
 - Packed consumer: ESM, CommonJS, SSR and worker-only WebWorker TypeScript checks passed.
 - Chrome fixture: Chrome `158.0.8127.108` passed with `PUPPETEER_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`.
+- Commit/push: commit `4b2b3d0f4d732e1b5eb5b8f6646143c43fc96155` pushed to `origin/v5-worker` for Draft PR #6035.
 - Chrome parity: DOM and worker traces matched for Retina-off and Retina-on backing pixels, visible red pixels, particle count, RNG calls and teardown. The two-scene host fixture delivered metrics and retained only the survivor after teardown.
 - Deterministic H4 fixture: [check-worker-h4.mjs](evidence/tools/check-worker-h4.mjs) ran identical 5-particle and 500-particle DOM/worker scenes with fixed seeds and 60 animation callbacks. [H4 profile](evidence/worker-h4/h4-profile.json) records startup, frame p50/p95, missed frames, teardown, bitmap size/hash ownership, engine items, worker messages, worker/listener/observer counts and Basic bundle sizes.
 - Teardown: each direct H4 run ended with zero engine items and the worker/offscreen surface owned by the scene until destruction.
@@ -123,7 +124,7 @@ pnpm nx show projects --json | jq -r '.[]' | grep -vE 'cli|website|palette' | xa
 - Startup/ready-to-present is measured from fixture load/ready replies, not a full network cold-cache product launch.
 - Memory growth across repeated start/reset/destroy and native page long-task/input-latency traces are not yet released as complete H4 evidence.
 
-**H4 gate status:** evidence collected; not passed until the remaining pointer/memory/long-task limits are measured or explicitly accepted, and until the Conventional Commit and Draft PR push are complete.
+**H4 gate status:** evidence collected and the commit/push prerequisites are complete. The gate remains not passed because native sustained-pointer replay, memory repetition, and page long-task/input-latency evidence are not yet complete or explicitly accepted.
 
 ## Live canvas metrics (B2)
 
