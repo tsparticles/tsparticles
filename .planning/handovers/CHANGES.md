@@ -162,6 +162,12 @@ The Preact wrapper now accepts `worker?: boolean` and `workerProfile?: WorkerPro
 
 Preact verification passed 8 Vitest tests, including managed-worker host routing and handle teardown; the Preact build/lint pipeline passed.
 
+## L Vue 3 wrapper managed-worker surface
+
+The Vue 3 wrapper now accepts `worker` and `workerProfile`, renders `<canvas>` for worker mode and `<div>` for DOM mode, and routes worker loads through `createSceneHost`. The particles-loaded event accepts `Container | WorkerSceneHandle`, worker/theme/option/id/url changes reload the scene, and unmount destroys the active Container or handle.
+
+Vue 3 verification passed the lifecycle suite and package build/typecheck.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.

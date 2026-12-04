@@ -39,6 +39,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Add `worker` and `workerProfile` props to the Preact wrapper, with managed-worker canvas routing and WorkerSceneHandle callback/ref typing.
 
+- Add `worker` and `workerProfile` props to the Vue 3 wrapper, with canvas/host routing and WorkerSceneHandle loaded-event typing.
+
 - Add `observeCanvasMetrics` to `@tsparticles/engine/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.
 
 - Update a running OffscreenCanvas scene with `container.canvas.updateMetrics({ width, height, pixelRatio })`. Layout changes compose between frames. Effective DPR changes rebuild scale-dependent state and preserve playback.
