@@ -146,6 +146,32 @@ const server = createServer((request, response) => {
     response.end(hostSource);
     return;
   }
+  if (request.url === "/capability-module.js") {
+    response.setHeader("Content-Type", "text/javascript");
+    response.end("export const moduleProbe = true;");
+    return;
+  }
+  if (request.url === "/capability-worker.js") {
+    response.setHeader("Content-Type", "text/javascript");
+    response.end(`self.onmessage = async (event) => {
+      if (event.data?.type !== "capability") return;
+      const moduleProbe = await import("/capability-module.js");
+      const surface = new OffscreenCanvas(8, 8);
+      const context = surface.getContext("2d");
+      let raf = false;
+      if (typeof requestAnimationFrame === "function") {
+        const frame = new Promise((resolve) => requestAnimationFrame(() => resolve(true)));
+        raf = await frame;
+      }
+      event.data.port.postMessage({
+        dynamicImport: moduleProbe.moduleProbe,
+        offscreenCanvas: typeof OffscreenCanvas === "function",
+        context2D: context !== null,
+        requestAnimationFrame: raf,
+      });
+    };`);
+    return;
+  }
   const js = request.url === "/worker.js" || request.url === "/page.js";
   response.setHeader("Content-Type", js ? "text/javascript" : "text/html");
   const sceneSource = source + "\n" + startScene.toString();
@@ -156,6 +182,37 @@ const server = createServer((request, response) => {
 try {
   await new Promise((resolve, reject) => server.once("error", reject).listen(0, "127.0.0.1", resolve));
   const origin = "http://127.0.0.1:" + server.address().port;
+  const capabilityPage = await browser.newPage();
+  let capabilities;
+  try {
+    await capabilityPage.setViewport({ width: 96, height: 64, deviceScaleFactor: 1 });
+    await capabilityPage.goto(origin);
+    capabilities = await capabilityPage.evaluate(async () => {
+      const channel = new MessageChannel();
+      const worker = new Worker("/capability-worker.js", { type: "module" });
+      const reply = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("capability reply timeout")), 8000);
+        channel.port1.onmessage = event => {
+          clearTimeout(timer);
+          resolve(event.data);
+        };
+      });
+      worker.postMessage({ type: "capability", port: channel.port2 }, [channel.port2]);
+      const workerReply = await reply;
+      worker.terminate();
+      channel.port1.close();
+      const canvas = document.querySelector("canvas");
+      return {
+        worker: typeof Worker === "function",
+        messageChannel: typeof MessageChannel === "function",
+        offscreenCanvas: typeof OffscreenCanvas === "function",
+        transferControl: typeof canvas?.transferControlToOffscreen === "function",
+        workerReply,
+      };
+    });
+  } finally {
+    await capabilityPage.close();
+  }
   const traces = [];
   for (const [realm, detectRetina, hostMetrics] of [
     ["page", false],
@@ -282,6 +339,7 @@ try {
     JSON.stringify(
       {
         browser: await browser.version(),
+        capabilities,
         bundleSha256: createHash("sha256").update(source).digest("hex"),
         traces,
         ...(hostSource && {

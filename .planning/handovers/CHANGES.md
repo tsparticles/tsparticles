@@ -56,6 +56,8 @@ G1 export now exposes `WorkerSceneHandle.export(type, options)`; worker runtime 
 
 H1 packed consumer checks now cover `@tsparticles/engine/host` and `@tsparticles/engine/worker` in ESM/CommonJS/SSR and TypeScript callers. Basic package export maps require both `./worker-profile` and `./worker`.
 
+D-BR capability evidence is collected before visible canvas transfer: Worker, dynamic module import, MessageChannel, OffscreenCanvas, transferControlToOffscreen, worker 2D context and rAF are reported together.
+
 The packed worker-only TypeScript caller compiles with `ES2022,WebWorker` and imports `WorkerHostClient`/`WorkerRuntimeProfile` from `@tsparticles/engine/worker` without DOM declarations.
 
 F4 adds an immutable click-hit subscription primitive: each subscription has an ID, idempotent close and bounded `query(record)` returning cloneable hit summaries. The host answers zero-hit/unsupported queries explicitly; no native Event or live Particle crosses realms.
