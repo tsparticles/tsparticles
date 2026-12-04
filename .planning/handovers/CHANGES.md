@@ -196,6 +196,10 @@ Angular verification passed 10 Vitest tests and the Angular package build.
 
 The root, Engine and Basic READMEs now include managed-worker quick starts with `createSceneHost`, `createBasicWorkerProfile`, `installWorkerRuntime` and `loadBasic`. Direct `Engine.load(...)` is documented as the local DOM path; worker mode is opt-in and application-owned worker entries register plugins inside the worker.
 
+## M main website worker guide
+
+The VitePress guide now includes `guide/worker-support.md` and a sidebar entry for Managed Workers. It documents Basic scene hosting, worker-entry registration, worker/Container result handling and capability fallback. The website build completed successfully with 435 Nx tasks.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.

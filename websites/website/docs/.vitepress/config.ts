@@ -98,6 +98,7 @@ const baseSidebar: DefaultTheme.Sidebar = {
       items: [
         { text: "Getting Started", link: "/guide/getting-started" },
         { text: "Installation", link: "/guide/installation" },
+        { text: "Managed Workers", link: "/guide/worker-support" },
 
         {
           text: "Bundles",
