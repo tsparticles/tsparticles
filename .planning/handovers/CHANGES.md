@@ -128,6 +128,12 @@ pnpm nx show projects --json | jq -r '.[]' | grep -vE 'cli|website|palette' | xa
 
 **H4 gate status:** managed-host sustained pointer replay, repeated cold/steady-state runs and local numerical budgets are collected. The gate remains open only for the separate cross-machine/cold-cache release guarantees and worker heap instrumentation listed above.
 
+## Vanilla Basic managed-worker demo
+
+The `demo/vanilla` Basic page now exposes `/basic` for DOM rendering and `/basic?worker=1` for managed Basic rendering. The page creates a `createSceneHost` with a demo-owned worker profile and serves a classic Basic worker entry from `public/javascripts/basic-worker.js`. The worker imports the published Basic bundle, registers `loadBasic`, transfers the visible canvas, handles attach/pause/play/resize/pointer/wheel/visibility/destroy and posts acknowledgements. Unavailable or failed worker setup falls back through the host/local engine path.
+
+Chrome verification used the Google Chrome executable and showed an active colored particle canvas in both routes. The worker route rendered the same 30-particle Big Particles scene through `OffscreenCanvas`; the DOM route remained on the HTML canvas. The demo build passed and the worker/demo scripts passed `node --check`.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.

@@ -2,8 +2,15 @@
   const engine = tsParticles.createEngine();
   await loadBasic(engine);
 
-  await engine.load({
-    options: {
+  const canvas = document.getElementById("tsparticles-canvas");
+  const workerMode = new URLSearchParams(location.search).get("worker") === "1";
+  const status = document.getElementById("tsparticles-mode");
+
+  if (status) {
+    status.textContent = workerMode ? "Worker mode" : "DOM mode";
+  }
+
+  const options = {
       name: "Big Particles",
       particles: {
         number: {
@@ -43,6 +50,31 @@
       background: {
         color: "#ffffff",
       },
-    },
+  };
+
+  if (workerMode) {
+    try {
+      const { createSceneHost } = await import("/tsparticles-engine/esm/host.js");
+      const host = createSceneHost({
+        engine,
+        profile: {
+          createWorker: () => new Worker("/javascripts/basic-worker.js", { type: "classic" }),
+        },
+      });
+      await host.load({
+        id: "basic-demo",
+        element: canvas,
+        options: { ...options, worker: true },
+      });
+      return;
+    } catch (error) {
+      console.error("Managed Basic worker failed; local fallback will be used", error);
+    }
+  }
+
+  await engine.load({
+    id: "basic-demo",
+    element: canvas,
+    options,
   });
 })();
