@@ -186,6 +186,12 @@ Lit and the plain Web Components wrapper now accept `worker`/`workerProfile` (pl
 
 Lit tests/build passed. Web Components passed 10 Vitest tests, including worker canvas/scene-host routing and legacy theme/load/cleanup behavior.
 
+## L Angular wrapper managed-worker surface
+
+Angular now exposes `worker` and `workerProfile` inputs, switches between canvas and div scene hosts, emits `Container | WorkerSceneHandle | undefined`, reloads on worker/profile changes and destroys both scene types on lifecycle teardown. SSR remains local/no-load and theme changes stay local for Container scenes.
+
+Angular verification passed 10 Vitest tests and the Angular package build.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.

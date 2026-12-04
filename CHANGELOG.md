@@ -47,6 +47,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Add `worker` and `workerProfile` support to Lit and plain Web Components wrappers, with canvas host routing and WorkerSceneHandle event typing.
 
+- Add `worker` and `workerProfile` inputs to the Angular wrapper, with scene-host canvas routing and WorkerSceneHandle event typing.
+
 - Add `observeCanvasMetrics` to `@tsparticles/engine/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.
 
 - Update a running OffscreenCanvas scene with `container.canvas.updateMetrics({ width, height, pixelRatio })`. Layout changes compose between frames. Effective DPR changes rebuild scale-dependent state and preserve playback.

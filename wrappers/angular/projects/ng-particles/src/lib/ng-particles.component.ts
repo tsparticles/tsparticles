@@ -9,8 +9,12 @@ import {
   Output,
   PLATFORM_ID,
   SimpleChanges,
+  ViewChild,
+  ElementRef,
 } from "@angular/core";
 import type { Container } from "@tsparticles/engine";
+import { createSceneHost } from "@tsparticles/engine/host";
+import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/engine/host";
 import { IParticlesProps } from "./ng-particles.module";
 import { NgParticlesService } from "./ng-particles.service";
 import { isPlatformServer } from "@angular/common";
@@ -18,7 +22,12 @@ import { isPlatformServer } from "@angular/common";
 @Component({
   selector: "ngx-particles",
   standalone: false,
-  template: `<div *ngFor="let sceneId of [id]; trackBy: trackSceneId" [id]="sceneId"></div>`,
+  template: `
+    <ng-container *ngFor="let sceneId of [id]; trackBy: trackSceneId">
+      <canvas *ngIf="worker" #canvasElement [id]="sceneId"></canvas>
+      <div *ngIf="!worker" [id]="sceneId"></div>
+    </ng-container>
+  `,
 })
 export class NgxParticlesComponent implements AfterViewInit, OnChanges, OnDestroy {
   readonly trackSceneId = (_index: number, sceneId: string): string => sceneId;
@@ -27,9 +36,14 @@ export class NgxParticlesComponent implements AfterViewInit, OnChanges, OnDestro
   @Input() url?: string;
   @Input() id = "tsparticles";
   @Input() theme?: string;
-  @Output() particlesLoaded: EventEmitter<Container | undefined> = new EventEmitter<Container | undefined>();
+  @Input() worker = false;
+  @Input() workerProfile?: WorkerProfile;
+  @Output() particlesLoaded: EventEmitter<Container | WorkerSceneHandle | undefined> = new EventEmitter<
+    Container | WorkerSceneHandle | undefined
+  >();
+  @ViewChild("canvasElement") canvasElement?: ElementRef<HTMLCanvasElement>;
 
-  #container?: Container;
+  #container?: Container | WorkerSceneHandle;
   #loadId = 0;
   #loadingPromise?: Promise<void>;
   #viewReady = false;
@@ -57,11 +71,14 @@ export class NgxParticlesComponent implements AfterViewInit, OnChanges, OnDestro
     }
 
     /* the view can be ready while the first load is still pending, so readiness is tracked separately */
-    if (this.#viewReady && (changes["id"] || changes["options"] || changes["url"])) {
+    if (
+      this.#viewReady &&
+      (changes["id"] || changes["options"] || changes["url"] || changes["worker"] || changes["workerProfile"])
+    ) {
       void this.#loadParticles();
     }
 
-    if (changes["theme"] && this.#container) {
+    if (changes["theme"] && this.#container && !("isWorkerScene" in this.#container)) {
       (this.#container as unknown as { loadTheme?: (name?: string) => Promise<void> }).loadTheme?.(
         changes["theme"].currentValue,
       );
@@ -88,7 +105,20 @@ export class NgxParticlesComponent implements AfterViewInit, OnChanges, OnDestro
 
       this.#container?.destroy();
 
-      const container = await this.#particlesService.engine.load({ id: this.id, options: this.options, url: this.url });
+      const engine = this.#particlesService.engine;
+      const canvas = this.canvasElement?.nativeElement;
+      const container =
+        this.worker && canvas
+          ? await createSceneHost({
+              engine,
+              ...(this.workerProfile && { profile: this.workerProfile }),
+            }).load({
+              id: this.id,
+              element: canvas,
+              options: { ...this.options, worker: true },
+              url: this.url,
+            })
+          : await engine.load({ id: this.id, options: this.options, url: this.url });
 
       if (loadId !== this.#loadId) {
         /* a newer load has been requested with the latest inputs, so this container is not the current one */
@@ -99,7 +129,7 @@ export class NgxParticlesComponent implements AfterViewInit, OnChanges, OnDestro
 
       this.#container = container;
 
-      if (container && this.theme) {
+      if (container && !("isWorkerScene" in container) && this.theme) {
         (container as unknown as { loadTheme?: (name?: string) => Promise<void> }).loadTheme?.(this.theme);
       }
 

@@ -115,7 +115,7 @@ export class AppComponent implements OnInit {
 
 ### Reactive prop changes
 
-The component detects changes to `id`, `options`, `url`, and `theme` inputs via Angular's `OnChanges` lifecycle hook:
+The component detects changes to `id`, `options`, `url`, `worker`, `workerProfile`, and `theme` inputs via Angular's `OnChanges` lifecycle hook:
 
 - **`id`**, **`options`**, or **`url`** change → the existing container is destroyed and particles are reloaded with the new values.
 - **`theme`** change → `loadTheme` is called on the current container. This requires the optional `@tsparticles/plugin-themes` package to be loaded. Without the plugin, theme changes are a safe no-op (no crash, no throw).
@@ -142,10 +142,12 @@ export class AppModule {}
 | `options` | `ISourceOptions` | —               | The particle configuration object. Change triggers reload.                |
 | `url`     | `string`         | —               | A URL to a JSON particle config. Change triggers reload.                  |
 | `theme`   | `string`         | —               | Theme name (requires `@tsparticles/plugin-themes`). Safe no-op otherwise. |
+| `worker`  | `boolean`        | `false`         | Use managed dedicated-worker rendering.                                    |
+| `workerProfile` | `WorkerProfile` | —          | Application-owned worker factory/capability profile.                         |
 
 | Output            | Type                                   | Description                                                                         |
 | ----------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
-| `particlesLoaded` | `EventEmitter<Container \| undefined>` | Emitted after the service engine's `load` resolves; the container may be undefined. |
+| `particlesLoaded` | `EventEmitter<Container \| WorkerSceneHandle \| undefined>` | Emitted after the scene load resolves. |
 
 ### Cleanup
 
