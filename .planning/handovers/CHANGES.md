@@ -174,6 +174,12 @@ The Svelte wrapper now accepts `worker` and `workerProfile`, renders a canvas fo
 
 Svelte verification passed lifecycle tests and the package build/check path.
 
+## L Solid wrapper managed-worker surface
+
+The Solid wrapper now accepts `worker` and `workerProfile`, routes scene loads through `createSceneHost`, returns Container or WorkerSceneHandle from `particlesLoaded`, and destroys both scene types on cleanup. Reactive worker/profile/id/options/url changes preserve the wrapper's destroy/reload lifecycle.
+
+Solid verification passed contract/lifecycle tests and the tsup build/lint/typecheck pipeline.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
