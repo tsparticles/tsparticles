@@ -33,6 +33,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Publish managed `worker-profile` and `worker` subpaths for the Basic, Slim, Full and All official bundles.
 
+- Add managed-worker opt-in to the React scaffold template through `VITE_TSPARTICLES_WORKER=1` and a packaged worker entry.
+
 - Add Chrome preset-worker evidence for all 22 official preset packages in a fresh All-runtime engine.
 
 - Add `worker` and `workerProfile` props to the React wrapper, with managed-worker canvas routing and WorkerSceneHandle callback typing.

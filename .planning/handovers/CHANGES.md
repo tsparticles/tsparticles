@@ -200,6 +200,10 @@ The root, Engine and Basic READMEs now include managed-worker quick starts with 
 
 The VitePress guide now includes `guide/worker-support.md` and a sidebar entry for Managed Workers. It documents Basic scene hosting, worker-entry registration, worker/Container result handling and capability fallback. The website build completed successfully with 435 Nx tasks.
 
+## M template worker rollout
+
+The scaffold React template now includes `src/particles.worker.ts`, a Slim worker runtime registration and `createSlimWorkerProfile` wiring. `VITE_TSPARTICLES_WORKER=1` selects managed worker rendering; omitted or false keeps local DOM rendering. The scaffold template package build passed.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
