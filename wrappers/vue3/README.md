@@ -64,25 +64,20 @@ function particlesLoaded(container?: Container): void {
 
 ## Component props
 
-| Prop      | Type             | Default  | Description                                                           |
-| --------- | ---------------- | -------- | --------------------------------------------------------------------- |
-| `id`      | `string`         | required | The DOM element id used for the particles container.                  |
-| `options` | `ISourceOptions` | —        | Particle configuration object. Reactive: changing replaces particles. |
-| `url`     | `string`         | —        | Remote JSON config URL. Reactive: changing reloads from URL.          |
-| `theme`   | `string`         | —        | Theme name to apply (requires `@tsparticles/plugin-themes`).          |
-| `worker`  | `boolean`        | `false`  | Use a managed dedicated-worker scene instead of local DOM rendering.  |
-| `worker-profile` | `WorkerProfile` | — | Application-owned worker factory/capability profile. |
+| Prop             | Type             | Default  | Description                                                           |
+| ---------------- | ---------------- | -------- | --------------------------------------------------------------------- |
+| `id`             | `string`         | required | The DOM element id used for the particles container.                  |
+| `options`        | `ISourceOptions` | —        | Particle configuration object. Reactive: changing replaces particles. |
+| `url`            | `string`         | —        | Remote JSON config URL. Reactive: changing reloads from URL.          |
+| `theme`          | `string`         | —        | Theme name to apply (requires `@tsparticles/plugin-themes`).          |
+| `worker`         | `boolean`        | `false`  | Use a managed dedicated-worker scene instead of local DOM rendering.  |
+| `worker-profile` | `WorkerProfile`  | —        | Application-owned worker factory/capability profile.                  |
 
 ### Managed worker
 
 ```vue
 <template>
-  <vue-particles
-    id="tsparticles"
-    :worker="true"
-    :worker-profile="workerProfile"
-    :options="options"
-  />
+  <vue-particles id="tsparticles" :worker="true" :worker-profile="workerProfile" :options="options" />
 </template>
 
 <script setup lang="ts">

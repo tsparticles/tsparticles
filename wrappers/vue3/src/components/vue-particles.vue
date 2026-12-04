@@ -1,6 +1,15 @@
 <template>
-  <canvas v-if="worker" :id="id" :key="id" ref="canvasElement" />
-  <div v-else :id="id" :key="id" />
+  <canvas
+    v-if="worker"
+    :id="id"
+    :key="id"
+    ref="canvasElement"
+  />
+  <div
+    v-else
+    :id="id"
+    :key="id"
+  />
 </template>
 
 <script setup lang="ts">
