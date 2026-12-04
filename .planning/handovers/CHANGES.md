@@ -24,9 +24,9 @@ The core options now include `worker?: boolean`. `createSceneHost` at `@tspartic
 
 `@tsparticles/engine/worker` provides `installWorkerRuntime`, and `@tsparticles/basic/worker-profile` exports the Basic profile plus a configurable URL factory. The Basic worker entry registers `loadBasic` inside the dedicated runtime.
 
-The Chrome/158.0.8127.89 fixture now passes with the real managed Basic worker and host metrics. Page and worker Retina-off traces match backing and visible pixels; the Retina-on worker matches the page baseline. The host metrics fixture observes two scenes, coalesces writes and retains only the survivor after teardown.
+The Chrome/158.0.8127.108 fixture now passes with the real managed Basic worker and host metrics. Page and worker Retina-off traces match backing and visible pixels; the Retina-on worker matches the page baseline. The host metrics fixture observes two scenes, coalesces writes and retains only the survivor after teardown.
 
-Preflight and contract registry coverage is included in `WorkerRendering.ts`. Verification passed for 67 Vitest files and 1,050 tests, including call/watch transport, local fallback and worker transport cases. Engine and Basic builds pass, and the packed host consumer passes ESM, CommonJS, SSR and TypeScript checks.
+Preflight and contract registry coverage is included in `WorkerRendering.ts`. Verification passed for 67 Vitest files and 1,058 tests, including call/watch transport, local fallback and worker transport cases. Engine and Basic builds pass, and the packed host consumer passes ESM, CommonJS, SSR and TypeScript checks.
 
 The missing-provider fallback now passes `allowCanvasTransfer=false` through `ILoadRequest` to `CanvasManager.loadCanvas`. A local HTML scene uses the original canvas directly and does not call `transferControlToOffscreen`. Required provider declarations, competing registrations and preflight errors are covered by WorkerRendering tests.
 
