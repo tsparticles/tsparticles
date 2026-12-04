@@ -84,6 +84,47 @@ At `eb929a1a38`, all 1,035 Vitest cases passed, as did the packed consumer and d
 
 The next integration point is the managed attach handshake. Buffer the latest measurement until the worker has accepted the scene, tag subsequent updates with the session and generation, and dispose the subscription on attach failure. The browser fixture currently owns the worker and serializes its requests.
 
+## H4 evidence and performance gate
+
+Checkpoint revision: `49a79ce70d70146e40ba302d339e25eb18133414`. Branch: `v5-worker`.
+
+### Completed evidence
+
+- Vitest: 67 files and 1,058 tests passed.
+- Engine build: 21 Nx tasks passed.
+- Basic build: 33 Nx tasks passed.
+- Downstream build: 455 tasks passed across the non-CLI/non-website/non-palette project selection.
+- Packed consumer: ESM, CommonJS, SSR and worker-only WebWorker TypeScript checks passed.
+- Chrome fixture: Chrome `158.0.8127.108` passed with `PUPPETEER_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'`.
+- Chrome parity: DOM and worker traces matched for Retina-off and Retina-on backing pixels, visible red pixels, particle count, RNG calls and teardown. The two-scene host fixture delivered metrics and retained only the survivor after teardown.
+- Deterministic H4 fixture: [check-worker-h4.mjs](evidence/tools/check-worker-h4.mjs) ran identical 5-particle and 500-particle DOM/worker scenes with fixed seeds and 60 animation callbacks. [H4 profile](evidence/worker-h4/h4-profile.json) records startup, frame p50/p95, missed frames, teardown, bitmap size/hash ownership, engine items, worker messages, worker/listener/observer counts and Basic bundle sizes.
+- Teardown: each direct H4 run ended with zero engine items and the worker/offscreen surface owned by the scene until destruction.
+- Listeners/observers/workers: the real two-scene Chrome host fixture used 2 workers and 2 initial observer subscriptions; after one scene closed, only the survivor received notifications, and teardown left `[0, 0]` remaining scenes. The direct H4 worker fixture records one worker-scope message listener and zero ResizeObserver instances.
+- Messages/bitmap: the direct H4 worker recorded one attach/result reply message, 24,576 backing bytes for the 96 x 64 backing surface, and `ownsCanvas: true` in every worker run. DOM parity uses the same 24,576-byte bitmap for the 5-particle and 500-particle scenes.
+- Bundle baseline: the minified Basic bundle is 128,358 raw bytes and 40,380 gzip bytes. The host entry is 27,519 raw bytes and the worker entry is 20,083 raw bytes; the Basic worker profile baseline is 175,960 raw bytes across those three built support entries. SHA-256: `c4c0d28ac468649341282efb22d0eb067925d5b8434f54eba4490a39f52abe16`.
+
+Commands:
+
+```sh
+pnpm --filter @tsparticles/tests test
+pnpm nx run @tsparticles/engine:build
+pnpm nx run @tsparticles/basic:build
+PUPPETEER_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node .planning/handovers/evidence/tools/check-worker-basic.mjs
+node .planning/handovers/evidence/tools/check-packed-host.mjs
+PUPPETEER_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node .planning/handovers/evidence/tools/check-worker-h4.mjs
+pnpm nx show projects --json | jq -r '.[]' | grep -vE 'cli|website|palette' | xargs pnpm nx run-many -t build --projects
+```
+
+### Open limits
+
+- Sustained native pointer replay is not yet represented by the direct H4 worker fixture; the existing pointer unit fixtures and managed-host transport remain the evidence for that path.
+- H4 frame timing is frame-interval evidence, not separate worker update/draw p50/p95 instrumentation.
+- Idle, particle-heavy and sustained pointer cold/steady-state release budgets remain local snapshots and have no accepted numerical budget until a repeated multi-run baseline is approved.
+- Startup/ready-to-present is measured from fixture load/ready replies, not a full network cold-cache product launch.
+- Memory growth across repeated start/reset/destroy and native page long-task/input-latency traces are not yet released as complete H4 evidence.
+
+**H4 gate status:** evidence collected; not passed until the remaining pointer/memory/long-task limits are measured or explicitly accepted, and until the Conventional Commit and Draft PR push are complete.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
