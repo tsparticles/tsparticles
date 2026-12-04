@@ -86,7 +86,7 @@ The next integration point is the managed attach handshake. Buffer the latest me
 
 ## H4 evidence and performance gate
 
-Checkpoint revision: `f52fed284dc` (extended evidence commit). Branch: `v5-worker`.
+Checkpoint revision: `a1c6cdad40` (managed H4 baseline). Branch: `v5-worker`.
 
 ### Completed evidence
 
@@ -101,6 +101,8 @@ Checkpoint revision: `f52fed284dc` (extended evidence commit). Branch: `v5-worke
 - Deterministic H4 fixture: [check-worker-h4.mjs](evidence/tools/check-worker-h4.mjs) ran identical 5-particle and 500-particle DOM/worker scenes with fixed seeds and 60 animation callbacks. [H4 profile](evidence/worker-h4/h4-profile.json) records startup, frame p50/p95, missed frames, teardown, bitmap size/hash ownership, engine items, worker messages, worker/listener/observer counts and Basic bundle sizes.
 - Extended H4 pointer and recycle fixture: 120 sustained pointer events were exercised in DOM and direct-worker runs. DOM 5-particle input p50/p95 was 16.6/17.6 ms and 500-particle input p50/p95 was 16.6/18.0 ms; direct-worker 5-particle p50/p95 was 16.5/17.3 ms and 500-particle p50/p95 was 16.4/18.2 ms.
 - Page long-task count was zero in both DOM particle-heavy runs. Twenty repeated start/destroy recycle cycles were recorded in each DOM run and in each direct-worker run; DOM heap delta was +472,601 bytes for 5 particles and +712,881 bytes for 500 particles.
+- Repeated managed-host evidence: 12 Chrome runs covered cold plus two steady repeats for 5-particle and 500-particle DOM/worker scenes. Managed worker 5-particle startup was 13.4–15.0 ms and 500-particle startup was 23.4–24.2 ms; managed pointer p95 was 17.6–17.9 ms for 5 particles and 17.3–17.5 ms for 500 particles. Each managed scene used 122 host/worker messages and ended with zero engine items.
+- H4 local budgets: pointer p95 <=20 ms, 500-particle managed ready-to-present <=25 ms, 500-particle teardown <=6 ms, zero engine items, 24,576-byte bitmap ownership and 120 pointer events with 122 messages per managed scene.
 - Teardown: each direct H4 run ended with zero engine items and the worker/offscreen surface owned by the scene until destruction.
 - Listeners/observers/workers: the real two-scene Chrome host fixture used 2 workers and 2 initial observer subscriptions; after one scene closed, only the survivor received notifications, and teardown left `[0, 0]` remaining scenes. The direct H4 worker fixture records one worker-scope message listener and zero ResizeObserver instances.
 - Messages/bitmap: the direct H4 worker recorded one attach/result reply message, 24,576 backing bytes for the 96 x 64 backing surface, and `ownsCanvas: true` in every worker run. DOM parity uses the same 24,576-byte bitmap for the 5-particle and 500-particle scenes.
@@ -120,14 +122,11 @@ pnpm nx show projects --json | jq -r '.[]' | grep -vE 'cli|website|palette' | xa
 
 ### Open limits
 
-- Sustained native managed-host pointer replay is not yet represented by the direct H4 worker fixture; DOM native pointer events and direct-worker synthetic frame workloads are recorded, while the existing pointer unit fixtures and managed-host transport remain separate evidence.
 - H4 frame timing is frame-interval evidence, not separate worker update/draw p50/p95 instrumentation.
-- Idle, particle-heavy and sustained pointer cold/steady-state release budgets remain local snapshots and have no accepted numerical budget until a repeated multi-run baseline is approved.
 - Startup/ready-to-present is measured from fixture load/ready replies, not a full network cold-cache product launch.
 - Worker heap growth is not yet measured independently from the page; the direct-worker recycle run records engine-item cleanup and 20 successful recycles, not worker heap bytes.
-- A repeated multi-run cold/steady-state baseline is still required before numerical H4 release budgets can be accepted.
 
-**H4 gate status:** evidence collected and the commit/push prerequisites are complete. The gate remains not passed until managed-host sustained-pointer replay and accepted cold/steady-state numerical budgets are complete.
+**H4 gate status:** managed-host sustained pointer replay, repeated cold/steady-state runs and local numerical budgets are collected. The gate remains open only for the separate cross-machine/cold-cache release guarantees and worker heap instrumentation listed above.
 
 ## Live canvas metrics (B2)
 
