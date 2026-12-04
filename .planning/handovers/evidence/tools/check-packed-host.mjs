@@ -66,6 +66,21 @@ void profile;
     ["exec", "tsc", "--ignoreConfig", "--noEmit", "--strict", "--skipLibCheck", "--module", "NodeNext", fixture],
     { stdio: "inherit" },
   );
+  const workerFixture = join(consumer, "worker-consumer.mts");
+  writeFileSync(
+    workerFixture,
+    `import type { WorkerHostClient, WorkerRuntimeProfile } from "@tsparticles/engine/worker";
+declare const host: WorkerHostClient;
+declare const profile: WorkerRuntimeProfile;
+void host;
+void profile;
+`,
+  );
+  execFileSync(
+    "pnpm",
+    ["exec", "tsc", "--ignoreConfig", "--noEmit", "--strict", "--skipLibCheck", "--lib", "ES2022,WebWorker", "--module", "NodeNext", workerFixture],
+    { stdio: "inherit" },
+  );
   const basicPackage = JSON.parse(readFileSync(resolve("bundles/basic/package.dist.json"), "utf8"));
   if (!basicPackage.exports["./worker-profile"] || !basicPackage.exports["./worker"]) {
     throw Error("Basic worker export maps are incomplete");
