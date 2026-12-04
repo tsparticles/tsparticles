@@ -86,7 +86,7 @@ The next integration point is the managed attach handshake. Buffer the latest me
 
 ## H4 evidence and performance gate
 
-Checkpoint revision: `a1c6cdad40` (managed H4 baseline). Branch: `v5-worker`.
+Checkpoint revision: `5519ec0c4a` (final H4 evidence gate). Branch: `v5-worker`.
 
 ### Completed evidence
 
