@@ -547,7 +547,11 @@ export function createSceneHost(options: SceneHostOptions): {
       const previous = workers.get(request.id),
         local = await engine.continueLoad(request);
 
-      if (previous) {
+      if (!local || !request.isCurrent()) {
+        return local;
+      }
+
+      if (previous && workers.get(request.id) === previous) {
         try {
           await previous.destroy();
         } catch (error: unknown) {

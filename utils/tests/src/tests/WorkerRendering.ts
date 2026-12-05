@@ -583,6 +583,102 @@ it("rejects preflight and keeps the fallback load local before worker constructi
   }
 });
 
+it("keeps a newer worker registered when an older local fallback completes late", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const engine = createEngine(),
+    firstCanvas = document.createElement("canvas"),
+    secondCanvas = document.createElement("canvas"),
+    firstSurface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    secondSurface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight);
+
+  Object.defineProperty(firstCanvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => firstSurface),
+  });
+  Object.defineProperty(secondCanvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => secondSurface),
+  });
+
+  class RaceWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      queueMicrotask(() => {
+        for (const listener of this.listeners) {
+          listener({
+            data: message.type === "attach" ? { type: "ready" } : { type: "ack", ok: true },
+          } as MessageEvent<Record<string, unknown>>);
+        }
+      });
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Worker", RaceWorker);
+
+  let resolveOlder!: (prepared: boolean) => void,
+    prepareCount = 0;
+  const host = createSceneHost({
+      engine,
+      profile: {
+        prepare(): Promise<boolean> {
+          prepareCount += 1;
+
+          if (prepareCount === 1) {
+            return new Promise(resolve => {
+              resolveOlder = resolve;
+            });
+          }
+
+          return Promise.resolve(true);
+        },
+        createWorker: (): Worker => new RaceWorker() as unknown as Worker,
+      },
+    }),
+    older = host.load({
+      id: "fallback-race",
+      element: firstCanvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  await vi.waitFor(() => {
+    expect(resolveOlder).toBeDefined();
+  });
+
+  const newer = await host.load({
+      id: "fallback-race",
+      element: secondCanvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    }),
+    olderResult = older;
+
+  try {
+    expect(isWorkerSceneHandle(newer)).toBe(true);
+    resolveOlder(false);
+    expect(await olderResult).toBeUndefined();
+    expect(host.get("fallback-race")).toBe(newer);
+  } finally {
+    if (isWorkerSceneHandle(newer)) {
+      await newer.destroy();
+    } else {
+      newer?.destroy();
+    }
+  }
+});
+
 it("validates and isolates host contract registrations", () => {
   const contract = defineContract("@example/panel-size", 1),
     registry = hostContractRegistry,
