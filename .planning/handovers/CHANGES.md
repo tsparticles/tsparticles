@@ -228,6 +228,10 @@ The MCP options and bundle guides now expose the root `worker` option, Basic/Sli
 
 The Confetti package now publishes `./worker-profile` and `./worker`. The worker entry initializes Confetti plugin registration inside a fresh worker engine; the profile factory supplies an application-owned module-worker URL. Packed consumer checks include the Confetti export maps.
 
+## J Fireworks worker profile
+
+The Fireworks package now publishes `./worker-profile` and `./worker`. The worker entry initializes Fireworks emitters, effects and plugin registration in a fresh worker engine; audio and gesture unlock remain page-owned. Packed consumer checks include both export maps.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
