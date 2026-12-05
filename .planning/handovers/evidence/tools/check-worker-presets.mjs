@@ -148,6 +148,125 @@ self.onmessage = async event => {
     await page.close();
   }
 
+  const combinations = [
+    [
+      "infection-interactivity",
+      {
+        infection: { enable: true, infections: 3, cure: false },
+        interactivity: {
+          events: { onClick: { enable: true, mode: "push" } },
+          modes: { push: { quantity: 4 } },
+        },
+        particles: { number: { value: 5, density: { enable: false } } },
+      },
+    ],
+    [
+      "motion-confetti",
+      {
+        preset: "confetti",
+        motion: { disable: true },
+        particles: { number: { value: 5, density: { enable: false } } },
+      },
+    ],
+    [
+      "polygon-click",
+      {
+        polygon: { enable: true, type: "inside", draw: { enable: false } },
+        interactivity: {
+          events: { onClick: { enable: true, mode: "push" } },
+          modes: { push: { quantity: 4 } },
+        },
+        particles: {
+          number: { value: 5, density: { enable: false } },
+          shape: { type: "polygon" },
+        },
+      },
+    ],
+  ];
+
+  for (const [name, combinationOptions] of combinations) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 96, height: 64, deviceScaleFactor: 2 });
+    await page.goto(origin);
+    const result = await page.evaluate(
+      async (name, combinationOptions, origin) => {
+        const canvas = document.querySelector("canvas");
+        const surface = canvas.transferControlToOffscreen();
+        const workerSource = `
+importScripts(${JSON.stringify(`${origin}/all.js`)});
+let engine, container;
+self.onmessage = async event => {
+  if (event.data.type !== "load") return;
+  try {
+    engine = tsParticles.createEngine();
+    await loadAll(engine);
+    container = await engine.load({
+      id: "combination-${name}",
+      element: event.data.canvas,
+      canvasMetrics: { width: 96, height: 64, pixelRatio: 2 },
+      options: ${JSON.stringify({
+        fullScreen: { enable: false },
+        detectRetina: false,
+        ...combinationOptions,
+      })},
+    });
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    container.pause();
+    const particleCount = container.particles.count;
+    const bitmap = container.canvas.renderCanvas.getContext("2d").getImageData(
+      0,
+      0,
+      container.canvas.renderCanvas.width,
+      container.canvas.renderCanvas.height,
+    );
+    container.destroy();
+    self.postMessage({
+      count: particleCount,
+      width: container.canvas.renderCanvas.width,
+      height: container.canvas.renderCanvas.height,
+      remaining: engine.items.length,
+      bitmapBytes: bitmap.data.byteLength,
+    });
+  } catch (error) {
+    self.postMessage({
+      error: error instanceof Error ? error.message : String(error),
+      remaining: engine?.items.length ?? -1,
+    });
+  }
+};`;
+        const worker = new Worker(URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" })), {
+          type: "classic",
+        });
+        const reply = new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("combination worker reply timeout")), 8000);
+          worker.onmessage = event => {
+            clearTimeout(timer);
+            resolve(event.data);
+          };
+          worker.onerror = event => {
+            clearTimeout(timer);
+            reject(new Error(event.message));
+          };
+        });
+        worker.postMessage({ type: "load", canvas: surface }, [surface]);
+        const result = await reply;
+        worker.terminate();
+        return result;
+      },
+      name,
+      combinationOptions,
+      origin,
+    );
+
+    assert.equal(result.error, undefined, `${name} combination worker`);
+    assert.equal(result.remaining, 0);
+    assert.equal(result.width, 96);
+    assert.equal(result.height, 64);
+    assert.ok(result.count > 0);
+    traces.push({ combination: name, result });
+    await page.close();
+  }
+
   console.log(
     JSON.stringify(
       {

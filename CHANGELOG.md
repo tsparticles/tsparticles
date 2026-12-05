@@ -37,6 +37,8 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Add Chrome preset-worker evidence for all 22 official preset packages in a fresh All-runtime engine.
 
+- Extend worker preset evidence with infection/interactivity, motion/confetti and polygon/click plugin combinations.
+
 - Add `worker` and `workerProfile` props to the React wrapper, with managed-worker canvas routing and WorkerSceneHandle callback typing.
 
 - Add `worker` and `workerProfile` props to the Preact wrapper, with managed-worker canvas routing and WorkerSceneHandle callback/ref typing.

@@ -1,6 +1,6 @@
 {
   "browser": "Chrome/158.0.8127.108",
-  "revision": "1918d75111db4cf39dc272f03723a04323ef5a69",
+  "revision": "e5ac5ea2236b4a88be302c782dc5f5e8ba6694a3",
   "traces": [
     {
       "preset": "ambient",
@@ -89,7 +89,7 @@
     {
       "preset": "confettiParade",
       "result": {
-        "count": 121,
+        "count": 122,
         "registered": true,
         "unknownRegistered": false,
         "width": 96,
@@ -125,7 +125,7 @@
     {
       "preset": "fireworks",
       "result": {
-        "count": 4,
+        "count": 188,
         "registered": true,
         "unknownRegistered": false,
         "width": 96,
@@ -137,7 +137,7 @@
     {
       "preset": "fountain",
       "result": {
-        "count": 13,
+        "count": 15,
         "registered": true,
         "unknownRegistered": false,
         "width": 96,
@@ -149,7 +149,7 @@
     {
       "preset": "hyperspace",
       "result": {
-        "count": 13,
+        "count": 12,
         "registered": true,
         "unknownRegistered": false,
         "width": 96,
@@ -260,6 +260,36 @@
         "count": 5,
         "registered": true,
         "unknownRegistered": false,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "combination": "infection-interactivity",
+      "result": {
+        "count": 5,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "combination": "motion-confetti",
+      "result": {
+        "count": 5,
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "bitmapBytes": 24576
+      }
+    },
+    {
+      "combination": "polygon-click",
+      "result": {
+        "count": 5,
         "width": 96,
         "height": 64,
         "remaining": 0,

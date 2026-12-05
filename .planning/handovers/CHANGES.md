@@ -148,7 +148,7 @@ Chrome `158.0.8127.108` loaded All plus all 22 preset bundles in a fresh dedicat
 
 [Preset fixture](evidence/tools/check-worker-presets.mjs) · [Preset profile](evidence/worker-presets/preset-profile.json)
 
-The preset inventory is now complete for package-level loading and registration. Cross-plugin combinations, repeated re-registration, alias/camelCase matrices and live reset/feature-action behavior remain separate K plugin-completion work.
+The preset inventory is now complete for package-level loading and registration. Chrome combination evidence also passed infection+interactivity, motion+confetti and polygon+click, each with five particles and zero remaining engine items. Repeated re-registration, alias/camelCase matrices and live reset/feature-action behavior remain separate K plugin-completion work.
 
 ## L React wrapper managed-worker surface
 
