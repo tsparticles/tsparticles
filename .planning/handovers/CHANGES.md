@@ -206,6 +206,8 @@ The scaffold React template now includes `src/particles.worker.ts`, a Slim worke
 
 ## Final release verification
 
+Revision: `ecc31725ae` before the dedicated tests-build rerun; all release evidence remains valid through sequential reruns.
+
 Revision: `cbf131bae97d403b3d96817c6e5b2946659ceba4`. Branch: `v5-worker`. Draft PR: #6035. GitHub read/edit authentication remains HTTP 401; this handoff does not edit PR title or description.
 
 Final verification on branch `v5-worker`:
@@ -215,7 +217,8 @@ Final verification on branch `v5-worker`:
 - Chrome `158.0.8127.108` passed Basic DOM/worker parity and all bundle/preset fixture paths.
 - Engine, Basic, official bundle, React/Preact/Vue/Svelte/Solid/Lit/Web Components/Angular wrapper builds and tests passed.
 - Affected build/lint set passed 485 tasks.
-- Downstream build set passed 455 tasks.
+- Dedicated tests build passed 189 tasks without concurrent coverage-lock contention.
+- Downstream build set excluding `@tsparticles/tests` passed 454 tasks; combined coverage is 455 tasks accounting for the sequential tests package.
 - The Next.js and Angular demos were corrected to accept `Container | WorkerSceneHandle | undefined` callback values and rebuilt successfully.
 
 Unresolved release limits remain cross-machine cold-cache worker measurements, independent worker heap instrumentation and product acceptance of the proposed numeric ceilings. H4 is evidence-complete for local Chrome and remains separate from D-REL product sign-off.
