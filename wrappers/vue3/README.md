@@ -64,16 +64,32 @@ function particlesLoaded(container?: Container): void {
 
 ## Component props
 
-| Prop      | Type             | Default  | Description                                                           |
-| --------- | ---------------- | -------- | --------------------------------------------------------------------- |
-| `id`      | `string`         | required | The DOM element id used for the particles container.                  |
-| `options` | `ISourceOptions` | —        | Particle configuration object. Reactive: changing replaces particles. |
-| `url`     | `string`         | —        | Remote JSON config URL. Reactive: changing reloads from URL.          |
-| `theme`   | `string`         | —        | Theme name to apply (requires `@tsparticles/plugin-themes`).          |
+| Prop             | Type             | Default  | Description                                                           |
+| ---------------- | ---------------- | -------- | --------------------------------------------------------------------- |
+| `id`             | `string`         | required | The DOM element id used for the particles container.                  |
+| `options`        | `ISourceOptions` | —        | Particle configuration object. Reactive: changing replaces particles. |
+| `url`            | `string`         | —        | Remote JSON config URL. Reactive: changing reloads from URL.          |
+| `theme`          | `string`         | —        | Theme name to apply (requires `@tsparticles/plugin-themes`).          |
+| `worker`         | `boolean`        | `false`  | Use a managed dedicated-worker scene instead of local DOM rendering.  |
+| `worker-profile` | `WorkerProfile`  | —        | Application-owned worker factory/capability profile.                  |
+
+### Managed worker
+
+```vue
+<template>
+  <vue-particles id="tsparticles" :worker="true" :worker-profile="workerProfile" :options="options" />
+</template>
+
+<script setup lang="ts">
+import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
+
+const workerProfile = createBasicWorkerProfile(new URL("./particles.worker.ts", import.meta.url));
+</script>
+```
 
 ## Reactive behavior
 
-All reactive props (`id`, `options`, `url`) trigger a **destroy + reload** cycle when changed at runtime:
+All reactive props (`id`, `options`, `url`, `worker`, `workerProfile`) trigger a **destroy + reload** cycle when changed at runtime:
 
 - `id` change → old container destroyed, new one created with the new id
 - `options` change → particles are reloaded with the new config
@@ -98,7 +114,7 @@ When the plugin is loaded, changing `theme` applies the new theme on the fly wit
 
 ## Loaded callback
 
-The `@particles-loaded` event fires with `Container | undefined` after the provider's engine `load()` resolves. Always guard for `undefined`:
+The `@particles-loaded` event fires with `Container | WorkerSceneHandle | undefined` after the provider's scene load resolves. Guard for `undefined` and use the handle type only in worker mode:
 
 ```ts
 function particlesLoaded(container?: Container): void {

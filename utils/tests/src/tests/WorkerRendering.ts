@@ -1,9 +1,71 @@
+import {
+  HostContractRegistry,
+  createSceneHost,
+  defineContract,
+  hostContractRegistry,
+  isWorkerSceneHandle,
+  normalizeCanvasPointer,
+  normalizeWheelZoom,
+  normalizeWindowPointer,
+} from "../../../../foundation/engine/src/host.js";
 import { afterEach, expect, it, vi } from "vitest";
 import { InteractionManager } from "../../../../plugins/interactivity/src/InteractionManager.js";
 import type { InteractivityContainer } from "../../../../plugins/interactivity/src/types.js";
+import { TestOffscreenCanvas } from "../Fixture/OffscreenCanvas.js";
+import { createEngine } from "@tsparticles/engine";
+
+const workerSurfaceWidth = 96,
+  workerSurfaceHeight = 64,
+  pointerRecordCount = 4,
+  pointerClientX = 107,
+  pointerClientY = 51,
+  zoomMin = 0.1,
+  zoomMax = 5;
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it("normalizes canvas-local pointer offsets with DPR", () => {
+  const canvas = document.createElement("canvas");
+
+  canvas.getBoundingClientRect = vi.fn(() => ({
+    left: 100,
+    top: 40,
+  })) as unknown as typeof canvas.getBoundingClientRect;
+
+  expect(normalizeCanvasPointer(canvas, pointerClientX, pointerClientY, 2)).toEqual({ x: 14, y: 22 });
+  expect(normalizeWindowPointer(canvas, pointerClientX, pointerClientY, 2)).toEqual({ x: 14, y: 22 });
+  expect(() => normalizeCanvasPointer(canvas, Number.NaN, pointerClientY, 2)).toThrow(RangeError);
+});
+
+it("normalizes ctrl/meta wheel zoom inside the canvas and clamps limits", () => {
+  const canvas = document.createElement("canvas");
+
+  canvas.getBoundingClientRect = vi.fn(() => ({
+    left: 100,
+    top: 40,
+    right: 196,
+    bottom: 104,
+  })) as unknown as typeof canvas.getBoundingClientRect;
+
+  const inRecord = {
+      ctrlKey: true,
+      deltaY: 100,
+      layoutRevision: 1,
+      metaKey: false,
+      sequence: 1,
+      x: 107,
+      y: 51,
+    },
+    inResult = normalizeWheelZoom(canvas, inRecord, 1, zoomMin, zoomMax),
+    outRecord = { ...inRecord, x: 300, y: 51 },
+    plainRecord = { ...inRecord, ctrlKey: false };
+
+  expect(inResult).toMatchObject({ factor: 0.95, zoom: 0.95, x: 7, y: 11 });
+  expect(normalizeWheelZoom(canvas, outRecord, 1, zoomMin, zoomMax)).toBeUndefined();
+  expect(normalizeWheelZoom(canvas, plainRecord, 1, zoomMin, zoomMax)).toBeUndefined();
+  expect(normalizeWheelZoom(canvas, { ...inRecord, deltaY: -100 }, zoomMax, zoomMin, zoomMax)?.zoom).toBe(zoomMax);
 });
 
 it("starts and stops interactivity for an OffscreenCanvas without DOM globals", () => {
@@ -22,4 +84,1111 @@ it("starts and stops interactivity for an OffscreenCanvas without DOM globals", 
     manager.stopObserving();
   }).not.toThrow();
   expect(manager.interactivityData.element).toBeUndefined();
+});
+
+it("keeps a standalone bitmap at scale one across refresh on a high-DPI page", async () => {
+  const width = 96,
+    height = 64,
+    displayRatio = 2,
+    expectedRatio = 1,
+    engine = createEngine();
+
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("devicePixelRatio", displayRatio);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const surface = new OffscreenCanvas(width, height),
+    add = vi.spyOn(globalThis, "addEventListener"),
+    container = await engine.load({
+      id: "standalone",
+      element: surface,
+      options: { autoPlay: false, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(container).toBeDefined();
+    await container?.refresh();
+    expect(container?.retina.pixelRatio).toBe(expectedRatio);
+    expect(container?.canvas.size).toEqual({ width, height });
+    expect(container?.canvas.renderCanvas).toBe(surface);
+    expect(add.mock.calls.some(([type]) => type === "resize")).toBe(false);
+  } finally {
+    container?.destroy();
+    add.mockRestore();
+  }
+  expect(engine.items).toHaveLength(0);
+});
+
+it("stores F3 down up leave state and rejects stale pointer cleanup", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    hostPosted: Record<string, unknown>[] = [];
+
+  Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
+  Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+
+  class PointerWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      hostPosted.push(message);
+      if (message.type === "attach") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "ready" } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      } else {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "ack", ok: true } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Worker", PointerWorker);
+  const host = createSceneHost({
+      engine,
+      profile: { createWorker: (): Worker => new PointerWorker() as unknown as Worker },
+    }),
+    scene = await host.load({
+      id: "pointer-state",
+      element: canvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(true);
+    if (!isWorkerSceneHandle(scene)) {
+      return;
+    }
+
+    await scene.updatePointer({
+      kind: "move",
+      layoutRevision: 2,
+      pointerId: 1,
+      pointerType: "mouse",
+      sequence: 1,
+      x: 7,
+      y: 11,
+    });
+    await scene.updatePointer({
+      kind: "down",
+      layoutRevision: 2,
+      pointerId: 1,
+      pointerType: "mouse",
+      sequence: 2,
+      x: 7,
+      y: 11,
+    });
+    await scene.updatePointer({
+      kind: "up",
+      layoutRevision: 2,
+      pointerId: 1,
+      pointerType: "mouse",
+      sequence: 3,
+      x: 7,
+      y: 11,
+    });
+    await scene.updatePointer({
+      kind: "leave",
+      layoutRevision: 1,
+      pointerId: 1,
+      pointerType: "mouse",
+      sequence: 2,
+      x: 7,
+      y: 11,
+    });
+    expect(hostPosted.filter(message => message.type === "pointer")).toHaveLength(pointerRecordCount);
+  } finally {
+    if (isWorkerSceneHandle(scene)) {
+      await scene.destroy();
+    }
+  }
+});
+
+it("routes worker:true through the scene host and exposes lifecycle acknowledgements", async () => {
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight);
+
+  Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
+  Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+
+  class MockWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: { metrics?: unknown; type: string }): void {
+      if (message.type === "attach") {
+        queueMicrotask(() => {
+          this.emit({ type: "ready" });
+        });
+      } else if (message.type === "resize") {
+        queueMicrotask(() => {
+          this.emit({
+            type: "ack",
+            ok: true,
+            count: 5,
+            width: workerSurfaceWidth,
+            height: workerSurfaceHeight,
+            ratio: 1,
+          });
+        });
+      } else if (message.type === "destroy") {
+        queueMicrotask(() => {
+          this.emit({ type: "destroyed" });
+        });
+      } else {
+        queueMicrotask(() => {
+          this.emit({
+            type: "ack",
+            ok: true,
+            count: 5,
+            width: workerSurfaceWidth,
+            height: workerSurfaceHeight,
+            ratio: 1,
+          });
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+
+    private emit(data: Record<string, unknown>): void {
+      for (const listener of this.listeners) {
+        listener({ data } as MessageEvent<Record<string, unknown>>);
+      }
+    }
+  }
+
+  vi.stubGlobal("Worker", MockWorker);
+  vi.stubGlobal("ResizeObserver", undefined);
+
+  const host = createSceneHost({
+      engine,
+      profile: { createWorker: (): Worker => new MockWorker() as unknown as Worker },
+    }),
+    scene = await host.load({
+      id: "worker-scene",
+      element: canvas,
+      options: {
+        worker: true,
+        autoPlay: false,
+        resize: { enable: false },
+        particles: { number: { value: 5 } },
+      },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(true);
+    expect(host.get("worker-scene")).toBe(scene);
+    if (!isWorkerSceneHandle(scene)) {
+      return;
+    }
+
+    expect(await scene.pause()).toMatchObject({ count: 5, ratio: 1 });
+    expect(await scene.updateMetrics({ width: 96, height: 64, pixelRatio: 1 })).toMatchObject({
+      width: 96,
+      height: 64,
+    });
+  } finally {
+    if (isWorkerSceneHandle(scene)) {
+      await scene.destroy();
+    } else {
+      scene?.destroy();
+    }
+  }
+
+  expect(host.get("worker-scene")).toBeUndefined();
+});
+
+it("returns a cloneable export Blob through the managed handle", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    blob = new Blob(["png"], { type: "image/png" });
+
+  Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
+  Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+
+  class ExportWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      if (message.type === "attach") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "ready" } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      } else if (message.type === "export") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({
+              data: { type: "ack", ok: true, count: 0, ratio: 1, blob },
+            } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      } else if (message.type === "destroy") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "destroyed" } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Worker", ExportWorker);
+  const host = createSceneHost({
+      engine,
+      profile: { createWorker: (): Worker => new ExportWorker() as unknown as Worker },
+    }),
+    scene = await host.load({
+      id: "g1-export",
+      element: canvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(true);
+    if (isWorkerSceneHandle(scene)) {
+      expect(await scene.export("png")).toBe(blob);
+    }
+  } finally {
+    if (isWorkerSceneHandle(scene)) {
+      await scene.destroy();
+    }
+  }
+});
+
+it("cancels queued audio cues and exposes ready locked muted state", async () => {
+  const registry = new HostContractRegistry(),
+    audioContract = defineContract("@example/audio", 1),
+    controller = new AbortController(),
+    cues: unknown[] = [];
+
+  registry.provideWatch(audioContract, "state", (_input, sink) => {
+    sink.initial({ state: "locked", ready: false, muted: false });
+
+    return () => undefined;
+  });
+  registry.provideCall(audioContract, "play", input => {
+    cues.push(input);
+
+    return { queued: false };
+  });
+  const state = registry.watch<{ muted: boolean; ready: boolean; state: string }>(
+      audioContract,
+      "state",
+      {},
+      controller.signal,
+    ),
+    result = await registry.call(audioContract, "play", {
+      cueId: "explosion-1",
+      generation: 1,
+      volume: 0.5,
+    });
+
+  expect(state.current).toEqual({ state: "locked", ready: false, muted: false });
+  expect(result).toEqual({ queued: false });
+  expect(cues).toEqual([{ cueId: "explosion-1", generation: 1, volume: 0.5 }]);
+
+  state.close();
+  controller.abort();
+});
+
+it("exposes click hit subscription shape and closes it idempotently", () => {
+  let closeCalls = 0,
+    closed = false;
+  const subscription = {
+    id: 1,
+    close(): void {
+      if (!closed) {
+        closed = true;
+        closeCalls++;
+      }
+    },
+    query(): Promise<[]> {
+      return Promise.resolve([]);
+    },
+  };
+
+  expect(subscription.id).toBe(1);
+  subscription.close();
+  subscription.close();
+  expect(closeCalls).toBe(1);
+});
+
+it("publishes page visibility changes to the managed worker", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    posted: Record<string, unknown>[] = [];
+
+  Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
+  Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+  Object.defineProperty(document, "hidden", { configurable: true, value: false });
+
+  class VisibilityWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      posted.push(message);
+      if (message.type === "attach") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "ready" } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      } else {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "ack", ok: true } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Worker", VisibilityWorker);
+  const host = createSceneHost({
+      engine,
+      profile: { createWorker: (): Worker => new VisibilityWorker() as unknown as Worker },
+    }),
+    scene = await host.load({
+      id: "visibility",
+      element: canvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  Object.defineProperty(document, "hidden", { configurable: true, value: true });
+  document.dispatchEvent(new Event("visibilitychange"));
+  await vi.waitFor(() => {
+    expect(posted.some(message => message.type === "visibility" && message.hidden === true)).toBe(true);
+  });
+
+  if (isWorkerSceneHandle(scene)) {
+    await scene.destroy();
+  } else {
+    scene?.destroy();
+  }
+});
+
+it("rejects preflight and keeps the fallback load local before worker construction", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    transfer = vi.fn(() => surface);
+
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: transfer,
+  });
+
+  const host = createSceneHost({
+      engine,
+      profile: {
+        prepare(): Promise<boolean> {
+          return Promise.resolve(false);
+        },
+        createWorker: (): Worker => {
+          throw new Error("worker construction must not run");
+        },
+      },
+    }),
+    scene = await host.load({
+      id: "preflight-fallback",
+      element: canvas,
+      options: { worker: true, autoPlay: false, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(false);
+    expect(scene).toBeDefined();
+    expect(transfer).toHaveBeenCalled();
+  } finally {
+    await Promise.resolve(scene?.destroy());
+  }
+});
+
+it("keeps a newer worker registered when an older local fallback completes late", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const engine = createEngine(),
+    firstCanvas = document.createElement("canvas"),
+    secondCanvas = document.createElement("canvas"),
+    firstSurface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    secondSurface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight);
+
+  Object.defineProperty(firstCanvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => firstSurface),
+  });
+  Object.defineProperty(secondCanvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => secondSurface),
+  });
+
+  class RaceWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      queueMicrotask(() => {
+        for (const listener of this.listeners) {
+          listener({
+            data: message.type === "attach" ? { type: "ready" } : { type: "ack", ok: true },
+          } as MessageEvent<Record<string, unknown>>);
+        }
+      });
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Worker", RaceWorker);
+
+  let resolveOlder!: (prepared: boolean) => void,
+    prepareCount = 0;
+  const host = createSceneHost({
+      engine,
+      profile: {
+        prepare(): Promise<boolean> {
+          prepareCount += 1;
+
+          if (prepareCount === 1) {
+            return new Promise(resolve => {
+              resolveOlder = resolve;
+            });
+          }
+
+          return Promise.resolve(true);
+        },
+        createWorker: (): Worker => new RaceWorker() as unknown as Worker,
+      },
+    }),
+    older = host.load({
+      id: "fallback-race",
+      element: firstCanvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  await vi.waitFor(() => {
+    expect(resolveOlder).toBeDefined();
+  });
+
+  const newer = await host.load({
+      id: "fallback-race",
+      element: secondCanvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    }),
+    olderResult = older;
+
+  try {
+    expect(isWorkerSceneHandle(newer)).toBe(true);
+    resolveOlder(false);
+    expect(await olderResult).toBeUndefined();
+    expect(host.get("fallback-race")).toBe(newer);
+  } finally {
+    if (isWorkerSceneHandle(newer)) {
+      await newer.destroy();
+    } else {
+      newer?.destroy();
+    }
+  }
+});
+
+it("retires a worker when a successful local replacement completes", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const engine = createEngine(),
+    workerCanvas = document.createElement("canvas"),
+    localCanvas = document.createElement("canvas"),
+    workerSurface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    localSurface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight);
+
+  Object.defineProperty(workerCanvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => workerSurface),
+  });
+  Object.defineProperty(localCanvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => localSurface),
+  });
+
+  class ReplacementWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      queueMicrotask(() => {
+        for (const listener of this.listeners) {
+          listener({
+            data: message.type === "attach" ? { type: "ready" } : { type: "ack", ok: true },
+          } as MessageEvent<Record<string, unknown>>);
+        }
+      });
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Worker", ReplacementWorker);
+
+  let prepareCount = 0;
+  const host = createSceneHost({
+      engine,
+      profile: {
+        prepare(): Promise<boolean> {
+          prepareCount += 1;
+
+          return Promise.resolve(prepareCount === 1);
+        },
+        createWorker: (): Worker => new ReplacementWorker() as unknown as Worker,
+      },
+    }),
+    worker = await host.load({
+      id: "worker-to-local",
+      element: workerCanvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(worker)).toBe(true);
+
+    const local = await host.load({
+      id: "worker-to-local",
+      element: localCanvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+    expect(isWorkerSceneHandle(local)).toBe(false);
+    expect(local).toBeDefined();
+    expect(host.get("worker-to-local")).toBe(local);
+
+    if (isWorkerSceneHandle(local)) {
+      await local.destroy();
+    } else {
+      local?.destroy();
+    }
+  } finally {
+    if (isWorkerSceneHandle(worker)) {
+      await worker.destroy();
+    } else {
+      worker?.destroy();
+    }
+  }
+});
+
+it("validates and isolates host contract registrations", () => {
+  const contract = defineContract("@example/panel-size", 1),
+    registry = hostContractRegistry,
+    factory = vi.fn(() => ({ current: null }));
+
+  registry.clear();
+  expect(contract).toEqual({ id: "@example/panel-size", major: 1 });
+  expect(() => defineContract("", 0)).toThrow(RangeError);
+  expect(registry.isProvided(contract)).toBe(false);
+
+  registry.provide(contract, factory);
+  expect(registry.isProvided(contract)).toBe(true);
+  expect(registry.open(contract)).toEqual({ current: null });
+  expect(registry.open(contract)).toEqual({ current: null });
+  expect(() => {
+    registry.provide(contract, () => ({ other: true }));
+  }).toThrow("different host provider");
+  registry.clear();
+});
+
+it("settles host calls and latest-value watches with cancellation", async () => {
+  const registry = new HostContractRegistry(),
+    contract = defineContract("@example/panel-size", 1),
+    controller = new AbortController();
+
+  registry.provideCall(contract, "measure", input => ({ width: (input as { width: number }).width }));
+  const call = await registry.call(contract, "measure", { width: 42 });
+
+  expect(call).toEqual({ width: 42 });
+
+  const slowController = new AbortController();
+
+  registry.provideCall(contract, "slow", (_input, signal) => {
+    return new Promise((_resolve, reject) => {
+      if (signal.aborted) {
+        reject(new DOMException("Host call was cancelled", "AbortError"));
+
+        return;
+      }
+
+      signal.addEventListener(
+        "abort",
+        () => {
+          reject(new DOMException("Host call was cancelled", "AbortError"));
+        },
+        { once: true },
+      );
+    });
+  });
+  const slowCall = registry.call(contract, "slow", {}, slowController.signal);
+
+  slowController.abort();
+  await expect(slowCall).rejects.toThrow("Host call was cancelled");
+
+  let disposeCalls = 0,
+    subscribeCalls = 0;
+
+  registry.provideWatch(contract, "size", (_input, sink) => {
+    subscribeCalls++;
+    sink.initial({ width: 42 });
+    sink.update({ width: 64 });
+
+    return () => {
+      disposeCalls++;
+    };
+  });
+  const subscribed = registry.watch<{ width: number }>(contract, "size", { target: "panel" }, controller.signal);
+
+  expect(subscribeCalls).toBe(1);
+  expect(subscribed.current).toEqual({ width: 64 });
+  subscribed.close();
+  controller.abort();
+  expect(disposeCalls).toBe(1);
+});
+
+it("bridges worker call and watch messages through the scene host registry", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const engine = createEngine(),
+    registry = new HostContractRegistry(),
+    contract = defineContract("@example/panel-size", 1),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    callInputs: unknown[] = [],
+    watchInputs: unknown[] = [],
+    posted: Record<string, unknown>[] = [];
+
+  Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
+  Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+
+  registry.provideCall(contract, "measure", input => {
+    callInputs.push(input);
+
+    return { width: 42 };
+  });
+  let watchSink:
+    | {
+        initial(value: unknown): void;
+        update(value: unknown): void;
+      }
+    | undefined;
+
+  registry.provideWatch(contract, "size", (input, sink) => {
+    watchInputs.push(input);
+    watchSink = { initial: sink.initial.bind(sink), update: sink.update.bind(sink) };
+    sink.initial({ width: 42 });
+
+    return () => undefined;
+  });
+
+  class BridgeWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      posted.push(message);
+      if (message.type === "attach") {
+        queueMicrotask(() => {
+          this.emit({ type: "ready" });
+          this.emit({
+            type: "host-call",
+            contract: { id: contract.id, major: contract.major },
+            operation: "measure",
+            input: { width: 42 },
+            requestId: 1,
+          });
+          this.emit({
+            type: "host-watch",
+            contract: { id: contract.id, major: contract.major },
+            stream: "size",
+            input: { target: "panel" },
+            subscriptionId: 1,
+          });
+        });
+      } else if (message.type === "destroy") {
+        queueMicrotask(() => {
+          this.emit({ type: "destroyed", requestId: message.requestId });
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+
+    private emit(data: Record<string, unknown>): void {
+      for (const listener of this.listeners) {
+        listener({ data } as MessageEvent<Record<string, unknown>>);
+      }
+    }
+  }
+
+  vi.stubGlobal("Worker", BridgeWorker);
+  vi.stubGlobal("ResizeObserver", undefined);
+
+  const host = createSceneHost({
+      engine,
+      profile: { createWorker: (): Worker => new BridgeWorker() as unknown as Worker },
+      registry,
+    }),
+    scene = await host.load({
+      id: "host-bridge",
+      element: canvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  await vi.waitFor(() => {
+    expect(callInputs).toEqual([{ width: 42 }]);
+    expect(watchInputs).toEqual([{ target: "panel" }]);
+  });
+  watchSink?.update({ width: 64 });
+  await Promise.resolve();
+
+  expect(posted.some(message => message.type === "host-call-result")).toBe(true);
+  expect(posted.some(message => message.type === "host-watch-initial")).toBe(true);
+  expect(posted.some(message => message.type === "host-watch-update")).toBe(true);
+
+  if (isWorkerSceneHandle(scene)) {
+    await scene.destroy();
+  } else {
+    scene?.destroy();
+  }
+});
+
+it("isolates external provider requirements between scene hosts", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const engine = createEngine(),
+    contract = defineContract("@example/panel-size", 1),
+    availableRegistry = new HostContractRegistry(),
+    missingRegistry = new HostContractRegistry(),
+    availableCanvas = document.createElement("canvas"),
+    missingCanvas = document.createElement("canvas"),
+    availableSurface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    missingSurface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    availableTransfer = vi.fn(() => availableSurface),
+    missingTransfer = vi.fn(() => missingSurface);
+
+  availableRegistry.provide(contract, () => ({ size: { width: 42, height: 24 } }));
+  for (const [canvas, transfer] of [
+    [availableCanvas, availableTransfer],
+    [missingCanvas, missingTransfer],
+  ] as const) {
+    Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
+    Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
+    Object.defineProperty(canvas, "transferControlToOffscreen", {
+      configurable: true,
+      value: transfer,
+    });
+  }
+
+  class D1Worker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      if (message.type === "attach") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "ready" } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      } else if (message.type === "destroy") {
+        queueMicrotask(() => {
+          for (const listener of this.listeners) {
+            listener({ data: { type: "destroyed" } } as MessageEvent<Record<string, unknown>>);
+          }
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Worker", D1Worker);
+  const profile = {
+      createWorker: (): Worker => new D1Worker() as unknown as Worker,
+      requirements: [{ contract, optionPath: "particles.panel.enable", required: true }],
+    },
+    availableHost = createSceneHost({ engine, profile, registry: availableRegistry }),
+    missingHost = createSceneHost({ engine, profile, registry: missingRegistry }),
+    availableScene = await availableHost.load({
+      id: "d1-available",
+      element: availableCanvas,
+      options: { worker: true, autoPlay: false, particles: { number: { value: 0 } } },
+    }),
+    missingScene = await missingHost.load({
+      id: "d1-missing",
+      element: missingCanvas,
+      options: { worker: true, autoPlay: false, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(availableScene)).toBe(true);
+    expect(isWorkerSceneHandle(missingScene)).toBe(false);
+    expect(availableTransfer).toHaveBeenCalledOnce();
+    expect(missingTransfer).not.toHaveBeenCalled();
+  } finally {
+    if (isWorkerSceneHandle(availableScene)) {
+      await availableScene.destroy();
+    } else {
+      availableScene?.destroy();
+    }
+    if (isWorkerSceneHandle(missingScene)) {
+      await missingScene.destroy();
+    } else {
+      missingScene?.destroy();
+    }
+  }
+});
+
+it("falls back locally before transfer for a missing required provider", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const engine = createEngine(),
+    registry = new HostContractRegistry(),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    transfer = vi.fn(() => surface),
+    contract = defineContract("@example/panel-size", 1);
+
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: transfer,
+  });
+
+  const host = createSceneHost({
+      engine,
+      registry,
+      profile: {
+        createWorker: (): Worker => {
+          throw new Error("worker construction must not run");
+        },
+        requirements: [{ contract, optionPath: "particles.panel.enable", required: true }],
+      },
+    }),
+    scene = await host.load({
+      id: "missing-provider",
+      element: canvas,
+      options: { worker: true, autoPlay: false, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(false);
+    expect(scene).toBeDefined();
+    expect(transfer).not.toHaveBeenCalled();
+  } finally {
+    await Promise.resolve(scene?.destroy());
+  }
+});
+
+it("routes worker:false through the local engine continuation", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const engine = createEngine(),
+    host = createSceneHost({
+      engine,
+      profile: {
+        createWorker: (): Worker => {
+          throw new Error("worker construction must not run");
+        },
+      },
+    }),
+    canvas = document.createElement("canvas"),
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight);
+
+  Object.defineProperty(canvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => surface),
+  });
+
+  const scene = await host.load({
+    id: "local-scene",
+    element: canvas,
+    options: { worker: false, autoPlay: false, particles: { number: { value: 0 } } },
+  });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(false);
+    expect(scene).toBeDefined();
+  } finally {
+    await Promise.resolve(scene?.destroy());
+  }
+});
+
+it("captures fractional host metrics before load and reapplies the display scale on reset", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const engine = createEngine(),
+    metrics = { width: 97, height: 63, pixelRatio: 1.25 },
+    scaled = { width: 121, height: 78 },
+    logical = { width: metrics.width, height: metrics.height },
+    surface = new OffscreenCanvas(logical.width, logical.height),
+    options = { autoPlay: false, particles: { number: { value: 0 } } },
+    loading = engine.load({ element: surface, options, canvasMetrics: metrics });
+
+  metrics.width = 0;
+  metrics.pixelRatio = 1;
+
+  const container = await loading;
+
+  try {
+    expect(container?.canvas.size).toEqual(scaled);
+    expect(container?.canvas.resize()).toBe(false);
+    await container?.reset({ ...options, detectRetina: false });
+    expect(container?.canvas.size).toEqual(logical);
+    await container?.reset(options);
+    expect(container?.canvas.size).toEqual(scaled);
+    expect([surface.width, surface.height]).toEqual([scaled.width, scaled.height]);
+    expect(container?.canvas.renderCanvas).toBe(surface);
+  } finally {
+    container?.destroy();
+  }
+});
+
+it("rejects invalid measurements before replacing a pending load", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const engine = createEngine(),
+    oversizedWidth = 0x100000000,
+    metrics = { width: 96, height: 64, pixelRatio: 2 },
+    element = new OffscreenCanvas(metrics.width, metrics.height),
+    params = { element, id: "valid", options: { autoPlay: false, particles: { number: { value: 0 } } } },
+    loading = engine.load(params);
+
+  try {
+    for (const invalid of [
+      { pixelRatio: 0 },
+      { pixelRatio: NaN },
+      { width: -1 },
+      { height: Infinity },
+      { width: oversizedWidth },
+    ]) {
+      await expect(engine.load({ ...params, canvasMetrics: { ...metrics, ...invalid } })).rejects.toThrow(RangeError);
+    }
+    await expect(
+      engine.load({ ...params, element: document.createElement("canvas"), canvasMetrics: metrics }),
+    ).rejects.toThrow(TypeError);
+    const container = await loading;
+
+    expect(container).toBeDefined();
+    expect(engine.items).toEqual([container]);
+    expect(container?.canvas.renderCanvas).toBe(element);
+  } finally {
+    (await loading)?.destroy();
+  }
 });

@@ -2,16 +2,21 @@ import { type Root, createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 
-const { containerMock, errorMock, loadMock } = vi.hoisted(() => {
+const { containerMock, errorMock, loadMock, sceneHostLoadMock, sceneHostMock } = vi.hoisted(() => {
   const containerMock = {
     destroyed: false,
     destroy: vi.fn(),
   };
 
+  const sceneHostLoadMock = vi.fn(async () => containerMock);
+  const sceneHostMock = vi.fn(() => ({ load: sceneHostLoadMock }));
+
   return {
     containerMock,
     errorMock: vi.fn(),
     loadMock: vi.fn(async () => containerMock),
+    sceneHostLoadMock,
+    sceneHostMock,
   };
 });
 
@@ -25,6 +30,10 @@ vi.mock("@tsparticles/engine", () => ({
   tsParticles: {
     load: loadMock,
   },
+}));
+
+vi.mock("@tsparticles/engine/host", () => ({
+  createSceneHost: sceneHostMock,
 }));
 
 type ParticlesModule = typeof import("../lib/Particles.js");
@@ -52,6 +61,8 @@ async function loadModules(): Promise<{
 beforeEach(() => {
   loadMock.mockClear();
   errorMock.mockClear();
+  sceneHostMock.mockClear();
+  sceneHostLoadMock.mockClear();
   containerMock.destroy.mockClear();
   containerMock.destroyed = false;
   host = document.createElement("div");
@@ -66,6 +77,30 @@ afterEach(() => {
 });
 
 describe("Particles", () => {
+  it("loads a managed worker through a canvas host", async () => {
+    const { Particles, ParticlesProvider } = await loadModules(),
+      profile = { createWorker: vi.fn() };
+
+    root = createRoot(host!);
+
+    await act(async () => {
+      root!.render(
+        <ParticlesProvider engine={engine} init={async () => Promise.resolve()}>
+          <Particles id="worker-particles" worker workerProfile={profile} options={{ particles: { number: { value: 1 } } }} />
+        </ParticlesProvider>,
+      );
+      await Promise.resolve();
+    });
+
+    expect(host!.querySelector("#worker-particles")).toBeInstanceOf(HTMLCanvasElement);
+    expect(sceneHostLoadMock).toHaveBeenCalledWith({
+      id: "worker-particles",
+      element: host!.querySelector("#worker-particles"),
+      url: undefined,
+      options: { particles: { number: { value: 1 } }, worker: true },
+    });
+  });
+
   it("loads the engine instance with the given options, id and url", async () => {
     const { Particles, ParticlesProvider } = await loadModules(),
       options = { particles: { number: { value: 1 } } };

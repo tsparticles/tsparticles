@@ -54,17 +54,20 @@ void initParticlesEngine(particlesEngine, engine => {
 | `options` | `object` | —               | The tsParticles options configuration                  |
 | `url`     | `string` | —               | A URL to a JSON configuration file                     |
 | `theme`   | `string` | —               | The theme name (requires `@tsparticles/plugin-themes`) |
+| `worker`  | `boolean` | `false`        | Use managed dedicated-worker rendering |
+| `workerProfile` | `WorkerProfile` | — | Application-owned worker profile/factory |
 
 ### Events
 
 | Event             | Detail      | Description                               |
 | ----------------- | ----------- | ----------------------------------------- |
-| `particlesLoaded` | `Container` | Fired after the container is fully loaded |
+| `particlesLoaded` | `Container | WorkerSceneHandle` | Fired after the scene is fully loaded |
 
 ### Reactivity
 
 - Changing `id` destroys the current container and creates a new one with the new id.
 - Changing `options` or `url` destroys the current container and reloads particles with the new configuration.
+- Changing `worker` or `workerProfile` destroys the current scene and reloads through the selected realm.
 - Changing `theme` applies the new theme via `loadTheme` (safe no-op if the `@tsparticles/plugin-themes` plugin is not loaded).
 
 ### Theme support

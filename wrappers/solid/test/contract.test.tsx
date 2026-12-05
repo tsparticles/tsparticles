@@ -3,7 +3,7 @@ import type { Container } from "@tsparticles/engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Particles } from "../src";
 import { createSignal } from "solid-js";
-import { engine } from "./setup";
+import { engine, sceneHostLoadMock, sceneHostMock } from "./setup";
 import { render } from "solid-js/web";
 
 const loadMock = vi.mocked(engine.load);
@@ -18,6 +18,8 @@ afterEach(() => {
   dispose?.();
   dispose = undefined;
   loadMock.mockClear();
+  sceneHostMock.mockClear();
+  sceneHostLoadMock.mockReset();
 });
 
 describe("Particles contract", () => {
@@ -220,6 +222,41 @@ describe("Particles contract", () => {
 
     expect(container.loadTheme).toHaveBeenCalledWith("dark");
 
+    host.remove();
+  });
+
+  it("loads a managed worker handle through the scene host", async () => {
+    const host = document.createElement("div"),
+      handle = { isWorkerScene: true, destroy: vi.fn(async () => undefined) },
+      profile = { createWorker: vi.fn() };
+
+    sceneHostLoadMock.mockResolvedValueOnce(handle);
+    document.body.appendChild(host);
+
+    dispose = render(
+      () =>
+        <Particles
+          engine={engine}
+          id="worker-particles"
+          worker
+          workerProfile={profile}
+          options={{ particles: { number: { value: 1 } } }}
+        />,
+      host,
+    );
+
+    await tick();
+
+    expect(host.querySelector("#worker-particles canvas")).toBeInstanceOf(HTMLCanvasElement);
+    expect(sceneHostLoadMock).toHaveBeenCalledOnce();
+    const call = sceneHostLoadMock.mock.calls[0]?.[0];
+    expect(call.id).toBe("worker-particles");
+    expect(call.element).toBe(host.querySelector("#worker-particles canvas"));
+    expect(call.options).toEqual({ particles: { number: { value: 1 } }, worker: true });
+
+    dispose();
+    dispose = undefined;
+    expect(handle.destroy).toHaveBeenCalledOnce();
     host.remove();
   });
 

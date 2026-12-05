@@ -1,0 +1,17 @@
+{
+  "plugins/interactivity": {
+    "input": ["MouseEvent", "TouchEvent", "PointerEvent", "manageListener"],
+    "geometry": ["getBoundingClientRect"]
+  },
+  "plugins/emitters": { "geometry": ["getElementById", "getBoundingClientRect"] },
+  "plugins/motion": { "media": ["safeMatchMedia"] },
+  "plugins/themes": { "media": ["safeMatchMedia"] },
+  "plugins/responsive": { "media": ["innerWidth", "screen"] },
+  "plugins/zoom": { "input": ["WheelEvent", "TouchEvent"], "geometry": ["getBoundingClientRect"] },
+  "plugins/sounds": { "audio": ["AudioContext", "createGain"] },
+  "shapes/image": { "assets": ["Image"] },
+  "shapes/text": { "fonts": ["loadFont"] },
+  "shapes/emoji": { "fonts": ["loadFont"] },
+  "plugins/canvasMask": { "assets": ["HTMLImageElement", "HTMLCanvasElement"] },
+  "plugins/polygonMask": { "geometry": ["SVGPathElement", "getTotalLength"] }
+}
