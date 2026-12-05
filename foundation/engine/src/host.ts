@@ -547,7 +547,7 @@ export function createSceneHost(options: SceneHostOptions): {
       const previous = workers.get(request.id),
         local = await engine.continueLoad(request);
 
-      if (!local || !request.isCurrent()) {
+      if (!local) {
         return local;
       }
 

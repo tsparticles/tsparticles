@@ -679,6 +679,97 @@ it("keeps a newer worker registered when an older local fallback completes late"
   }
 });
 
+it("retires a worker when a successful local replacement completes", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+  const engine = createEngine(),
+    workerCanvas = document.createElement("canvas"),
+    localCanvas = document.createElement("canvas"),
+    workerSurface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    localSurface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight);
+
+  Object.defineProperty(workerCanvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => workerSurface),
+  });
+  Object.defineProperty(localCanvas, "transferControlToOffscreen", {
+    configurable: true,
+    value: vi.fn(() => localSurface),
+  });
+
+  class ReplacementWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      queueMicrotask(() => {
+        for (const listener of this.listeners) {
+          listener({
+            data: message.type === "attach" ? { type: "ready" } : { type: "ack", ok: true },
+          } as MessageEvent<Record<string, unknown>>);
+        }
+      });
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Worker", ReplacementWorker);
+
+  let prepareCount = 0;
+  const host = createSceneHost({
+      engine,
+      profile: {
+        prepare(): Promise<boolean> {
+          prepareCount += 1;
+
+          return Promise.resolve(prepareCount === 1);
+        },
+        createWorker: (): Worker => new ReplacementWorker() as unknown as Worker,
+      },
+    }),
+    worker = await host.load({
+      id: "worker-to-local",
+      element: workerCanvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(worker)).toBe(true);
+
+    const local = await host.load({
+      id: "worker-to-local",
+      element: localCanvas,
+      options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
+    });
+
+    expect(isWorkerSceneHandle(local)).toBe(false);
+    expect(local).toBeDefined();
+    expect(host.get("worker-to-local")).toBe(local);
+
+    if (isWorkerSceneHandle(local)) {
+      await local.destroy();
+    } else {
+      local?.destroy();
+    }
+  } finally {
+    if (isWorkerSceneHandle(worker)) {
+      await worker.destroy();
+    } else {
+      worker?.destroy();
+    }
+  }
+});
+
 it("validates and isolates host contract registrations", () => {
   const contract = defineContract("@example/panel-size", 1),
     registry = hostContractRegistry,
