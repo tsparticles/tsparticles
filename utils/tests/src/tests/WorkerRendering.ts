@@ -744,6 +744,8 @@ it("retires a worker when a successful local replacement completes", async () =>
     });
   let local: Awaited<ReturnType<typeof host.load>> = undefined;
 
+  let local: Awaited<ReturnType<typeof host.load>>;
+
   try {
     expect(isWorkerSceneHandle(worker)).toBe(true);
 
