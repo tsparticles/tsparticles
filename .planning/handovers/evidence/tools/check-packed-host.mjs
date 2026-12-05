@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 
 const consumer = mkdtempSync(join(tmpdir(), "tsparticles-host-"));
 try {
-  for (const name of ["core", "engine", "basic", "slim", "full", "all", "confetti", "fireworks"]) {
+  for (const name of ["core", "engine", "basic", "slim", "full", "all", "confetti", "fireworks", "particles", "ribbons"]) {
     const packageDirectory =
       name === "core" || name === "engine"
         ? join("foundation", name)
@@ -95,7 +95,7 @@ void profile;
   if (!basicPackage.exports["./worker-profile"] || !basicPackage.exports["./worker"]) {
     throw Error("Basic worker export maps are incomplete");
   }
-  for (const name of ["slim", "full", "all", "confetti", "fireworks"]) {
+  for (const name of ["slim", "full", "all", "confetti", "fireworks", "particles", "ribbons"]) {
     const bundlePackage = JSON.parse(readFileSync(resolve("bundles", name, "package.dist.json"), "utf8"));
     if (!bundlePackage.exports["./worker-profile"] || !bundlePackage.exports["./worker"]) {
       throw Error(`${name} worker export maps are incomplete`);

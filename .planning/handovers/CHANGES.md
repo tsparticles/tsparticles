@@ -232,6 +232,10 @@ The Confetti package now publishes `./worker-profile` and `./worker`. The worker
 
 The Fireworks package now publishes `./worker-profile` and `./worker`. The worker entry initializes Fireworks emitters, effects and plugin registration in a fresh worker engine; audio and gesture unlock remain page-owned. Packed consumer checks include both export maps.
 
+## J Particles and Ribbons worker profiles
+
+The Particles and Ribbons packages now publish `./worker-profile` and `./worker`. Their worker entries initialize links/collision/interactivity or emitter/ribbon/motion registrations in a fresh worker engine. Canvas identity and repeated-call caches remain page-owned until a managed factory session protocol is implemented.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
