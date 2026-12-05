@@ -742,11 +742,12 @@ it("retires a worker when a successful local replacement completes", async () =>
       element: workerCanvas,
       options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
     });
+  let local: Awaited<ReturnType<typeof host.load>> = undefined;
 
   try {
     expect(isWorkerSceneHandle(worker)).toBe(true);
 
-    const local = await host.load({
+    local = await host.load({
       id: "worker-to-local",
       element: localCanvas,
       options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
@@ -755,17 +756,19 @@ it("retires a worker when a successful local replacement completes", async () =>
     expect(isWorkerSceneHandle(local)).toBe(false);
     expect(local).toBeDefined();
     expect(host.get("worker-to-local")).toBe(local);
-
-    if (isWorkerSceneHandle(local)) {
-      await local.destroy();
-    } else {
-      local?.destroy();
-    }
   } finally {
-    if (isWorkerSceneHandle(worker)) {
-      await worker.destroy();
-    } else {
-      worker?.destroy();
+    try {
+      if (isWorkerSceneHandle(local)) {
+        await local.destroy();
+      } else {
+        local?.destroy();
+      }
+    } finally {
+      if (isWorkerSceneHandle(worker)) {
+        await worker.destroy();
+      } else {
+        worker?.destroy();
+      }
     }
   }
 });
