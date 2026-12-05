@@ -56,7 +56,10 @@
   ],
   "author": "Matteo Bruni <matteo.bruni@me.com>",
   "license": "MIT",
-  "sideEffects": false,
+  "sideEffects": [
+    "esm/worker.js",
+    "cjs/worker.js"
+  ],
   "jsdelivr": "tsparticles.particles.bundle.min.js",
   "unpkg": "tsparticles.particles.bundle.min.js",
   "browser": "esm/index.js",

@@ -7,29 +7,44 @@ Managed worker scenes move the particle engine and simulation into a dedicated m
 ```ts
 import { createEngine } from "@tsparticles/engine";
 import { createSceneHost } from "@tsparticles/engine/host";
+import { loadBasic } from "@tsparticles/basic";
 import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
+import particlesWorkerUrl from "./particles.worker.ts?worker&url";
 
 const engine = createEngine();
+await loadBasic(engine);
+
 const host = createSceneHost({
   engine,
-  profile: createBasicWorkerProfile(new URL("./particles.worker.ts", import.meta.url)),
+  profile: createBasicWorkerProfile(particlesWorkerUrl),
 });
+
+const canvas = document.querySelector("canvas");
+
+if (!canvas) {
+  throw new Error("Canvas element not found");
+}
 
 const scene = await host.load({
   id: "tsparticles",
-  element: document.querySelector("canvas"),
+  element: canvas,
   options: {
     worker: true,
     particles: { number: { value: 80 } },
   },
 });
 
-await scene?.pause();
-await scene?.play();
-await scene?.destroy();
+if (!scene) {
+  throw new Error("Scene could not be created");
+}
+
+await scene.pause();
+await scene.play();
 ```
 
-The returned value is a `Container` for local fallback or a `WorkerSceneHandle` for managed worker rendering. Use `isWorkerSceneHandle` when the API must distinguish them.
+The returned value is a `Container` for local fallback, a `WorkerSceneHandle` for managed worker rendering, or `undefined` if the load was superseded or worker attachment failed after canvas transfer. Use `isWorkerSceneHandle` when the API must distinguish them.
+
+For teardown, call `await scene.destroy()` from a page-unload or framework component-unmount handler.
 
 ## Worker entry
 

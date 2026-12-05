@@ -77,7 +77,10 @@
       "url": "https://www.buymeacoffee.com/matteobruni"
     }
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "esm/worker.js",
+    "cjs/worker.js"
+  ],
   "jsdelivr": "tsparticles.ribbons.bundle.min.js",
   "unpkg": "tsparticles.ribbons.bundle.min.js",
   "browser": "esm/index.js",

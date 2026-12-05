@@ -3,6 +3,7 @@ import Particles, { ParticlesProvider } from "@tsparticles/react";
 import { engine } from "../particlesEngine";
 import { loadSlim } from "@tsparticles/slim";
 import { createSlimWorkerProfile } from "@tsparticles/slim/worker-profile";
+import particlesWorkerUrl from "./particles.worker.ts?worker&url";
 
 async function init(engine: Engine): Promise<void> {
   await loadSlim(engine);
@@ -10,7 +11,7 @@ async function init(engine: Engine): Promise<void> {
 
 export default function App() {
   const worker = import.meta.env.VITE_TSPARTICLES_WORKER === "1";
-  const workerProfile = createSlimWorkerProfile(new URL("./particles.worker.ts", import.meta.url));
+  const workerProfile = createSlimWorkerProfile(particlesWorkerUrl);
 
   return (
     <ParticlesProvider engine={engine} init={init}>

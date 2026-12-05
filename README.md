@@ -186,17 +186,26 @@ Direct `Engine.load(...)` remains the DOM/local mode. For an opt-in dedicated wo
 ```typescript
 import { createEngine } from "@tsparticles/engine";
 import { createSceneHost } from "@tsparticles/engine/host";
+import { loadBasic } from "@tsparticles/basic";
 import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
 
 const engine = createEngine();
+await loadBasic(engine);
+
 const host = createSceneHost({
   engine,
   profile: createBasicWorkerProfile(new URL("./particles.worker.ts", import.meta.url)),
 });
 
+const canvas = document.querySelector("canvas");
+
+if (!canvas) {
+  throw new Error("Canvas element not found");
+}
+
 await host.load({
   id: "tsparticles",
-  element: document.querySelector("canvas"),
+  element: canvas,
   options: { worker: true, particles: { number: { value: 80 } } },
 });
 ```
@@ -208,7 +217,7 @@ import { installWorkerRuntime } from "@tsparticles/engine/worker";
 import { loadBasic } from "@tsparticles/basic";
 
 installWorkerRuntime({
-  register: async engine => {
+  register: async (engine) => {
     await loadBasic(engine);
   },
 });

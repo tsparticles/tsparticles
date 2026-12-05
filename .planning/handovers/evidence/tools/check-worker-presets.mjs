@@ -194,12 +194,14 @@ self.onmessage = async event => {
         const surface = canvas.transferControlToOffscreen();
         const workerSource = `
 importScripts(${JSON.stringify(`${origin}/all.js`)});
+importScripts(${JSON.stringify(`${origin}/preset/confetti.js`)});
 let engine, container;
 self.onmessage = async event => {
   if (event.data.type !== "load") return;
   try {
     engine = tsParticles.createEngine();
     await loadAll(engine);
+    await loadConfettiPreset(engine);
     container = await engine.load({
       id: "combination-${name}",
       element: event.data.canvas,

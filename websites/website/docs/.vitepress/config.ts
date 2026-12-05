@@ -373,7 +373,7 @@ const baseSidebar: DefaultTheme.Sidebar = {
 function prefixSidebarItems(items: DefaultTheme.SidebarItem[], prefix: string): DefaultTheme.SidebarItem[] {
   return items.map((item) => ({
     ...item,
-    link: item.link ? prefix + item.link : undefined,
+    link: item.link ? (item.link === "/guide/worker-support" ? item.link : prefix + item.link) : undefined,
     items: item.items ? prefixSidebarItems(item.items, prefix) : undefined,
   }));
 }
