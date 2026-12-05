@@ -542,7 +542,25 @@ export function createSceneHost(options: SceneHostOptions): {
   load(params: ILoadParams): Promise<Container | WorkerSceneHandle | undefined>;
 } {
   const engine = options.engine,
-    workers = new Map<string, WorkerSceneHandle>();
+    workers = new Map<string, WorkerSceneHandle>(),
+    continueLocal = async (request: ILoadRequest): Promise<Container | WorkerSceneHandle | undefined> => {
+      const previous = workers.get(request.id),
+        local = await engine.continueLoad(request);
+
+      if (previous) {
+        try {
+          await previous.destroy();
+        } catch (error: unknown) {
+          engine.getLogger().warning("Error retiring replaced worker scene", error);
+        }
+      }
+
+      if (workers.get(request.id) === previous) {
+        workers.delete(request.id);
+      }
+
+      return local;
+    };
 
   return {
     get(id: string): Container | WorkerSceneHandle | undefined {
@@ -556,22 +574,7 @@ export function createSceneHost(options: SceneHostOptions): {
       }
 
       if (request.selectedOptions?.worker !== true || !options.profile) {
-        const previous = workers.get(request.id),
-          local = await engine.continueLoad(request);
-
-        if (previous) {
-          try {
-            await previous.destroy();
-          } catch (error: unknown) {
-            engine.getLogger().warning("Error retiring replaced worker scene", error);
-          }
-        }
-
-        if (workers.get(request.id) === previous) {
-          workers.delete(request.id);
-        }
-
-        return local;
+        return continueLocal(request);
       }
 
       const registry = options.registry ?? hostContractRegistry,
@@ -583,7 +586,7 @@ export function createSceneHost(options: SceneHostOptions): {
         const requirement = missingRequirements.at(0);
 
         if (!requirement) {
-          return engine.continueLoad(request);
+          return continueLocal(request);
         }
 
         const key = `${requirement.contract.id}@${requirement.contract.major.toString()}`;
@@ -594,7 +597,7 @@ export function createSceneHost(options: SceneHostOptions): {
             `Managed worker provider ${key} is unavailable for ${requirement.optionPath}; using local rendering`,
           );
 
-        return engine.continueLoad({ ...request, allowCanvasTransfer: false });
+        return continueLocal({ ...request, allowCanvasTransfer: false });
       }
 
       if (options.profile.prepare) {
@@ -605,11 +608,11 @@ export function createSceneHost(options: SceneHostOptions): {
         } catch (error) {
           engine.getLogger().warning("Managed worker preflight failed", error);
 
-          return engine.continueLoad(request);
+          return continueLocal(request);
         }
 
         if (!prepared) {
-          return engine.continueLoad(request);
+          return continueLocal(request);
         }
       }
 

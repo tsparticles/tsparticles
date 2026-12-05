@@ -106,19 +106,24 @@ Once the scripts are loaded you can set up `tsParticles` like this:
 ### Managed worker usage
 
 Use the public scene host for a dedicated worker. The Basic package provides both a worker entry and a profile factory:
+The profile expects a bundled module-worker URL. The `?worker&url` form below is Vite-specific;
+projects using another bundler should use that bundler's supported worker-bundling form.
 
 ```typescript
 import { createEngine } from "@tsparticles/engine";
 import { createSceneHost } from "@tsparticles/engine/host";
 import { loadBasic } from "@tsparticles/basic";
 import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
+// Vite: import a bundled module-worker URL with ?worker&url.
+// Other bundlers require their own worker-bundling form.
+import particlesWorkerUrl from "./particles.worker.ts?worker&url";
 
 const engine = createEngine();
 await loadBasic(engine);
 
 const host = createSceneHost({
   engine,
-  profile: createBasicWorkerProfile(new URL("./particles.worker.ts", import.meta.url)),
+  profile: createBasicWorkerProfile(particlesWorkerUrl),
 });
 
 const canvas = document.querySelector("canvas");
@@ -145,7 +150,7 @@ import { installWorkerRuntime } from "@tsparticles/engine/worker";
 import { loadBasic } from "@tsparticles/basic";
 
 installWorkerRuntime({
-  register: async (engine) => {
+  register: async engine => {
     await loadBasic(engine);
   },
 });
@@ -251,7 +256,7 @@ async function particlesInit(engine: Engine): void {
 ```js
 let options = {/* custom options */};
 
-let particlesInit = async (engine) => {
+let particlesInit = async engine => {
   await loadBasic(engine);
 };
 ```

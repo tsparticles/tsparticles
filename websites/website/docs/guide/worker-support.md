@@ -4,11 +4,16 @@ Managed worker scenes move the particle engine and simulation into a dedicated m
 
 ## Basic managed scene
 
+The `?worker&url` import below is Vite-specific and produces a bundled module-worker URL.
+Projects using other bundlers should use their bundler's supported approach for obtaining the
+same bundled worker URL and pass it to `createBasicWorkerProfile`.
+
 ```ts
 import { createEngine } from "@tsparticles/engine";
 import { createSceneHost } from "@tsparticles/engine/host";
 import { loadBasic } from "@tsparticles/basic";
 import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
+// Vite-specific: ?worker&url emits a bundled module-worker URL.
 import particlesWorkerUrl from "./particles.worker.ts?worker&url";
 
 const engine = createEngine();

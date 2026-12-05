@@ -67,12 +67,12 @@ export class EventListeners {
     if (safeDocument().hidden) {
       container.pageHidden = true;
 
-      container.pause();
+      container.pause(true);
     } else {
       container.pageHidden = false;
 
       if (container.animationStatus) {
-        container.play(true);
+        container.play(true, true);
       } else {
         container.draw(true);
       }

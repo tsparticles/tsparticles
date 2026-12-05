@@ -565,12 +565,12 @@ export class Container {
   /**
    * Pauses animations
    */
-  pause(): void {
+  pause(fromVisibilityChange = false): void {
     if (!guardCheck(this)) {
       return;
     }
 
-    if (this.#startPromise) {
+    if (this.#startPromise && !fromVisibilityChange) {
       this.#playbackRequestDuringStart = false;
     }
 
@@ -599,12 +599,12 @@ export class Container {
    * Starts animations and resume from pause
    * @param force - The force
    */
-  play(force?: boolean): void {
+  play(force?: boolean, fromVisibilityChange = false): void {
     if (!guardCheck(this)) {
       return;
     }
 
-    if (this.#startPromise) {
+    if (this.#startPromise && !fromVisibilityChange) {
       this.#playbackRequestDuringStart = true;
     }
 
@@ -745,6 +745,7 @@ export class Container {
         }
 
         if (this.#playbackRequestDuringStart === false) {
+          this.#firstStart = false;
           this.pause();
         } else if (this.#playbackRequestDuringStart === true) {
           this.play(true);
