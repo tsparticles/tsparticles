@@ -204,6 +204,7 @@ export class Container {
   #particlePositionPlugins = emptyPlugins;
   #paused;
   #pendingPlugins: IContainerPlugin[] = [];
+  #playbackRequestDuringStart?: boolean;
   readonly #pluginManager;
   #plugins = emptyPlugins;
   #smooth;
@@ -569,6 +570,10 @@ export class Container {
       return;
     }
 
+    if (this.#startPromise) {
+      this.#playbackRequestDuringStart = false;
+    }
+
     if (this.#drawAnimationFrame !== undefined) {
       this.engine.cancelAnimation(this.#drawAnimationFrame);
 
@@ -599,9 +604,13 @@ export class Container {
       return;
     }
 
+    if (this.#startPromise) {
+      this.#playbackRequestDuringStart = true;
+    }
+
     const needsUpdate = this.#paused || force;
 
-    if (this.#firstStart && !this.actualOptions.autoPlay) {
+    if (this.#firstStart && !this.actualOptions.autoPlay && !force) {
       this.#firstStart = false;
 
       return;
@@ -672,6 +681,8 @@ export class Container {
       return this.#startPromise;
     }
 
+    this.#playbackRequestDuringStart = undefined;
+
     if (playOnStart === false) {
       this.#paused = true;
     }
@@ -733,7 +744,11 @@ export class Container {
           this.#firstStart = false;
         }
 
-        if (playOnStart !== false && !(playOnStart && this.pageHidden)) {
+        if (this.#playbackRequestDuringStart === false) {
+          this.pause();
+        } else if (this.#playbackRequestDuringStart === true) {
+          this.play(true);
+        } else if (playOnStart !== false && !(playOnStart && this.pageHidden)) {
           this.play();
         }
       } catch (error) {
@@ -750,6 +765,7 @@ export class Container {
         if (generation === this.#startGeneration) {
           this.#startPromise = undefined;
           this.#startCancel = undefined;
+          this.#playbackRequestDuringStart = undefined;
         }
       }
     })();
