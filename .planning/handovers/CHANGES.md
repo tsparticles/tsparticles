@@ -224,6 +224,10 @@ Unresolved release limits remain cross-machine cold-cache worker measurements, i
 
 The MCP options and bundle guides now expose the root `worker` option, Basic/Slim/Full/All worker subpaths and local fallback rules. MCP test/build passed.
 
+## J Confetti worker profile
+
+The Confetti package now publishes `./worker-profile` and `./worker`. The worker entry initializes Confetti plugin registration inside a fresh worker engine; the profile factory supplies an application-owned module-worker URL. Packed consumer checks include the Confetti export maps.
+
 ## Live canvas metrics (B2)
 
 After a direct scene has started, send a complete measurement whenever its logical dimensions or display DPR change. Callers may await completion before processing dependent input.
