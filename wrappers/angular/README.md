@@ -136,17 +136,17 @@ export class AppModule {}
 
 ### Component API
 
-| Input     | Type             | Default         | Description                                                               |
-| --------- | ---------------- | --------------- | ------------------------------------------------------------------------- |
-| `id`      | `string`         | `"tsparticles"` | The DOM element id for the particle container. Change triggers reload.    |
-| `options` | `ISourceOptions` | —               | The particle configuration object. Change triggers reload.                |
-| `url`     | `string`         | —               | A URL to a JSON particle config. Change triggers reload.                  |
-| `theme`   | `string`         | —               | Theme name (requires `@tsparticles/plugin-themes`). Safe no-op otherwise. |
-| `worker`  | `boolean`        | `false`         | Use managed dedicated-worker rendering.                                    |
-| `workerProfile` | `WorkerProfile` | —          | Application-owned worker factory/capability profile.                         |
+| Input           | Type             | Default         | Description                                                               |
+| --------------- | ---------------- | --------------- | ------------------------------------------------------------------------- |
+| `id`            | `string`         | `"tsparticles"` | The DOM element id for the particle container. Change triggers reload.    |
+| `options`       | `ISourceOptions` | —               | The particle configuration object. Change triggers reload.                |
+| `url`           | `string`         | —               | A URL to a JSON particle config. Change triggers reload.                  |
+| `theme`         | `string`         | —               | Theme name (requires `@tsparticles/plugin-themes`). Safe no-op otherwise. |
+| `worker`        | `boolean`        | `false`         | Use managed dedicated-worker rendering.                                   |
+| `workerProfile` | `WorkerProfile`  | —               | Application-owned worker factory/capability profile.                      |
 
-| Output            | Type                                   | Description                                                                         |
-| ----------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
+| Output            | Type                                                        | Description                            |
+| ----------------- | ----------------------------------------------------------- | -------------------------------------- |
 | `particlesLoaded` | `EventEmitter<Container \| WorkerSceneHandle \| undefined>` | Emitted after the scene load resolves. |
 
 ### Cleanup
