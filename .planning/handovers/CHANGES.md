@@ -206,6 +206,8 @@ The scaffold React template now includes `src/particles.worker.ts`, a Slim worke
 
 ## Final release verification
 
+Revision: `cbf131bae97d403b3d96817c6e5b2946659ceba4`. Branch: `v5-worker`. Draft PR: #6035. GitHub read/edit authentication remains HTTP 401; this handoff does not edit PR title or description.
+
 Final verification on branch `v5-worker`:
 
 - 67 Vitest files and 1058 tests passed.
