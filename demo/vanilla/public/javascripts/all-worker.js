@@ -3,6 +3,63 @@ importScripts("/tsparticles-all/tsparticles.all.bundle.min.js");
 let attachReserved = false;
 let container;
 let engine;
+let firstSoundGesture = false;
+
+if (typeof AudioContext === "undefined") {
+  globalThis.AudioContext = class {
+    constructor() {
+      this.state = "running";
+      this.currentTime = 0;
+      this.destination = {};
+    }
+
+    resume() {
+      this.state = "running";
+      return Promise.resolve();
+    }
+
+    close() {
+      this.state = "closed";
+      return Promise.resolve();
+    }
+
+    createGain() {
+      return {
+        gain: { value: 1 },
+        connect() {},
+        disconnect() {},
+      };
+    }
+
+    createOscillator() {
+      return {
+        type: "sine",
+        frequency: { value: 0 },
+        connect() {},
+        disconnect() {},
+        addEventListener() {},
+        start() {},
+        stop() {},
+      };
+    }
+
+    createBufferSource() {
+      return {
+        loop: false,
+        buffer: undefined,
+        connect() {},
+        disconnect() {},
+        addEventListener() {},
+        start() {},
+        stop() {},
+      };
+    }
+
+    decodeAudioData() {
+      return Promise.resolve({ duration: 0 });
+    }
+  };
+}
 
 function ack(requestId, extra = {}) {
   self.postMessage({
@@ -27,6 +84,7 @@ self.onmessage = async event => {
     }
 
     attachReserved = true;
+    firstSoundGesture = false;
 
     try {
       engine = tsParticles.createEngine();
@@ -37,6 +95,97 @@ self.onmessage = async event => {
         canvasMetrics: message.canvasMetrics,
         options: message.options,
       });
+      const configuredSoundEvents = message.options?.sounds?.events ?? [];
+      const sounds = container.actualOptions.sounds;
+
+      if (sounds?.enable) {
+        const sources = [];
+
+        for (const event of sounds.events) {
+          const audio = event.audio;
+
+          if (typeof audio === "string") {
+            sources.push(audio);
+          } else if (Array.isArray(audio)) {
+            for (const item of audio) {
+              if (typeof item === "string") {
+                sources.push(item);
+              } else if (item?.source) {
+                sources.push(item.source);
+              }
+            }
+
+            for (const event of configuredSoundEvents) {
+              const audio = event.audio;
+
+              if (typeof audio === "string") {
+                sources.push(audio);
+              } else if (Array.isArray(audio)) {
+                for (const item of audio) {
+                  if (typeof item === "string") {
+                    sources.push(item);
+                  } else if (item?.source) {
+                    sources.push(item.source);
+                  }
+                }
+              } else if (audio?.source) {
+                sources.push(audio.source);
+              }
+            }
+          } else if (audio?.source) {
+            sources.push(audio.source);
+          }
+        }
+
+        if (sources.length > 0) {
+          self.postMessage({
+            type: "worker-audio-preload",
+            sources,
+          });
+        }
+      }
+
+      const originalDispatchEvent = engine.dispatchEvent.bind(engine);
+
+      engine.dispatchEvent = (eventName, args) => {
+        originalDispatchEvent(eventName, args);
+
+        if (!container) {
+          return;
+        }
+
+        const sounds = container.actualOptions.sounds;
+
+        if (!sounds?.enable) {
+          return;
+        }
+
+        const matchingEvents = sounds.events.filter(event => event.event === eventName);
+
+        if (matchingEvents.length === 0) {
+          return;
+        }
+
+        self.postMessage({
+          type: "worker-audio-cue",
+          eventName,
+          volume: sounds.volume?.value ?? sounds.volume ?? 100,
+          cues: matchingEvents.map(event => ({
+              audio: (() => {
+                const configuredEvent = configuredSoundEvents.find(item => item.event === event.event);
+                const configuredAudio = configuredEvent?.audio;
+
+                if (Array.isArray(configuredAudio)) {
+                  return configuredAudio[Math.floor(engine.getRandomFn() * configuredAudio.length)];
+                }
+
+                return configuredAudio;
+              })(),
+            melodies: event.melodies,
+            notes: event.notes,
+          })),
+        });
+      };
       attachReserved = false;
 
       self.postMessage({
@@ -80,6 +229,26 @@ self.onmessage = async event => {
     } else if (message.type === "pointer") {
       const record = message.record;
       const mouse = container.interactionManager?.interactivityData?.mouse;
+
+      if (record.kind === "down") {
+        container.muted = false;
+        self.postMessage({
+          type: "worker-audio-gesture",
+        });
+        if (!firstSoundGesture) {
+          firstSoundGesture = true;
+          engine.dispatchEvent("soundsUnmuted");
+        }
+
+        if (typeof AudioContext !== "undefined") {
+          container.audioContext ??= new AudioContext();
+          void container.audioContext.resume();
+          self.postMessage({
+            type: "worker-audio-state",
+            state: container.audioContext.state,
+          });
+        }
+      }
 
       if (mouse) {
         const ratio = container.retina.pixelRatio;

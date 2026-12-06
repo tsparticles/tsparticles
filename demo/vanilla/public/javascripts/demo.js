@@ -5,6 +5,88 @@
   let sceneHost;
   let workerScene;
   let workerPointerSequence = 0;
+  let hostAudioContext;
+  let workerBackgroundAnimation;
+  let workerBackgroundCanvas;
+
+  const applyWorkerCanvasBackground = (canvas, options) => {
+    const background = options?.background,
+      color = background?.color,
+      draw = options?.background?.draw ?? options?.backgroundMask?.cover?.draw;
+
+    if (typeof draw === "function") {
+      canvas.style.backgroundColor = "";
+      canvas.style.backgroundImage = "";
+      canvas.style.backgroundPosition = "";
+      canvas.style.backgroundRepeat = "";
+      canvas.style.backgroundSize = "";
+    } else {
+      canvas.style.backgroundColor = typeof color === "string" ? color : "";
+      canvas.style.backgroundImage = typeof background?.image === "string" ? background.image : "";
+      canvas.style.backgroundPosition = typeof background?.position === "string" ? background.position : "";
+      canvas.style.backgroundRepeat = typeof background?.repeat === "string" ? background.repeat : "";
+      canvas.style.backgroundSize = typeof background?.size === "string" ? background.size : "";
+    }
+
+    workerBackgroundCanvas?.remove();
+    workerBackgroundCanvas = undefined;
+
+    if (workerBackgroundAnimation !== undefined) {
+      cancelAnimationFrame(workerBackgroundAnimation);
+      workerBackgroundAnimation = undefined;
+    }
+
+    if (typeof draw !== "function") {
+      return;
+    }
+
+    const parent = canvas.parentElement;
+
+    if (!parent) {
+      return;
+    }
+
+    const backgroundCanvas = document.createElement("canvas");
+
+    backgroundCanvas.id = "tsparticles-background-canvas";
+    backgroundCanvas.style.position = "absolute";
+    backgroundCanvas.style.inset = "0";
+    backgroundCanvas.style.width = "100%";
+    backgroundCanvas.style.height = "100%";
+    backgroundCanvas.style.zIndex = "0";
+    parent.insertBefore(backgroundCanvas, canvas);
+    workerBackgroundCanvas = backgroundCanvas;
+    canvas.style.position = "relative";
+    canvas.style.zIndex = "1";
+
+    const context = backgroundCanvas.getContext("2d");
+
+    if (!context) {
+      return;
+    }
+
+    let previousTime = performance.now();
+
+    const animate = (time) => {
+      const rect = backgroundCanvas.getBoundingClientRect(),
+        ratio = globalThis.devicePixelRatio || 1,
+        width = Math.max(1, Math.floor(rect.width * ratio)),
+        height = Math.max(1, Math.floor(rect.height * ratio));
+
+      if (backgroundCanvas.width !== width) {
+        backgroundCanvas.width = width;
+      }
+      if (backgroundCanvas.height !== height) {
+        backgroundCanvas.height = height;
+      }
+
+      draw(context, { value: time - previousTime });
+      previousTime = time;
+      workerBackgroundAnimation = requestAnimationFrame(animate);
+    };
+
+    workerBackgroundAnimation = requestAnimationFrame(animate);
+  };
 
   const attachWorkerPointerListeners = (canvas, scene) => {
     if (!canvas || !scene) {
@@ -45,7 +127,20 @@
         }
       });
     });
-    canvas.addEventListener("pointerdown", event => updatePointer("down", event));
+    canvas.addEventListener("pointerdown", event => {
+      if (!hostAudioContext) {
+        const AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+
+        if (AudioContextClass) {
+          hostAudioContext = new AudioContextClass();
+          void hostAudioContext.resume();
+        }
+      } else if (hostAudioContext.state === "suspended") {
+        void hostAudioContext.resume();
+      }
+
+      updatePointer("down", event);
+    });
     canvas.addEventListener("pointerup", event => updatePointer("up", event));
     canvas.addEventListener("pointerleave", event => updatePointer("leave", event));
     canvas.addEventListener("wheel", event => {
@@ -170,11 +265,33 @@
 
       canvas.id = "tsparticles-canvas";
       element.appendChild(canvas);
+      applyWorkerCanvasBackground(canvas, editor.get());
+      applyWorkerCanvasBackground(canvas, selectedOptions);
 
       particles = await sceneHost.load({
         id: "tsparticles",
         element: canvas,
-        options: { ...selectedOptions, worker: true },
+        options: {
+          ...selectedOptions,
+          background: {
+            ...selectedOptions.background,
+            draw: undefined,
+          },
+          backgroundMask: selectedOptions.backgroundMask
+            ? {
+                ...selectedOptions.backgroundMask,
+                enable:
+                  selectedOptions.backgroundMask.cover?.draw === undefined
+                    ? selectedOptions.backgroundMask.enable
+                    : false,
+                cover: {
+                  ...selectedOptions.backgroundMask.cover,
+                  draw: undefined,
+                },
+              }
+            : undefined,
+          worker: true,
+        },
       });
       workerScene = particles;
       attachWorkerPointerListeners(canvas, workerScene);
@@ -368,7 +485,27 @@
           workerScene = await sceneHost.load({
             id: "tsparticles",
             element: canvas,
-            options: { ...editor.get(), worker: true },
+            options: {
+              ...editor.get(),
+              background: {
+                ...editor.get().background,
+                draw: undefined,
+              },
+              backgroundMask: editor.get().backgroundMask
+                ? {
+                    ...editor.get().backgroundMask,
+                    enable:
+                      editor.get().backgroundMask.cover?.draw === undefined
+                        ? editor.get().backgroundMask.enable
+                        : false,
+                    cover: {
+                      ...editor.get().backgroundMask.cover,
+                      draw: undefined,
+                    },
+                  }
+                : undefined,
+              worker: true,
+            },
           });
           attachWorkerPointerListeners(canvas, workerScene);
         };

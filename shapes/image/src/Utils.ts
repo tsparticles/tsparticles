@@ -13,7 +13,7 @@ const stringStart = 0,
  */
 export interface IImage {
   color?: IOklcha;
-  element?: HTMLImageElement;
+  element?: CanvasImageSource;
   error: boolean;
   loading: boolean;
   name: string;
@@ -30,7 +30,7 @@ export interface IImage {
 export interface IParticleImage {
   color?: IOklcha;
   data: IImage;
-  element?: HTMLImageElement;
+  element?: CanvasImageSource;
   loaded?: boolean;
   ratio: number;
   replaceColor: boolean;
@@ -88,6 +88,28 @@ function replaceColorSvg(
  * @param image - the image to load
  */
 export async function loadImage(image: IImage, logger: ILogger): Promise<void> {
+  if (typeof Image === "undefined" && typeof createImageBitmap === "function") {
+    try {
+      const response = await fetch(image.source),
+        bitmap = await createImageBitmap(await response.blob());
+
+      image.element = bitmap;
+      image.loading = false;
+      image.error = !response.ok;
+
+      if (!response.ok) {
+        logger.error(`Error loading image: ${image.source}`);
+      }
+    } catch {
+      image.element = undefined;
+      image.error = true;
+      image.loading = false;
+      logger.error(`Error loading image: ${image.source}`);
+    }
+
+    return;
+  }
+
   return new Promise<void>(resolve => {
     image.loading = true;
 
@@ -185,8 +207,40 @@ export function replaceImageColor(
 
   return new Promise<IParticleImage>(resolve => {
     const svg = new Blob([svgColoredData], { type: "image/svg+xml" }), // prepare to create img with colored svg,
-      url = URL.createObjectURL(svg),
-      img = new Image();
+      url = URL.createObjectURL(svg);
+
+    if (typeof Image === "undefined" && typeof createImageBitmap === "function") {
+      void (async (): Promise<void> => {
+        try {
+          const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+
+          imageRes.loaded = true;
+          imageRes.element = bitmap;
+          resolve(imageRes);
+        } catch {
+          URL.revokeObjectURL(url);
+          const img2 = {
+            ...image,
+            error: false,
+            loading: true,
+          };
+
+          if (logger) {
+            await loadImage(img2, logger);
+          }
+
+          imageRes.loaded = true;
+          imageRes.element = img2.element;
+          resolve(imageRes);
+        }
+
+        URL.revokeObjectURL(url);
+      })();
+
+      return;
+    }
+
+    const img = new Image();
 
     img.addEventListener("load", () => {
       imageRes.loaded = true;

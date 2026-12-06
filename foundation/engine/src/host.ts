@@ -664,8 +664,14 @@ async function attachWorker(
     return engine.continueLoad(request);
   }
 
-  let hostBridgeActive = true;
-  const hostWatches = new Map<
+  let hostBridgeActive = true,
+    workerAudioContext: AudioContext | undefined,
+    workerAudioGain: GainNode | undefined;
+  const workerAudioBuffers = new Map<string, AudioBuffer>(),
+    workerAudioElements = new Map<string, HTMLAudioElement>(),
+    workerAudioPreloadedSources: string[] = [],
+    workerAudioCueTimes = new Map<string, number>(),
+    hostWatches = new Map<
       number,
       {
         close(): void;
@@ -679,7 +685,406 @@ async function attachWorker(
 
       const type = event.data["type"];
 
-      if (type === "host-call") {
+      if (type === "worker-audio-gesture") {
+        if (typeof AudioContext !== "undefined") {
+          workerAudioContext ??= new AudioContext();
+          void workerAudioContext.resume();
+        }
+        for (const audioElement of workerAudioElements.values()) {
+          audioElement.volume = 0;
+          void audioElement
+            .play()
+            .then(() => {
+              audioElement.pause();
+              audioElement.currentTime = 0;
+              audioElement.volume = 1;
+            })
+            .catch(() => undefined);
+        }
+      } else if (type === "worker-audio-preload") {
+        const sourcesValue: unknown = event.data["sources"];
+
+        if (Array.isArray(sourcesValue) && typeof AudioContext !== "undefined") {
+          const sources: unknown[] = sourcesValue,
+            context =
+              workerAudioContext ??
+              ((): AudioContext => {
+                workerAudioContext = new AudioContext();
+
+                return workerAudioContext;
+              })();
+
+          void context.resume();
+
+          for (const sourceValue of sources) {
+            if (typeof sourceValue !== "string" || workerAudioBuffers.has(sourceValue)) {
+              if (typeof sourceValue === "string" && !workerAudioPreloadedSources.includes(sourceValue)) {
+                workerAudioPreloadedSources.push(sourceValue);
+              }
+              if (typeof sourceValue === "string" && typeof Audio === "function") {
+                const audioElement = workerAudioElements.get(sourceValue) ?? new Audio(sourceValue);
+
+                audioElement.preload = "auto";
+                workerAudioElements.set(sourceValue, audioElement);
+              }
+              continue;
+            }
+
+            if (!workerAudioPreloadedSources.includes(sourceValue)) {
+              workerAudioPreloadedSources.push(sourceValue);
+            }
+            void fetch(sourceValue)
+              .then(response => response.arrayBuffer())
+              .then(buffer => context.decodeAudioData(buffer))
+              .then(decoded => {
+                workerAudioBuffers.set(sourceValue, decoded);
+                if (typeof Audio === "function" && !workerAudioElements.has(sourceValue)) {
+                  const audioElement = new Audio(sourceValue);
+
+                  audioElement.preload = "auto";
+                  workerAudioElements.set(sourceValue, audioElement);
+                }
+              })
+              .catch((error: unknown) => {
+                if (typeof globalThis.CustomEvent === "function") {
+                  globalThis.dispatchEvent(
+                    new globalThis.CustomEvent("tsparticles-worker-audio-error", {
+                      detail: error instanceof Error ? error.message : String(error),
+                    }),
+                  );
+                }
+              });
+          }
+        }
+      } else if (type === "worker-audio-cue") {
+        const eventName = typeof event.data["eventName"] === "string" ? event.data["eventName"] : undefined;
+
+        if (eventName === "soundsUnmuted") {
+          const now = Date.now(),
+            previous = workerAudioCueTimes.get(eventName),
+            cueDebounceMilliseconds = 500;
+
+          if (previous !== undefined && now - previous < cueDebounceMilliseconds) {
+            return;
+          }
+
+          workerAudioCueTimes.set(eventName, now);
+        }
+
+        if (typeof globalThis.CustomEvent === "function") {
+          const cueData: unknown = event.data,
+            cueDetail =
+              isRecord(cueData) && Array.isArray(cueData["cues"])
+                ? {
+                    eventName,
+                    cues: cueData["cues"],
+                    volume: cueData["volume"],
+                  }
+                : eventName;
+
+          globalThis.dispatchEvent(
+            new globalThis.CustomEvent("tsparticles-worker-audio-cue", {
+              detail: cueDetail,
+            }),
+          );
+        }
+        void (async (): Promise<void> => {
+          const audioDataValue: unknown = event.data;
+
+          if (!isRecord(audioDataValue)) {
+            return;
+          }
+
+          const audioData = audioDataValue,
+            cuesValue: unknown = audioData["cues"];
+
+          if (!Array.isArray(cuesValue) || typeof AudioContext === "undefined") {
+            return;
+          }
+
+          const cues: unknown[] = cuesValue,
+            percentScale = 100,
+            defaultOctave = 4,
+            semitoneUp = 1.059463,
+            semitoneDown = 0.943874,
+            millisecondsPerSecond = 1000,
+            defaultDuration = 0.25,
+            loopRepetitions = 64,
+            volumeValue =
+              typeof audioData["volume"] === "number"
+                ? Math.max(0, Math.min(1, audioData["volume"] / percentScale))
+                : 1,
+            context =
+              workerAudioContext ??
+              ((): AudioContext => {
+                workerAudioContext = new AudioContext();
+
+                return workerAudioContext;
+              })(),
+            gain =
+              workerAudioGain ??
+              ((): GainNode => {
+                workerAudioGain = context.createGain();
+                workerAudioGain.connect(context.destination);
+
+                return workerAudioGain;
+              })();
+
+          gain.gain.value = volumeValue;
+
+          const frequencyMap: Record<string, number> = {
+              C: 261.63,
+              D: 293.66,
+              E: 329.63,
+              F: 349.23,
+              G: 392,
+              A: 440,
+              B: 493.88,
+            },
+            getFrequency = (value: unknown): number | undefined => {
+              if (typeof value !== "string") {
+                return undefined;
+              }
+
+              const match = /^([A-G])([b#]?)(\d)$/i.exec(value);
+
+              if (!match) {
+                return undefined;
+              }
+
+              const letter = match[1],
+                octaveText = match[3],
+                accidental = match[2];
+
+              if (!letter || !octaveText) {
+                return undefined;
+              }
+
+              let frequency = frequencyMap[letter.toUpperCase()] ?? 0;
+              const octave = Number.parseInt(octaveText, 10);
+
+              frequency *= 2 ** (octave - defaultOctave);
+
+              if (accidental === "#") {
+                frequency *= semitoneUp;
+              } else if (accidental === "b") {
+                frequency *= semitoneDown;
+              }
+
+              return frequency;
+            };
+
+          await context.resume();
+
+          for (const cue of cues) {
+            if (!isRecord(cue)) {
+              continue;
+            }
+
+            if (Array.isArray(cue["notes"])) {
+              let offset = 0;
+
+              for (const note of cue["notes"]) {
+                if (!isRecord(note)) {
+                  continue;
+                }
+
+                const duration =
+                    typeof note["duration"] === "number" ? note["duration"] / millisecondsPerSecond : defaultDuration,
+                  values = Array.isArray(note["value"]) ? note["value"] : [note["value"]];
+
+                for (const value of values) {
+                  const frequency = getFrequency(value);
+
+                  if (frequency) {
+                    const oscillator = context.createOscillator();
+
+                    oscillator.type = "sine";
+                    oscillator.frequency.value = frequency;
+                    oscillator.connect(gain);
+                    oscillator.start(context.currentTime + offset);
+                    oscillator.stop(context.currentTime + offset + duration);
+                  }
+                }
+
+                offset += duration;
+              }
+            }
+
+            if (Array.isArray(cue["melodies"])) {
+              for (const melody of cue["melodies"]) {
+                if (!isRecord(melody)) {
+                  continue;
+                }
+
+                const melodyNotes: unknown[] = [],
+                  collectNotes = (item: unknown): void => {
+                    if (!isRecord(item)) {
+                      return;
+                    }
+
+                    if (Array.isArray(item["notes"])) {
+                      const nestedNotes: unknown[] = item["notes"];
+
+                      melodyNotes.push(...nestedNotes);
+                    }
+
+                    if (Array.isArray(item["melodies"])) {
+                      for (const nested of item["melodies"]) {
+                        collectNotes(nested);
+                      }
+                    }
+                  };
+
+                collectNotes(melody);
+
+                const repetitions = melody["loop"] === true ? loopRepetitions : 1;
+                let offset = 0;
+
+                for (let repetition = 0; repetition < repetitions; repetition++) {
+                  for (const note of melodyNotes) {
+                    if (!isRecord(note)) {
+                      continue;
+                    }
+
+                    const duration =
+                        typeof note["duration"] === "number"
+                          ? note["duration"] / millisecondsPerSecond
+                          : defaultDuration,
+                      values = Array.isArray(note["value"]) ? note["value"] : [note["value"]];
+
+                    for (const value of values) {
+                      const frequency = getFrequency(value);
+
+                      if (frequency) {
+                        const oscillator = context.createOscillator();
+
+                        oscillator.type = "sine";
+                        oscillator.frequency.value = frequency;
+                        oscillator.connect(gain);
+                        oscillator.start(context.currentTime + offset);
+                        oscillator.stop(context.currentTime + offset + duration);
+                      }
+                    }
+
+                    offset += duration;
+                  }
+                }
+              }
+            }
+
+            const audioValue: unknown = cue["audio"];
+            let audioSources: unknown[] = [];
+
+            if (Array.isArray(audioValue)) {
+              audioSources = audioValue;
+            } else if (typeof audioValue === "string") {
+              audioSources = [audioValue];
+            }
+
+            if (isRecord(audioValue) && typeof audioValue["source"] === "string") {
+              audioSources.push(audioValue);
+            }
+
+            if (audioSources.length === 0 && workerAudioPreloadedSources.length > 0) {
+              const randomIndex = Math.floor(Math.random() * workerAudioPreloadedSources.length),
+                fallbackSource = workerAudioPreloadedSources[randomIndex];
+
+              if (fallbackSource) {
+                audioSources.push(fallbackSource);
+              }
+            }
+
+            for (const audioSource of audioSources) {
+              let sourceUrl: string | undefined,
+                loop = false;
+
+              if (typeof audioSource === "string") {
+                sourceUrl = audioSource;
+              } else if (isRecord(audioSource) && typeof audioSource["source"] === "string") {
+                sourceUrl = audioSource["source"];
+                loop = audioSource["loop"] === true;
+              }
+
+              if (!sourceUrl) {
+                continue;
+              }
+
+              if (typeof Audio === "function") {
+                const audioElement = workerAudioElements.get(sourceUrl) ?? new Audio(sourceUrl);
+
+                audioElement.loop = loop;
+                audioElement.volume = volumeValue;
+                audioElement.currentTime = 0;
+                workerAudioElements.set(sourceUrl, audioElement);
+                void audioElement
+                  .play()
+                  .then(() => {
+                    if (typeof globalThis.CustomEvent === "function") {
+                      globalThis.dispatchEvent(
+                        new globalThis.CustomEvent("tsparticles-worker-audio-play", {
+                          detail: sourceUrl,
+                        }),
+                      );
+                    }
+                  })
+                  .catch((error: unknown) => {
+                    if (typeof globalThis.CustomEvent === "function") {
+                      globalThis.dispatchEvent(
+                        new globalThis.CustomEvent("tsparticles-worker-audio-error", {
+                          detail: error instanceof Error ? error.message : String(error),
+                        }),
+                      );
+                    }
+                  });
+                continue;
+              }
+
+              const cached = workerAudioBuffers.get(sourceUrl);
+
+              if (cached) {
+                const source = context.createBufferSource();
+
+                source.loop = loop;
+                source.buffer = cached;
+                source.connect(gain);
+                source.start();
+              } else {
+                void fetch(sourceUrl)
+                  .then(response => response.arrayBuffer())
+                  .then(buffer => context.decodeAudioData(buffer))
+                  .then(decoded => {
+                    workerAudioBuffers.set(sourceUrl, decoded);
+
+                    const source = context.createBufferSource();
+
+                    source.loop = loop;
+                    source.buffer = decoded;
+                    source.connect(gain);
+                    source.start();
+                  })
+                  .catch((error: unknown) => {
+                    if (typeof globalThis.CustomEvent === "function") {
+                      globalThis.dispatchEvent(
+                        new globalThis.CustomEvent("tsparticles-worker-audio-error", {
+                          detail: error instanceof Error ? error.message : String(error),
+                        }),
+                      );
+                    }
+                  });
+              }
+            }
+          }
+        })();
+      } else if (type === "worker-audio-state") {
+        if (typeof globalThis.CustomEvent === "function") {
+          globalThis.dispatchEvent(
+            new globalThis.CustomEvent("tsparticles-worker-audio-state", {
+              detail: event.data["state"],
+            }),
+          );
+        }
+      } else if (type === "host-call") {
         const requestId = event.data["requestId"],
           contract = event.data["contract"],
           operation = event.data["operation"],
@@ -777,6 +1182,18 @@ async function attachWorker(
   worker.addEventListener("message", hostListener);
   const closeHostBridge = (): void => {
     hostBridgeActive = false;
+    if (workerAudioContext) {
+      void workerAudioContext.close();
+      workerAudioContext = undefined;
+      workerAudioGain = undefined;
+      workerAudioBuffers.clear();
+      for (const audioElement of workerAudioElements.values()) {
+        audioElement.pause();
+        audioElement.src = "";
+      }
+      workerAudioElements.clear();
+      workerAudioPreloadedSources.length = 0;
+    }
     worker.removeEventListener("message", hostListener);
     for (const [requestId, controller] of hostCalls) {
       controller.abort();
