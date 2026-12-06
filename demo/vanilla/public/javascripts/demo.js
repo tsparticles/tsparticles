@@ -1,6 +1,67 @@
 (async () => {
   const engine = globalThis.tsParticles.createEngine();
   globalThis.tsParticles.loadConfigs(engine);
+  const workerMode = new URLSearchParams(location.search).get("worker") === "1";
+  let sceneHost;
+  let workerScene;
+  let workerPointerSequence = 0;
+
+  const attachWorkerPointerListeners = (canvas, scene) => {
+    if (!canvas || !scene) {
+      return;
+    }
+
+    const updatePointer = (kind, event) => {
+      const rect = canvas.getBoundingClientRect(),
+        record = {
+          kind,
+          layoutRevision: 0,
+          pointerId: event.pointerId,
+          pointerType: event.pointerType,
+          sequence: ++workerPointerSequence,
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top,
+        };
+
+      scene.updatePointer(record);
+    };
+
+    let pendingMove;
+    let moveFrame;
+
+    canvas.addEventListener("pointermove", event => {
+      pendingMove = event;
+
+      if (moveFrame !== undefined) {
+        return;
+      }
+
+      moveFrame = requestAnimationFrame(() => {
+        moveFrame = undefined;
+
+        if (pendingMove) {
+          updatePointer("move", pendingMove);
+          pendingMove = undefined;
+        }
+      });
+    });
+    canvas.addEventListener("pointerdown", event => updatePointer("down", event));
+    canvas.addEventListener("pointerup", event => updatePointer("up", event));
+    canvas.addEventListener("pointerleave", event => updatePointer("leave", event));
+    canvas.addEventListener("wheel", event => {
+      const rect = canvas.getBoundingClientRect();
+
+      scene.updateWheel({
+        ctrlKey: event.ctrlKey,
+        deltaY: event.deltaY,
+        layoutRevision: 0,
+        metaKey: event.metaKey,
+        sequence: ++workerPointerSequence,
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+      });
+    });
+  };
   const initParticles = async engine => {
     await loadAll(engine);
   };
@@ -93,15 +154,41 @@
       });
     }
 
-    let particles = engine.item(0);
+    const selectedOptions = engine.pluginManager.configs[presetId];
+    let particles;
 
-    if (!particles) {
-      particles = await engine.load({
+    if (workerMode && sceneHost) {
+      if (workerScene) {
+        await workerScene.destroy();
+      }
+
+      const element = document.getElementById("tsparticles");
+
+      element.querySelectorAll("canvas").forEach(canvas => canvas.remove());
+
+      const canvas = document.createElement("canvas");
+
+      canvas.id = "tsparticles-canvas";
+      element.appendChild(canvas);
+
+      particles = await sceneHost.load({
         id: "tsparticles",
-        options: engine.pluginManager.configs[presetId],
+        element: canvas,
+        options: { ...selectedOptions, worker: true },
       });
+      workerScene = particles;
+      attachWorkerPointerListeners(canvas, workerScene);
     } else {
-      await particles.reset(engine.pluginManager.configs[presetId]);
+      particles = engine.item(0);
+
+      if (!particles) {
+        particles = await engine.load({
+          id: "tsparticles",
+          options: selectedOptions,
+        });
+      } else {
+        await particles.reset(selectedOptions);
+      }
     }
 
     if (!particles) {
@@ -130,7 +217,11 @@
       });
     };
 
-    editor.update(transform(particles.options));
+    if (workerMode) {
+      editor.update(transform(selectedOptions));
+    } else {
+      editor.update(transform(particles.options));
+    }
   };
 
   const omit = (obj, keys) => {
@@ -184,6 +275,22 @@
 
   document.addEventListener("DOMContentLoaded", async () => {
     await initParticles(engine);
+
+    if (workerMode) {
+      const { createSceneHost } = await import("/tsparticles-engine/esm/host.js");
+      sceneHost = createSceneHost({
+        engine,
+        profile: {
+          createWorker: () => new Worker("/javascripts/all-worker.js", { type: "classic" }),
+        },
+      });
+    }
+
+    const status = document.getElementById("tsparticles-mode");
+
+    if (status) {
+      status.textContent = workerMode ? "Worker mode" : "DOM mode";
+    }
 
     for (const presetId in engine.pluginManager.configs) {
       const preset = engine.pluginManager.configs[presetId];
@@ -243,6 +350,34 @@
     const btnUpdate = document.getElementById("btnUpdate");
 
     btnUpdate.onclick = function () {
+      if (workerMode && sceneHost) {
+        const reload = async () => {
+          if (workerScene) {
+            await workerScene.destroy();
+          }
+
+          const element = document.getElementById("tsparticles");
+
+          element.querySelectorAll("canvas").forEach(canvas => canvas.remove());
+
+          const canvas = document.createElement("canvas");
+
+          canvas.id = "tsparticles-canvas";
+          element.appendChild(canvas);
+
+          workerScene = await sceneHost.load({
+            id: "tsparticles",
+            element: canvas,
+            options: { ...editor.get(), worker: true },
+          });
+          attachWorkerPointerListeners(canvas, workerScene);
+        };
+
+        reload();
+
+        return;
+      }
+
       const particles = engine.item(0);
 
       particles.reset().then(() => {

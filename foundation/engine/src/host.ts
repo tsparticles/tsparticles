@@ -994,11 +994,31 @@ async function attachWorker(
       async updateMetrics(nextMetrics: ICanvasMetrics): Promise<WorkerSceneSnapshot | undefined> {
         return send("resize", { metrics: nextMetrics });
       },
-      async updatePointer(record: WorkerPointerRecord): Promise<WorkerSceneSnapshot | undefined> {
-        return send("pointer", { record });
+      updatePointer(record: WorkerPointerRecord): Promise<WorkerSceneSnapshot | undefined> {
+        if (!active) {
+          return Promise.resolve(undefined);
+        }
+
+        try {
+          worker.postMessage({ type: "pointer", record });
+        } catch {
+          // The worker is already unavailable; pointer updates are transient and should not block the scene.
+        }
+
+        return Promise.resolve(undefined);
       },
-      async updateWheel(record: WorkerWheelRecord): Promise<WorkerSceneSnapshot | undefined> {
-        return send("wheel", { record });
+      updateWheel(record: WorkerWheelRecord): Promise<WorkerSceneSnapshot | undefined> {
+        if (!active) {
+          return Promise.resolve(undefined);
+        }
+
+        try {
+          worker.postMessage({ type: "wheel", record });
+        } catch {
+          // The worker is already unavailable; wheel updates are transient and should not block the scene.
+        }
+
+        return Promise.resolve(undefined);
       },
       async export(type: string, options: Record<string, unknown> = {}): Promise<Blob | undefined> {
         const snapshot = await send("export", { exportType: type, options });
