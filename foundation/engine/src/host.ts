@@ -685,7 +685,19 @@ async function attachWorker(
 
       const type = event.data["type"];
 
-      if (type === "worker-audio-gesture") {
+      if (type === "worker-pointer-state") {
+        if (typeof globalThis.CustomEvent === "function") {
+          globalThis.dispatchEvent(
+            new globalThis.CustomEvent("tsparticles-worker-pointer-state", {
+              detail: {
+                status: event.data["status"],
+                position: event.data["position"],
+                inside: event.data["inside"],
+              },
+            }),
+          );
+        }
+      } else if (type === "worker-audio-gesture") {
         if (typeof AudioContext !== "undefined") {
           workerAudioContext ??= new AudioContext();
           void workerAudioContext.resume();

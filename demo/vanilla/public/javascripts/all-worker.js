@@ -229,6 +229,7 @@ self.onmessage = async event => {
     } else if (message.type === "pointer") {
       const record = message.record;
       const mouse = container.interactionManager?.interactivityData?.mouse;
+      const interactivityData = container.interactionManager?.interactivityData;
 
       if (record.kind === "down") {
         container.muted = false;
@@ -254,12 +255,23 @@ self.onmessage = async event => {
         const ratio = container.retina.pixelRatio;
 
         if (record.kind === "leave") {
+          if (interactivityData) {
+            interactivityData.status = "pointerleave";
+          }
           mouse.inside = false;
           mouse.clicking = false;
           delete mouse.position;
           delete mouse.clickPosition;
           delete mouse.downPosition;
         } else {
+          if (interactivityData) {
+            interactivityData.status =
+              record.kind === "down"
+                ? "pointerdown"
+                : record.kind === "up"
+                  ? "pointerup"
+                  : "pointermove";
+          }
           const position = {
             x: record.x * ratio,
             y: record.y * ratio,
@@ -277,6 +289,13 @@ self.onmessage = async event => {
             mouse.clickPosition = { ...position };
           }
         }
+
+        self.postMessage({
+          type: "worker-pointer-state",
+          status: interactivityData?.status,
+          position: mouse.position,
+          inside: mouse.inside,
+        });
       }
 
       ack(message.requestId, { count: container.particles.count, ratio: container.retina.pixelRatio });
