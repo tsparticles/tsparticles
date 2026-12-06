@@ -75,7 +75,10 @@ export function drawRoundedCard(
 
         drawRoundedCardFront(cacheCtx, radius, cardData, hdr, peakNits, mode, outputColorSpace);
 
-        cachedData = cacheCanvas instanceof HTMLCanvasElement ? cacheCanvas : cacheCanvas.transferToImageBitmap();
+        cachedData =
+          typeof HTMLCanvasElement !== "undefined" && cacheCanvas instanceof HTMLCanvasElement
+            ? cacheCanvas
+            : cacheCanvas.transferToImageBitmap();
 
         cardsCache.set(cacheKey, cachedData);
       }
