@@ -10,6 +10,36 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+function stripWorkerUnsupportedValues(value: unknown): unknown {
+  if (typeof value === "function" || value === undefined) {
+    return undefined;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(stripWorkerUnsupportedValues).filter(item => item !== undefined);
+  }
+
+  if (
+    !isRecord(value) ||
+    (typeof Blob !== "undefined" && value instanceof Blob) ||
+    (typeof OffscreenCanvas !== "undefined" && value instanceof OffscreenCanvas)
+  ) {
+    return value;
+  }
+
+  const result: Record<string, unknown> = {};
+
+  for (const [key, item] of Object.entries(value)) {
+    const sanitized = stripWorkerUnsupportedValues(item);
+
+    if (sanitized !== undefined) {
+      result[key] = sanitized;
+    }
+  }
+
+  return result;
+}
+
 function getManagedCanvas(element: ILoadParams["element"], id: string): HTMLCanvasElement {
   if (typeof HTMLElement === "undefined") {
     throw new TypeError("Managed worker scenes require an HTML canvas");
@@ -1530,7 +1560,7 @@ async function attachWorker(
             id: request.id,
             element: surface,
             canvasMetrics: metrics,
-            options: request.selectedOptions,
+            options: stripWorkerUnsupportedValues(request.selectedOptions),
             requestId: attachRequestId,
           },
           [surface],

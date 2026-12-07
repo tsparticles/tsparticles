@@ -1,6 +1,6 @@
 /* eslint-disable */
-import { drawLine, getCanvasImageData } from "./index.js";
-import { describe, expect, it } from "vitest";
+import { drawLine, getCanvasImageData, getImageData } from "./index.js";
+import { describe, expect, it, vi } from "vitest";
 
 function mockContext() {
   const calls: unknown[][] = [];
@@ -15,6 +15,9 @@ function mockContext() {
     },
     closePath: (): void => {
       calls.push(["closePath"]);
+    },
+    drawImage: (): void => {
+      calls.push(["drawImage"]);
     },
     getImageData: (_x: number, _y: number, w: number, h: number) => ({
       data: new Uint8ClampedArray(w * h * 4).fill(255),
@@ -66,5 +69,57 @@ describe("canvas-utils", () => {
 
     expect(result.colorSpace).to.equal("display-p3");
     expect(result.pixels[0]?.[0]).to.deep.equal({ r: 128, g: 0, b: 255, a: 128 / 255 });
+  });
+
+  it("loads image data with createImageBitmap in worker environments", async () => {
+    const originalImage = globalThis.Image,
+      originalCreateImageBitmap = globalThis.createImageBitmap,
+      originalFetch = globalThis.fetch,
+      originalOffscreenCanvas = globalThis.OffscreenCanvas,
+      context = mockContext(),
+      bitmap = {
+        width: 1,
+        height: 1,
+      };
+    class MockOffscreenCanvas {
+      width = 0;
+      height = 0;
+
+      constructor(width: number, height: number) {
+        this.width = width;
+        this.height = height;
+      }
+
+      getContext(): unknown {
+        return context;
+      }
+    }
+
+    vi.stubGlobal("Image", undefined);
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn(async () => bitmap),
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        blob: async () => new Blob(["image"]),
+      })),
+    );
+    vi.stubGlobal("OffscreenCanvas", MockOffscreenCanvas);
+
+    try {
+      const result = await getImageData("https://example.com/image.png", 4);
+
+      expect(result.width).to.equal(1);
+      expect(result.height).to.equal(1);
+    } finally {
+      vi.restoreAllMocks();
+      vi.stubGlobal("Image", originalImage);
+      vi.stubGlobal("createImageBitmap", originalCreateImageBitmap);
+      vi.stubGlobal("fetch", originalFetch);
+      vi.stubGlobal("OffscreenCanvas", originalOffscreenCanvas);
+    }
   });
 });

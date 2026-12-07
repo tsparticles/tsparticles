@@ -552,6 +552,21 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
               pointerPosition = undefined;
               pointerDownPosition = undefined;
               pointerClickPosition = undefined;
+              const workerContainer = container as unknown as {
+                interactionManager?: {
+                  interactivityData: {
+                    mouse: {
+                      inside: boolean;
+                      position?: { x: number; y: number };
+                    };
+                  };
+                };
+              };
+
+              if (workerContainer.interactionManager) {
+                workerContainer.interactionManager.interactivityData.mouse.inside = false;
+                workerContainer.interactionManager.interactivityData.mouse.position = undefined;
+              }
             } else {
               const x = record.x,
                 y = record.y;
@@ -561,6 +576,25 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
               } else {
                 pointerInside = true;
                 pointerPosition = { x, y };
+                const workerContainer = container as unknown as {
+                    interactionManager?: {
+                      interactivityData: {
+                        mouse: {
+                          clickPosition?: { x: number; y: number };
+                          clickTime?: number;
+                          inside: boolean;
+                          position?: { x: number; y: number };
+                        };
+                      };
+                      handleClickMode(mode: string): void;
+                    };
+                  },
+                  interactionManager = workerContainer.interactionManager;
+
+                if (interactionManager) {
+                  interactionManager.interactivityData.mouse.position = { x, y };
+                  interactionManager.interactivityData.mouse.inside = true;
+                }
                 if (record.kind === "down") {
                   pointerClicking = true;
                   pointerDownPosition = { ...pointerPosition };
@@ -569,6 +603,29 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
                 } else if (record.kind === "up") {
                   pointerClickPosition = { ...pointerPosition };
                   pointerClicking = false;
+                  if (interactionManager) {
+                    const mouse = interactionManager.interactivityData.mouse;
+
+                    mouse.clickPosition = { ...pointerPosition };
+                    mouse.clickTime = record.clickTime ?? performance.now();
+
+                    const onClickMode = (
+                        container.actualOptions as unknown as {
+                          interactivity?: { events?: { onClick?: { mode?: string | string[] } } };
+                        }
+                      ).interactivity?.events?.onClick?.mode,
+                      clickModes: string[] = [];
+
+                    if (Array.isArray(onClickMode)) {
+                      clickModes.push(...onClickMode);
+                    } else if (onClickMode) {
+                      clickModes.push(onClickMode);
+                    }
+
+                    for (const mode of clickModes) {
+                      interactionManager.handleClickMode(mode);
+                    }
+                  }
                 }
               }
             }
