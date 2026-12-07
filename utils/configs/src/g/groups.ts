@@ -9,32 +9,52 @@ const options: ISourceOptions = {
         number: {
           value: 10,
         },
-        color: {
-          value: "#00ff00",
+        paint: {
+          fill: {
+            color: {
+              value: "#00ff00",
+            },
+            enable: true,
+          },
         },
       },
       yellow: {
         number: {
           value: 10,
         },
-        color: {
-          value: "#ffff00",
+        paint: {
+          fill: {
+            color: {
+              value: "#ffff00",
+            },
+            enable: true,
+          },
         },
       },
       blue: {
         number: {
           value: 10,
         },
-        color: {
-          value: "#0000ff",
+        paint: {
+          fill: {
+            color: {
+              value: "#0000ff",
+            },
+            enable: true,
+          },
         },
       },
       cyan: {
         number: {
           value: 10,
         },
-        color: {
-          value: "#00ffff",
+        paint: {
+          fill: {
+            color: {
+              value: "#00ffff",
+            },
+            enable: true,
+          },
         },
       },
     },
