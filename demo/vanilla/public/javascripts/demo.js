@@ -252,9 +252,17 @@
     const selectedOptions = engine.pluginManager.configs[presetId];
     let particles;
 
-    if (workerMode && sceneHost) {
+    const useWorkerScene = workerMode && sceneHost && !selectedOptions.polygon?.enable;
+
+    if (useWorkerScene) {
       if (workerScene) {
         await workerScene.destroy();
+      }
+
+      const existingParticles = engine.item(0);
+
+      if (existingParticles) {
+        await existingParticles.destroy();
       }
 
       const element = document.getElementById("tsparticles");
@@ -296,6 +304,21 @@
       workerScene = particles;
       attachWorkerPointerListeners(canvas, workerScene);
     } else {
+      if (workerScene) {
+        await workerScene.destroy();
+        workerScene = undefined;
+      }
+
+      const existingParticles = engine.item(0);
+
+      if (existingParticles) {
+        await existingParticles.destroy();
+      }
+
+      const element = document.getElementById("tsparticles");
+
+      element.querySelectorAll("canvas").forEach(canvas => canvas.remove());
+
       particles = engine.item(0);
 
       if (!particles) {
@@ -467,10 +490,19 @@
     const btnUpdate = document.getElementById("btnUpdate");
 
     btnUpdate.onclick = function () {
-      if (workerMode && sceneHost) {
+      const currentOptions = editor.get(),
+        useWorkerScene = workerMode && sceneHost && !currentOptions.polygon?.enable;
+
+      if (useWorkerScene) {
         const reload = async () => {
           if (workerScene) {
             await workerScene.destroy();
+          }
+
+          const existingParticles = engine.item(0);
+
+          if (existingParticles) {
+            await existingParticles.destroy();
           }
 
           const element = document.getElementById("tsparticles");
@@ -481,6 +513,7 @@
 
           canvas.id = "tsparticles-canvas";
           element.appendChild(canvas);
+          applyWorkerCanvasBackground(canvas, currentOptions);
 
           workerScene = await sceneHost.load({
             id: "tsparticles",
@@ -515,14 +548,35 @@
         return;
       }
 
-      const particles = engine.item(0);
+      const reloadDom = async () => {
+        if (workerScene) {
+          await workerScene.destroy();
+          workerScene = undefined;
+        }
 
-      particles.reset().then(() => {
-        particles.options.load(editor.get());
-        particles.refresh().then(() => {
-          // do nothing
-        });
-      });
+        const existingParticles = engine.item(0);
+
+        if (existingParticles) {
+          await existingParticles.destroy();
+        }
+
+        const element = document.getElementById("tsparticles");
+
+        element.querySelectorAll("canvas").forEach(canvas => canvas.remove());
+
+        let particles = engine.item(0);
+
+        if (!particles) {
+          particles = await engine.load({
+            id: "tsparticles",
+            options: currentOptions,
+          });
+        } else {
+          await particles.reset(currentOptions);
+        }
+      };
+
+      reloadDom();
     };
 
     document.body.querySelector("#stats").appendChild(stats.dom);

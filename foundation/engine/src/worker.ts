@@ -67,6 +67,7 @@ interface AttachMessage {
   canvasMetrics?: ICanvasMetrics;
   element: OffscreenCanvas;
   id: string;
+  initialPositions?: { x: number; y: number }[];
   options?: ISourceOptions;
   requestId?: number;
   type: "attach";
@@ -88,7 +89,8 @@ type WorkerScope = typeof globalThis & {
   postMessage(message: unknown, transfer?: Transferable[]): void;
 };
 
-const hostOperationTimeout = 8000;
+const hostOperationTimeout = 8000,
+  workerHalf = 0.5;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -124,6 +126,9 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
             canvasMetrics: value["canvasMetrics"] as ICanvasMetrics | undefined,
             element: element as OffscreenCanvas,
             id,
+            initialPositions: Array.isArray(value["initialPositions"])
+              ? (value["initialPositions"] as { x: number; y: number }[])
+              : undefined,
             options: value["options"] as ISourceOptions | undefined,
             requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined,
             type,
@@ -209,6 +214,7 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
 export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
   const scope = globalThis as WorkerScope,
     engine = createEngine();
+
   let container: Awaited<ReturnType<Engine["load"]>> | undefined,
     attachReserved = false,
     nextHostRequestId = 0,
@@ -493,6 +499,27 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
             return;
           }
 
+
+          if (message.initialPositions?.length) {
+            const optionsRecord = container.actualOptions as unknown as Record<string, unknown>,
+              polygon = isRecord(optionsRecord["polygon"]) ? optionsRecord["polygon"] : undefined,
+              polygonScale = typeof polygon?.["scale"] === "number" ? polygon["scale"] : 1,
+              scale = polygonScale * container.retina.pixelRatio,
+              data = isRecord(polygon?.["data"]) ? polygon["data"] : undefined,
+              size = isRecord(data?.["size"]) ? data["size"] : undefined,
+              dataWidth = typeof size?.["width"] === "number" ? size["width"] : 0,
+              dataHeight = typeof size?.["height"] === "number" ? size["height"] : 0,
+              offsetX = (container.canvas.size.width - dataWidth * scale) * workerHalf,
+              offsetY = (container.canvas.size.height - dataHeight * scale) * workerHalf;
+
+            for (const position of message.initialPositions) {
+              container.particles.addParticle({
+                x: position.x * scale + offsetX,
+                y: position.y * scale + offsetY,
+              });
+            }
+          }
+
           const surface = container.canvas.renderCanvas;
 
           scope.postMessage({
@@ -559,6 +586,7 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
                       inside: boolean;
                       position?: { x: number; y: number };
                     };
+                    status?: string;
                   };
                 };
               };
@@ -566,6 +594,7 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
               if (workerContainer.interactionManager) {
                 workerContainer.interactionManager.interactivityData.mouse.inside = false;
                 workerContainer.interactionManager.interactivityData.mouse.position = undefined;
+                workerContainer.interactionManager.interactivityData.status = "pointerleave";
               }
             } else {
               const x = record.x,
@@ -585,6 +614,7 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
                           inside: boolean;
                           position?: { x: number; y: number };
                         };
+                        status?: string;
                       };
                       handleClickMode(mode: string): void;
                     };
@@ -594,6 +624,13 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
                 if (interactionManager) {
                   interactionManager.interactivityData.mouse.position = { x, y };
                   interactionManager.interactivityData.mouse.inside = true;
+                  if (record.kind === "move") {
+                    interactionManager.interactivityData.status = "pointermove";
+                  } else if (record.kind === "down") {
+                    interactionManager.interactivityData.status = "pointerdown";
+                  } else {
+                    interactionManager.interactivityData.status = "pointerup";
+                  }
                 }
                 if (record.kind === "down") {
                   pointerClicking = true;

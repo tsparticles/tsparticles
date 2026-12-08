@@ -26,6 +26,8 @@ import type { ISvgPath } from "./Interfaces/ISvgPath.js";
 import { PolygonMaskInlineArrangement } from "./Enums/PolygonMaskInlineArrangement.js";
 import { PolygonMaskType } from "./Enums/PolygonMaskType.js";
 
+const defaultWidth = 0;
+
 function getErrorMessage(code: string): string {
   return ErrorMessages[code] ?? code;
 }
@@ -281,7 +283,7 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
     }
 
     for (const path of this.paths) {
-      const pathData = path.element.getAttribute("d");
+      const pathData = typeof document === "undefined" ? undefined : path.element.getAttribute("d");
 
       if (pathData) {
         const path2d = new Path2D(pathData),
@@ -516,6 +518,104 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
 
     if (!options) {
       return;
+    }
+
+    if (typeof DOMParser === "undefined") {
+      const pathMatches = xml.matchAll(/<path\b[^>]*\bd=["']([^"']+)["'][^>]*>/giu),
+        numberPattern = /-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/giu,
+        scale = this.#scale,
+        canvasSize = container.canvas.size,
+        position = options.position ?? {
+          x: 50,
+          y: 50,
+        },
+        widthMatch = /<svg\b[^>]*\bwidth=["']([0-9.]+)/iu.exec(xml),
+        heightMatch = /<svg\b[^>]*\bheight=["']([0-9.]+)/iu.exec(xml),
+        svgWidth = widthMatch ? Number.parseFloat(widthMatch[1] ?? "0") * scale : defaultWidth,
+        svgHeight = heightMatch ? Number.parseFloat(heightMatch[1] ?? "0") * scale : defaultWidth,
+        offset = {
+          x: (canvasSize.width * position.x) / percentDenominator - svgWidth * half,
+          y: (canvasSize.height * position.y) / percentDenominator - svgHeight * half,
+        };
+
+      this.dimension.width = svgWidth;
+      this.dimension.height = svgHeight;
+      this.offset = offset;
+      this.paths = [];
+
+      const raw: ICoordinates[] = [];
+
+      for (const match of pathMatches) {
+        const values = [...(match[1]?.matchAll(numberPattern) ?? [])].map(item => Number.parseFloat(item[0])),
+          points: ICoordinates[] = [];
+
+        for (let i = 0; i + 1 < values.length; i += 2) {
+          points.push({
+            x: (values[i] ?? originPoint.x) * scale + offset.x,
+            y: (values[i + 1] ?? originPoint.y) * scale + offset.y,
+          });
+        }
+
+        if (!points.length) {
+          continue;
+        }
+
+        let length = defaultWidth;
+
+        for (let i = 1; i < points.length; i++) {
+          const previous = points[i - 1],
+            current = points[i];
+
+          if (previous && current) {
+            length += getDistanceSq(previous, current) ** half;
+          }
+        }
+
+        const syntheticElement = {
+          getPointAtLength(distance: number): ICoordinates {
+            if (points.length === 1) {
+              return points[0] ?? originPoint;
+            }
+
+            let remaining = Math.max(defaultWidth, distance);
+
+            for (let i = 1; i < points.length; i++) {
+              const previous = points[i - 1],
+                current = points[i];
+
+              if (!previous || !current) {
+                continue;
+              }
+
+              const segmentLength = getDistanceSq(previous, current) ** half;
+
+              if (remaining <= segmentLength) {
+                const ratio = segmentLength > defaultWidth ? remaining / segmentLength : defaultWidth;
+
+                return {
+                  x: previous.x + (current.x - previous.x) * ratio,
+                  y: previous.y + (current.y - previous.y) * ratio,
+                };
+              }
+
+              remaining -= segmentLength;
+            }
+
+            return points[points.length - 1] ?? originPoint;
+          },
+          getTotalLength(): number {
+            return length;
+          },
+        };
+
+        this.paths.push({
+          element: syntheticElement as unknown as ISvgPath["element"],
+          length,
+        });
+        raw.push(...points);
+      }
+
+      return raw;
     }
 
     const parser = new DOMParser(),

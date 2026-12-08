@@ -4,7 +4,8 @@ import type { Engine } from "./Core/Engine/Engine.js";
 import type { ILoadRequest } from "./Core/Interfaces/ILoadRequest.js";
 import type { IResizeEvent } from "./Options/Interfaces/IResizeEvent.js";
 
-const workerReplyTimeout = 8000;
+const defaultPolygonSampleCount = 400,
+  workerReplyTimeout = 8000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -38,6 +39,127 @@ function stripWorkerUnsupportedValues(value: unknown): unknown {
   }
 
   return result;
+}
+
+async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
+  if (!isRecord(options) || typeof document === "undefined" || typeof DOMParser === "undefined") {
+    return stripWorkerUnsupportedValues(options);
+  }
+
+  const sanitized = stripWorkerUnsupportedValues(options);
+
+  if (!isRecord(sanitized)) {
+    return sanitized;
+  }
+
+  const polygon = sanitized["polygon"];
+
+  if (!isRecord(polygon) || typeof polygon["url"] !== "string") {
+    return sanitized;
+  }
+
+  try {
+    const response = await fetch(polygon["url"]);
+
+    if (!response.ok) {
+      return sanitized;
+    }
+
+    const xml = await response.text(),
+      parser = new DOMParser(),
+      doc = parser.parseFromString(xml, "image/svg+xml"),
+      svg = doc.getElementsByTagName("svg").item(0);
+
+    if (!svg) {
+      return sanitized;
+    }
+
+    const pathElements = svg.getElementsByTagName("path"),
+      paths: SVGPathElement[] = [];
+
+    for (let i = 0; i < pathElements.length; i++) {
+      const path = pathElements.item(i);
+
+      if (path) {
+        paths.push(path);
+      }
+    }
+
+    if (!paths.length) {
+      return sanitized;
+    }
+
+    const particles = isRecord(sanitized["particles"]) ? sanitized["particles"] : undefined,
+      number = particles && isRecord(particles["number"]) ? particles["number"] : undefined,
+      targetCount =
+        typeof number?.["value"] === "number" && Number.isFinite(number["value"])
+          ? number["value"]
+          : defaultPolygonSampleCount,
+      totalLength = paths.reduce((total, path) => total + path.getTotalLength(), 0),
+      sampled: { x: number; y: number }[] = [];
+
+    if (totalLength <= 0) {
+      return sanitized;
+    }
+
+    for (let i = 0; i < targetCount; i++) {
+      const distance = (totalLength * i) / Math.max(1, targetCount),
+        path = paths.find((candidate, index) => {
+          let before = 0;
+
+          for (let j = 0; j < index; j++) {
+            before += paths[j]?.getTotalLength() ?? 0;
+          }
+
+          return distance >= before && distance <= before + candidate.getTotalLength();
+        }),
+        pathIndex = path ? paths.indexOf(path) : -1;
+
+      if (pathIndex < 0) {
+        continue;
+      }
+      if (!path) {
+        continue;
+      }
+
+      let before = 0;
+
+      for (let i = 0; i < pathIndex; i++) {
+        before += paths[i]?.getTotalLength() ?? 0;
+      }
+
+      const point = path.getPointAtLength(Math.max(0, distance - before));
+
+      sampled.push({ x: point.x, y: point.y });
+    }
+
+    if (!sampled.length) {
+      return sanitized;
+    }
+
+    if (particles && isRecord(particles["number"])) {
+      particles["number"]["value"] = 0;
+    }
+
+    const width = Number.parseFloat(svg.getAttribute("width") ?? "0"),
+      height = Number.parseFloat(svg.getAttribute("height") ?? "0"),
+      path = `M ${sampled.map(point => `${point.x} ${point.y}`).join(" L ")}`;
+
+    polygon["url"] = undefined;
+    polygon["enable"] = false;
+    polygon["data"] = {
+      path,
+      size: {
+        height: Number.isFinite(height) ? height : 0,
+        width: Number.isFinite(width) ? width : 0,
+      },
+    };
+    sanitized["__workerInitialPositions"] = sampled;
+
+    return sanitized;
+  } catch {
+    return sanitized;
+  }
 }
 
 function getManagedCanvas(element: ILoadParams["element"], id: string): HTMLCanvasElement {
@@ -1553,28 +1675,36 @@ async function attachWorker(
         };
 
       worker.addEventListener("message", receive);
-      try {
-        worker.postMessage(
-          {
-            type: "attach",
-            id: request.id,
-            element: surface,
-            canvasMetrics: metrics,
-            options: stripWorkerUnsupportedValues(request.selectedOptions),
-            requestId: attachRequestId,
-          },
-          [surface],
-        );
-      } catch (error) {
-        globalThis.clearTimeout(timer);
-        worker.removeEventListener("message", receive);
-        closeHostBridge();
-        worker.terminate();
-        active = false;
-        observation.disconnect();
-        engine.cancelLoad(request);
-        reject(error instanceof Error ? error : new Error("worker attach could not be posted"));
-      }
+      void prepareWorkerPolygonOptions(request.selectedOptions).then(workerOptions => {
+        try {
+          const initialPositions =
+            isRecord(workerOptions) && Array.isArray(workerOptions["__workerInitialPositions"])
+              ? workerOptions["__workerInitialPositions"]
+              : undefined;
+
+          worker.postMessage(
+            {
+              type: "attach",
+              id: request.id,
+              element: surface,
+              canvasMetrics: metrics,
+              initialPositions,
+              options: workerOptions,
+              requestId: attachRequestId,
+            },
+            [surface],
+          );
+        } catch (error) {
+          globalThis.clearTimeout(timer);
+          worker.removeEventListener("message", receive);
+          closeHostBridge();
+          worker.terminate();
+          active = false;
+          observation.disconnect();
+          engine.cancelLoad(request);
+          reject(error instanceof Error ? error : new Error("worker attach could not be posted"));
+        }
+      });
     },
   );
 
