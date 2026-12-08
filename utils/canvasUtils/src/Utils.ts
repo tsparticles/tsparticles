@@ -345,7 +345,11 @@ export async function loadFont(font?: string, weight?: string): Promise<void> {
     }
 
     if (fontSet) {
-      await fontSet.load(`${weight ?? "400"} 36px '${fontName}'`);
+      try {
+        await fontSet.load(`${weight ?? "400"} 36px '${fontName}'`);
+      } catch {
+        // Optional font loading must not block scene initialization.
+      }
     }
 
     return;

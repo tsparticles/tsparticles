@@ -171,16 +171,16 @@ self.onmessage = async event => {
           eventName,
           volume: sounds.volume?.value ?? sounds.volume ?? 100,
           cues: matchingEvents.map(event => ({
-              audio: (() => {
-                const configuredEvent = configuredSoundEvents.find(item => item.event === event.event);
-                const configuredAudio = configuredEvent?.audio;
+            audio: (() => {
+              const configuredEvent = configuredSoundEvents.find(item => item.event === event.event);
+              const configuredAudio = configuredEvent?.audio;
 
-                if (Array.isArray(configuredAudio)) {
-                  return configuredAudio[Math.floor(engine.getRandomFn() * configuredAudio.length)];
-                }
+              if (Array.isArray(configuredAudio)) {
+                return configuredAudio[Math.floor(engine.getRandomFn() * configuredAudio.length)];
+              }
 
-                return configuredAudio;
-              })(),
+              return configuredAudio;
+            })(),
             melodies: event.melodies,
             notes: event.notes,
           })),
@@ -222,9 +222,16 @@ self.onmessage = async event => {
   try {
     if (message.type === "pause") {
       container.pause();
-      ack(message.requestId, { count: container.particles.count, ratio: container.retina.pixelRatio });
     } else if (message.type === "play") {
       container.play();
+      ack(message.requestId, { count: container.particles.count, ratio: container.retina.pixelRatio });
+    } else if (message.type === "visibility") {
+      container.pageHidden = message.hidden;
+      if (message.hidden) {
+        container.pause();
+      } else if (container.actualOptions.pauseOnBlur) {
+        container.play(true);
+      }
       ack(message.requestId, { count: container.particles.count, ratio: container.retina.pixelRatio });
     } else if (message.type === "pointer") {
       const record = message.record;
@@ -266,11 +273,7 @@ self.onmessage = async event => {
         } else {
           if (interactivityData) {
             interactivityData.status =
-              record.kind === "down"
-                ? "pointerdown"
-                : record.kind === "up"
-                  ? "pointerup"
-                  : "pointermove";
+              record.kind === "down" ? "pointerdown" : record.kind === "up" ? "pointerup" : "pointermove";
           }
           const position = {
             x: record.x * ratio,
@@ -287,6 +290,20 @@ self.onmessage = async event => {
           } else if (record.kind === "up") {
             mouse.clicking = false;
             mouse.clickPosition = { ...position };
+            const onClick = container.actualOptions?.interactivity?.events?.onClick;
+
+            if (onClick?.enable !== false) {
+              const configuredModes = onClick?.mode;
+              const modes = Array.isArray(configuredModes)
+                ? configuredModes
+                : typeof configuredModes === "string"
+                  ? [configuredModes]
+                  : [];
+
+              for (const mode of modes) {
+                container.interactionManager?.handleClickMode(mode);
+              }
+            }
           }
         }
 
@@ -298,7 +315,7 @@ self.onmessage = async event => {
         });
       }
 
-      ack(message.requestId, { count: container.particles.count, ratio: container.retina.pixelRatio });
+      // Pointer updates are one-way input; only command replies should use the request ID.
     } else if (message.type === "resize") {
       await container.canvas.updateMetrics(message.metrics);
       ack(message.requestId, {
@@ -307,6 +324,8 @@ self.onmessage = async event => {
         height: container.canvas.renderCanvas.height,
         ratio: container.retina.pixelRatio,
       });
+    } else if (message.type === "wheel") {
+      // Wheel replay is not implemented in the worker runtime.
     } else if (message.type === "destroy") {
       container.destroy();
       container = undefined;

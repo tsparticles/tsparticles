@@ -90,7 +90,9 @@ function replaceColorSvg(
 export async function loadImage(image: IImage, logger: ILogger): Promise<void> {
   if (typeof Image === "undefined" && typeof createImageBitmap === "function") {
     try {
-      const response = await fetch(image.source),
+      const source =
+          typeof document !== "undefined" ? new URL(image.source, document.baseURI).toString() : image.source,
+        response = await fetch(source),
         bitmap = await createImageBitmap(await response.blob());
 
       image.element = bitmap;

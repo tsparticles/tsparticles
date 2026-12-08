@@ -16,8 +16,8 @@ function mockContext() {
     closePath: (): void => {
       calls.push(["closePath"]);
     },
-    drawImage: (): void => {
-      calls.push(["drawImage"]);
+    drawImage: (source: unknown, x: number, y: number): void => {
+      calls.push(["drawImage", source, x, y]);
     },
     getImageData: (_x: number, _y: number, w: number, h: number) => ({
       data: new Uint8ClampedArray(w * h * 4).fill(255),
@@ -114,6 +114,7 @@ describe("canvas-utils", () => {
 
       expect(result.width).to.equal(1);
       expect(result.height).to.equal(1);
+      expect(context.calls).to.include.deep.members([["drawImage", bitmap, 0, 0]]);
     } finally {
       vi.restoreAllMocks();
       vi.stubGlobal("Image", originalImage);

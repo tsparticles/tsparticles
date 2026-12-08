@@ -54,7 +54,7 @@ async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
 
   const polygon = sanitized["polygon"];
 
-  if (!isRecord(polygon) || typeof polygon["url"] !== "string") {
+  if (!isRecord(polygon) || polygon["enable"] === false || typeof polygon["url"] !== "string") {
     return sanitized;
   }
 
@@ -95,7 +95,13 @@ async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
         typeof number?.["value"] === "number" && Number.isFinite(number["value"])
           ? number["value"]
           : defaultPolygonSampleCount,
-      totalLength = paths.reduce((total, path) => total + path.getTotalLength(), 0),
+      endpointLengths = paths.map(path => path.getTotalLength()),
+      cumulativeLengths: number[] = [],
+      totalLength = endpointLengths.reduce((total, length, index) => {
+        cumulativeLengths[index] = total + length;
+
+        return cumulativeLengths[index] ?? total;
+      }, 0),
       sampled: { x: number; y: number }[] = [];
 
     if (totalLength <= 0) {
@@ -104,16 +110,10 @@ async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
 
     for (let i = 0; i < targetCount; i++) {
       const distance = (totalLength * i) / Math.max(1, targetCount),
-        path = paths.find((candidate, index) => {
-          let before = 0;
-
-          for (let j = 0; j < index; j++) {
-            before += paths[j]?.getTotalLength() ?? 0;
-          }
-
-          return distance >= before && distance <= before + candidate.getTotalLength();
-        }),
-        pathIndex = path ? paths.indexOf(path) : -1;
+        pathIndex = cumulativeLengths.findIndex(
+          (endpoint, index) => distance <= endpoint && (index === 0 || distance > (cumulativeLengths[index - 1] ?? 0)),
+        ),
+        path = pathIndex >= 0 ? paths[pathIndex] : undefined;
 
       if (pathIndex < 0) {
         continue;
@@ -122,13 +122,8 @@ async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
         continue;
       }
 
-      let before = 0;
-
-      for (let i = 0; i < pathIndex; i++) {
-        before += paths[i]?.getTotalLength() ?? 0;
-      }
-
-      const point = path.getPointAtLength(Math.max(0, distance - before));
+      const before = pathIndex === 0 ? 0 : (cumulativeLengths[pathIndex - 1] ?? 0),
+        point = path.getPointAtLength(Math.max(0, distance - before));
 
       sampled.push({ x: point.x, y: point.y });
     }
@@ -155,6 +150,12 @@ async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
       },
     };
     sanitized["__workerInitialPositions"] = sampled;
+    sanitized["__workerPolygonScale"] =
+      typeof polygon["scale"] === "number" && Number.isFinite(polygon["scale"]) ? polygon["scale"] : 1;
+    sanitized["__workerPolygonSize"] = {
+      width: Number.isFinite(width) ? width : 0,
+      height: Number.isFinite(height) ? height : 0,
+    };
 
     return sanitized;
   } catch {
@@ -1151,12 +1152,7 @@ async function attachWorker(
             }
 
             if (audioSources.length === 0 && workerAudioPreloadedSources.length > 0) {
-              const randomIndex = Math.floor(Math.random() * workerAudioPreloadedSources.length),
-                fallbackSource = workerAudioPreloadedSources[randomIndex];
-
-              if (fallbackSource) {
-                audioSources.push(fallbackSource);
-              }
+              continue;
             }
 
             for (const audioSource of audioSources) {
@@ -1499,10 +1495,7 @@ async function attachWorker(
           ): void => {
             const message = event.data;
 
-            if (
-              (message.type === "ack" || message.type === "destroyed") &&
-              (message.requestId === undefined || message.requestId === requestId)
-            ) {
+            if ((message.type === "ack" || message.type === "destroyed") && message.requestId === requestId) {
               globalThis.clearTimeout(timer);
               worker.removeEventListener("message", receive);
               if (message.type === "destroyed") {
@@ -1619,82 +1612,39 @@ async function attachWorker(
 
   const readyPromise: Promise<WorkerSceneHandle | undefined> = new Promise<WorkerSceneHandle | undefined>(
     (resolve, reject) => {
-      const timer = globalThis.setTimeout(() => {
-          closeHostBridge();
-          if (visibilityListener) {
-            document.removeEventListener("visibilitychange", visibilityListener);
-            visibilityListener = undefined;
-          }
-          worker.terminate();
-          active = false;
-          observation.disconnect();
-          engine.cancelLoad(request);
-          reject(new Error("worker attach timeout"));
-        }, workerReplyTimeout),
-        receive = (event: MessageEvent<{ error?: string; requestId?: number; type?: string }>): void => {
-          if (
-            event.data.type === "ready" &&
-            (event.data.requestId === undefined || event.data.requestId === attachRequestId)
-          ) {
-            globalThis.clearTimeout(timer);
-            worker.removeEventListener("message", receive);
-            if (!request.isCurrent()) {
-              closeHostBridge();
-              worker.terminate();
-              active = false;
-              observation.disconnect();
-              engine.cancelLoad(request);
-              resolve(undefined);
-
-              return;
-            }
-
-            attached = true;
-            if (
-              latestMetrics &&
-              (latestMetrics.width !== metrics.width ||
-                latestMetrics.height !== metrics.height ||
-                latestMetrics.pixelRatio !== metrics.pixelRatio)
-            ) {
-              pending = pending.catch(() => undefined).then(() => send("resize", { metrics: latestMetrics }));
-            }
-            resolve(handle);
-          } else if (
-            event.data.type === "error" &&
-            (event.data.requestId === undefined || event.data.requestId === attachRequestId)
-          ) {
-            globalThis.clearTimeout(timer);
-            worker.removeEventListener("message", receive);
+      let timer: number | undefined;
+      const receive = (event: MessageEvent<{ error?: string; requestId?: number; type?: string }>): void => {
+        if (
+          event.data.type === "ready" &&
+          (event.data.requestId === undefined || event.data.requestId === attachRequestId)
+        ) {
+          globalThis.clearTimeout(timer);
+          worker.removeEventListener("message", receive);
+          if (!request.isCurrent()) {
             closeHostBridge();
             worker.terminate();
             active = false;
             observation.disconnect();
             engine.cancelLoad(request);
-            reject(new Error(event.data.error ?? "worker attach failed"));
+            resolve(undefined);
+
+            return;
           }
-        };
 
-      worker.addEventListener("message", receive);
-      void prepareWorkerPolygonOptions(request.selectedOptions).then(workerOptions => {
-        try {
-          const initialPositions =
-            isRecord(workerOptions) && Array.isArray(workerOptions["__workerInitialPositions"])
-              ? workerOptions["__workerInitialPositions"]
-              : undefined;
-
-          worker.postMessage(
-            {
-              type: "attach",
-              id: request.id,
-              element: surface,
-              canvasMetrics: metrics,
-              initialPositions,
-              options: workerOptions,
-              requestId: attachRequestId,
-            },
-            [surface],
-          );
-        } catch (error) {
+          attached = true;
+          if (
+            latestMetrics &&
+            (latestMetrics.width !== metrics.width ||
+              latestMetrics.height !== metrics.height ||
+              latestMetrics.pixelRatio !== metrics.pixelRatio)
+          ) {
+            pending = pending.catch(() => undefined).then(() => send("resize", { metrics: latestMetrics }));
+          }
+          resolve(handle);
+        } else if (
+          event.data.type === "error" &&
+          (event.data.requestId === undefined || event.data.requestId === attachRequestId)
+        ) {
           globalThis.clearTimeout(timer);
           worker.removeEventListener("message", receive);
           closeHostBridge();
@@ -1702,9 +1652,67 @@ async function attachWorker(
           active = false;
           observation.disconnect();
           engine.cancelLoad(request);
-          reject(error instanceof Error ? error : new Error("worker attach could not be posted"));
+          reject(new Error(event.data.error ?? "worker attach failed"));
         }
-      });
+      };
+
+      worker.addEventListener("message", receive);
+      void prepareWorkerPolygonOptions(request.selectedOptions)
+        .then(workerOptions => {
+          try {
+            const initialPositions =
+              isRecord(workerOptions) && Array.isArray(workerOptions["__workerInitialPositions"])
+                ? workerOptions["__workerInitialPositions"]
+                : undefined;
+
+            timer = globalThis.setTimeout(() => {
+              closeHostBridge();
+              if (visibilityListener) {
+                document.removeEventListener("visibilitychange", visibilityListener);
+                visibilityListener = undefined;
+              }
+              worker.terminate();
+              active = false;
+              observation.disconnect();
+              engine.cancelLoad(request);
+              reject(new Error("worker attach timeout"));
+            }, workerReplyTimeout);
+
+            worker.postMessage(
+              {
+                type: "attach",
+                id: request.id,
+                element: surface,
+                canvasMetrics: metrics,
+                initialPositions,
+                options: workerOptions,
+                requestId: attachRequestId,
+              },
+              [surface],
+            );
+          } catch (error) {
+            globalThis.clearTimeout(timer);
+            worker.removeEventListener("message", receive);
+            closeHostBridge();
+            worker.terminate();
+            active = false;
+            observation.disconnect();
+            engine.cancelLoad(request);
+            reject(error instanceof Error ? error : new Error("worker attach could not be posted"));
+          }
+        })
+        .catch((error: unknown) => {
+          if (timer !== undefined) {
+            globalThis.clearTimeout(timer);
+          }
+          worker.removeEventListener("message", receive);
+          closeHostBridge();
+          worker.terminate();
+          active = false;
+          observation.disconnect();
+          engine.cancelLoad(request);
+          reject(error instanceof Error ? error : new Error("worker polygon preparation failed"));
+        });
     },
   );
 

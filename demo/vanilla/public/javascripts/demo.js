@@ -9,6 +9,8 @@
   let workerBackgroundAnimation;
   let workerBackgroundCanvas;
 
+  const isWorkerSceneHandle = scene => scene && typeof scene.updatePointer === "function";
+
   const applyWorkerCanvasBackground = (canvas, options) => {
     const background = options?.background,
       color = background?.color,
@@ -67,7 +69,7 @@
 
     let previousTime = performance.now();
 
-    const animate = (time) => {
+    const animate = time => {
       const rect = backgroundCanvas.getBoundingClientRect(),
         ratio = globalThis.devicePixelRatio || 1,
         width = Math.max(1, Math.floor(rect.width * ratio)),
@@ -142,7 +144,14 @@
       updatePointer("down", event);
     });
     canvas.addEventListener("pointerup", event => updatePointer("up", event));
-    canvas.addEventListener("pointerleave", event => updatePointer("leave", event));
+    canvas.addEventListener("pointerleave", event => {
+      if (moveFrame !== undefined) {
+        cancelAnimationFrame(moveFrame);
+        moveFrame = undefined;
+      }
+      pendingMove = undefined;
+      updatePointer("leave", event);
+    });
     canvas.addEventListener("wheel", event => {
       const rect = canvas.getBoundingClientRect();
 
@@ -252,7 +261,11 @@
     const selectedOptions = engine.pluginManager.configs[presetId];
     let particles;
 
-    const useWorkerScene = workerMode && sceneHost && !selectedOptions.polygon?.enable;
+    const useWorkerScene =
+      workerMode &&
+      sceneHost &&
+      !selectedOptions.polygon?.enable &&
+      typeof selectedOptions.backgroundMask?.cover?.draw !== "function";
 
     if (useWorkerScene) {
       if (workerScene) {
@@ -301,8 +314,17 @@
           worker: true,
         },
       });
-      workerScene = particles;
-      attachWorkerPointerListeners(canvas, workerScene);
+      if (!isWorkerSceneHandle(particles)) {
+        workerScene = undefined;
+        element.querySelectorAll("canvas").forEach(canvas => canvas.remove());
+        particles = await engine.load({
+          id: "tsparticles",
+          options: selectedOptions,
+        });
+      } else {
+        workerScene = particles;
+        attachWorkerPointerListeners(canvas, workerScene);
+      }
     } else {
       if (workerScene) {
         await workerScene.destroy();
@@ -410,26 +432,33 @@
       sidebar.setAttribute("hidden", "");
     }
 
-    engine.item(0).refresh();
+    if (!workerScene) {
+      engine.item(0)?.refresh();
+    }
   };
 
   document.addEventListener("DOMContentLoaded", async () => {
     await initParticles(engine);
 
     if (workerMode) {
-      const { createSceneHost } = await import("/tsparticles-engine/esm/host.js");
-      sceneHost = createSceneHost({
-        engine,
-        profile: {
-          createWorker: () => new Worker("/javascripts/all-worker.js", { type: "classic" }),
-        },
-      });
+      try {
+        const { createSceneHost } = await import("/tsparticles-engine/esm/dist/host.js");
+        sceneHost = createSceneHost({
+          engine,
+          profile: {
+            createWorker: () => new Worker("/javascripts/all-worker.js", { type: "classic" }),
+          },
+        });
+      } catch (error) {
+        console.error("Unable to initialize worker scene host", error);
+        sceneHost = undefined;
+      }
     }
 
     const status = document.getElementById("tsparticles-mode");
 
     if (status) {
-      status.textContent = workerMode ? "Worker mode" : "DOM mode";
+      status.textContent = workerMode && sceneHost ? "Worker mode" : "DOM mode";
     }
 
     for (const presetId in engine.pluginManager.configs) {
@@ -491,12 +520,17 @@
 
     btnUpdate.onclick = function () {
       const currentOptions = editor.get(),
-        useWorkerScene = workerMode && sceneHost && !currentOptions.polygon?.enable;
+        useWorkerScene =
+          workerMode &&
+          sceneHost &&
+          !currentOptions.polygon?.enable &&
+          typeof currentOptions.backgroundMask?.cover?.draw !== "function";
 
       if (useWorkerScene) {
         const reload = async () => {
           if (workerScene) {
-            await workerScene.destroy();
+            await workerScene.destroy().catch(() => undefined);
+            workerScene = undefined;
           }
 
           const existingParticles = engine.item(0);
@@ -515,24 +549,24 @@
           element.appendChild(canvas);
           applyWorkerCanvasBackground(canvas, currentOptions);
 
-          workerScene = await sceneHost.load({
+          const loadedScene = await sceneHost.load({
             id: "tsparticles",
             element: canvas,
             options: {
-              ...editor.get(),
+              ...currentOptions,
               background: {
-                ...editor.get().background,
+                ...currentOptions.background,
                 draw: undefined,
               },
-              backgroundMask: editor.get().backgroundMask
+              backgroundMask: currentOptions.backgroundMask
                 ? {
-                    ...editor.get().backgroundMask,
+                    ...currentOptions.backgroundMask,
                     enable:
-                      editor.get().backgroundMask.cover?.draw === undefined
-                        ? editor.get().backgroundMask.enable
+                      currentOptions.backgroundMask.cover?.draw === undefined
+                        ? currentOptions.backgroundMask.enable
                         : false,
                     cover: {
-                      ...editor.get().backgroundMask.cover,
+                      ...currentOptions.backgroundMask.cover,
                       draw: undefined,
                     },
                   }
@@ -540,7 +574,17 @@
               worker: true,
             },
           });
-          attachWorkerPointerListeners(canvas, workerScene);
+          if (isWorkerSceneHandle(loadedScene)) {
+            workerScene = loadedScene;
+            attachWorkerPointerListeners(canvas, loadedScene);
+          } else {
+            workerScene = undefined;
+            canvas.remove();
+            await engine.load({
+              id: "tsparticles",
+              options: currentOptions,
+            });
+          }
         };
 
         reload();
@@ -550,7 +594,7 @@
 
       const reloadDom = async () => {
         if (workerScene) {
-          await workerScene.destroy();
+          await workerScene.destroy().catch(() => undefined);
           workerScene = undefined;
         }
 
@@ -562,6 +606,12 @@
 
         const element = document.getElementById("tsparticles");
 
+        workerBackgroundCanvas?.remove();
+        workerBackgroundCanvas = undefined;
+        if (workerBackgroundAnimation !== undefined) {
+          cancelAnimationFrame(workerBackgroundAnimation);
+          workerBackgroundAnimation = undefined;
+        }
         element.querySelectorAll("canvas").forEach(canvas => canvas.remove());
 
         let particles = engine.item(0);

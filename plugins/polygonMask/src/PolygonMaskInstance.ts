@@ -522,7 +522,6 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
 
     if (typeof DOMParser === "undefined") {
       const pathMatches = xml.matchAll(/<path\b[^>]*\bd=["']([^"']+)["'][^>]*>/giu),
-        numberPattern = /-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/giu,
         scale = this.#scale,
         canvasSize = container.canvas.size,
         position = options.position ?? {
@@ -546,14 +545,164 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
       const raw: ICoordinates[] = [];
 
       for (const match of pathMatches) {
-        const values = [...(match[1]?.matchAll(numberPattern) ?? [])].map(item => Number.parseFloat(item[0])),
-          points: ICoordinates[] = [];
+        const points: ICoordinates[] = [],
+          pathData = match[1] ?? "",
+          tokens = pathData.match(/[a-z]|[-+]?(?:\d*\.)?\d+(?:e[-+]?\d)?/giu) ?? [];
+        let tokenIndex = 0,
+          command = "",
+          current = { x: 0, y: 0 },
+          subpath = { x: 0, y: 0 },
+          previousCubicControl: ICoordinates | undefined;
+        const curveSteps = 8,
+          quadraticDegree = 2,
+          cubicDegree = 3,
+          readNumber = (): number => {
+            const value = tokens[tokenIndex++];
 
-        for (let i = 0; i + 1 < values.length; i += 2) {
-          points.push({
-            x: (values[i] ?? originPoint.x) * scale + offset.x,
-            y: (values[i + 1] ?? originPoint.y) * scale + offset.y,
-          });
+            return value === undefined ? originPoint.x : Number.parseFloat(value);
+          },
+          addPoint = (point: ICoordinates): void => {
+            points.push(point);
+          };
+
+        while (tokenIndex < tokens.length) {
+          const token = tokens[tokenIndex];
+
+          if (/^[a-z]$/iu.test(token ?? "")) {
+            command = token ?? "";
+            tokenIndex++;
+          }
+          if (!command) {
+            break;
+          }
+
+          const relative = command === command.toLowerCase(),
+            upper = command.toUpperCase();
+
+          if (upper === "Z") {
+            addPoint({ ...subpath });
+            current = { ...subpath };
+            previousCubicControl = undefined;
+            continue;
+          }
+          if (upper === "M" || upper === "L" || upper === "T") {
+            const x = readNumber(),
+              y = readNumber(),
+              point = {
+                x: (relative ? current.x : 0) + x,
+                y: (relative ? current.y : 0) + y,
+              };
+
+            addPoint(point);
+            current = point;
+            if (upper === "M") {
+              subpath = { ...point };
+            }
+            if (upper === "M") {
+              command = relative ? "l" : "L";
+            }
+            continue;
+          }
+          if (upper === "H" || upper === "V") {
+            const value = readNumber(),
+              point =
+                upper === "H"
+                  ? { x: (relative ? current.x : 0) + value, y: current.y }
+                  : { x: current.x, y: (relative ? current.y : 0) + value };
+
+            addPoint(point);
+            current = point;
+            continue;
+          }
+          if (upper === "C" || upper === "S") {
+            let control1 = current,
+              control2: ICoordinates,
+              end: ICoordinates;
+
+            if (upper === "C") {
+              control1 = {
+                x: (relative ? current.x : 0) + readNumber(),
+                y: (relative ? current.y : 0) + readNumber(),
+              };
+              control2 = {
+                x: (relative ? current.x : 0) + readNumber(),
+                y: (relative ? current.y : 0) + readNumber(),
+              };
+              end = {
+                x: (relative ? current.x : 0) + readNumber(),
+                y: (relative ? current.y : 0) + readNumber(),
+              };
+            } else {
+              control2 = {
+                x: (relative ? current.x : 0) + readNumber(),
+                y: (relative ? current.y : 0) + readNumber(),
+              };
+              end = {
+                x: (relative ? current.x : 0) + readNumber(),
+                y: (relative ? current.y : 0) + readNumber(),
+              };
+              if (previousCubicControl) {
+                control1 = {
+                  x: current.x * quadraticDegree - previousCubicControl.x,
+                  y: current.y * quadraticDegree - previousCubicControl.y,
+                };
+              }
+            }
+            const endpoint = end;
+
+            for (let step = 1; step <= curveSteps; step++) {
+              const t = step / curveSteps,
+                inv = 1 - t,
+                p = {
+                  x:
+                    inv ** cubicDegree * current.x +
+                    cubicDegree * inv ** quadraticDegree * t * control1.x +
+                    cubicDegree * inv * t ** quadraticDegree * control2.x +
+                    t ** cubicDegree * endpoint.x,
+                  y:
+                    inv ** cubicDegree * current.y +
+                    cubicDegree * inv ** quadraticDegree * t * control1.y +
+                    cubicDegree * inv * t ** quadraticDegree * control2.y +
+                    t ** cubicDegree * endpoint.y,
+                };
+
+              addPoint(p);
+            }
+            previousCubicControl = control2;
+            current = endpoint;
+            continue;
+          }
+          if (upper === "Q") {
+            const control = { x: readNumber(), y: readNumber() },
+              end = { x: readNumber(), y: readNumber() },
+              controlPoint = {
+                x: (relative ? current.x : 0) + control.x,
+                y: (relative ? current.y : 0) + control.y,
+              },
+              endpoint = {
+                x: (relative ? current.x : 0) + end.x,
+                y: (relative ? current.y : 0) + end.y,
+              };
+
+            for (let step = 1; step <= curveSteps; step++) {
+              const t = step / curveSteps,
+                inv = 1 - t;
+
+              addPoint({
+                x:
+                  inv ** quadraticDegree * current.x +
+                  quadraticDegree * inv * t * controlPoint.x +
+                  t ** quadraticDegree * endpoint.x,
+                y:
+                  inv ** quadraticDegree * current.y +
+                  quadraticDegree * inv * t * controlPoint.y +
+                  t ** quadraticDegree * endpoint.y,
+              });
+            }
+            current = endpoint;
+            continue;
+          }
+          break;
         }
 
         if (!points.length) {
@@ -612,7 +761,12 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
           element: syntheticElement as unknown as ISvgPath["element"],
           length,
         });
-        raw.push(...points);
+        raw.push(
+          ...points.map(point => ({
+            x: point.x * scale + offset.x,
+            y: point.y * scale + offset.y,
+          })),
+        );
       }
 
       return raw;

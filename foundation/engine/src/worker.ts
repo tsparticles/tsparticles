@@ -499,20 +499,52 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
             return;
           }
 
-
           if (message.initialPositions?.length) {
-            const optionsRecord = container.actualOptions as unknown as Record<string, unknown>,
-              polygon = isRecord(optionsRecord["polygon"]) ? optionsRecord["polygon"] : undefined,
-              polygonScale = typeof polygon?.["scale"] === "number" ? polygon["scale"] : 1,
-              scale = polygonScale * container.retina.pixelRatio,
-              data = isRecord(polygon?.["data"]) ? polygon["data"] : undefined,
-              size = isRecord(data?.["size"]) ? data["size"] : undefined,
-              dataWidth = typeof size?.["width"] === "number" ? size["width"] : 0,
-              dataHeight = typeof size?.["height"] === "number" ? size["height"] : 0,
-              offsetX = (container.canvas.size.width - dataWidth * scale) * workerHalf,
+            const payloadOptions = message.options,
+              optionsRecord = container.actualOptions as unknown as Record<string, unknown>,
+              polygon = isRecord(optionsRecord["polygon"]) ? optionsRecord["polygon"] : undefined;
+            let polygonScale = 1;
+
+            if (typeof payloadOptions?.["__workerPolygonScale"] === "number") {
+              polygonScale = payloadOptions["__workerPolygonScale"];
+            } else if (typeof polygon?.["scale"] === "number") {
+              polygonScale = polygon["scale"];
+            }
+
+            const scale = polygonScale * container.retina.pixelRatio,
+              payloadSize = isRecord(payloadOptions?.["__workerPolygonSize"])
+                ? payloadOptions["__workerPolygonSize"]
+                : undefined;
+            let dataWidth = 0,
+              dataHeight = 0;
+
+            if (typeof payloadSize?.["width"] === "number") {
+              dataWidth = payloadSize["width"];
+            } else if (isRecord(polygon?.["data"]) && isRecord(polygon["data"]["size"])) {
+              const size = polygon["data"]["size"];
+
+              if (typeof size["width"] === "number") {
+                dataWidth = size["width"];
+              }
+            }
+
+            if (typeof payloadSize?.["height"] === "number") {
+              dataHeight = payloadSize["height"];
+            } else if (isRecord(polygon?.["data"]) && isRecord(polygon["data"]["size"])) {
+              const size = polygon["data"]["size"];
+
+              if (typeof size["height"] === "number") {
+                dataHeight = size["height"];
+              }
+            }
+
+            const offsetX = (container.canvas.size.width - dataWidth * scale) * workerHalf,
               offsetY = (container.canvas.size.height - dataHeight * scale) * workerHalf;
 
             for (const position of message.initialPositions) {
+              if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) {
+                throw new TypeError("worker initial positions must contain finite x and y coordinates");
+              }
               container.particles.addParticle({
                 x: position.x * scale + offsetX,
                 y: position.y * scale + offsetY,
@@ -531,6 +563,10 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
             requestId: message.requestId,
           });
         } catch (error) {
+          if (container) {
+            container.destroy();
+            container = undefined;
+          }
           attachReserved = false;
           scope.postMessage({
             type: "error",
@@ -583,6 +619,8 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
                 interactionManager?: {
                   interactivityData: {
                     mouse: {
+                      clicking?: boolean;
+                      downPosition?: { x: number; y: number };
                       inside: boolean;
                       position?: { x: number; y: number };
                     };
@@ -592,8 +630,12 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
               };
 
               if (workerContainer.interactionManager) {
-                workerContainer.interactionManager.interactivityData.mouse.inside = false;
-                workerContainer.interactionManager.interactivityData.mouse.position = undefined;
+                const mouse = workerContainer.interactionManager.interactivityData.mouse;
+
+                mouse.inside = false;
+                mouse.position = undefined;
+                mouse.clicking = false;
+                mouse.downPosition = undefined;
                 workerContainer.interactionManager.interactivityData.status = "pointerleave";
               }
             } else {
@@ -609,8 +651,10 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
                     interactionManager?: {
                       interactivityData: {
                         mouse: {
+                          clicking?: boolean;
                           clickPosition?: { x: number; y: number };
                           clickTime?: number;
+                          downPosition?: { x: number; y: number };
                           inside: boolean;
                           position?: { x: number; y: number };
                         };
@@ -637,20 +681,36 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
                   pointerDownPosition = { ...pointerPosition };
                   pointerInteractionId = record.interactionId ?? pointerInteractionId + 1;
                   pointerClickTime = record.clickTime;
+                  if (interactionManager) {
+                    const mouse = interactionManager.interactivityData.mouse;
+
+                    mouse.clicking = true;
+                    mouse.downPosition = { ...pointerPosition };
+                    mouse.clickTime = record.clickTime;
+                  }
                 } else if (record.kind === "up") {
                   pointerClickPosition = { ...pointerPosition };
                   pointerClicking = false;
                   if (interactionManager) {
                     const mouse = interactionManager.interactivityData.mouse;
 
+                    mouse.clicking = false;
                     mouse.clickPosition = { ...pointerPosition };
                     mouse.clickTime = record.clickTime ?? performance.now();
 
                     const onClickMode = (
                         container.actualOptions as unknown as {
-                          interactivity?: { events?: { onClick?: { mode?: string | string[] } } };
+                          interactivity?: {
+                            events?: { onClick?: { enable?: boolean; mode?: string | string[] } };
+                          };
                         }
                       ).interactivity?.events?.onClick?.mode,
+                      onClickEnabled =
+                        (
+                          container.actualOptions as unknown as {
+                            interactivity?: { events?: { onClick?: { enable?: boolean } } };
+                          }
+                        ).interactivity?.events?.onClick?.enable !== false,
                       clickModes: string[] = [];
 
                     if (Array.isArray(onClickMode)) {
@@ -659,8 +719,10 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
                       clickModes.push(onClickMode);
                     }
 
-                    for (const mode of clickModes) {
-                      interactionManager.handleClickMode(mode);
+                    if (onClickEnabled) {
+                      for (const mode of clickModes) {
+                        interactionManager.handleClickMode(mode);
+                      }
                     }
                   }
                 }
