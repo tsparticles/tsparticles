@@ -88,20 +88,23 @@ function replaceColorSvg(
  * @param image - the image to load
  */
 export async function loadImage(image: IImage, logger: ILogger): Promise<void> {
-  if (typeof Image === "undefined" && typeof createImageBitmap === "function") {
+  if (typeof Image === "undefined") {
     try {
-      const source =
-          typeof document !== "undefined" ? new URL(image.source, document.baseURI).toString() : image.source,
-        response = await fetch(source),
-        bitmap = await createImageBitmap(await response.blob());
+      const response = await fetch(image.source),
+        blob = await response.blob();
 
-      image.element = bitmap;
-      image.loading = false;
-      image.error = !response.ok;
-
-      if (!response.ok) {
-        logger.error(`Error loading image: ${image.source}`);
+      if (
+        !response.ok ||
+        image.type === "svg" ||
+        blob.type.split(";")[0] === "image/svg+xml" ||
+        typeof createImageBitmap !== "function"
+      ) {
+        throw new Error("Worker image must be a supported raster image");
       }
+
+      image.element = await createImageBitmap(blob);
+      image.loading = false;
+      image.error = false;
     } catch {
       image.element = undefined;
       image.error = true;
@@ -207,42 +210,14 @@ export function replaceImageColor(
       source: imageData.src,
     };
 
+  if (typeof Image === "undefined") {
+    return Promise.resolve(imageRes);
+  }
+
   return new Promise<IParticleImage>(resolve => {
-    const svg = new Blob([svgColoredData], { type: "image/svg+xml" }), // prepare to create img with colored svg,
-      url = URL.createObjectURL(svg);
-
-    if (typeof Image === "undefined" && typeof createImageBitmap === "function") {
-      void (async (): Promise<void> => {
-        try {
-          const bitmap = await createImageBitmap(await (await fetch(url)).blob());
-
-          imageRes.loaded = true;
-          imageRes.element = bitmap;
-          resolve(imageRes);
-        } catch {
-          URL.revokeObjectURL(url);
-          const img2 = {
-            ...image,
-            error: false,
-            loading: true,
-          };
-
-          if (logger) {
-            await loadImage(img2, logger);
-          }
-
-          imageRes.loaded = true;
-          imageRes.element = img2.element;
-          resolve(imageRes);
-        }
-
-        URL.revokeObjectURL(url);
-      })();
-
-      return;
-    }
-
-    const img = new Image();
+    const svg = new Blob([svgColoredData], { type: "image/svg+xml" }),
+      url = URL.createObjectURL(svg),
+      img = new Image();
 
     img.addEventListener("load", () => {
       imageRes.loaded = true;

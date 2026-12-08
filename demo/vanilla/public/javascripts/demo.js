@@ -4,12 +4,24 @@
   const workerMode = new URLSearchParams(location.search).get("worker") === "1";
   let sceneHost;
   let workerScene;
+  let loadGeneration = 0;
+  let loadQueue = Promise.resolve();
   let workerPointerSequence = 0;
   let hostAudioContext;
   let workerBackgroundAnimation;
   let workerBackgroundCanvas;
 
   const isWorkerSceneHandle = scene => scene && typeof scene.updatePointer === "function";
+
+  const clearWorkerCanvasBackground = () => {
+    workerBackgroundCanvas?.remove();
+    workerBackgroundCanvas = undefined;
+
+    if (workerBackgroundAnimation !== undefined) {
+      cancelAnimationFrame(workerBackgroundAnimation);
+      workerBackgroundAnimation = undefined;
+    }
+  };
 
   const applyWorkerCanvasBackground = (canvas, options) => {
     const background = options?.background,
@@ -28,14 +40,6 @@
       canvas.style.backgroundPosition = typeof background?.position === "string" ? background.position : "";
       canvas.style.backgroundRepeat = typeof background?.repeat === "string" ? background.repeat : "";
       canvas.style.backgroundSize = typeof background?.size === "string" ? background.size : "";
-    }
-
-    workerBackgroundCanvas?.remove();
-    workerBackgroundCanvas = undefined;
-
-    if (workerBackgroundAnimation !== undefined) {
-      cancelAnimationFrame(workerBackgroundAnimation);
-      workerBackgroundAnimation = undefined;
     }
 
     if (typeof draw !== "function") {
@@ -229,7 +233,58 @@
     }
   }, 100);
 
-  let updateParticles = async (editor, presetId) => {
+  const queueLoad = load => {
+    const generation = ++loadGeneration,
+      isCurrent = () => generation === loadGeneration;
+
+    loadQueue = loadQueue.then(() => (isCurrent() ? load(isCurrent) : undefined)).catch(error => console.error(error));
+  };
+
+  const loadWorkerScene = async (canvas, options, isCurrent) => {
+    clearWorkerCanvasBackground();
+    let scene;
+
+    try {
+      scene = await sceneHost.load({
+        id: "tsparticles",
+        element: canvas,
+        options: { ...options, worker: true },
+      });
+    } catch (error) {
+      console.error("Unable to attach worker scene", error);
+    }
+
+    if (!isCurrent()) {
+      if (isWorkerSceneHandle(scene)) {
+        await scene.destroy().catch(() => undefined);
+      }
+
+      return;
+    }
+
+    if (isWorkerSceneHandle(scene)) {
+      workerScene = scene;
+      applyWorkerCanvasBackground(canvas, options);
+      attachWorkerPointerListeners(canvas, scene);
+
+      return scene;
+    }
+
+    workerScene = undefined;
+
+    if (scene) {
+      return scene;
+    }
+
+    canvas.remove();
+
+    return engine.load({
+      id: "tsparticles",
+      options: { ...options, worker: false },
+    });
+  };
+
+  let updateParticles = async (editor, presetId, isCurrent) => {
     if (presetId === "divEvents") {
       document.querySelectorAll(".bubble").forEach(elem => {
         elem.classList.add("d-block");
@@ -269,7 +324,8 @@
 
     if (useWorkerScene) {
       if (workerScene) {
-        await workerScene.destroy();
+        await workerScene.destroy().catch(() => undefined);
+        workerScene = undefined;
       }
 
       const existingParticles = engine.item(0);
@@ -286,46 +342,9 @@
 
       canvas.id = "tsparticles-canvas";
       element.appendChild(canvas);
-      applyWorkerCanvasBackground(canvas, editor.get());
-      applyWorkerCanvasBackground(canvas, selectedOptions);
-
-      particles = await sceneHost.load({
-        id: "tsparticles",
-        element: canvas,
-        options: {
-          ...selectedOptions,
-          background: {
-            ...selectedOptions.background,
-            draw: undefined,
-          },
-          backgroundMask: selectedOptions.backgroundMask
-            ? {
-                ...selectedOptions.backgroundMask,
-                enable:
-                  selectedOptions.backgroundMask.cover?.draw === undefined
-                    ? selectedOptions.backgroundMask.enable
-                    : false,
-                cover: {
-                  ...selectedOptions.backgroundMask.cover,
-                  draw: undefined,
-                },
-              }
-            : undefined,
-          worker: true,
-        },
-      });
-      if (!isWorkerSceneHandle(particles)) {
-        workerScene = undefined;
-        element.querySelectorAll("canvas").forEach(canvas => canvas.remove());
-        particles = await engine.load({
-          id: "tsparticles",
-          options: selectedOptions,
-        });
-      } else {
-        workerScene = particles;
-        attachWorkerPointerListeners(canvas, workerScene);
-      }
+      particles = await loadWorkerScene(canvas, selectedOptions, isCurrent);
     } else {
+      clearWorkerCanvasBackground();
       if (workerScene) {
         await workerScene.destroy();
         workerScene = undefined;
@@ -353,7 +372,7 @@
       }
     }
 
-    if (!particles) {
+    if (!particles || !isCurrent()) {
       return;
     }
 
@@ -442,7 +461,7 @@
 
     if (workerMode) {
       try {
-        const { createSceneHost } = await import("/tsparticles-engine/esm/dist/host.js");
+        const { createSceneHost } = await import("/tsparticles-engine/esm/host.js");
         sceneHost = createSceneHost({
           engine,
           profile: {
@@ -484,24 +503,13 @@
     const editor = new JSONEditor(element, options);
 
     const cmbPresets = document.getElementById("presets");
-    let presetUpdateQueue = Promise.resolve();
 
     cmbPresets.onchange = () => {
       const presetId = cmbPresets.value;
 
       localStorage.presetId = presetId;
 
-      presetUpdateQueue = presetUpdateQueue
-        .then(async () => {
-          if (cmbPresets.value !== presetId) {
-            return;
-          }
-
-          await updateParticles(editor, presetId);
-        })
-        .catch(e => {
-          console.error(e);
-        });
+      queueLoad(isCurrent => updateParticles(editor, presetId, isCurrent));
     };
 
     if (!localStorage.presetId) {
@@ -527,7 +535,7 @@
           typeof currentOptions.backgroundMask?.cover?.draw !== "function";
 
       if (useWorkerScene) {
-        const reload = async () => {
+        const reload = async isCurrent => {
           if (workerScene) {
             await workerScene.destroy().catch(() => undefined);
             workerScene = undefined;
@@ -547,47 +555,10 @@
 
           canvas.id = "tsparticles-canvas";
           element.appendChild(canvas);
-          applyWorkerCanvasBackground(canvas, currentOptions);
-
-          const loadedScene = await sceneHost.load({
-            id: "tsparticles",
-            element: canvas,
-            options: {
-              ...currentOptions,
-              background: {
-                ...currentOptions.background,
-                draw: undefined,
-              },
-              backgroundMask: currentOptions.backgroundMask
-                ? {
-                    ...currentOptions.backgroundMask,
-                    enable:
-                      currentOptions.backgroundMask.cover?.draw === undefined
-                        ? currentOptions.backgroundMask.enable
-                        : false,
-                    cover: {
-                      ...currentOptions.backgroundMask.cover,
-                      draw: undefined,
-                    },
-                  }
-                : undefined,
-              worker: true,
-            },
-          });
-          if (isWorkerSceneHandle(loadedScene)) {
-            workerScene = loadedScene;
-            attachWorkerPointerListeners(canvas, loadedScene);
-          } else {
-            workerScene = undefined;
-            canvas.remove();
-            await engine.load({
-              id: "tsparticles",
-              options: currentOptions,
-            });
-          }
+          await loadWorkerScene(canvas, currentOptions, isCurrent);
         };
 
-        reload();
+        queueLoad(reload);
 
         return;
       }
@@ -606,12 +577,7 @@
 
         const element = document.getElementById("tsparticles");
 
-        workerBackgroundCanvas?.remove();
-        workerBackgroundCanvas = undefined;
-        if (workerBackgroundAnimation !== undefined) {
-          cancelAnimationFrame(workerBackgroundAnimation);
-          workerBackgroundAnimation = undefined;
-        }
+        clearWorkerCanvasBackground();
         element.querySelectorAll("canvas").forEach(canvas => canvas.remove());
 
         let particles = engine.item(0);
@@ -626,7 +592,7 @@
         }
       };
 
-      reloadDom();
+      queueLoad(reloadDom);
     };
 
     document.body.querySelector("#stats").appendChild(stats.dom);

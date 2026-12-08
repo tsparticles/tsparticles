@@ -12,6 +12,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { InteractionManager } from "../../../../plugins/interactivity/src/InteractionManager.js";
 import type { InteractivityContainer } from "../../../../plugins/interactivity/src/types.js";
 import { TestOffscreenCanvas } from "../Fixture/OffscreenCanvas.js";
+import { TextDrawer } from "../../../../shapes/text/src/TextDrawer.js";
 import { createEngine } from "@tsparticles/engine";
 
 const workerSurfaceWidth = 96,
@@ -24,6 +25,136 @@ const workerSurfaceWidth = 96,
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it("initializes worker text when an optional font fails to load", async () => {
+  const load = vi.fn().mockRejectedValue(new Error("font unavailable")),
+    drawer = new TextDrawer(),
+    container = {
+      actualOptions: {
+        particles: { shape: { type: "text", options: { text: { font: "Example", value: "text" } } } },
+      },
+    } as Parameters<TextDrawer["init"]>[0];
+
+  vi.stubGlobal("document", undefined);
+  vi.stubGlobal("fonts", { load });
+
+  await expect(drawer.init(container)).resolves.toBeUndefined();
+  expect(load).toHaveBeenCalledWith("400 36px 'Example'");
+});
+
+it("cancels a superseded polygon fetch before transferring its canvas", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    transfer = vi.fn(),
+    createWorker = vi.fn(),
+    started = Promise.withResolvers<AbortSignal>(),
+    host = createSceneHost({ engine, profile: { createWorker } });
+
+  Object.defineProperty(canvas, "transferControlToOffscreen", { value: transfer });
+  vi.stubGlobal("fetch", (_url: string, { signal }: { signal: AbortSignal }) => {
+    started.resolve(signal);
+
+    return new Promise<Response>((_resolve, reject) => {
+      signal.addEventListener(
+        "abort",
+        () => {
+          reject(new Error("superseded polygon request"));
+        },
+        { once: true },
+      );
+    });
+  });
+
+  const first = host.load({
+      id: "polygon",
+      element: canvas,
+      options: { worker: true, polygon: { enable: true, url: "/mask.svg" } },
+    }),
+    signal = await started.promise,
+    replacement = await host.load({
+      id: "polygon",
+      element: new OffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+      options: { autoPlay: false, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    await expect(first).resolves.toBeUndefined();
+    expect(signal.aborted).toBe(true);
+    expect(transfer).not.toHaveBeenCalled();
+    expect(createWorker).not.toHaveBeenCalled();
+  } finally {
+    await replacement?.destroy();
+  }
+});
+
+it("leaves an extensionless SVG image on the page", async () => {
+  const engine = createEngine(),
+    canvas = document.createElement("canvas"),
+    transfer = vi.fn(),
+    createWorker = vi.fn(),
+    fetchImage = vi.fn().mockResolvedValue(new Response("<svg/>", { headers: { "content-type": "image/svg+xml" } })),
+    host = createSceneHost({ engine, profile: { createWorker } });
+
+  Object.defineProperty(canvas, "transferControlToOffscreen", { value: transfer });
+  vi.stubGlobal("fetch", fetchImage);
+
+  const scene = await host.load({
+    id: "svg-image",
+    element: canvas,
+    options: {
+      worker: true,
+      autoPlay: false,
+      particles: { number: { value: 0 } },
+      preload: [{ src: "assets/example" }],
+    },
+  });
+
+  try {
+    expect(fetchImage).toHaveBeenCalledWith(new URL("assets/example", document.baseURI).href, expect.anything());
+    expect(scene).toBeDefined();
+    expect(isWorkerSceneHandle(scene)).toBe(false);
+    expect(transfer).not.toHaveBeenCalled();
+    expect(createWorker).not.toHaveBeenCalled();
+  } finally {
+    await scene?.destroy();
+  }
+});
+
+it("times out a posted attach when the worker never becomes ready", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+
+  const engine = createEngine(),
+    attached = Promise.withResolvers<undefined>(),
+    worker = Object.assign(new EventTarget(), {
+      postMessage: vi.fn(() => {
+        attached.resolve(undefined);
+      }),
+      terminate: vi.fn(),
+    }),
+    host = createSceneHost({ engine, profile: { createWorker: () => worker as unknown as Worker } });
+
+  try {
+    const scene = host.load({
+      id: "unresponsive-worker",
+      element: new OffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+      options: { worker: true },
+    });
+
+    await attached.promise;
+    expect(worker.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: "attach" }), expect.any(Array));
+    expect(worker.terminate).not.toHaveBeenCalled();
+
+    await vi.advanceTimersToNextTimerAsync();
+
+    await expect(scene).resolves.toBeUndefined();
+    expect(worker.terminate).toHaveBeenCalledOnce();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("normalizes canvas-local pointer offsets with DPR", () => {

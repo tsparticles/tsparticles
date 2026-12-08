@@ -5,7 +5,8 @@ import type { ILoadRequest } from "./Core/Interfaces/ILoadRequest.js";
 import type { IResizeEvent } from "./Options/Interfaces/IResizeEvent.js";
 
 const defaultPolygonSampleCount = 400,
-  workerReplyTimeout = 8000;
+  workerReplyTimeout = 8000,
+  workerPreparationTimeout = 8000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -41,14 +42,63 @@ function stripWorkerUnsupportedValues(value: unknown): unknown {
   return result;
 }
 
-async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
-  if (!isRecord(options) || typeof document === "undefined" || typeof DOMParser === "undefined") {
-    return stripWorkerUnsupportedValues(options);
+async function prepareWorkerImageOptions(options: unknown, signal?: AbortSignal): Promise<boolean> {
+  if (typeof document === "undefined") {
+    return true;
   }
 
-  const sanitized = stripWorkerUnsupportedValues(options);
+  const sources = new Set<string>(),
+    resolveImages = (value: unknown): void => {
+      if (Array.isArray(value)) {
+        value.forEach(resolveImages);
+      } else if (isRecord(value) && typeof value["src"] === "string" && value["src"]) {
+        const source = value["src"],
+          url = new URL(source, document.baseURI);
 
-  if (!isRecord(sanitized)) {
+        if (!/^[a-z][a-z\d+.-]*:/iu.test(source)) {
+          value["src"] = url.href;
+        }
+        sources.add(url.href);
+      }
+    },
+    visit = (value: unknown): void => {
+      if (Array.isArray(value)) {
+        value.forEach(visit);
+      } else if (isRecord(value)) {
+        resolveImages(value["preload"]);
+        const shape = value["shape"];
+
+        if (isRecord(shape) && isRecord(shape["options"])) {
+          resolveImages(shape["options"]["image"]);
+          resolveImages(shape["options"]["images"]);
+        }
+
+        Object.values(value).forEach(visit);
+      }
+    };
+
+  visit(options);
+
+  // SVG decoding requires the page's Image API. Check MIME too for extensionless or redirected URLs.
+  for (const source of sources) {
+    if (/^data:image\/svg\+xml[;,]|\.svgz?(?:[?#]|$)/iu.test(source)) {
+      return false;
+    }
+
+    const response = await fetch(source, { signal });
+
+    void response.body?.cancel().catch(() => undefined);
+
+    if (!response.ok || /^image\/svg\+xml(?:\s*;|$)/iu.test(response.headers.get("content-type") ?? "")) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+async function prepareWorkerPolygonOptions(sanitized: unknown, signal?: AbortSignal): Promise<unknown> {
+  if (!isRecord(sanitized) || typeof document === "undefined" || typeof DOMParser === "undefined") {
     return sanitized;
   }
 
@@ -59,10 +109,10 @@ async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
   }
 
   try {
-    const response = await fetch(polygon["url"]);
+    const response = await fetch(polygon["url"], { signal });
 
     if (!response.ok) {
-      return sanitized;
+      return undefined;
     }
 
     const xml = await response.text(),
@@ -71,7 +121,7 @@ async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
       svg = doc.getElementsByTagName("svg").item(0);
 
     if (!svg) {
-      return sanitized;
+      return undefined;
     }
 
     const pathElements = svg.getElementsByTagName("path"),
@@ -86,7 +136,7 @@ async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
     }
 
     if (!paths.length) {
-      return sanitized;
+      return undefined;
     }
 
     const particles = isRecord(sanitized["particles"]) ? sanitized["particles"] : undefined,
@@ -105,7 +155,7 @@ async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
       sampled: { x: number; y: number }[] = [];
 
     if (totalLength <= 0) {
-      return sanitized;
+      return undefined;
     }
 
     for (let i = 0; i < targetCount; i++) {
@@ -129,7 +179,7 @@ async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
     }
 
     if (!sampled.length) {
-      return sanitized;
+      return undefined;
     }
 
     if (particles && isRecord(particles["number"])) {
@@ -159,7 +209,7 @@ async function prepareWorkerPolygonOptions(options: unknown): Promise<unknown> {
 
     return sanitized;
   } catch {
-    return sanitized;
+    return undefined;
   }
 }
 
@@ -773,7 +823,46 @@ export function createSceneHost(options: SceneHostOptions): {
         }
       }
 
-      const handle = await attachWorker(engine, options.profile, registry, request, scene => {
+      if (!request.isCurrent()) {
+        return undefined;
+      }
+
+      const preparation = typeof AbortController === "undefined" ? undefined : new AbortController(),
+        abortPreparation = (): void => preparation?.abort(),
+        timer = preparation ? globalThis.setTimeout(abortPreparation, workerPreparationTimeout) : undefined,
+        signal = preparation?.signal;
+
+      request.signal?.addEventListener("abort", abortPreparation, { once: true });
+      let workerOptions: { options: unknown } | undefined;
+
+      try {
+        const sanitized = stripWorkerUnsupportedValues(request.selectedOptions);
+
+        if (await prepareWorkerImageOptions(sanitized, signal)) {
+          const prepared = await prepareWorkerPolygonOptions(sanitized, signal);
+
+          if (prepared !== undefined && !signal?.aborted) {
+            workerOptions = { options: prepared };
+          }
+        }
+      } catch (error) {
+        if (request.isCurrent()) {
+          engine.getLogger().warning("Error preparing managed worker resources", error);
+        }
+      } finally {
+        globalThis.clearTimeout(timer);
+        request.signal?.removeEventListener("abort", abortPreparation);
+      }
+
+      if (!request.isCurrent()) {
+        return undefined;
+      }
+
+      if (!workerOptions) {
+        return continueLocal({ ...request, allowCanvasTransfer: false });
+      }
+
+      const handle = await attachWorker(engine, options.profile, registry, request, workerOptions.options, scene => {
         if (workers.get(scene.id) === scene) {
           workers.delete(scene.id);
         }
@@ -803,6 +892,7 @@ async function attachWorker(
   profile: WorkerProfile,
   registry: HostContractRegistry,
   request: ILoadRequest,
+  workerOptions: unknown,
   onDestroy: (scene: WorkerSceneHandle) => void,
 ): Promise<Container | WorkerSceneHandle | undefined> {
   if (!request.isCurrent()) {
@@ -1406,8 +1496,8 @@ async function attachWorker(
     try {
       canvas = getManagedCanvas(domSourceElement ?? request.element, request.id);
     } catch {
+      closeHostBridge();
       worker.terminate();
-      engine.cancelLoad(request);
 
       return engine.continueLoad(request);
     }
@@ -1442,7 +1532,6 @@ async function attachWorker(
         visibilityListener = undefined;
       }
       worker.terminate();
-      engine.cancelLoad(request);
       engine.getLogger().warning("Error observing managed worker canvas", error);
 
       return engine.continueLoad(request);
@@ -1467,7 +1556,6 @@ async function attachWorker(
       closeHostBridge();
       worker.terminate();
       observation.disconnect();
-      engine.cancelLoad(request);
       engine.getLogger().warning("Error transferring managed worker canvas", error);
 
       return engine.continueLoad(request);
@@ -1612,107 +1700,94 @@ async function attachWorker(
 
   const readyPromise: Promise<WorkerSceneHandle | undefined> = new Promise<WorkerSceneHandle | undefined>(
     (resolve, reject) => {
-      let timer: number | undefined;
-      const receive = (event: MessageEvent<{ error?: string; requestId?: number; type?: string }>): void => {
-        if (
-          event.data.type === "ready" &&
-          (event.data.requestId === undefined || event.data.requestId === attachRequestId)
-        ) {
+      let timer: ReturnType<typeof globalThis.setTimeout> | undefined;
+      const cleanup = (): void => {
           globalThis.clearTimeout(timer);
           worker.removeEventListener("message", receive);
-          if (!request.isCurrent()) {
-            closeHostBridge();
-            worker.terminate();
-            active = false;
-            observation.disconnect();
-            engine.cancelLoad(request);
-            resolve(undefined);
+          worker.removeEventListener("error", failed);
+          request.signal?.removeEventListener("abort", superseded);
+        },
+        teardown = (): void => {
+          cleanup();
+          closeHostBridge();
+          if (visibilityListener) {
+            document.removeEventListener("visibilitychange", visibilityListener);
+            visibilityListener = undefined;
+          }
+          worker.terminate();
+          active = false;
+          observation.disconnect();
+          engine.cancelLoad(request);
+        },
+        superseded = (): void => {
+          teardown();
+          resolve(undefined);
+        },
+        failed = (event: ErrorEvent): void => {
+          teardown();
+          reject(new Error(event.message || "worker attach failed"));
+        },
+        receive = (event: MessageEvent<{ error?: string; requestId?: number; type?: string }>): void => {
+          const { error, requestId, type } = event.data;
 
+          if (requestId !== undefined && requestId !== attachRequestId) {
             return;
           }
 
-          attached = true;
-          if (
-            latestMetrics &&
-            (latestMetrics.width !== metrics.width ||
-              latestMetrics.height !== metrics.height ||
-              latestMetrics.pixelRatio !== metrics.pixelRatio)
-          ) {
-            pending = pending.catch(() => undefined).then(() => send("resize", { metrics: latestMetrics }));
+          if (type === "error") {
+            teardown();
+            reject(new Error(error ?? "worker attach failed"));
+          } else if (type === "ready") {
+            if (!request.isCurrent()) {
+              superseded();
+
+              return;
+            }
+
+            cleanup();
+            attached = true;
+            if (
+              latestMetrics &&
+              (latestMetrics.width !== metrics.width ||
+                latestMetrics.height !== metrics.height ||
+                latestMetrics.pixelRatio !== metrics.pixelRatio)
+            ) {
+              pending = pending.catch(() => undefined).then(() => send("resize", { metrics: latestMetrics }));
+            }
+            resolve(handle);
           }
-          resolve(handle);
-        } else if (
-          event.data.type === "error" &&
-          (event.data.requestId === undefined || event.data.requestId === attachRequestId)
-        ) {
-          globalThis.clearTimeout(timer);
-          worker.removeEventListener("message", receive);
-          closeHostBridge();
-          worker.terminate();
-          active = false;
-          observation.disconnect();
-          engine.cancelLoad(request);
-          reject(new Error(event.data.error ?? "worker attach failed"));
-        }
-      };
+        };
 
       worker.addEventListener("message", receive);
-      void prepareWorkerPolygonOptions(request.selectedOptions)
-        .then(workerOptions => {
-          try {
-            const initialPositions =
-              isRecord(workerOptions) && Array.isArray(workerOptions["__workerInitialPositions"])
-                ? workerOptions["__workerInitialPositions"]
-                : undefined;
+      worker.addEventListener("error", failed);
+      request.signal?.addEventListener("abort", superseded, { once: true });
 
-            timer = globalThis.setTimeout(() => {
-              closeHostBridge();
-              if (visibilityListener) {
-                document.removeEventListener("visibilitychange", visibilityListener);
-                visibilityListener = undefined;
-              }
-              worker.terminate();
-              active = false;
-              observation.disconnect();
-              engine.cancelLoad(request);
-              reject(new Error("worker attach timeout"));
-            }, workerReplyTimeout);
+      try {
+        const initialPositions =
+          isRecord(workerOptions) && Array.isArray(workerOptions["__workerInitialPositions"])
+            ? workerOptions["__workerInitialPositions"]
+            : undefined;
 
-            worker.postMessage(
-              {
-                type: "attach",
-                id: request.id,
-                element: surface,
-                canvasMetrics: metrics,
-                initialPositions,
-                options: workerOptions,
-                requestId: attachRequestId,
-              },
-              [surface],
-            );
-          } catch (error) {
-            globalThis.clearTimeout(timer);
-            worker.removeEventListener("message", receive);
-            closeHostBridge();
-            worker.terminate();
-            active = false;
-            observation.disconnect();
-            engine.cancelLoad(request);
-            reject(error instanceof Error ? error : new Error("worker attach could not be posted"));
-          }
-        })
-        .catch((error: unknown) => {
-          if (timer !== undefined) {
-            globalThis.clearTimeout(timer);
-          }
-          worker.removeEventListener("message", receive);
-          closeHostBridge();
-          worker.terminate();
-          active = false;
-          observation.disconnect();
-          engine.cancelLoad(request);
-          reject(error instanceof Error ? error : new Error("worker polygon preparation failed"));
-        });
+        timer = globalThis.setTimeout(() => {
+          teardown();
+          reject(new Error("worker attach timeout"));
+        }, workerReplyTimeout);
+        worker.postMessage(
+          {
+            type: "attach",
+            id: request.id,
+            element: surface,
+            canvasMetrics: metrics,
+            initialPositions,
+            options: workerOptions,
+            requestId: attachRequestId,
+          },
+          [surface],
+        );
+      } catch (error) {
+        teardown();
+        reject(error instanceof Error ? error : new Error("worker attach could not be posted"));
+      }
     },
   );
 
