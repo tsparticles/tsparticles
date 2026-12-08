@@ -81,24 +81,36 @@ function App() {
 
 ### Props
 
-| Prop            | Type                                       | Default         | Description                                                                                              |
-| --------------- | ------------------------------------------ | --------------- | -------------------------------------------------------------------------------------------------------- |
-| id              | string                                     | `"tsparticles"` | The id of the element. Reactive: changing destroys old container and creates a new one.                  |
-| width           | string                                     |                 | The width of the canvas.                                                                                 |
-| height          | string                                     |                 | The height of the canvas.                                                                                |
-| options         | `ISourceOptions`                           |                 | The options of the particles instance. Reactive: changing replaces particles.                            |
-| url             | string                                     |                 | The remote options url, called using an AJAX request. Reactive: changing reloads from URL.               |
-| params          | `ISourceOptions`                           |                 | Alias for `options`.                                                                                     |
-| style           | `JSX.CSSProperties`                        |                 | The style of the canvas element.                                                                         |
-| class           | string                                     |                 | The class name of the canvas wrapper.                                                                    |
-| canvasClass     | string                                     |                 | The class name of the canvas.                                                                            |
-| container       | `{ current: Container }`                   |                 | Reference to the particles container instance.                                                           |
-| theme           | string                                     |                 | Theme name to apply (requires `@tsparticles/plugin-themes`).                                             |
-| particlesLoaded | `(container?: Container) => Promise<void>` |                 | Callback fired after the supplied engine's `load()` resolves. The container may be undefined on failure. |
+| Prop            | Type                     | Default                              | Description                                                                                |
+| --------------- | ------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| id              | string                   | `"tsparticles"`                      | The id of the element. Reactive: changing destroys old container and creates a new one.    |
+| width           | string                   |                                      | The width of the canvas.                                                                   |
+| height          | string                   |                                      | The height of the canvas.                                                                  |
+| options         | `ISourceOptions`         |                                      | The options of the particles instance. Reactive: changing replaces particles.              |
+| url             | string                   |                                      | The remote options url, called using an AJAX request. Reactive: changing reloads from URL. |
+| params          | `ISourceOptions`         |                                      | Alias for `options`.                                                                       |
+| style           | `JSX.CSSProperties`      |                                      | The style of the canvas element.                                                           |
+| class           | string                   |                                      | The class name of the canvas wrapper.                                                      |
+| canvasClass     | string                   |                                      | The class name of the canvas.                                                              |
+| container       | `{ current: Container }` |                                      | Reference to the particles container instance.                                             |
+| theme           | string                   |                                      | Theme name to apply (requires `@tsparticles/plugin-themes`).                               |
+| particlesLoaded | `(container?: Container  | WorkerSceneHandle) => Promise<void>` |                                                                                            | Callback fired after the scene load resolves. Worker handles are returned only in worker mode. |
+| worker          | boolean                  | `false`                              | Use managed dedicated-worker rendering instead of DOM rendering.                           |
+| workerProfile   | `WorkerProfile`          |                                      | Application-owned worker factory/capability profile.                                       |
+
+### Managed worker
+
+```tsx
+import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
+
+const workerProfile = createBasicWorkerProfile(new URL("./particles.worker.ts", import.meta.url));
+
+<Particles engine={particlesEngine} worker workerProfile={workerProfile} />;
+```
 
 ## Reactive behavior
 
-Reactive props (`id`, `options`, `url`) trigger a **destroy + reload** cycle when changed at runtime:
+Reactive props (`id`, `options`, `url`, `worker`, `workerProfile`) trigger a **destroy + reload** cycle when changed at runtime:
 
 - `id` change → old container destroyed, new one created with the new id
 - `options` change → particles are reloaded with the new config
@@ -120,7 +132,7 @@ When the plugin is loaded, changing `theme` applies the new theme on the fly wit
 
 ## Loaded callback
 
-The `particlesLoaded` callback fires with `Container | undefined` after the supplied engine's `load()` resolves. Always guard for `undefined`:
+The `particlesLoaded` callback fires with `Container | WorkerSceneHandle | undefined` after the scene load resolves. Guard for `undefined`:
 
 ```ts
 function particlesLoaded(container?: Container): void {

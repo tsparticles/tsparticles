@@ -103,6 +103,59 @@ Once the scripts are loaded you can set up `tsParticles` like this:
 })();
 ```
 
+### Managed worker usage
+
+Use the public scene host for a dedicated worker. The Basic package provides both a worker entry and a profile factory:
+The profile expects a bundled module-worker URL. The `?worker&url` form below is Vite-specific;
+projects using another bundler should use that bundler's supported worker-bundling form.
+
+```typescript
+import { createEngine } from "@tsparticles/engine";
+import { createSceneHost } from "@tsparticles/engine/host";
+import { loadBasic } from "@tsparticles/basic";
+import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
+// Vite: import a bundled module-worker URL with ?worker&url.
+// Other bundlers require their own worker-bundling form.
+import particlesWorkerUrl from "./particles.worker.ts?worker&url";
+
+const engine = createEngine();
+await loadBasic(engine);
+
+const host = createSceneHost({
+  engine,
+  profile: createBasicWorkerProfile(particlesWorkerUrl),
+});
+
+const canvas = document.querySelector("canvas");
+
+if (!canvas) {
+  throw new Error("Canvas element not found");
+}
+
+const scene = await host.load({
+  id: "tsparticles",
+  element: canvas,
+  options: {
+    worker: true,
+    particles: { number: { value: 80 } },
+  },
+});
+```
+
+The application worker entry registers Basic locally in the worker:
+
+```typescript
+// particles.worker.ts
+import { installWorkerRuntime } from "@tsparticles/engine/worker";
+import { loadBasic } from "@tsparticles/basic";
+
+installWorkerRuntime({
+  register: async engine => {
+    await loadBasic(engine);
+  },
+});
+```
+
 ### React.js / Preact / Inferno
 
 _The syntax for `React.js`, `Preact` and `Inferno` is the same_.

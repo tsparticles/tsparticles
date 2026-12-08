@@ -14,8 +14,13 @@ const options: ISourceOptions = {
         number: {
           value: 70,
         },
-        color: {
-          value: "#f00",
+        paint: {
+          fill: {
+            color: {
+              value: "#f00",
+            },
+            enable: true,
+          },
         },
         zIndex: {
           value: 50,
@@ -25,8 +30,13 @@ const options: ISourceOptions = {
         number: {
           value: 30,
         },
-        color: {
-          value: "#0f0",
+        paint: {
+          fill: {
+            color: {
+              value: "#0f0",
+            },
+            enable: true,
+          },
         },
         zIndex: {
           value: 75,
@@ -36,8 +46,13 @@ const options: ISourceOptions = {
         number: {
           value: 50,
         },
-        color: {
-          value: "#00f",
+        paint: {
+          fill: {
+            color: {
+              value: "#00f",
+            },
+            enable: true,
+          },
         },
         zIndex: {
           value: 25,
@@ -47,8 +62,13 @@ const options: ISourceOptions = {
         number: {
           value: 40,
         },
-        color: {
-          value: "#ff0",
+        paint: {
+          fill: {
+            color: {
+              value: "#ff0",
+            },
+            enable: true,
+          },
         },
         zIndex: {
           value: 10,

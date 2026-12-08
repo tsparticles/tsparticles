@@ -6160,6 +6160,9 @@ importers:
       '@tsparticles/smooth-value-noise':
         specifier: workspace:*
         version: link:../../utils/smoothValueNoise/dist
+      '@tsparticles/updater-color-transitions':
+        specifier: workspace:*
+        version: link:../../updaters/colorTransitions/dist
       '@tsparticles/updater-destroy':
         specifier: workspace:*
         version: link:../../updaters/destroy/dist

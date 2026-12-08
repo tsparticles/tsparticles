@@ -1,0 +1,18 @@
+{
+  "channel": "Mozilla release, mac/en-US",
+  "stableVersion": "161.0",
+  "versionFeed": "https://product-details.mozilla.org/1.0/firefox_versions.json",
+  "download": "https://download.mozilla.org/?product=firefox-latest-ssl&os=osx&lang=en-US",
+  "checksumFile": "https://archive.mozilla.org/pub/firefox/releases/161.0/SHA512SUMS",
+  "sha512": "b1b0f997385e3cb1c3c04af4a4da60a93171312bc28200f454d117e3f41f391b263f6051d47858c6393d63db5a3b91fa454b504b7cc0fa59adc19b99c3b63041",
+  "matchesPublishedHash": true,
+  "codesignCommand": "codesign --verify --deep --strict mounted/Firefox.app",
+  "codesignExit": 0,
+  "codesignStderr": "",
+  "platformIni": {
+    "buildid": "20261118180411",
+    "milestone": "161.0",
+    "sourcerepository": "https://hg.mozilla.org/releases/mozilla-release",
+    "sourcestamp": "b00bde68873aedb80bea5c3ff8eba8344b50d3b4"
+  }
+}

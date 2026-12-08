@@ -1,6 +1,175 @@
 (async () => {
   const engine = globalThis.tsParticles.createEngine();
   globalThis.tsParticles.loadConfigs(engine);
+  const workerMode = new URLSearchParams(location.search).get("worker") === "1";
+  let sceneHost;
+  let workerScene;
+  let loadGeneration = 0;
+  let loadQueue = Promise.resolve();
+  let workerPointerSequence = 0;
+  let hostAudioContext;
+  let workerBackgroundAnimation;
+  let workerBackgroundCanvas;
+
+  const isWorkerSceneHandle = scene => scene && typeof scene.updatePointer === "function";
+
+  const clearWorkerCanvasBackground = () => {
+    workerBackgroundCanvas?.remove();
+    workerBackgroundCanvas = undefined;
+
+    if (workerBackgroundAnimation !== undefined) {
+      cancelAnimationFrame(workerBackgroundAnimation);
+      workerBackgroundAnimation = undefined;
+    }
+  };
+
+  const applyWorkerCanvasBackground = (canvas, options) => {
+    const background = options?.background,
+      color = background?.color,
+      draw = options?.background?.draw ?? options?.backgroundMask?.cover?.draw;
+
+    if (typeof draw === "function") {
+      canvas.style.backgroundColor = "";
+      canvas.style.backgroundImage = "";
+      canvas.style.backgroundPosition = "";
+      canvas.style.backgroundRepeat = "";
+      canvas.style.backgroundSize = "";
+    } else {
+      canvas.style.backgroundColor = typeof color === "string" ? color : "";
+      canvas.style.backgroundImage = typeof background?.image === "string" ? background.image : "";
+      canvas.style.backgroundPosition = typeof background?.position === "string" ? background.position : "";
+      canvas.style.backgroundRepeat = typeof background?.repeat === "string" ? background.repeat : "";
+      canvas.style.backgroundSize = typeof background?.size === "string" ? background.size : "";
+    }
+
+    if (typeof draw !== "function") {
+      return;
+    }
+
+    const parent = canvas.parentElement;
+
+    if (!parent) {
+      return;
+    }
+
+    const backgroundCanvas = document.createElement("canvas");
+
+    backgroundCanvas.id = "tsparticles-background-canvas";
+    backgroundCanvas.style.position = "absolute";
+    backgroundCanvas.style.inset = "0";
+    backgroundCanvas.style.width = "100%";
+    backgroundCanvas.style.height = "100%";
+    backgroundCanvas.style.zIndex = "0";
+    parent.insertBefore(backgroundCanvas, canvas);
+    workerBackgroundCanvas = backgroundCanvas;
+    canvas.style.position = "relative";
+    canvas.style.zIndex = "1";
+
+    const context = backgroundCanvas.getContext("2d");
+
+    if (!context) {
+      return;
+    }
+
+    let previousTime = performance.now();
+
+    const animate = time => {
+      const rect = backgroundCanvas.getBoundingClientRect(),
+        ratio = globalThis.devicePixelRatio || 1,
+        width = Math.max(1, Math.floor(rect.width * ratio)),
+        height = Math.max(1, Math.floor(rect.height * ratio));
+
+      if (backgroundCanvas.width !== width) {
+        backgroundCanvas.width = width;
+      }
+      if (backgroundCanvas.height !== height) {
+        backgroundCanvas.height = height;
+      }
+
+      draw(context, { value: time - previousTime });
+      previousTime = time;
+      workerBackgroundAnimation = requestAnimationFrame(animate);
+    };
+
+    workerBackgroundAnimation = requestAnimationFrame(animate);
+  };
+
+  const attachWorkerPointerListeners = (canvas, scene) => {
+    if (!canvas || !scene) {
+      return;
+    }
+
+    const updatePointer = (kind, event) => {
+      const rect = canvas.getBoundingClientRect(),
+        record = {
+          kind,
+          layoutRevision: 0,
+          pointerId: event.pointerId,
+          pointerType: event.pointerType,
+          sequence: ++workerPointerSequence,
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top,
+        };
+
+      scene.updatePointer(record);
+    };
+
+    let pendingMove;
+    let moveFrame;
+
+    canvas.addEventListener("pointermove", event => {
+      pendingMove = event;
+
+      if (moveFrame !== undefined) {
+        return;
+      }
+
+      moveFrame = requestAnimationFrame(() => {
+        moveFrame = undefined;
+
+        if (pendingMove) {
+          updatePointer("move", pendingMove);
+          pendingMove = undefined;
+        }
+      });
+    });
+    canvas.addEventListener("pointerdown", event => {
+      if (!hostAudioContext) {
+        const AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+
+        if (AudioContextClass) {
+          hostAudioContext = new AudioContextClass();
+          void hostAudioContext.resume();
+        }
+      } else if (hostAudioContext.state === "suspended") {
+        void hostAudioContext.resume();
+      }
+
+      updatePointer("down", event);
+    });
+    canvas.addEventListener("pointerup", event => updatePointer("up", event));
+    canvas.addEventListener("pointerleave", event => {
+      if (moveFrame !== undefined) {
+        cancelAnimationFrame(moveFrame);
+        moveFrame = undefined;
+      }
+      pendingMove = undefined;
+      updatePointer("leave", event);
+    });
+    canvas.addEventListener("wheel", event => {
+      const rect = canvas.getBoundingClientRect();
+
+      scene.updateWheel({
+        ctrlKey: event.ctrlKey,
+        deltaY: event.deltaY,
+        layoutRevision: 0,
+        metaKey: event.metaKey,
+        sequence: ++workerPointerSequence,
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+      });
+    });
+  };
   const initParticles = async engine => {
     await loadAll(engine);
   };
@@ -64,7 +233,97 @@
     }
   }, 100);
 
-  let updateParticles = async (editor, presetId) => {
+  const queueLoad = load => {
+    const generation = ++loadGeneration,
+      isCurrent = () => generation === loadGeneration;
+
+    loadQueue = loadQueue.then(() => (isCurrent() ? load(isCurrent) : undefined)).catch(error => console.error(error));
+  };
+
+  const loadWorkerScene = async (canvas, options, isCurrent) => {
+    clearWorkerCanvasBackground();
+    let scene;
+
+    try {
+      scene = await sceneHost.load({
+        id: "tsparticles",
+        element: canvas,
+        options: { ...options, worker: true },
+      });
+    } catch (error) {
+      console.error("Unable to attach worker scene", error);
+    }
+
+    if (!isCurrent()) {
+      if (isWorkerSceneHandle(scene)) {
+        await scene.destroy().catch(() => undefined);
+      }
+
+      return;
+    }
+
+    if (isWorkerSceneHandle(scene)) {
+      workerScene = scene;
+      applyWorkerCanvasBackground(canvas, options);
+      attachWorkerPointerListeners(canvas, scene);
+
+      return scene;
+    }
+
+    workerScene = undefined;
+
+    if (scene) {
+      return scene;
+    }
+
+    canvas.remove();
+
+    return engine.load({
+      id: "tsparticles",
+      options: { ...options, worker: false },
+    });
+  };
+
+  const reloadScene = async (options, isCurrent) => {
+    const useWorkerScene =
+      workerMode && sceneHost && !options.polygon?.enable && typeof options.backgroundMask?.cover?.draw !== "function";
+
+    if (workerScene) {
+      await workerScene.destroy().catch(() => undefined);
+      if (!isCurrent()) {
+        return;
+      }
+      workerScene = undefined;
+    }
+
+    const existingParticles = engine.item(0);
+
+    if (existingParticles) {
+      await existingParticles.destroy();
+      if (!isCurrent()) {
+        return;
+      }
+    }
+
+    const element = document.getElementById("tsparticles");
+
+    element.querySelectorAll("canvas").forEach(canvas => canvas.remove());
+
+    if (useWorkerScene) {
+      const canvas = document.createElement("canvas");
+
+      canvas.id = "tsparticles-canvas";
+      element.appendChild(canvas);
+
+      return loadWorkerScene(canvas, options, isCurrent);
+    }
+
+    clearWorkerCanvasBackground();
+
+    return engine.load({ id: "tsparticles", options });
+  };
+
+  let updateParticles = async (editor, presetId, isCurrent) => {
     if (presetId === "divEvents") {
       document.querySelectorAll(".bubble").forEach(elem => {
         elem.classList.add("d-block");
@@ -93,18 +352,9 @@
       });
     }
 
-    let particles = engine.item(0);
+    const particles = await reloadScene(engine.pluginManager.configs[presetId], isCurrent);
 
-    if (!particles) {
-      particles = await engine.load({
-        id: "tsparticles",
-        options: engine.pluginManager.configs[presetId],
-      });
-    } else {
-      await particles.reset(engine.pluginManager.configs[presetId]);
-    }
-
-    if (!particles) {
+    if (!particles || !isCurrent()) {
       return;
     }
 
@@ -130,7 +380,11 @@
       });
     };
 
-    editor.update(transform(particles.options));
+    if (workerMode) {
+      editor.update(transform(selectedOptions));
+    } else {
+      editor.update(transform(particles.options));
+    }
   };
 
   const omit = (obj, keys) => {
@@ -179,11 +433,34 @@
       sidebar.setAttribute("hidden", "");
     }
 
-    engine.item(0).refresh();
+    if (!workerScene) {
+      engine.item(0)?.refresh();
+    }
   };
 
   document.addEventListener("DOMContentLoaded", async () => {
     await initParticles(engine);
+
+    if (workerMode) {
+      try {
+        const { createSceneHost } = await import("/tsparticles-engine/esm/host.js");
+        sceneHost = createSceneHost({
+          engine,
+          profile: {
+            createWorker: () => new Worker("/javascripts/all-worker.js", { type: "classic" }),
+          },
+        });
+      } catch (error) {
+        console.error("Unable to initialize worker scene host", error);
+        sceneHost = undefined;
+      }
+    }
+
+    const status = document.getElementById("tsparticles-mode");
+
+    if (status) {
+      status.textContent = workerMode && sceneHost ? "Worker mode" : "DOM mode";
+    }
 
     for (const presetId in engine.pluginManager.configs) {
       const preset = engine.pluginManager.configs[presetId];
@@ -208,24 +485,13 @@
     const editor = new JSONEditor(element, options);
 
     const cmbPresets = document.getElementById("presets");
-    let presetUpdateQueue = Promise.resolve();
 
     cmbPresets.onchange = () => {
       const presetId = cmbPresets.value;
 
       localStorage.presetId = presetId;
 
-      presetUpdateQueue = presetUpdateQueue
-        .then(async () => {
-          if (cmbPresets.value !== presetId) {
-            return;
-          }
-
-          await updateParticles(editor, presetId);
-        })
-        .catch(e => {
-          console.error(e);
-        });
+      queueLoad(isCurrent => updateParticles(editor, presetId, isCurrent));
     };
 
     if (!localStorage.presetId) {
@@ -243,14 +509,9 @@
     const btnUpdate = document.getElementById("btnUpdate");
 
     btnUpdate.onclick = function () {
-      const particles = engine.item(0);
+      const currentOptions = editor.get();
 
-      particles.reset().then(() => {
-        particles.options.load(editor.get());
-        particles.refresh().then(() => {
-          // do nothing
-        });
-      });
+      queueLoad(isCurrent => reloadScene(currentOptions, isCurrent));
     };
 
     document.body.querySelector("#stats").appendChild(stats.dom);

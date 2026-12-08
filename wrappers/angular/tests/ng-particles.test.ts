@@ -2,7 +2,7 @@
 import "@angular/compiler";
 import { describe, expect, it, vi } from "vitest";
 
-const { containerMock, errorMock, loadMock } = vi.hoisted(() => {
+const { containerMock, errorMock, loadMock, sceneHostLoadMock, sceneHostMock } = vi.hoisted(() => {
   const containerMock = {
     destroy: vi.fn(),
     loadTheme: vi.fn(async () => Promise.resolve()),
@@ -12,8 +12,14 @@ const { containerMock, errorMock, loadMock } = vi.hoisted(() => {
     containerMock,
     errorMock: vi.fn(),
     loadMock: vi.fn(async () => containerMock),
+    sceneHostLoadMock: vi.fn(),
+    sceneHostMock: vi.fn(() => ({ load: sceneHostLoadMock })),
   };
 });
+
+vi.mock("@tsparticles/engine/host", () => ({
+  createSceneHost: sceneHostMock,
+}));
 
 vi.mock("@tsparticles/engine", () => ({
   tsParticles: {
@@ -227,6 +233,32 @@ describe("NgxParticlesComponent", () => {
     });
 
     expect(containerMock.loadTheme).toHaveBeenCalledWith("dark");
+  });
+
+  it("loads through the worker scene host with a canvas", async () => {
+    sceneHostMock.mockClear();
+    sceneHostLoadMock.mockReset();
+    const handle = { isWorkerScene: true, destroy: vi.fn(async () => undefined) };
+    sceneHostLoadMock.mockResolvedValueOnce(handle);
+    const { component, loaded } = createComponent();
+    const canvas = document.createElement("canvas");
+    component.canvasElement = { nativeElement: canvas };
+    component.worker = true;
+    component.workerProfile = { createWorker: vi.fn() };
+    component.options = { particles: { number: { value: 1 } } };
+    component.ngAfterViewInit();
+
+    await vi.waitFor(() => expect(sceneHostLoadMock).toHaveBeenCalledOnce());
+    expect(sceneHostLoadMock).toHaveBeenCalledWith({
+      id: "tsparticles",
+      element: canvas,
+      options: { particles: { number: { value: 1 } }, worker: true },
+      url: undefined,
+    });
+
+    await vi.waitFor(() => expect(loaded).toHaveBeenCalledWith(handle));
+    component.ngOnDestroy();
+    expect(handle.destroy).toHaveBeenCalledOnce();
   });
 
   it("does not react to changes on the server platform", () => {

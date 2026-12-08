@@ -465,6 +465,10 @@ export class Bubbler extends ExternalInteractorBase<BubbleContainer> {
   }
 
   #singleSelectorHover(interactivityData: IInteractivityData, delta: IDelta, selector: string, div: DivEvent): void {
+    if (typeof document === "undefined") {
+      return;
+    }
+
     const container = this.container,
       selectors = safeDocument().querySelectorAll(selector),
       bubble = container.actualOptions.interactivity?.modes.bubble;

@@ -1,4 +1,5 @@
 import type { Container, Engine, ISourceOptions } from "@tsparticles/engine";
+import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/engine/host";
 
 import { JSX } from "solid-js";
 
@@ -13,7 +14,9 @@ export interface IParticlesProps {
   style?: JSX.CSSProperties;
   class?: string;
   canvasClass?: string;
-  container?: { current: Container };
+  container?: { current: Container | WorkerSceneHandle };
+  worker?: boolean;
+  workerProfile?: WorkerProfile;
   theme?: string;
-  particlesLoaded?: (container?: Container) => Promise<void>;
+  particlesLoaded?: (container?: Container | WorkerSceneHandle) => Promise<void>;
 }

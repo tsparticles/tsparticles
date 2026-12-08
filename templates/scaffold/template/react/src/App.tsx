@@ -2,12 +2,17 @@ import type { Engine } from "@tsparticles/engine";
 import Particles, { ParticlesProvider } from "@tsparticles/react";
 import { engine } from "../particlesEngine";
 import { loadSlim } from "@tsparticles/slim";
+import { createSlimWorkerProfile } from "@tsparticles/slim/worker-profile";
+import particlesWorkerUrl from "./particles.worker.ts?worker&url";
 
 async function init(engine: Engine): Promise<void> {
   await loadSlim(engine);
 }
 
 export default function App() {
+  const worker = import.meta.env.VITE_TSPARTICLES_WORKER === "1";
+  const workerProfile = createSlimWorkerProfile(particlesWorkerUrl);
+
   return (
     <ParticlesProvider engine={engine} init={init}>
       <div id="app">
@@ -15,6 +20,8 @@ export default function App() {
       </div>
       <Particles
         id="tsparticles"
+        worker={worker}
+        workerProfile={workerProfile}
         options={{
           fullScreen: { enable: true, zIndex: -1 },
           background: { color: { value: "#1a1a2e" } },

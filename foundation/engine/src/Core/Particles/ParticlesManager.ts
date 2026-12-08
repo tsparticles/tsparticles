@@ -192,6 +192,7 @@ export class ParticlesManager {
     const particles = this.#array;
 
     this.#array = [];
+    this.#resizeFactor = undefined;
     this.#removalVersion++;
     this.#particleBuckets.clear();
     this.#resetBuckets(this.#container.zLayers);
@@ -462,7 +463,11 @@ export class ParticlesManager {
    * @param factor - The factor
    */
   setResizeFactor(factor: IDimension): void {
-    this.#resizeFactor = factor;
+    const pending = this.#resizeFactor;
+
+    this.#resizeFactor = pending
+      ? { width: pending.width * factor.width, height: pending.height * factor.height }
+      : factor;
   }
 
   /**
@@ -497,8 +502,6 @@ export class ParticlesManager {
           }
         }
       }
-
-      this.#resizeFactor = undefined;
     } finally {
       if (particlesToDelete.size) {
         particlesToDelete.clear();
@@ -998,6 +1001,7 @@ export class ParticlesManager {
       particles = this.#array,
       depth = this.#iterationIndexes.length;
 
+    this.#resizeFactor = undefined;
     this.#iterationIndexes.push(minIndex);
 
     try {
