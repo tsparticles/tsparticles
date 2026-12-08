@@ -545,10 +545,14 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
               if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) {
                 throw new TypeError("worker initial positions must contain finite x and y coordinates");
               }
-              container.particles.addParticle({
-                x: position.x * scale + offsetX,
-                y: position.y * scale + offsetY,
-              });
+              const x = position.x * scale + offsetX,
+                y = position.y * scale + offsetY;
+
+              if (!Number.isFinite(x) || !Number.isFinite(y)) {
+                throw new TypeError("worker transformed initial positions must contain finite x and y coordinates");
+              }
+
+              container.particles.addParticle({ x, y });
             }
           }
 
@@ -563,11 +567,15 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
             requestId: message.requestId,
           });
         } catch (error) {
-          if (container) {
-            container.destroy();
-            container = undefined;
-          }
+          const failedContainer = container;
+
+          container = undefined;
           attachReserved = false;
+          try {
+            failedContainer?.destroy();
+          } catch (cleanupError) {
+            engine.getLogger().error("Error rolling back worker attach", cleanupError);
+          }
           scope.postMessage({
             type: "error",
             error: error instanceof Error ? error.message : String(error),
@@ -680,23 +688,22 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
                   pointerClicking = true;
                   pointerDownPosition = { ...pointerPosition };
                   pointerInteractionId = record.interactionId ?? pointerInteractionId + 1;
-                  pointerClickTime = record.clickTime;
                   if (interactionManager) {
                     const mouse = interactionManager.interactivityData.mouse;
 
                     mouse.clicking = true;
                     mouse.downPosition = { ...pointerPosition };
-                    mouse.clickTime = record.clickTime;
                   }
                 } else if (record.kind === "up") {
                   pointerClickPosition = { ...pointerPosition };
                   pointerClicking = false;
+                  pointerClickTime = record.clickTime ?? performance.now();
                   if (interactionManager) {
                     const mouse = interactionManager.interactivityData.mouse;
 
                     mouse.clicking = false;
                     mouse.clickPosition = { ...pointerPosition };
-                    mouse.clickTime = record.clickTime ?? performance.now();
+                    mouse.clickTime = pointerClickTime;
 
                     const onClickMode = (
                         container.actualOptions as unknown as {

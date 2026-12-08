@@ -546,13 +546,15 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
 
       for (const match of pathMatches) {
         const points: ICoordinates[] = [],
+          moves = new Set<number>(),
           pathData = match[1] ?? "",
-          tokens = pathData.match(/[a-z]|[-+]?(?:\d*\.)?\d+(?:e[-+]?\d)?/giu) ?? [];
+          tokens = pathData.match(/[a-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/giu) ?? [];
         let tokenIndex = 0,
           command = "",
           current = { x: 0, y: 0 },
           subpath = { x: 0, y: 0 },
-          previousCubicControl: ICoordinates | undefined;
+          previousCubicControl: ICoordinates | undefined,
+          previousQuadraticControl: ICoordinates | undefined;
         const curveSteps = 8,
           quadraticDegree = 2,
           cubicDegree = 3,
@@ -579,13 +581,23 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
           const relative = command === command.toLowerCase(),
             upper = command.toUpperCase();
 
+          if (upper !== "C" && upper !== "S") {
+            previousCubicControl = undefined;
+          }
+          if (upper !== "Q" && upper !== "T") {
+            previousQuadraticControl = undefined;
+          }
+          if (upper === "A") {
+            delete this.paths;
+            throw new Error("SVG arc commands require DOM polygon mask rendering");
+          }
           if (upper === "Z") {
             addPoint({ ...subpath });
             current = { ...subpath };
-            previousCubicControl = undefined;
+            command = "";
             continue;
           }
-          if (upper === "M" || upper === "L" || upper === "T") {
+          if (upper === "M" || upper === "L") {
             const x = readNumber(),
               y = readNumber(),
               point = {
@@ -593,14 +605,13 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
                 y: (relative ? current.y : 0) + y,
               };
 
-            addPoint(point);
-            current = point;
             if (upper === "M") {
+              moves.add(points.length);
               subpath = { ...point };
-            }
-            if (upper === "M") {
               command = relative ? "l" : "L";
             }
+            addPoint(point);
+            current = point;
             continue;
           }
           if (upper === "H" || upper === "V") {
@@ -672,13 +683,22 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
             current = endpoint;
             continue;
           }
-          if (upper === "Q") {
-            const control = { x: readNumber(), y: readNumber() },
-              end = { x: readNumber(), y: readNumber() },
+          if (upper === "Q" || upper === "T") {
+            let controlPoint = current;
+
+            if (upper === "Q") {
               controlPoint = {
-                x: (relative ? current.x : 0) + control.x,
-                y: (relative ? current.y : 0) + control.y,
-              },
+                x: (relative ? current.x : 0) + readNumber(),
+                y: (relative ? current.y : 0) + readNumber(),
+              };
+            } else if (previousQuadraticControl) {
+              controlPoint = {
+                x: current.x * quadraticDegree - previousQuadraticControl.x,
+                y: current.y * quadraticDegree - previousQuadraticControl.y,
+              };
+            }
+
+            const end = { x: readNumber(), y: readNumber() },
               endpoint = {
                 x: (relative ? current.x : 0) + end.x,
                 y: (relative ? current.y : 0) + end.y,
@@ -699,6 +719,7 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
                   t ** quadraticDegree * endpoint.y,
               });
             }
+            previousQuadraticControl = controlPoint;
             current = endpoint;
             continue;
           }
@@ -715,7 +736,7 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
           const previous = points[i - 1],
             current = points[i];
 
-          if (previous && current) {
+          if (previous && current && !moves.has(i)) {
             length += getDistanceSq(previous, current) ** half;
           }
         }
@@ -726,13 +747,14 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
               return points[0] ?? originPoint;
             }
 
-            let remaining = Math.max(defaultWidth, distance);
+            let remaining = Math.max(defaultWidth, distance),
+              lastDrawnPoint = points[0];
 
             for (let i = 1; i < points.length; i++) {
               const previous = points[i - 1],
                 current = points[i];
 
-              if (!previous || !current) {
+              if (!previous || !current || moves.has(i)) {
                 continue;
               }
 
@@ -748,9 +770,10 @@ export class PolygonMaskInstance implements PolygonMaskContainerPlugin {
               }
 
               remaining -= segmentLength;
+              lastDrawnPoint = current;
             }
 
-            return points[points.length - 1] ?? originPoint;
+            return lastDrawnPoint ?? originPoint;
           },
           getTotalLength(): number {
             return length;

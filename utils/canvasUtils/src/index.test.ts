@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { drawLine, getCanvasImageData, getImageData } from "./index.js";
+import { drawLine, getCanvasImageData, getImageData, loadFont } from "./index.js";
 import { describe, expect, it, vi } from "vitest";
 
 function mockContext() {
@@ -69,6 +69,20 @@ describe("canvas-utils", () => {
 
     expect(result.colorSpace).to.equal("display-p3");
     expect(result.pixels[0]?.[0]).to.deep.equal({ r: 128, g: 0, b: 255, a: 128 / 255 });
+  });
+
+  it("resolves when the worker font set rejects a font", async () => {
+    const load = vi.fn().mockRejectedValue(new Error("font unavailable"));
+
+    vi.stubGlobal("document", undefined);
+    vi.stubGlobal("fonts", { load });
+
+    try {
+      await expect(loadFont("Example", "400")).resolves.toBeUndefined();
+      expect(load).toHaveBeenCalledWith("400 36px 'Example'");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("loads image data with createImageBitmap in worker environments", async () => {

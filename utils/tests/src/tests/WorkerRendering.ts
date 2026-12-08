@@ -14,6 +14,7 @@ import type { InteractivityContainer } from "../../../../plugins/interactivity/s
 import { TestOffscreenCanvas } from "../Fixture/OffscreenCanvas.js";
 import { TextDrawer } from "../../../../shapes/text/src/TextDrawer.js";
 import { createEngine } from "@tsparticles/engine";
+import { installWorkerRuntime } from "../../../../foundation/engine/src/worker.js";
 
 const workerSurfaceWidth = 96,
   workerSurfaceHeight = 64,
@@ -41,6 +42,68 @@ it("initializes worker text when an optional font fails to load", async () => {
 
   await expect(drawer.init(container)).resolves.toBeUndefined();
   expect(load).toHaveBeenCalledWith("400 36px 'Example'");
+});
+
+it("rejects non-finite transformed seeds and reopens the slot even when destroy throws", async () => {
+  const addParticle = vi.fn(),
+    destroy = vi.fn().mockImplementationOnce(() => {
+      throw new Error("cleanup failed");
+    }),
+    cleanupError = vi.fn(),
+    container = {
+      actualOptions: {},
+      canvas: { renderCanvas: { height: workerSurfaceHeight, width: workerSurfaceWidth } },
+      particles: { addParticle, count: 0 },
+      retina: { pixelRatio: 1 },
+    },
+    failedContainer = {
+      ...container,
+      canvas: {
+        ...container.canvas,
+        size: { height: workerSurfaceHeight, width: workerSurfaceWidth },
+      },
+      destroy,
+    };
+
+  vi.stubGlobal("onmessage", null);
+  installWorkerRuntime({
+    register(engine) {
+      vi.spyOn(engine, "load").mockResolvedValue(
+        failedContainer as unknown as NonNullable<Awaited<ReturnType<typeof engine.load>>>,
+      );
+      vi.spyOn(engine, "getLogger").mockReturnValue({ ...engine.getLogger(), error: cleanupError });
+    },
+  });
+
+  const attach = {
+    element: new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    id: "seed-validation",
+    initialPositions: [{ x: 2, y: 3 }],
+    type: "attach",
+  };
+
+  function send(data: Record<string, unknown>): Promise<unknown> {
+    const reply = Promise.withResolvers<unknown>();
+
+    vi.stubGlobal("postMessage", reply.resolve);
+    window.onmessage?.(new MessageEvent("message", { data }));
+
+    return reply.promise;
+  }
+
+  await expect(
+    send({ ...attach, options: { __workerPolygonScale: Number.MAX_VALUE }, requestId: 1 }),
+  ).resolves.toMatchObject({
+    type: "error",
+    requestId: 1,
+    error: "worker transformed initial positions must contain finite x and y coordinates",
+  });
+  expect(addParticle).not.toHaveBeenCalled();
+  expect(cleanupError).toHaveBeenCalledWith("Error rolling back worker attach", expect.any(Error));
+
+  await expect(send({ ...attach, requestId: 2 })).resolves.toMatchObject({ type: "ready", requestId: 2 });
+  expect(addParticle).toHaveBeenCalledWith({ x: 50, y: 35 });
+  await expect(send({ type: "destroy", requestId: 3 })).resolves.toMatchObject({ type: "destroyed", requestId: 3 });
 });
 
 it("cancels a superseded polygon fetch before transferring its canvas", async () => {
@@ -90,15 +153,23 @@ it("cancels a superseded polygon fetch before transferring its canvas", async ()
   }
 });
 
-it("leaves an extensionless SVG image on the page", async () => {
+it.each([
+  ["an extensionless SVG", "assets/example"],
+  ["a raster blocked by CORS", "https://example.test/image.png"],
+])("keeps the scene on the page for %s", async (kind, source) => {
   const engine = createEngine(),
     canvas = document.createElement("canvas"),
     transfer = vi.fn(),
     createWorker = vi.fn(),
-    fetchImage = vi.fn().mockResolvedValue(new Response("<svg/>", { headers: { "content-type": "image/svg+xml" } })),
+    fetchImage = vi.fn(),
     host = createSceneHost({ engine, profile: { createWorker } });
 
   Object.defineProperty(canvas, "transferControlToOffscreen", { value: transfer });
+  if (kind === "an extensionless SVG") {
+    fetchImage.mockResolvedValue(new Response("<svg/>", { headers: { "content-type": "image/svg+xml" } }));
+  } else {
+    fetchImage.mockRejectedValue(new TypeError("Failed to fetch"));
+  }
   vi.stubGlobal("fetch", fetchImage);
 
   const scene = await host.load({
@@ -108,12 +179,12 @@ it("leaves an extensionless SVG image on the page", async () => {
       worker: true,
       autoPlay: false,
       particles: { number: { value: 0 } },
-      preload: [{ src: "assets/example" }],
+      preload: [{ src: source }],
     },
   });
 
   try {
-    expect(fetchImage).toHaveBeenCalledWith(new URL("assets/example", document.baseURI).href, expect.anything());
+    expect(fetchImage).toHaveBeenCalledWith(new URL(source, document.baseURI).href, expect.anything());
     expect(scene).toBeDefined();
     expect(isWorkerSceneHandle(scene)).toBe(false);
     expect(transfer).not.toHaveBeenCalled();
@@ -154,6 +225,62 @@ it("times out a posted attach when the worker never becomes ready", async () => 
     expect(worker.terminate).toHaveBeenCalledOnce();
   } finally {
     vi.useRealTimers();
+  }
+});
+
+it("removes the startup visibility listener even if closing the host bridge throws", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const engine = createEngine(),
+    registry = new HostContractRegistry(),
+    contract = defineContract("@example/startup", 1),
+    subscriptionError = new Error("subscription close failed"),
+    close = vi.fn(() => {
+      throw subscriptionError;
+    }),
+    addListener = vi.spyOn(document, "addEventListener"),
+    removeListener = vi.spyOn(document, "removeEventListener"),
+    warning = vi.spyOn(engine.getLogger(), "warning").mockImplementation(() => undefined),
+    worker = Object.assign(new EventTarget(), {
+      postMessage(message: { requestId: number; type: string }): void {
+        if (message.type !== "attach") {
+          return;
+        }
+
+        const emit = (data: Record<string, unknown>): void => {
+          worker.dispatchEvent(new MessageEvent("message", { data }));
+        };
+
+        queueMicrotask(() => {
+          emit({ type: "host-watch", contract, stream: "state", subscriptionId: 1 });
+          emit({ type: "error", error: "attach failed", requestId: message.requestId });
+        });
+      },
+      terminate: vi.fn(),
+    }),
+    host = createSceneHost({ engine, registry, profile: { createWorker: () => worker as unknown as Worker } });
+
+  registry.provideWatch(contract, "state", () => close);
+
+  try {
+    await expect(
+      host.load({
+        element: new OffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+        id: "attach-error",
+        options: { worker: true },
+      }),
+    ).resolves.toBeUndefined();
+
+    const visibilityListener = addListener.mock.calls.find(([type]) => type === "visibilitychange")?.[1];
+
+    expect(visibilityListener).toBeDefined();
+    expect(removeListener).toHaveBeenCalledWith("visibilitychange", visibilityListener);
+    expect(close).toHaveBeenCalledOnce();
+    expect(worker.terminate).toHaveBeenCalledOnce();
+    expect(warning).toHaveBeenCalledWith("Error closing the managed worker bridge during attach", subscriptionError);
+  } finally {
+    addListener.mockRestore();
+    removeListener.mockRestore();
+    warning.mockRestore();
   }
 });
 
@@ -276,13 +403,17 @@ it("stores F3 down up leave state and rejects stale pointer cleanup", async () =
       if (message.type === "attach") {
         queueMicrotask(() => {
           for (const listener of this.listeners) {
-            listener({ data: { type: "ready" } } as MessageEvent<Record<string, unknown>>);
+            listener({ data: { type: "ready", requestId: message.requestId } } as MessageEvent<
+              Record<string, unknown>
+            >);
           }
         });
       } else {
         queueMicrotask(() => {
           for (const listener of this.listeners) {
-            listener({ data: { type: "ack", ok: true } } as MessageEvent<Record<string, unknown>>);
+            listener({ data: { type: "ack", ok: true, requestId: message.requestId } } as MessageEvent<
+              Record<string, unknown>
+            >);
           }
         });
       }
@@ -377,15 +508,16 @@ it("routes worker:true through the scene host and exposes lifecycle acknowledgem
       this.listeners.add(listener);
     }
 
-    postMessage(message: { metrics?: unknown; type: string }): void {
+    postMessage(message: { metrics?: unknown; requestId?: number; type: string }): void {
       if (message.type === "attach") {
         queueMicrotask(() => {
-          this.emit({ type: "ready" });
+          this.emit({ type: "ready", requestId: message.requestId });
         });
       } else if (message.type === "resize") {
         queueMicrotask(() => {
           this.emit({
             type: "ack",
+            requestId: message.requestId,
             ok: true,
             count: 5,
             width: workerSurfaceWidth,
@@ -395,12 +527,13 @@ it("routes worker:true through the scene host and exposes lifecycle acknowledgem
         });
       } else if (message.type === "destroy") {
         queueMicrotask(() => {
-          this.emit({ type: "destroyed" });
+          this.emit({ type: "destroyed", requestId: message.requestId });
         });
       } else {
         queueMicrotask(() => {
           this.emit({
             type: "ack",
+            requestId: message.requestId,
             ok: true,
             count: 5,
             width: workerSurfaceWidth,
@@ -493,21 +626,28 @@ it("returns a cloneable export Blob through the managed handle", async () => {
       if (message.type === "attach") {
         queueMicrotask(() => {
           for (const listener of this.listeners) {
-            listener({ data: { type: "ready" } } as MessageEvent<Record<string, unknown>>);
+            listener({ data: { type: "ready", requestId: message.requestId } } as MessageEvent<
+              Record<string, unknown>
+            >);
           }
         });
       } else if (message.type === "export") {
         queueMicrotask(() => {
           for (const listener of this.listeners) {
+            listener({ data: { type: "ack", ok: true, count: 0, ratio: 1 } } as MessageEvent<Record<string, unknown>>);
+          }
+          for (const listener of this.listeners) {
             listener({
-              data: { type: "ack", ok: true, count: 0, ratio: 1, blob },
+              data: { type: "ack", ok: true, count: 0, ratio: 1, blob, requestId: message.requestId },
             } as MessageEvent<Record<string, unknown>>);
           }
         });
       } else if (message.type === "destroy") {
         queueMicrotask(() => {
           for (const listener of this.listeners) {
-            listener({ data: { type: "destroyed" } } as MessageEvent<Record<string, unknown>>);
+            listener({ data: { type: "destroyed", requestId: message.requestId } } as MessageEvent<
+              Record<string, unknown>
+            >);
           }
         });
       }
@@ -603,7 +743,7 @@ it("exposes click hit subscription shape and closes it idempotently", () => {
   expect(closeCalls).toBe(1);
 });
 
-it("publishes page visibility changes to the managed worker", async () => {
+it("replays the latest startup visibility and sends later updates after a failed reply", async () => {
   vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
   vi.stubGlobal("ResizeObserver", undefined);
   const engine = createEngine(),
@@ -617,7 +757,8 @@ it("publishes page visibility changes to the managed worker", async () => {
     configurable: true,
     value: vi.fn(() => surface),
   });
-  Object.defineProperty(document, "hidden", { configurable: true, value: false });
+  let hidden = false;
+  const documentHidden = vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);
 
   class VisibilityWorker {
     readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
@@ -629,15 +770,24 @@ it("publishes page visibility changes to the managed worker", async () => {
     postMessage(message: Record<string, unknown>): void {
       posted.push(message);
       if (message.type === "attach") {
+        for (const state of [true, false, true]) {
+          hidden = state;
+          document.dispatchEvent(new Event("visibilitychange"));
+        }
+        expect(posted.map(item => item.type)).toEqual(["attach"]);
         queueMicrotask(() => {
           for (const listener of this.listeners) {
-            listener({ data: { type: "ready" } } as MessageEvent<Record<string, unknown>>);
+            listener({ data: { type: "ready", requestId: message.requestId } } as MessageEvent<
+              Record<string, unknown>
+            >);
           }
         });
       } else {
         queueMicrotask(() => {
           for (const listener of this.listeners) {
-            listener({ data: { type: "ack", ok: true } } as MessageEvent<Record<string, unknown>>);
+            listener({
+              data: { type: "ack", ok: message.hidden !== true, requestId: message.requestId },
+            } as MessageEvent<Record<string, unknown>>);
           }
         });
       }
@@ -663,16 +813,23 @@ it("publishes page visibility changes to the managed worker", async () => {
       options: { worker: true, autoPlay: false, resize: { enable: false }, particles: { number: { value: 0 } } },
     });
 
-  Object.defineProperty(document, "hidden", { configurable: true, value: true });
-  document.dispatchEvent(new Event("visibilitychange"));
-  await vi.waitFor(() => {
-    expect(posted.some(message => message.type === "visibility" && message.hidden === true)).toBe(true);
-  });
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(true);
+    await vi.waitFor(() => {
+      expect(posted.filter(message => message.type === "visibility").map(message => message.hidden)).toEqual([true]);
+    });
 
-  if (isWorkerSceneHandle(scene)) {
-    await scene.destroy();
-  } else {
-    scene?.destroy();
+    hidden = false;
+    document.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() => {
+      expect(posted.filter(message => message.type === "visibility").map(message => message.hidden)).toEqual([
+        true,
+        false,
+      ]);
+    });
+  } finally {
+    documentHidden.mockRestore();
+    await scene?.destroy();
   }
 });
 
@@ -743,7 +900,10 @@ it("keeps a newer worker registered when an older local fallback completes late"
       queueMicrotask(() => {
         for (const listener of this.listeners) {
           listener({
-            data: message.type === "attach" ? { type: "ready" } : { type: "ack", ok: true },
+            data:
+              message.type === "attach"
+                ? { type: "ready", requestId: message.requestId }
+                : { type: "ack", ok: true, requestId: message.requestId },
           } as MessageEvent<Record<string, unknown>>);
         }
       });
@@ -810,6 +970,75 @@ it("keeps a newer worker registered when an older local fallback completes late"
   }
 });
 
+it("retires each displaced worker when three replacements overlap", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  const firstDestroyPosted = Promise.withResolvers<undefined>(),
+    releaseFirstDestroy = Promise.withResolvers<undefined>(),
+    workers: { terminate: ReturnType<typeof vi.fn> }[] = [],
+    engine = createEngine(),
+    host = createSceneHost({
+      engine,
+      profile: {
+        createWorker(): Worker {
+          const first = workers.length === 0,
+            worker = Object.assign(new EventTarget(), {
+              terminate: vi.fn(),
+              postMessage(message: { requestId: number; type: string }): void {
+                const reply = (): void => {
+                  let type = "ack";
+
+                  if (message.type === "attach") {
+                    type = "ready";
+                  } else if (message.type === "destroy") {
+                    type = "destroyed";
+                  }
+
+                  worker.dispatchEvent(
+                    new MessageEvent("message", { data: { type, ok: true, requestId: message.requestId } }),
+                  );
+                };
+
+                if (first && message.type === "destroy") {
+                  firstDestroyPosted.resolve(undefined);
+                  void releaseFirstDestroy.promise.then(reply);
+                } else {
+                  queueMicrotask(reply);
+                }
+              },
+            });
+
+          workers.push(worker);
+
+          return worker as unknown as Worker;
+        },
+      },
+    }),
+    load = (): ReturnType<typeof host.load> =>
+      host.load({
+        element: new OffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+        id: "replacement-chain",
+        options: { worker: true },
+      });
+
+  await load();
+  const second = load();
+
+  await firstDestroyPosted.promise;
+  try {
+    const third = await load();
+
+    releaseFirstDestroy.resolve(undefined);
+    await second;
+    expect(host.get("replacement-chain")).toBe(third);
+    expect(workers[0]?.terminate).toHaveBeenCalledOnce();
+    expect(workers[1]?.terminate).toHaveBeenCalledOnce();
+    expect(workers[2]?.terminate).not.toHaveBeenCalled();
+  } finally {
+    releaseFirstDestroy.resolve(undefined);
+    await host.get("replacement-chain")?.destroy();
+  }
+});
+
 it("retires a worker when a successful local replacement completes", async () => {
   vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
   vi.stubGlobal("ResizeObserver", undefined);
@@ -839,7 +1068,10 @@ it("retires a worker when a successful local replacement completes", async () =>
       queueMicrotask(() => {
         for (const listener of this.listeners) {
           listener({
-            data: message.type === "attach" ? { type: "ready" } : { type: "ack", ok: true },
+            data:
+              message.type === "attach"
+                ? { type: "ready", requestId: message.requestId }
+                : { type: "ack", ok: true, requestId: message.requestId },
           } as MessageEvent<Record<string, unknown>>);
         }
       });
@@ -1028,7 +1260,7 @@ it("bridges worker call and watch messages through the scene host registry", asy
       posted.push(message);
       if (message.type === "attach") {
         queueMicrotask(() => {
-          this.emit({ type: "ready" });
+          this.emit({ type: "ready", requestId: message.requestId });
           this.emit({
             type: "host-call",
             contract: { id: contract.id, major: contract.major },
@@ -1136,13 +1368,17 @@ it("isolates external provider requirements between scene hosts", async () => {
       if (message.type === "attach") {
         queueMicrotask(() => {
           for (const listener of this.listeners) {
-            listener({ data: { type: "ready" } } as MessageEvent<Record<string, unknown>>);
+            listener({ data: { type: "ready", requestId: message.requestId } } as MessageEvent<
+              Record<string, unknown>
+            >);
           }
         });
       } else if (message.type === "destroy") {
         queueMicrotask(() => {
           for (const listener of this.listeners) {
-            listener({ data: { type: "destroyed" } } as MessageEvent<Record<string, unknown>>);
+            listener({ data: { type: "destroyed", requestId: message.requestId } } as MessageEvent<
+              Record<string, unknown>
+            >);
           }
         });
       }

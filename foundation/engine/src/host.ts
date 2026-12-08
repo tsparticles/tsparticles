@@ -79,7 +79,8 @@ async function prepareWorkerImageOptions(options: unknown, signal?: AbortSignal)
 
   visit(options);
 
-  // SVG decoding requires the page's Image API. Check MIME too for extensionless or redirected URLs.
+  // Keep the entire scene on the page if a worker cannot fetch an image (including CORS failures).
+  // SVG decoding also needs the page's Image API; check MIME for extensionless or redirected URLs.
   for (const source of sources) {
     if (/^data:image\/svg\+xml[;,]|\.svgz?(?:[?#]|$)/iu.test(source)) {
       return false;
@@ -104,7 +105,15 @@ async function prepareWorkerPolygonOptions(sanitized: unknown, signal?: AbortSig
 
   const polygon = sanitized["polygon"];
 
-  if (!isRecord(polygon) || polygon["enable"] === false || typeof polygon["url"] !== "string") {
+  if (!isRecord(polygon) || typeof polygon["url"] !== "string") {
+    return sanitized;
+  }
+
+  const enable = polygon["enable"],
+    type = polygon["type"],
+    enabled = typeof enable === "boolean" ? enable : typeof type === "string" && type !== "none";
+
+  if (!enabled) {
     return sanitized;
   }
 
@@ -871,6 +880,8 @@ export function createSceneHost(options: SceneHostOptions): {
       if (isWorkerSceneHandle(handle)) {
         const previous = workers.get(handle.id);
 
+        workers.set(handle.id, handle);
+
         if (previous && previous !== handle) {
           try {
             await previous.destroy();
@@ -878,8 +889,6 @@ export function createSceneHost(options: SceneHostOptions): {
             engine.getLogger().warning("Error retiring replaced worker scene", error);
           }
         }
-
-        workers.set(handle.id, handle);
       }
 
       return handle;
@@ -1465,12 +1474,12 @@ async function attachWorker(
   };
 
   let active = true,
-    pending = Promise.resolve<WorkerSceneSnapshot | undefined>(undefined),
     observation: CanvasMetricsSubscription,
     surface: OffscreenCanvas,
     metrics: ICanvasMetrics,
     attached = false,
     latestMetrics: ICanvasMetrics | undefined,
+    latestVisibility: boolean | undefined,
     visibilityListener: (() => void) | undefined;
 
   if (typeof OffscreenCanvas !== "undefined" && request.element instanceof OffscreenCanvas) {
@@ -1522,7 +1531,7 @@ async function attachWorker(
             return;
           }
 
-          pending = pending.catch(() => undefined).then(() => send("resize", { metrics: nextMetrics }));
+          void send("resize", { metrics: nextMetrics }).catch(() => undefined);
         },
       );
     } catch (error) {
@@ -1691,11 +1700,18 @@ async function attachWorker(
 
   if (typeof document !== "undefined") {
     visibilityListener = (): void => {
-      if (active) {
-        pending = pending.catch(() => undefined).then(() => send("visibility", { hidden: document.hidden }));
+      const hidden = document.hidden;
+
+      if (!attached) {
+        latestVisibility = hidden;
+      } else if (active) {
+        void send("visibility", { hidden }).catch(() => undefined);
       }
     };
     document.addEventListener("visibilitychange", visibilityListener);
+    if (document.hidden) {
+      visibilityListener();
+    }
   }
 
   const readyPromise: Promise<WorkerSceneHandle | undefined> = new Promise<WorkerSceneHandle | undefined>(
@@ -1709,13 +1725,17 @@ async function attachWorker(
         },
         teardown = (): void => {
           cleanup();
-          closeHostBridge();
           if (visibilityListener) {
             document.removeEventListener("visibilitychange", visibilityListener);
             visibilityListener = undefined;
           }
-          worker.terminate();
           active = false;
+          try {
+            closeHostBridge();
+          } catch (error) {
+            engine.getLogger().warning("Error closing the managed worker bridge during attach", error);
+          }
+          worker.terminate();
           observation.disconnect();
           engine.cancelLoad(request);
         },
@@ -1752,7 +1772,10 @@ async function attachWorker(
                 latestMetrics.height !== metrics.height ||
                 latestMetrics.pixelRatio !== metrics.pixelRatio)
             ) {
-              pending = pending.catch(() => undefined).then(() => send("resize", { metrics: latestMetrics }));
+              void send("resize", { metrics: latestMetrics }).catch(() => undefined);
+            }
+            if (latestVisibility !== undefined) {
+              void send("visibility", { hidden: latestVisibility }).catch(() => undefined);
             }
             resolve(handle);
           }

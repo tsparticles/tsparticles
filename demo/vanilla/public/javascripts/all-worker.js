@@ -95,45 +95,18 @@ self.onmessage = async event => {
         canvasMetrics: message.canvasMetrics,
         options: message.options,
       });
-      const configuredSoundEvents = message.options?.sounds?.events ?? [];
       const sounds = container.actualOptions.sounds;
 
       if (sounds?.enable) {
         const sources = [];
 
         for (const event of sounds.events) {
-          const audio = event.audio;
+          const audio = Array.isArray(event.audio) ? event.audio : [event.audio];
 
-          if (typeof audio === "string") {
-            sources.push(audio);
-          } else if (Array.isArray(audio)) {
-            for (const item of audio) {
-              if (typeof item === "string") {
-                sources.push(item);
-              } else if (item?.source) {
-                sources.push(item.source);
-              }
+          for (const item of audio) {
+            if (item?.source) {
+              sources.push(item.source);
             }
-
-            for (const event of configuredSoundEvents) {
-              const audio = event.audio;
-
-              if (typeof audio === "string") {
-                sources.push(audio);
-              } else if (Array.isArray(audio)) {
-                for (const item of audio) {
-                  if (typeof item === "string") {
-                    sources.push(item);
-                  } else if (item?.source) {
-                    sources.push(item.source);
-                  }
-                }
-              } else if (audio?.source) {
-                sources.push(audio.source);
-              }
-            }
-          } else if (audio?.source) {
-            sources.push(audio.source);
           }
         }
 
@@ -172,14 +145,13 @@ self.onmessage = async event => {
           volume: sounds.volume?.value ?? sounds.volume ?? 100,
           cues: matchingEvents.map(event => ({
             audio: (() => {
-              const configuredEvent = configuredSoundEvents.find(item => item.event === event.event);
-              const configuredAudio = configuredEvent?.audio;
+              const audio = event.audio;
 
-              if (Array.isArray(configuredAudio)) {
-                return configuredAudio[Math.floor(engine.getRandomFn() * configuredAudio.length)];
+              if (Array.isArray(audio)) {
+                return audio[Math.floor(engine.getRandomFn() * audio.length)];
               }
 
-              return configuredAudio;
+              return audio;
             })(),
             melodies: event.melodies,
             notes: event.notes,
@@ -210,6 +182,10 @@ self.onmessage = async event => {
   }
 
   if (!container) {
+    if (message.type === "pointer" || message.type === "wheel") {
+      return;
+    }
+
     self.postMessage({
       type: "ack",
       ok: false,
@@ -222,15 +198,18 @@ self.onmessage = async event => {
   try {
     if (message.type === "pause") {
       container.pause();
+      ack(message.requestId, { count: container.particles.count, ratio: container.retina.pixelRatio });
     } else if (message.type === "play") {
       container.play();
       ack(message.requestId, { count: container.particles.count, ratio: container.retina.pixelRatio });
     } else if (message.type === "visibility") {
-      container.pageHidden = message.hidden;
-      if (message.hidden) {
-        container.pause();
-      } else if (container.actualOptions.pauseOnBlur) {
-        container.play(true);
+      if (container.actualOptions.pauseOnBlur && container.pageHidden !== message.hidden) {
+        container.pageHidden = message.hidden;
+        if (message.hidden) {
+          container.pause(true);
+        } else if (container.animationStatus) {
+          container.play(true, true);
+        }
       }
       ack(message.requestId, { count: container.particles.count, ratio: container.retina.pixelRatio });
     } else if (message.type === "pointer") {
@@ -286,10 +265,10 @@ self.onmessage = async event => {
           if (record.kind === "down") {
             mouse.clicking = true;
             mouse.downPosition = { ...position };
-            mouse.clickTime = record.clickTime;
           } else if (record.kind === "up") {
             mouse.clicking = false;
             mouse.clickPosition = { ...position };
+            mouse.clickTime = record.clickTime ?? performance.now();
             const onClick = container.actualOptions?.interactivity?.events?.onClick;
 
             if (onClick?.enable !== false) {
@@ -338,6 +317,10 @@ self.onmessage = async event => {
       ack(message.requestId, { count: container.particles.count, ratio: container.retina.pixelRatio });
     }
   } catch (error) {
+    if (message.type === "pointer" || message.type === "wheel") {
+      return;
+    }
+
     self.postMessage({
       type: "ack",
       ok: false,
