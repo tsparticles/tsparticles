@@ -18,4 +18,14 @@ describe("lab string parsing", () => {
     expect(manager.parseString("lab(1.2.3% 10 10)")).toBeUndefined();
     expect(manager.parseString("lab(50% - 10)")).toBeUndefined();
   });
+
+  it("rejects malformed alpha tokens", () => {
+    expect(manager.parseString("lab(50% 10 10 / .)")).toBeUndefined();
+    expect(manager.parseString("lab(50% 10 10 / 0.5.5)")).toBeUndefined();
+  });
+
+  it("accepts valid alpha tokens", () => {
+    expect(manager.parseString("lab(50% 10 10 / 0.8)")).toBeDefined();
+    expect(manager.parseString("lab(50% 10 10 / 80%)")).toBeDefined();
+  });
 });

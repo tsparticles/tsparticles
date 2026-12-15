@@ -93,8 +93,15 @@ export class LabColorManager implements IColorManager {
       return;
     }
 
+    const alphaStr = result[indexes.a];
+
+    // validate the full alpha token: must be a plain decimal or a percent value, not "." or "0.5.5"
+    if (alphaStr !== undefined && !/^\d*\.?\d+%?$/.test(alphaStr)) {
+      return;
+    }
+
     return labaToRgba({
-      a: parseAlpha(result[indexes.a]),
+      a: parseAlpha(alphaStr),
       aAxis,
       bAxis,
       l,
