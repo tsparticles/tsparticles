@@ -13,4 +13,9 @@ describe("lab string parsing", () => {
   it("still parses positive axes", () => {
     expect(manager.parseString("lab(53.2408% 80.0925 67.2032)")).toEqual({ a: 1, r: 255, g: 0, b: 0 });
   });
+
+  it("rejects malformed numbers", () => {
+    expect(manager.parseString("lab(1.2.3% 10 10)")).toBeUndefined();
+    expect(manager.parseString("lab(50% - 10)")).toBeUndefined();
+  });
 });
