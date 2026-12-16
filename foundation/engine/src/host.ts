@@ -5,6 +5,7 @@ import type { ILoadRequest } from "./Core/Interfaces/ILoadRequest.js";
 import type { IResizeEvent } from "./Options/Interfaces/IResizeEvent.js";
 
 const defaultPolygonSampleCount = 400,
+  defaultWorkerSvgPointCount = 300,
   workerReplyTimeout = 8000,
   workerPreparationTimeout = 8000;
 
@@ -215,6 +216,74 @@ async function prepareWorkerPolygonOptions(sanitized: unknown, signal?: AbortSig
       width: Number.isFinite(width) ? width : 0,
       height: Number.isFinite(height) ? height : 0,
     };
+
+    return sanitized;
+  } catch {
+    return undefined;
+  }
+}
+
+function prepareWorkerSvgInlineOptions(sanitized: unknown): unknown {
+  if (!isRecord(sanitized) || typeof document === "undefined") {
+    return sanitized;
+  }
+
+  const particles = isRecord(sanitized["particles"]) ? sanitized["particles"] : undefined,
+    move = particles && isRecord(particles["move"]) ? particles["move"] : undefined,
+    path = move && isRecord(move["path"]) ? move["path"] : undefined,
+    options = isRecord(path?.["options"]) ? path["options"] : undefined,
+    inline = isRecord(options?.["path"]) ? options["path"] : undefined,
+    data = Array.isArray(inline?.["data"])
+      ? inline["data"].filter((item): item is string => typeof item === "string")
+      : [];
+
+  if (!options || !inline || !data.length) {
+    return sanitized;
+  }
+
+  try {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
+    svg.setAttribute("aria-hidden", "true");
+    svg.style.position = "absolute";
+    svg.style.width = "0";
+    svg.style.height = "0";
+    svg.style.visibility = "hidden";
+    document.documentElement.appendChild(svg);
+
+    const workerPaths: { length: number; points: { x: number; y: number }[] }[] = [];
+
+    for (const pathData of data) {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", "path");
+
+      element.setAttribute("d", pathData);
+      svg.appendChild(element);
+
+      const length = element.getTotalLength();
+
+      if (!Number.isFinite(length) || length <= 0) {
+        continue;
+      }
+
+      const points: { x: number; y: number }[] = [];
+
+      for (let i = 0; i < defaultWorkerSvgPointCount; i++) {
+        const distance = (length * i) / Math.max(1, defaultWorkerSvgPointCount),
+          point = element.getPointAtLength(distance);
+
+        points.push({ x: point.x, y: point.y });
+      }
+
+      workerPaths.push({ length, points });
+    }
+
+    svg.remove();
+
+    if (!workerPaths.length) {
+      return undefined;
+    }
+
+    options["__workerSvgPaths"] = workerPaths;
 
     return sanitized;
   } catch {
@@ -851,7 +920,11 @@ export function createSceneHost(options: SceneHostOptions): {
           const prepared = await prepareWorkerPolygonOptions(sanitized, signal);
 
           if (prepared !== undefined && !signal?.aborted) {
-            workerOptions = { options: prepared };
+            const svgPrepared = prepareWorkerSvgInlineOptions(prepared);
+
+            if (svgPrepared !== undefined && !signal?.aborted) {
+              workerOptions = { options: svgPrepared };
+            }
           }
         }
       } catch (error) {
