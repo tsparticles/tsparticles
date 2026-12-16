@@ -38,10 +38,10 @@ export function createRibbons(tsParticles: Engine): RibbonsApi {
 
       await Promise.all([
         loadBasic(e as Engine),
-        loadMotionPlugin(e as Engine),
+        loadMotionPlugin(e),
         emittersRegister(e as Engine),
-        loadRibbonShape(e as Engine),
-        loadLifeUpdater(e as Engine),
+        loadRibbonShape(e),
+        loadLifeUpdater(e),
       ]);
     });
   }

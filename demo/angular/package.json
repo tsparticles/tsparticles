@@ -100,13 +100,13 @@
     "@angular/cli": "~22.2.5",
     "@angular/compiler-cli": "~22.2.4",
     "@types/jasmine": "~7.0.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "jasmine-core": "~7.0.2",
     "karma": "~6.4.4",
     "karma-chrome-launcher": "~3.2.0",
     "karma-coverage": "~2.2.1",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "^6.0.3"
   }
 }

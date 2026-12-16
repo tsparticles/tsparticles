@@ -16,7 +16,7 @@
     "@tsparticles/riot": "^4.4.0"
   },
   "devDependencies": {
-    "typescript": "~5.8.3",
+    "typescript": "^6.0.3",
     "@riotjs/compiler": "^10.0.4",
     "rollup-plugin-riot": "^10.0.0"
   }

@@ -94,12 +94,12 @@
     "@tsparticles/engine": "workspace:*",
     "@tsparticles/react": "workspace:*",
     "@types/jest": "^30.0.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "tslib": "^2.9.1",
     "tsparticles": "workspace:*",
-    "typescript": "^6.0.2",
+    "typescript": "^6.0.3",
     "web-vitals": "^5.2.0"
   },
   "devDependencies": {

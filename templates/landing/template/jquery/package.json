@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@types/jquery": "^3.5.32",
-    "typescript": "^5.7.0",
+    "typescript": "^6.0.3",
     "vite": "^8.3.5"
   }
 }

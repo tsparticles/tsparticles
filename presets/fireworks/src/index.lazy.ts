@@ -40,12 +40,12 @@ export async function loadFireworksPreset(engine: Engine): Promise<void> {
     await Promise.all([
       loadBasic(e as Engine),
       loadEmittersForFireworks(e as Engine),
-      loadTrailEffect(e as Engine),
-      loadSoundsPlugin(e as Engine),
-      loadLineShape(e as Engine),
-      loadRotateUpdater(e as Engine),
-      loadDestroyUpdater(e as Engine),
-      loadLifeUpdater(e as Engine),
+      loadTrailEffect(e),
+      loadSoundsPlugin(e),
+      loadLineShape(e),
+      loadRotateUpdater(e),
+      loadDestroyUpdater(e),
+      loadLifeUpdater(e),
     ]);
 
     e.pluginManager.addPreset(presetName, initOptions(), false);

@@ -42,14 +42,14 @@ export function createFireworks(tsParticles: Engine): FireworksApi {
 
       await Promise.all([
         loadBasic(e as Engine),
-        loadLineShape(e as Engine),
-        loadBlendPlugin(e as Engine),
+        loadLineShape(e),
+        loadBlendPlugin(e),
         loadEmittersForFireworks(e as Engine),
-        loadSoundsPlugin(e as Engine),
-        loadRotateUpdater(e as Engine),
-        loadDestroyUpdater(e as Engine),
-        loadLifeUpdater(e as Engine),
-        loadPaintUpdater(e as Engine),
+        loadSoundsPlugin(e),
+        loadRotateUpdater(e),
+        loadDestroyUpdater(e),
+        loadLifeUpdater(e),
+        loadPaintUpdater(e),
       ]);
     });
   }

@@ -24,9 +24,9 @@ export async function loadFountainPreset(engine: Engine): Promise<void> {
 
     await Promise.all([
       loadBasic(e as Engine),
-      loadDestroyUpdater(e as Engine),
+      loadDestroyUpdater(e),
       loadEmittersPluginSimple(e as EmittersEngine),
-      loadTrailPlugin(e as Engine),
+      loadTrailPlugin(e),
     ]);
 
     e.pluginManager.addPreset(presetName, options);
