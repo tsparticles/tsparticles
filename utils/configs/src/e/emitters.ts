@@ -1,4 +1,4 @@
-import { type ISourceOptions, MoveDirection } from "@tsparticles/engine";
+import { type ISourceOptions, MoveDirection } from "@tsparticles/core";
 
 const options: ISourceOptions = {
   key: "emitters",

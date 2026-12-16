@@ -1,10 +1,6 @@
 import {
-  AnimatableColor,
   type IOptionLoader,
-  type IParticlesOptions,
-  type IRangedCoordinates,
-  type MoveDirection,
-  type MoveDirectionAlt,
+  type RangeValue,
   type RecursivePartial,
   type SingleOrMultiple,
   deepExtend,
@@ -12,7 +8,8 @@ import {
   isNull,
   loadProperty,
   setRangeValue,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
+import { EmitterColor } from "./EmitterColor.js";
 import { EmitterLife } from "./EmitterLife.js";
 import { EmitterRate } from "./EmitterRate.js";
 import { EmitterShape } from "./EmitterShape.js";
@@ -31,7 +28,7 @@ export class Emitter implements IEmitter, IOptionLoader<IEmitter> {
   /**
    * The direction of the emitted particles
    */
-  direction?: MoveDirection | keyof typeof MoveDirection | MoveDirectionAlt | number;
+  direction?: string | number;
   /**
    * The DOM element id to link the emitter to an HTML element
    */
@@ -59,11 +56,11 @@ export class Emitter implements IEmitter, IOptionLoader<IEmitter> {
   /**
    * Particles emitted customization
    */
-  particles?: SingleOrMultiple<RecursivePartial<IParticlesOptions>>;
+  particles?: SingleOrMultiple<object>;
   /**
    * The relative position of the emitter
    */
-  position?: RecursivePartial<IRangedCoordinates>;
+  position?: RecursivePartial<{ x: RangeValue; y: RangeValue }>;
   /**
    * The particles emitting rate options
    */
@@ -83,11 +80,11 @@ export class Emitter implements IEmitter, IOptionLoader<IEmitter> {
   /**
    * The particle spawn fill color
    */
-  spawnFillColor?: AnimatableColor;
+  spawnFillColor?: EmitterColor;
   /**
    * The particle spawn stroke color
    */
-  spawnStrokeColor?: AnimatableColor;
+  spawnStrokeColor?: EmitterColor;
   /** The number of starting particles of the emitter */
   startCount = 0;
 
@@ -123,7 +120,7 @@ export class Emitter implements IEmitter, IOptionLoader<IEmitter> {
     loadProperty(this, "name", data.name);
 
     this.particles = executeOnSingleOrMultiple(data.particles, particles => {
-      return deepExtend({}, particles) as RecursivePartial<IParticlesOptions>;
+      return deepExtend({}, particles) as object;
     });
 
     this.rate.load(data.rate);
@@ -143,13 +140,13 @@ export class Emitter implements IEmitter, IOptionLoader<IEmitter> {
     }
 
     if (data.spawnFillColor !== undefined) {
-      this.spawnFillColor ??= new AnimatableColor();
+      this.spawnFillColor ??= new EmitterColor();
 
       this.spawnFillColor.load(data.spawnFillColor);
     }
 
     if (data.spawnStrokeColor !== undefined) {
-      this.spawnStrokeColor ??= new AnimatableColor();
+      this.spawnStrokeColor ??= new EmitterColor();
 
       this.spawnStrokeColor.load(data.spawnStrokeColor);
     }

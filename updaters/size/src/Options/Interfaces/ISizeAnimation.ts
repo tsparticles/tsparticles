@@ -1,4 +1,4 @@
-import type { DestroyType, IRangedAnimation } from "@tsparticles/engine";
+import type { DestroyType, IRangedAnimation } from "@tsparticles/core";
 
 /** Size animation options */
 export interface ISizeAnimation extends IRangedAnimation {

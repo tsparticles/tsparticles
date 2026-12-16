@@ -1,19 +1,20 @@
-import type { Container, IContainerPlugin, IPlugin, RecursivePartial } from "@tsparticles/engine";
-import type { IMotionOptions, MotionOptions } from "./types.js";
+import type { IMotionOptions, MotionContainer, MotionOptions } from "./types.js";
 import { Motion } from "./Options/Classes/Motion.js";
+import type { MotionPluginInstance } from "./MotionPluginInstance.js";
+import type { RecursivePartial } from "@tsparticles/core";
 
 /**
  */
-export class MotionPlugin implements IPlugin {
+export class MotionPlugin {
   readonly id = "motion";
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: MotionContainer): Promise<MotionPluginInstance> {
     const { MotionPluginInstance } = await import("./MotionPluginInstance.js");
 
     return new MotionPluginInstance(container);
   }
 
-  loadOptions(_container: Container, options: MotionOptions, source?: RecursivePartial<IMotionOptions>): void {
+  loadOptions(_container: unknown, options: MotionOptions, source?: RecursivePartial<IMotionOptions>): void {
     if (!this.needsPlugin()) {
       return;
     }

@@ -5,7 +5,7 @@ import {
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IRollLight } from "../Interfaces/IRollLight.js";
 
 /** Roll light options class */

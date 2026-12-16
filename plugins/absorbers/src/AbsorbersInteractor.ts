@@ -6,14 +6,7 @@ import {
   type InteractivityParticle,
   type Modes,
 } from "@tsparticles/plugin-interactivity";
-import {
-  type IDelta,
-  type RecursivePartial,
-  getDistanceSq,
-  isArray,
-  isInArray,
-  itemFromArray,
-} from "@tsparticles/engine";
+import { type IDelta, type RecursivePartial, getDistanceSq, isInArray, itemFromArray } from "@tsparticles/core";
 import { Absorber } from "./Options/Classes/Absorber.js";
 import type { AbsorberContainer } from "./AbsorberContainer.js";
 import type { AbsorberInstance } from "./AbsorberInstance.js";
@@ -30,6 +23,7 @@ export class AbsorbersInteractor extends ExternalInteractorBase<AbsorberContaine
    * Handles the click mode for adding absorbers
    */
   handleClickMode: (mode: string, interactivityData: IInteractivityData) => void;
+
   /**
    * The maximum distance for the interactor
    */
@@ -91,7 +85,8 @@ export class AbsorbersInteractor extends ExternalInteractorBase<AbsorberContaine
         }
       }
 
-      const absorbersModeOptions = itemFromArray(absorbers) ?? new Absorber();
+      const absorbersModeOptions =
+        itemFromArray(absorbers, undefined, true, container.engine.getRandomFn()) ?? new Absorber();
 
       void this.#instancesManager.addAbsorber(container, absorbersModeOptions, clickPosition);
     };
@@ -100,7 +95,7 @@ export class AbsorbersInteractor extends ExternalInteractorBase<AbsorberContaine
   /**
    * Clears the interactor state
    */
-  clear(): void {
+  override clear(): void {
     // no-op
   }
 
@@ -197,7 +192,7 @@ export class AbsorbersInteractor extends ExternalInteractorBase<AbsorberContaine
         continue;
       }
 
-      if (isArray(source.absorbers)) {
+      if (Array.isArray(source.absorbers)) {
         for (const absorber of source.absorbers) {
           const tmp = new Absorber();
 
@@ -218,7 +213,7 @@ export class AbsorbersInteractor extends ExternalInteractorBase<AbsorberContaine
   /**
    * Resets the interactor state
    */
-  reset(): void {
+  override reset(): void {
     // no-op
   }
 }

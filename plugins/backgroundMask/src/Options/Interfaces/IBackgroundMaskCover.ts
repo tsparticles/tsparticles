@@ -1,4 +1,6 @@
-import type { BackgroundDrawContext, IDelta, IOptionsColor } from "@tsparticles/engine";
+import type { IDelta, IOptionsColor } from "@tsparticles/core";
+
+export type BackgroundDrawContext = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 
 /**
  * The background cover customization

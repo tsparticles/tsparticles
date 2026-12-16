@@ -1,32 +1,19 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { AbsorberEngine } from "./AbsorberContainer.js";
+import type { IEngine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
-/**
- * @param engine - The engine to load the shape in
- */
-export async function loadAbsorbersPluginSimple(engine: Engine): Promise<void> {
+/** @param engine - The engine to load the plugin in */
+export async function loadAbsorbersPluginSimple(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e: Engine) => {
-    const [
-        { getAbsorbersInstancesManager },
-        { AbsorbersPlugin },
-      ] = await Promise.all([
+  await engine.pluginManager.register(async e => {
+    const [{ getAbsorbersInstancesManager }, { AbsorbersPlugin }] = await Promise.all([
         import("./getAbsorbersInstancesManager.js"),
         import("./AbsorbersPlugin.js"),
       ]),
-      pluginManager = e.pluginManager,
-      instancesManager = await getAbsorbersInstancesManager(e);
+      instancesManager = await getAbsorbersInstancesManager(e as AbsorberEngine);
 
-    pluginManager.addPlugin(new AbsorbersPlugin(instancesManager));
+    e.pluginManager.addPlugin(new AbsorbersPlugin(instancesManager));
   });
 }
-
-export type * from "./AbsorberContainer.js";
-export type * from "./Options/Interfaces/IAbsorber.js";
-export type * from "./Options/Interfaces/IAbsorberLife.js";
-export type * from "./Options/Interfaces/IAbsorberSize.js";
-export type * from "./Options/Interfaces/IAbsorberSizeLimit.js";
-export type * from "./Options/Interfaces/IAbsorberSplit.js";
-export type * from "./types.js";

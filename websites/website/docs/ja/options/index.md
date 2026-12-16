@@ -79,7 +79,7 @@
 
 - Main options docs: [`tsparticles/markdown/Options.md`](https://github.com/tsparticles/tsparticles/blob/main/markdown/Options.md)
 - Detailed option pages: [`tsparticles/markdown/Options/`](https://github.com/tsparticles/tsparticles/tree/main/markdown/Options)
-- Type interfaces: [`tsparticles/engine/src/Options/Interfaces`](https://github.com/tsparticles/tsparticles/tree/main/engine/src/Options/Interfaces)
+- Type interfaces: [`tsparticles/foundation/engine/src/Options/Interfaces`](https://github.com/tsparticles/tsparticles/tree/main/foundation/engine/src/Options/Interfaces)
 
 ## Most-used root options
 

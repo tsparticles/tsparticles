@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import { PolygonDrawer } from "./PolygonDrawer.js";
 import { TriangleDrawer } from "./TriangleDrawer.js";
 
@@ -7,7 +7,7 @@ declare const __VERSION__: string;
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadGenericPolygonShape(engine: Engine): Promise<void> {
+export async function loadGenericPolygonShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
@@ -18,7 +18,7 @@ export async function loadGenericPolygonShape(engine: Engine): Promise<void> {
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadTriangleShape(engine: Engine): Promise<void> {
+export async function loadTriangleShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
@@ -29,7 +29,7 @@ export async function loadTriangleShape(engine: Engine): Promise<void> {
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadPolygonShape(engine: Engine): Promise<void> {
+export async function loadPolygonShape(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await Promise.all([

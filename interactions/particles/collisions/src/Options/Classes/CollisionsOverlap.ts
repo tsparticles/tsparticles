@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { ICollisionsOverlap } from "../Interfaces/ICollisionsOverlap.js";
 
 export class CollisionsOverlap implements ICollisionsOverlap, IOptionLoader<ICollisionsOverlap> {

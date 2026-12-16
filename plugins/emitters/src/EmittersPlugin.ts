@@ -1,20 +1,12 @@
-import {
-  type Container,
-  type IContainerPlugin,
-  type IOptions,
-  type IPlugin,
-  type RecursivePartial,
-  executeOnSingleOrMultiple,
-  isArray,
-} from "@tsparticles/engine";
-import type { EmitterOptions, IEmitterOptions } from "./types.js";
+import type { EmitterOptions, EmittersContainerPlugin, IEmitterOptions } from "./types.js";
+import { type RecursivePartial, executeOnSingleOrMultiple } from "@tsparticles/core";
 import { Emitter } from "./Options/Classes/Emitter.js";
 import type { EmitterContainer } from "./EmitterContainer.js";
 import type { EmittersInstancesManager } from "./EmittersInstancesManager.js";
 
 /**
  */
-export class EmittersPlugin implements IPlugin {
+export class EmittersPlugin {
   readonly id = "emitters";
 
   readonly #instancesManager;
@@ -23,13 +15,13 @@ export class EmittersPlugin implements IPlugin {
     this.#instancesManager = instancesManager;
   }
 
-  async getPlugin(container: EmitterContainer): Promise<IContainerPlugin> {
+  async getPlugin(container: EmitterContainer): Promise<EmittersContainerPlugin> {
     const { EmittersPluginInstance } = await import("./EmittersPluginInstance.js");
 
     return new EmittersPluginInstance(this.#instancesManager, container);
   }
 
-  loadOptions(_container: Container, options: EmitterOptions, source?: RecursivePartial<IEmitterOptions>): void {
+  loadOptions(_container: EmitterContainer, options: EmitterOptions, source?: RecursivePartial<IEmitterOptions>): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }
@@ -45,13 +37,13 @@ export class EmittersPlugin implements IPlugin {
     }
   }
 
-  needsPlugin(options?: RecursivePartial<IOptions & IEmitterOptions>): boolean {
+  needsPlugin(options?: RecursivePartial<IEmitterOptions>): boolean {
     if (!options) {
       return false;
     }
 
     const emitters = options.emitters;
 
-    return (isArray(emitters) && !!emitters.length) || emitters !== undefined;
+    return (Array.isArray(emitters) && !!emitters.length) || emitters !== undefined;
   }
 }

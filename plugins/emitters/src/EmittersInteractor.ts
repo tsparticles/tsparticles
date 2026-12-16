@@ -11,13 +11,11 @@ import {
   type RecursivePartial,
   type SingleOrMultiple,
   executeOnSingleOrMultiple,
-  getRandom,
   half,
-  isArray,
   isInArray,
   itemFromArray,
   minIndex,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { Emitter } from "./Options/Classes/Emitter.js";
 import { EmitterClickMode } from "./Enums/EmitterClickMode.js";
 import type { EmitterContainer } from "./EmitterContainer.js";
@@ -38,6 +36,7 @@ export class EmittersInteractor extends ExternalInteractorBase<EmitterContainer>
    * Handles click mode for adding emitters on click
    */
   handleClickMode: (mode: string, interactivityData: IInteractivityData) => void;
+
   /**
    * The maximum distance for the interactor
    */
@@ -65,7 +64,7 @@ export class EmittersInteractor extends ExternalInteractorBase<EmitterContainer>
 
       let emittersModeOptions: SingleOrMultiple<IEmitter> | undefined;
 
-      if (isArray(modeEmitters.value)) {
+      if (Array.isArray(modeEmitters.value)) {
         const minLength = 0,
           modeEmittersCount = modeEmitters.value.length;
 
@@ -75,7 +74,7 @@ export class EmittersInteractor extends ExternalInteractorBase<EmitterContainer>
           const usedIndexes = new Set<number>();
 
           for (let i = 0; i < modeEmitters.random.count; i++) {
-            const idx = Math.floor(getRandom() * modeEmitters.value.length);
+            const idx = Math.floor(container.engine.getRandom() * modeEmitters.value.length);
 
             if (usedIndexes.has(idx) && usedIndexes.size < modeEmittersCount) {
               i--;
@@ -111,7 +110,7 @@ export class EmittersInteractor extends ExternalInteractorBase<EmitterContainer>
   /**
    * Clears the interactor state
    */
-  clear(): void {
+  override clear(): void {
     // no-op
   }
 
@@ -219,7 +218,7 @@ export class EmittersInteractor extends ExternalInteractorBase<EmitterContainer>
         continue;
       }
 
-      if (isArray(source.emitters)) {
+      if (Array.isArray(source.emitters)) {
         for (const emitter of source.emitters) {
           const tmp = new Emitter();
 
@@ -233,7 +232,7 @@ export class EmittersInteractor extends ExternalInteractorBase<EmitterContainer>
         options.emitters.random.enable = emitterModeOptions.random?.enable ?? options.emitters.random.enable;
         options.emitters.random.count = emitterModeOptions.random?.count ?? options.emitters.random.count;
 
-        if (isArray(emitterModeOptions.value)) {
+        if (Array.isArray(emitterModeOptions.value)) {
           for (const emitter of emitterModeOptions.value) {
             const tmp = new Emitter();
 
@@ -274,7 +273,7 @@ export class EmittersInteractor extends ExternalInteractorBase<EmitterContainer>
   /**
    * Resets the interactor state
    */
-  reset(): void {
+  override reset(): void {
     // no-op
   }
 }

@@ -1,4 +1,4 @@
-import { type Container, type Particle, type RecursivePartial, deepExtend } from "@tsparticles/engine";
+import { type Container, type Engine, type Particle, type RecursivePartial, deepExtend } from "@tsparticles/engine";
 import type { IParticlesJS, IParticlesJSOptions } from "./IParticlesJS.js";
 import type { InteractivityEngine } from "@tsparticles/plugin-interactivity";
 
@@ -123,7 +123,7 @@ const defaultMinOpacity = 0,
    * @returns The initialization object with pJSDom and particlesJS
    */
   initParticlesJS = (
-    engine: InteractivityEngine,
+    engine: Engine & InteractivityEngine,
   ): {
     /**
      * @deprecated this method is obsolete, please use the new `tsParticles.load`
@@ -318,14 +318,19 @@ const defaultMinOpacity = 0,
      */
     // eslint-disable-next-line @typescript-eslint/no-deprecated
     particlesJS.setOnClickHandler = (callback: (e: Event, particles?: Particle[]) => void): void => {
-      engine.pluginManager.setOnClickHandler?.(callback);
+      const interactivityCallback = callback as unknown as Parameters<
+        NonNullable<typeof engine.pluginManager.setOnClickHandler>
+      >[0];
+
+      engine.pluginManager.setOnClickHandler?.(interactivityCallback);
     };
 
     /**
      * All the {@link Container} objects loaded
      * @deprecated this method is obsolete, please use the new `tsParticles.dom`
      */
-    const pJSDom = engine.items;
+    // Engine items are runtime Containers; the legacy API preserves its concrete Container[] surface.
+    const pJSDom = engine.items as unknown as Container[];
 
     // eslint-disable-next-line @typescript-eslint/no-deprecated
     return { particlesJS, pJSDom };

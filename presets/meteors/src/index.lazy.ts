@@ -7,6 +7,7 @@ const presetName = "meteors";
  */
 export async function loadMeteorsPreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
+    // The callback uses this live Engine instance, though register types it as IEngine.
     const [
         { loadBasic },
         { loadEmittersPluginSimple },
@@ -21,14 +22,14 @@ export async function loadMeteorsPreset(engine: Engine): Promise<void> {
         import("./options.js"),
       ]),
       loadEmittersCustom = async (eng: Engine): Promise<void> => {
-        await loadEmittersPluginSimple(eng);
+        await loadEmittersPluginSimple(eng as unknown as Parameters<typeof loadEmittersPluginSimple>[0]);
         await loadEmittersShapeSquare(eng);
       };
 
     await Promise.all([
-      loadBasic(e),
-      loadEmittersCustom(e),
-      loadTrailEffect(e),
+      loadBasic(e as Engine),
+      loadEmittersCustom(e as Engine),
+      loadTrailEffect(e as Engine),
     ]);
 
     e.pluginManager.addPreset(presetName, options);

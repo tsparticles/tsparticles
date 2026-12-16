@@ -5,7 +5,7 @@ import {
   isNull,
   isNumber,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { AbsorberSizeLimit } from "./AbsorberSizeLimit.js";
 import type { IAbsorberSize } from "../Interfaces/IAbsorberSize.js";
 

@@ -1,6 +1,6 @@
 import type { IRepulseBase } from "./IRepulseBase.js";
 import type { IRepulseDiv } from "./IRepulseDiv.js";
-import type { SingleOrMultiple } from "@tsparticles/engine";
+import type { SingleOrMultiple } from "@tsparticles/core";
 
 /** Repulse mode options */
 export interface IRepulse extends IRepulseBase {

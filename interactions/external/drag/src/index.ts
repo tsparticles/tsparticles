@@ -2,7 +2,7 @@ import { type InteractivityEngine, ensureInteractivityPluginLoaded } from "@tspa
 export type { DragContainer, DragMode, IDragMode } from "./Types.js";
 export { Drag } from "./Options/Classes/Drag.js";
 import { Dragger } from "./Dragger.js";
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 export type { IDrag } from "./Options/Interfaces/IDrag.js";
 
 declare const __VERSION__: string;
@@ -13,13 +13,15 @@ declare const __VERSION__: string;
  * by setting `interactivity.events.onClick.mode` to `"drag"`.
  * @param engine - The engine to register the interaction into
  */
-export async function loadExternalDragInteraction(engine: Engine): Promise<void> {
+export async function loadExternalDragInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e: InteractivityEngine) => {
-    ensureInteractivityPluginLoaded(e);
+  await engine.pluginManager.register(e => {
+    const interactivityEngine = e as InteractivityEngine;
 
-    e.pluginManager.addInteractor?.("externalDrag", container => {
+    ensureInteractivityPluginLoaded(interactivityEngine);
+
+    interactivityEngine.pluginManager.addInteractor?.("externalDrag", container => {
       return Promise.resolve(new Dragger(container));
     });
   });

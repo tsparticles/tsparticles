@@ -4,7 +4,7 @@ import {
   type SingleOrMultiple,
   isNull,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { DivType } from "../../../Enums/DivType.js";
 import type { IDivEvent } from "../../Interfaces/Events/IDivEvent.js";
 

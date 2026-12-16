@@ -1,17 +1,14 @@
+import type { EmojiContainer, EmojiParticle } from "./EmojiParticle.js";
 import {
-  type Container,
   type IShapeDrawData,
   type IShapeDrawer,
-  type SingleOrMultiple,
   double,
   executeOnSingleOrMultiple,
   getRangeMax,
   isInArray,
   itemFromSingleOrMultiple,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { drawEmoji, validTypes } from "./Utils.js";
-import type { EmojiParticle } from "./EmojiParticle.js";
-import type { IEmojiShape } from "./IEmojiShape.js";
 import { loadFont } from "@tsparticles/canvas-utils";
 
 const defaultFont = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif',
@@ -58,7 +55,7 @@ export class EmojiDrawer implements IShapeDrawer<EmojiParticle> {
    * Loads the required emoji fonts
    * @param container - The container to handle
    */
-  async init(container: Container): Promise<void> {
+  async init(container: EmojiContainer): Promise<void> {
     const options = container.actualOptions,
       shapeData = options.particles.shape;
 
@@ -66,8 +63,13 @@ export class EmojiDrawer implements IShapeDrawer<EmojiParticle> {
       return;
     }
 
-    const promises: Promise<void>[] = [loadFont(defaultFont)],
-      shapeOptions = validTypes.map(t => shapeData.options[t])[firstItem] as SingleOrMultiple<IEmojiShape>;
+    const shapeOptions = validTypes.map(t => shapeData.options[t])[firstItem];
+
+    if (!shapeOptions) {
+      return;
+    }
+
+    const promises: Promise<void>[] = [loadFont(defaultFont)];
 
     executeOnSingleOrMultiple(shapeOptions, shape => {
       if (shape.font) {
@@ -91,14 +93,19 @@ export class EmojiDrawer implements IShapeDrawer<EmojiParticle> {
    * @param container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(container: Container, particle: EmojiParticle): void {
-    const shapeData = particle.shapeData as unknown as IEmojiShape;
+  particleInit(container: EmojiContainer, particle: EmojiParticle): void {
+    const shapeData = particle.shapeData;
 
-    if (!shapeData.value) {
+    if (!shapeData?.value) {
       return;
     }
 
-    const emoji = itemFromSingleOrMultiple(shapeData.value, particle.randomIndexData);
+    const emoji = itemFromSingleOrMultiple(
+      shapeData.value,
+      particle.randomIndexData,
+      undefined,
+      container.engine.getRandomFn(),
+    );
 
     if (!emoji) {
       return;

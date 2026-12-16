@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Vibrant Electric",
@@ -7,14 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#3D5AF1",
-        "#7B2CBF",
-        "#C60C30",
-        "#FF006E",
-        "#FFBE0B",
-        "#8338EC",
-      ],
+      value: ["#3D5AF1", "#7B2CBF", "#C60C30", "#FF006E", "#FFBE0B", "#8338EC"],
     },
   },
 };

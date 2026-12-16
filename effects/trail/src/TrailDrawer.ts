@@ -1,25 +1,35 @@
 import {
-  type Container,
   type ICoordinates,
+  type IDimension,
   type IEffectDrawer,
-  type IParticleCanvasBoundsData,
   type IShapeDrawData,
   type IShapeValues,
-  OutMode,
-  OutModeDirection,
-  type Particle,
   type RangeValue,
   defaultAlpha,
-  defaultTransform,
   double,
   getRangeValue,
   half,
   originPoint,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
+
+const outModeBounce = "bounce",
+  outModeDestroy = "destroy",
+  outModeSplit = "split",
+  defaultTransform = { a: 1, b: 0, c: 0, d: 1 };
+
+type TrailDirection = "bottom" | "left" | "right" | "top";
+type TrailOutMode = "bounce" | "destroy" | "none" | "out" | "split";
+
+interface IParticleCanvasBoundsData {
+  canvasSize: IDimension;
+  direction?: TrailDirection;
+  outMode?: TrailOutMode;
+  particle: TrailParticle;
+  radius: number;
+}
 
 const minTrailLength = 3,
   trailLengthOffset = 1,
-  minWidth = -1,
   firstIndex = 0,
   defaultLength = 10,
   loopTrailLengthOffset = 2,
@@ -59,9 +69,11 @@ export interface ITrailData extends IShapeValues {
 /**
  * Trail effect particle extension type
  */
-export type TrailParticle = Particle & {
+export interface TrailParticle {
   /** Trail effect data */
   effectData?: ITrailData;
+  justWarped: boolean;
+  position: ICoordinates;
   /** Trail step history */
   trail?: TrailStep[];
   /** Whether the trail fades */
@@ -74,10 +86,20 @@ export type TrailParticle = Particle & {
   trailMinWidth?: number;
   /** Whether to apply transform data */
   trailTransform?: boolean;
-};
+  getPosition(): ICoordinates;
+}
+
+export interface TrailContainer {
+  engine: {
+    getRandomFn(): () => number;
+  };
+  retina: {
+    pixelRatio: number;
+  };
+}
 
 /**
- *
+ * Checks whether the particle (or its trail) is still inside the canvas for the given out-of-bounds direction. Returns undefined when the direction is not handled.
  * @param data - The canvas bounds data.
  * @param isBounce - Whether the particle is bouncing or splitting.
  * @param bouncePosition - The particle position used for bounce checks.
@@ -87,7 +109,7 @@ export type TrailParticle = Particle & {
  * @param maxY - The bottommost trail bound.
  */
 function isInsideByDirection(
-  data: IParticleCanvasBoundsData<TrailParticle>,
+  data: IParticleCanvasBoundsData,
   isBounce: boolean,
   bouncePosition: ICoordinates,
   minX: number,
@@ -98,13 +120,13 @@ function isInsideByDirection(
   const { canvasSize, direction, radius } = data;
 
   switch (direction) {
-    case OutModeDirection.bottom:
+    case "bottom":
       return isBounce ? bouncePosition.y + radius < canvasSize.height : minY <= canvasSize.height;
-    case OutModeDirection.left:
+    case "left":
       return isBounce ? bouncePosition.x - radius > minBound : maxX >= minBound;
-    case OutModeDirection.right:
+    case "right":
       return isBounce ? bouncePosition.x + radius < canvasSize.width : minX <= canvasSize.width;
-    case OutModeDirection.top:
+    case "top":
       return isBounce ? bouncePosition.y - radius > minBound : maxY >= minBound;
     default:
       return undefined;
@@ -114,13 +136,13 @@ function isInsideByDirection(
 /** Trail effect drawer plugin */
 export class TrailDrawer implements IEffectDrawer<TrailParticle> {
   /** The particles container */
-  readonly #container;
+  readonly #container: TrailContainer;
 
   /**
    * TrailDrawer constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: TrailContainer) {
     this.#container = container;
   }
 
@@ -133,7 +155,8 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
       container = this.#container,
       diameter = drawRadius * double,
       pxRatio = container.retina.pixelRatio,
-      trail = particle.trail;
+      trail = particle.trail,
+      trailTransform = particle.trailTransform;
 
     if (!trail || !particle.trailLength) {
       return;
@@ -144,7 +167,7 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
 
     trail.push({
       break: particle.justWarped,
-      color: context.fillStyle || context.strokeStyle,
+      color: context.fillStyle,
       position: {
         x: currentPos.x,
         y: currentPos.y,
@@ -152,22 +175,28 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
       transformData,
     });
 
-    if (trail.length < minTrailLength) {
-      return;
-    }
-
     const pathLengthFloor = Math.floor(pathLength);
 
     if (trail.length > pathLengthFloor) {
       trail.splice(firstIndex, trail.length - pathLengthFloor);
     }
 
-    const trailLength = Math.min(trail.length, pathLength);
+    // The splice keeps the history within the configured path length.
+    const trailLength = trail.length;
+
+    if (trailLength < minTrailLength) {
+      // The step is stored before drawing begins so the trail history can grow.
+      return;
+    }
 
     context.save();
 
     context.lineCap = "butt";
     context.lineJoin = "round";
+
+    if (!trailTransform) {
+      context.setTransform(defaultTransform.a, defaultTransform.b, defaultTransform.c, defaultTransform.d, 0, 0);
+    }
 
     for (let i = trailLength - loopTrailLengthOffset; i > loopTrailLengthMinIndex; i--) {
       const previousStep = trail[i + trailLengthOffset],
@@ -187,30 +216,44 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
         continue;
       }
 
-      context.setTransform(
-        stepTransformData.a,
-        stepTransformData.b,
-        stepTransformData.c,
-        stepTransformData.d,
-        position.x,
-        position.y,
-      );
+      if (particle.trailMaxWidth === 0) {
+        // Canvas ignores a zero lineWidth and would otherwise reuse the previous width.
+        continue;
+      }
 
-      const startX = (previousPosition.x + position.x) * half - position.x,
-        startY = (previousPosition.y + position.y) * half - position.y,
-        endX = (position.x + nextPosition.x) * half - position.x,
-        endY = (position.y + nextPosition.y) * half - position.y;
+      if (trailTransform) {
+        context.setTransform(
+          stepTransformData.a,
+          stepTransformData.b,
+          stepTransformData.c,
+          stepTransformData.d,
+          position.x,
+          position.y,
+        );
+      }
+
+      const startX = (previousPosition.x + position.x) * half - (trailTransform ? position.x : 0),
+        startY = (previousPosition.y + position.y) * half - (trailTransform ? position.y : 0),
+        endX = (position.x + nextPosition.x) * half - (trailTransform ? position.x : 0),
+        endY = (position.y + nextPosition.y) * half - (trailTransform ? position.y : 0),
+        controlX = trailTransform ? originPoint.x : position.x,
+        controlY = trailTransform ? originPoint.y : position.y;
 
       context.beginPath();
       context.moveTo(startX, startY);
-      context.quadraticCurveTo(originPoint.x, originPoint.y, endX, endY);
+      context.quadraticCurveTo(controlX, controlY, endX, endY);
 
-      const width = Math.max((i / trailLength) * diameter, pxRatio, (particle.trailMinWidth ?? minWidth) * drawScale),
+      const width = Math.max(
+          (i / trailLength) * diameter,
+          pxRatio,
+          (particle.trailMinWidth ?? defaultWidth) * drawScale,
+        ),
         oldAlpha = context.globalAlpha;
 
       context.globalAlpha = particle.trailFade ? i / trailLength : defaultAlpha;
 
-      context.lineWidth = particle.trailMaxWidth ? Math.min(width, particle.trailMaxWidth * drawScale) : width;
+      context.lineWidth =
+        particle.trailMaxWidth !== undefined ? Math.min(width, particle.trailMaxWidth * drawScale) : width;
       context.strokeStyle = step.color;
       context.stroke();
 
@@ -220,7 +263,12 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
     context.restore();
   }
 
-  isInsideCanvas(data: IParticleCanvasBoundsData<TrailParticle>): boolean {
+  /**
+   * Checks whether the particle is inside the canvas bounds for its out mode.
+   * @param data - The canvas bounds data.
+   * @returns Whether the particle is inside the canvas.
+   */
+  isInsideCanvas(data: IParticleCanvasBoundsData): boolean {
     const { canvasSize, outMode, particle, radius } = data,
       position = particle.position,
       trail = particle.trail;
@@ -230,9 +278,9 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
       minY = position.y - radius,
       maxY = position.y + radius;
 
-    const useTrailBounds = outMode !== OutMode.bounce && outMode !== OutMode.split;
+    const useTrailBounds = outMode !== outModeBounce && outMode !== outModeSplit;
 
-    if (trail?.length && useTrailBounds) {
+    if (trail && useTrailBounds) {
       const widthPadding = Math.max(
         radius,
         particle.trailMaxWidth ?? defaultWidth,
@@ -247,8 +295,8 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
       }
     }
 
-    const strictBounds = outMode === OutMode.destroy,
-      isBounce = outMode === OutMode.bounce || outMode === OutMode.split,
+    const strictBounds = outMode === outModeDestroy,
+      isBounce = outMode === outModeBounce || outMode === outModeSplit,
       bouncePosition = isBounce ? particle.getPosition() : position,
       directionalResult = isInsideByDirection(data, isBounce, bouncePosition, minX, maxX, minY, maxY);
 
@@ -258,10 +306,10 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
 
     if (!strictBounds) {
       return (
-        position.x + radius >= minBound &&
-        position.y + radius >= minBound &&
-        position.x - radius <= canvasSize.width &&
-        position.y - radius <= canvasSize.height
+        bouncePosition.x + radius >= minBound &&
+        bouncePosition.y + radius >= minBound &&
+        bouncePosition.x - radius <= canvasSize.width &&
+        bouncePosition.y - radius <= canvasSize.height
       );
     }
 
@@ -269,23 +317,39 @@ export class TrailDrawer implements IEffectDrawer<TrailParticle> {
   }
 
   /**
+   * Releases particle-specific trail history when the particle is removed
+   * @param particle - The particle to process
+   */
+  particleDestroy(particle: TrailParticle): void {
+    delete particle.trail;
+    delete particle.trailFade;
+    delete particle.trailLength;
+    delete particle.trailMaxWidth;
+    delete particle.trailMinWidth;
+    delete particle.trailTransform;
+  }
+
+  /**
    * Initializes trail-related particle properties
    * @param container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(container: Container, particle: TrailParticle): void {
+  particleInit(container: TrailContainer, particle: TrailParticle): void {
     particle.trail = [];
 
-    const effectData = particle.effectData;
+    const { effectData } = particle;
 
     particle.trailFade = effectData?.fade ?? true;
-    particle.trailLength = getRangeValue(effectData?.length ?? defaultLength) * container.retina.pixelRatio;
-    particle.trailMaxWidth = effectData?.maxWidth
-      ? getRangeValue(effectData.maxWidth) * container.retina.pixelRatio
-      : undefined;
-    particle.trailMinWidth = effectData?.minWidth
-      ? getRangeValue(effectData.minWidth) * container.retina.pixelRatio
-      : undefined;
+    particle.trailLength =
+      getRangeValue(effectData?.length ?? defaultLength, container.engine.getRandomFn()) * container.retina.pixelRatio;
+    particle.trailMaxWidth =
+      effectData?.maxWidth !== undefined
+        ? getRangeValue(effectData.maxWidth, container.engine.getRandomFn()) * container.retina.pixelRatio
+        : undefined;
+    particle.trailMinWidth =
+      effectData?.minWidth !== undefined
+        ? getRangeValue(effectData.minWidth, container.engine.getRandomFn()) * container.retina.pixelRatio
+        : undefined;
     particle.trailTransform = effectData?.transform ?? false;
   }
 }

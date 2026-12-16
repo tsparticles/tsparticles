@@ -1,7 +1,7 @@
 import type { IInteractivityParticleOptions } from "./Options/Interfaces/IInteractivityParticleOptions.js";
-import type { InteractivityContainer } from "@tsparticles/plugin-interactivity";
 import type { InteractivityParticleOptions } from "./Options/Classes/InteractivityParticleOptions.js";
 import type { InteractivityParticleOptionsData } from "./Options/Classes/InteractivityParticleOptionsData.js";
+import type { InteractivityRuntimeContainer } from "@tsparticles/plugin-interactivity";
 
 /** Particle mode interface */
 export interface IParticleMode {
@@ -14,6 +14,6 @@ export interface ParticleMode {
 }
 
 /** Interactivity particle container */
-export type InteractivityParticleContainer = InteractivityContainer & {
+export type InteractivityParticleContainer = InteractivityRuntimeContainer & {
   actualOptions: InteractivityParticleOptionsData;
 };

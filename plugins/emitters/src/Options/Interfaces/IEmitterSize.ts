@@ -1,4 +1,4 @@
-import type { IDimension, PixelMode } from "@tsparticles/engine";
+import type { IDimension, PixelMode } from "@tsparticles/core";
 
 /** The emitter size options */
 export interface IEmitterSize extends IDimension {

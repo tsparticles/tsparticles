@@ -1,10 +1,10 @@
-import {
-  type Container,
-  type ICoordinates,
-  type IDelta,
-  type Particle,
-  getItemsFromInitializer,
-} from "@tsparticles/engine";
+import type { ICoordinates, IDelta } from "@tsparticles/core";
+import type {
+  InteractivityContainer,
+  InteractivityRuntimeContainer,
+  InteractorInitializer,
+  Particle,
+} from "./types.js";
 import {
   clickEvent,
   touchCancelEvent,
@@ -12,6 +12,7 @@ import {
   touchMoveEvent,
   touchStartEvent,
 } from "./InteractivityConstants.js";
+import { ExternalInteractorBase } from "./BaseClasses/ExternalInteractorBase.js";
 import type { IExternalInteractor } from "./Interfaces/IExternalInteractor.js";
 import type { IInteractivityData } from "./Interfaces/IInteractivityData.js";
 import type { IInteractor } from "./Interfaces/IInteractor.js";
@@ -19,6 +20,7 @@ import type { IParticlesInteractor } from "./Interfaces/IParticlesInteractor.js"
 import { InteractivityEventListeners } from "./InteractivityEventListeners.js";
 import type { InteractivityPluginManager } from "./InteractivityPluginManagerTypes.js";
 import { InteractorType } from "./Enums/InteractorType.js";
+import { ParticlesInteractorBase } from "./BaseClasses/ParticlesInteractorBase.js";
 
 const clickRadius = 1,
   touchEndLengthOffset = 1,
@@ -59,16 +61,19 @@ export class InteractionManager {
    * The constructor of the interaction manager
    * @param container - the parent container
    */
-  readonly #container: Container;
+  readonly #container: InteractivityContainer;
 
   /** The event listeners instance */
   readonly #eventListeners;
+
+  #externalClearInteractors: IExternalInteractor[] = [];
 
   /**
    * Registered external interactivity managers
    * @internal
    */
   #externalInteractors: IExternalInteractor[];
+  #externalResetInteractors: IExternalInteractor[] = [];
 
   /** The intersection observer for viewport detection */
   readonly #intersectionObserver;
@@ -78,6 +83,7 @@ export class InteractionManager {
    * @internal
    */
   #particleInteractors: IParticlesInteractor[];
+  #particleResetInteractors: IParticlesInteractor[] = [];
 
   /**
    * The plugin manager used for registering the interactions managers
@@ -85,7 +91,7 @@ export class InteractionManager {
    */
   readonly #pluginManager;
 
-  constructor(pluginManager: InteractivityPluginManager, container: Container) {
+  constructor(pluginManager: InteractivityPluginManager, container: InteractivityContainer) {
     this.#container = container;
     this.#pluginManager = pluginManager;
     this.interactors = [];
@@ -274,16 +280,24 @@ export class InteractionManager {
       switch (interactor.type) {
         case InteractorType.external:
           this.#externalInteractors.push(interactor as IExternalInteractor);
-
           break;
         case InteractorType.particles:
           this.#particleInteractors.push(interactor as IParticlesInteractor);
-
           break;
       }
 
       interactor.init();
     }
+
+    this.#externalClearInteractors = this.#externalInteractors.filter(
+      interactor => interactor.clear !== ExternalInteractorBase.prototype.clear,
+    );
+    this.#externalResetInteractors = this.#externalInteractors.filter(
+      interactor => interactor.reset !== ExternalInteractorBase.prototype.reset,
+    );
+    this.#particleResetInteractors = this.#particleInteractors.filter(
+      interactor => interactor.reset !== ParticlesInteractorBase.prototype.reset,
+    );
   }
 
   /** Initializes all interactors from the plugin manager */
@@ -294,9 +308,16 @@ export class InteractionManager {
       return;
     }
 
-    this.interactors = await getItemsFromInitializer(this.#container, pluginManager.initializers.interactors);
+    this.interactors = await Promise.all(
+      [...pluginManager.initializers.interactors.values()].map((initializer: InteractorInitializer) =>
+        initializer(this.#container as InteractivityRuntimeContainer),
+      ),
+    );
     this.#externalInteractors = [];
     this.#particleInteractors = [];
+    this.#externalClearInteractors.length = 0;
+    this.#externalResetInteractors.length = 0;
+    this.#particleResetInteractors.length = 0;
   }
 
   /**
@@ -307,7 +328,7 @@ export class InteractionManager {
   particlesInteract(particle: Particle, delta: IDelta): void {
     const interactivityData = this.interactivityData;
 
-    for (const interactor of this.#externalInteractors) {
+    for (const interactor of this.#externalClearInteractors) {
       interactor.clear(particle, delta);
     }
 
@@ -331,13 +352,13 @@ export class InteractionManager {
   reset(particle: Particle): void {
     const interactivityData = this.interactivityData;
 
-    for (const interactor of this.#externalInteractors) {
+    for (const interactor of this.#externalResetInteractors) {
       if (interactor.isEnabled(interactivityData)) {
         interactor.reset(interactivityData, particle);
       }
     }
 
-    for (const interactor of this.#particleInteractors) {
+    for (const interactor of this.#particleResetInteractors) {
       if (interactor.isEnabled(particle, interactivityData)) {
         interactor.reset(interactivityData, particle);
       }
@@ -348,7 +369,11 @@ export class InteractionManager {
   startObserving(): void {
     const interactivityData = this.interactivityData;
 
-    if (interactivityData.element instanceof HTMLElement && this.#intersectionObserver) {
+    if (
+      typeof HTMLElement !== "undefined" &&
+      interactivityData.element instanceof HTMLElement &&
+      this.#intersectionObserver
+    ) {
       this.#intersectionObserver.observe(interactivityData.element);
     }
   }
@@ -357,7 +382,11 @@ export class InteractionManager {
   stopObserving(): void {
     const interactivityData = this.interactivityData;
 
-    if (interactivityData.element instanceof HTMLElement && this.#intersectionObserver) {
+    if (
+      typeof HTMLElement !== "undefined" &&
+      interactivityData.element instanceof HTMLElement &&
+      this.#intersectionObserver
+    ) {
       this.#intersectionObserver.unobserve(interactivityData.element);
     }
   }
@@ -367,14 +396,19 @@ export class InteractionManager {
     let maxTotalDistance = 0;
 
     for (const interactor of this.interactors) {
-      if (interactor.maxDistance > maxTotalDistance) {
-        maxTotalDistance = interactor.maxDistance;
+      const distance = interactor.maxDistance;
+
+      if (Number.isFinite(distance) && distance > maxTotalDistance) {
+        maxTotalDistance = distance;
       }
     }
 
-    const container = this.#container;
+    const container = this.#container,
+      cellSize = maxTotalDistance * container.retina.pixelRatio;
 
-    container.particles.grid.cellSize = maxTotalDistance * container.retina.pixelRatio;
+    if (Number.isFinite(cellSize) && cellSize > 0) {
+      container.particles.grid.cellSize = cellSize;
+    }
   }
 
   #intersectionManager(entries: IntersectionObserverEntry[]): void {

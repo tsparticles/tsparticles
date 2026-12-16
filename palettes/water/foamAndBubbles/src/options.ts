@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Foam & Bubbles",
@@ -9,22 +9,12 @@ export const options: IPalette = {
       fill: {
         enable: true,
         opacity: 0.7,
-        value: [
-          "#FFFFFF",
-          "#F0F8FF",
-          "#EAF8FF",
-          "#D0EEFF",
-          "#C8F0FF",
-        ],
+        value: ["#FFFFFF", "#F0F8FF", "#EAF8FF", "#D0EEFF", "#C8F0FF"],
       },
     },
     {
       stroke: {
-        value: [
-          "#FFFFFF",
-          "#F0F8FF",
-          "#EAF8FF",
-        ],
+        value: ["#FFFFFF", "#F0F8FF", "#EAF8FF"],
         width: {
           min: 0.4,
           max: 1,
@@ -35,20 +25,10 @@ export const options: IPalette = {
       fill: {
         enable: true,
         opacity: 0.55,
-        value: [
-          "#D0EEFF",
-          "#C8F0FF",
-          "#A0D0FF",
-          "#70AAFF",
-        ],
+        value: ["#D0EEFF", "#C8F0FF", "#A0D0FF", "#70AAFF"],
       },
       stroke: {
-        value: [
-          "#D0EEFF",
-          "#C8F0FF",
-          "#A0D0FF",
-          "#70AAFF",
-        ],
+        value: ["#D0EEFF", "#C8F0FF", "#A0D0FF", "#70AAFF"],
         width: {
           min: 1.2,
           max: 2.6,

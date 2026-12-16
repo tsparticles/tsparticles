@@ -1,11 +1,11 @@
-import type { Container, IContainerPlugin, IPlugin } from "@tsparticles/engine";
+import type { IExportVideoContainer, IExportVideoPluginInstance } from "./types.js";
 
 /** Video export plugin */
-export class ExportVideoPlugin implements IPlugin {
+export class ExportVideoPlugin {
   /** Plugin ID */
   readonly id = "export-video";
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: IExportVideoContainer): Promise<IExportVideoPluginInstance> {
     const { ExportVideoPluginInstance } = await import("./ExportVideoPluginInstance.js");
 
     return new ExportVideoPluginInstance(container);

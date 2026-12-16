@@ -5,8 +5,8 @@
  * message template in {@link "./ErrorMessages.js"} and to one row on the website errors
  * page (`https://particles.js.org/errors/#TSP-xxxx`).
  *
- * The interactivity plugin registers these codes at load time through
- * `addErrorMessages(ErrorMessages)`, so they never grow the engine catalog.
+ * The interactivity plugin resolves these codes from its local message table,
+ * so they never grow the engine catalog.
  */
 export const ErrorCodes = {
   /** The interactivity plugin is not loaded */

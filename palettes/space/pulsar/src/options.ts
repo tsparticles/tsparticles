@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Pulsar",
@@ -7,14 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#FFFFFF",
-        "#DDEEFF",
-        "#88BBFF",
-        "#4477FF",
-        "#1133AA",
-        "#000844",
-      ],
+      value: ["#FFFFFF", "#DDEEFF", "#88BBFF", "#4477FF", "#1133AA", "#000844"],
     },
   },
 };

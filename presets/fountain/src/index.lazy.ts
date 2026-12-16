@@ -1,3 +1,4 @@
+import type { EmittersEngine } from "@tsparticles/plugin-emitters/lazy";
 import type { Engine } from "@tsparticles/engine/lazy";
 
 const presetName = "fountain";
@@ -22,10 +23,10 @@ export async function loadFountainPreset(engine: Engine): Promise<void> {
     ]);
 
     await Promise.all([
-      loadBasic(e),
-      loadDestroyUpdater(e),
-      loadEmittersPluginSimple(e),
-      loadTrailPlugin(e),
+      loadBasic(e as Engine),
+      loadDestroyUpdater(e as Engine),
+      loadEmittersPluginSimple(e as EmittersEngine),
+      loadTrailPlugin(e as Engine),
     ]);
 
     e.pluginManager.addPreset(presetName, options);

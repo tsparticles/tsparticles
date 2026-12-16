@@ -1,6 +1,6 @@
 import type { TiltDirection, TiltDirectionAlt } from "../../TiltDirection.js";
 import type { ITiltAnimation } from "./ITiltAnimation.js";
-import type { IValueWithRandom } from "@tsparticles/engine";
+import type { IValueWithRandom } from "@tsparticles/core";
 
 /**
  * [[include:Options/Particles/Rotate.md]]

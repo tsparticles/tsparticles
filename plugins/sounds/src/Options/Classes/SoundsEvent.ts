@@ -2,12 +2,11 @@ import {
   type IOptionLoader,
   type RecursivePartial,
   type SingleOrMultiple,
-  isArray,
   isFunction,
   isNull,
   isString,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { FilterFunction } from "../../FilterFunctionTypes.js";
 import type { ISoundsEvent } from "../Interfaces/ISoundsEvent.js";
 import { SoundsAudio } from "./SoundsAudio.js";
@@ -37,7 +36,7 @@ export class SoundsEvent implements ISoundsEvent, IOptionLoader<ISoundsEvent> {
     loadProperty(this, "event", data.event);
 
     if (data.audio !== undefined) {
-      if (isArray(data.audio)) {
+      if (Array.isArray(data.audio)) {
         this.audio = data.audio.map(s => {
           const tmp = new SoundsAudio();
 

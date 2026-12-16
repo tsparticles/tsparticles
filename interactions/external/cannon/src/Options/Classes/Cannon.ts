@@ -1,4 +1,4 @@
-import { type RecursivePartial, loadProperty } from "@tsparticles/engine";
+import { type RecursivePartial, loadProperty } from "@tsparticles/core";
 import type { ICannon } from "../Interfaces/ICannon.js";
 
 /** Cannon mode options class */

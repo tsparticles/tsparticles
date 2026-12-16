@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Sunset Binary",
@@ -7,10 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#ff5500",
-        "#0033ff",
-      ],
+      value: ["#ff5500", "#0033ff"],
     },
   },
 };

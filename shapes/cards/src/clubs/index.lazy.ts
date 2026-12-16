@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IEngine as Engine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 

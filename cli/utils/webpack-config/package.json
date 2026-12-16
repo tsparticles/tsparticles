@@ -45,24 +45,24 @@
     "@swc/core": "^1.16.22",
     "@tsparticles/eslint-config": "workspace:*",
     "@tsparticles/prettier-config": "workspace:*",
-    "browserslist": "^4.29.5",
-    "eslint": "^10.14.0",
-    "eslint-config-prettier": "^10.1.8",
+    "browserslist": "^4.29.6",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-tsdoc": "^0.5.4",
     "prettier": "^3.10.1",
     "prettier-plugin-multiline-arrays": "^4.1.11",
     "swc-loader": "^0.2.7",
     "terser-webpack-plugin": "^5.6.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.2",
-    "webpack-bundle-analyzer": "^5.4.2",
+    "typescript-eslint": "^8.74.0",
+    "webpack-bundle-analyzer": "^5.4.3",
     "webpack-cli": "^7.3.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/webpack-bundle-analyzer": "^4.7.0",
     "@types/webpack-env": "^1.18.8",
     "rimraf": "^6.1.4",
-    "webpack": "^5.112.2"
+    "webpack": "^5.113.0"
   }
 }

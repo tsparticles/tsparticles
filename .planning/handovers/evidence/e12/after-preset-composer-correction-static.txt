@@ -1,0 +1,7 @@
+E12 integrated preset composer classification — 2026-11-28
+
+Restored direct engine imports and dependencies in all 22 preset packages because each package's integrated bundle imports and exports `createEngine`. The packages retain their `@tsparticles/basic` dependency where needed to load baseline features; basic no longer acts as an engine API facade. Restored the engine dependency in every preset workspace/distribution manifest and pnpm importer, removing the accidental basic dependency added to squares.
+
+Updated the CLI preset generator and static preset scaffold to use Engine/ISourceOptions from engine and export `createEngine`. Generated preset packages retain their engine dependency. The E12 checker now allows and verifies these composer edges; independent extension families remain checked, with `utils/tests` explicitly exempted.
+
+Validation: `node scripts/check-e12-boundary.cjs` passes; all 22 presets have engine dependencies in both manifests and pnpm importers, and import `createEngine` from engine in `src/bundle.ts`; `git diff --check` passes. No build or test was run.

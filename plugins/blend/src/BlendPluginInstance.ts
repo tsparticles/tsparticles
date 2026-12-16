@@ -1,8 +1,10 @@
 import type { BlendContainer, BlendParticle } from "./types.js";
-import { DrawLayer, type IContainerPlugin, defaultCompositeValue } from "@tsparticles/engine";
 
-export class BlendPluginInstance implements IContainerPlugin {
-  readonly layer: DrawLayer = DrawLayer.CanvasSetup;
+const canvasSetupLayer = 3,
+  defaultCompositeValue: GlobalCompositeOperation = "source-over";
+
+export class BlendPluginInstance {
+  readonly layer = canvasSetupLayer;
 
   readonly #container;
   #defaultCompositeValue?: GlobalCompositeOperation;

@@ -20,7 +20,7 @@ function getPackageFromPath(filePath) {
   // Ignore test utilities
   if (parts[0] === "utils" && parts[1] === "tests") return null;
 
-  // Single package
+  if (parts[0] === "foundation" && (parts[1] === "core" || parts[1] === "engine")) return parts[1];
   if (parts[0] === "engine") return "engine";
 
   // Root utils (excluding tests)

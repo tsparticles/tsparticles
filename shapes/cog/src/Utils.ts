@@ -1,4 +1,4 @@
-import { type IShapeDrawData, double, doublePI, originPoint, percentDenominator } from "@tsparticles/engine";
+import { type IShapeDrawData, double, doublePI, originPoint, percentDenominator } from "@tsparticles/core";
 import type { CogParticle } from "./CogParticle.js";
 
 const minAngle = 0,
@@ -8,8 +8,9 @@ const minAngle = 0,
  *
  * @param data - The data to handle
  */
-export function drawCogHole(data: IShapeDrawData<CogParticle>): void {
-  const { context, particle, radius } = data;
+export function drawCogHole(data: IShapeDrawData): void {
+  const { context, radius } = data,
+    particle = data.particle as CogParticle;
 
   if (
     particle.cogHoleRadius === undefined ||
@@ -38,8 +39,9 @@ export function drawCogHole(data: IShapeDrawData<CogParticle>): void {
  *
  * @param data - The data to handle
  */
-export function drawCog(data: IShapeDrawData<CogParticle>): void {
-  const { context, particle, radius } = data;
+export function drawCog(data: IShapeDrawData): void {
+  const { context, radius } = data,
+    particle = data.particle as CogParticle;
 
   if (
     particle.cogHoleRadius === undefined ||

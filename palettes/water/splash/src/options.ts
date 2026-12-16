@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Water Splash",
@@ -7,14 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#FFFFFF",
-        "#DDEEFF",
-        "#AACCEE",
-        "#6699CC",
-        "#336699",
-        "#224466",
-      ],
+      value: ["#FFFFFF", "#DDEEFF", "#AACCEE", "#6699CC", "#336699", "#224466"],
     },
   },
 };

@@ -1,0 +1,3301 @@
+{
+  "head": {
+    "callFrame": {
+      "functionName": "(root)",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1
+    },
+    "selfSize": 0,
+    "id": 1,
+    "children": [
+      {
+        "callFrame": {
+          "functionName": "(V8 API)",
+          "scriptId": "0",
+          "url": "",
+          "lineNumber": -1,
+          "columnNumber": -1
+        },
+        "selfSize": 17120,
+        "id": 2,
+        "children": []
+      },
+      {
+        "callFrame": {
+          "functionName": "(BYTECODE_COMPILER)",
+          "scriptId": "0",
+          "url": "",
+          "lineNumber": -1,
+          "columnNumber": -1
+        },
+        "selfSize": 16412,
+        "id": 142,
+        "children": []
+      },
+      {
+        "callFrame": {
+          "functionName": "",
+          "scriptId": "5",
+          "url": "",
+          "lineNumber": 1863,
+          "columnNumber": 55
+        },
+        "selfSize": 0,
+        "id": 12,
+        "children": [
+          {
+            "callFrame": {
+              "functionName": "#runLoader",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 1904,
+              "columnNumber": 24
+            },
+            "selfSize": 0,
+            "id": 13,
+            "children": [
+              {
+                "callFrame": {
+                  "functionName": "",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 1911,
+                  "columnNumber": 35
+                },
+                "selfSize": 0,
+                "id": 14,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 22933,
+                      "columnNumber": 44
+                    },
+                    "selfSize": 49232,
+                    "id": 15,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "loadCardsShape",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 4152,
+                          "columnNumber": 33
+                        },
+                        "selfSize": 0,
+                        "id": 65,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "loadCardSuitsShape",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 4019,
+                              "columnNumber": 37
+                            },
+                            "selfSize": 16400,
+                            "id": 66,
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "callFrame": {
+                          "functionName": "loadEasingBouncePlugin",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 8018,
+                          "columnNumber": 41
+                        },
+                        "selfSize": 0,
+                        "id": 51,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "register",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 1887,
+                              "columnNumber": 22
+                            },
+                            "selfSize": 0,
+                            "id": 52,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "#runLoader",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 1904,
+                                  "columnNumber": 24
+                                },
+                                "selfSize": 0,
+                                "id": 53,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 1911,
+                                      "columnNumber": 35
+                                    },
+                                    "selfSize": 16732,
+                                    "id": 54,
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "callFrame": {
+                          "functionName": "loadHwbColorPlugin",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 18361,
+                          "columnNumber": 37
+                        },
+                        "selfSize": 0,
+                        "id": 42,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "register",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 1887,
+                              "columnNumber": 22
+                            },
+                            "selfSize": 0,
+                            "id": 43,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "#runLoader",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 1904,
+                                  "columnNumber": 24
+                                },
+                                "selfSize": 0,
+                                "id": 44,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 1911,
+                                      "columnNumber": 35
+                                    },
+                                    "selfSize": 0,
+                                    "id": 45,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 18363,
+                                          "columnNumber": 44
+                                        },
+                                        "selfSize": 16412,
+                                        "id": 46,
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "callFrame": {
+                          "functionName": "loadOklabColorPlugin",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 19862,
+                          "columnNumber": 39
+                        },
+                        "selfSize": 0,
+                        "id": 47,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "register",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 1887,
+                              "columnNumber": 22
+                            },
+                            "selfSize": 0,
+                            "id": 48,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "#runLoader",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 1904,
+                                  "columnNumber": 24
+                                },
+                                "selfSize": 0,
+                                "id": 49,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 1911,
+                                      "columnNumber": 35
+                                    },
+                                    "selfSize": 16464,
+                                    "id": 50,
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "callFrame": {
+                          "functionName": "loadRoundedPolygonShape",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 21691,
+                          "columnNumber": 42
+                        },
+                        "selfSize": 0,
+                        "id": 67,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "register",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 1887,
+                              "columnNumber": 22
+                            },
+                            "selfSize": 0,
+                            "id": 68,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "#runLoader",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 1904,
+                                  "columnNumber": 24
+                                },
+                                "selfSize": 0,
+                                "id": 69,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 1911,
+                                      "columnNumber": 35
+                                    },
+                                    "selfSize": 0,
+                                    "id": 70,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 21693,
+                                          "columnNumber": 44
+                                        },
+                                        "selfSize": 16408,
+                                        "id": 71,
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "callFrame": {
+                          "functionName": "loadZoomPlugin",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 22924,
+                          "columnNumber": 33
+                        },
+                        "selfSize": 0,
+                        "id": 60,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "register",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 1887,
+                              "columnNumber": 22
+                            },
+                            "selfSize": 0,
+                            "id": 61,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "#runLoader",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 1904,
+                                  "columnNumber": 24
+                                },
+                                "selfSize": 0,
+                                "id": 62,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 1911,
+                                      "columnNumber": 35
+                                    },
+                                    "selfSize": 0,
+                                    "id": 63,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 22926,
+                                          "columnNumber": 44
+                                        },
+                                        "selfSize": 16408,
+                                        "id": 64,
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "callFrame": {
+                          "functionName": "loadInteractionsForAll",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 22934,
+                          "columnNumber": 43
+                        },
+                        "selfSize": 0,
+                        "id": 16,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "loadFull",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 16896,
+                              "columnNumber": 27
+                            },
+                            "selfSize": 0,
+                            "id": 17,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "register",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 1887,
+                                  "columnNumber": 22
+                                },
+                                "selfSize": 0,
+                                "id": 18,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "#runLoader",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 1904,
+                                      "columnNumber": 24
+                                    },
+                                    "selfSize": 0,
+                                    "id": 19,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 1911,
+                                          "columnNumber": 35
+                                        },
+                                        "selfSize": 0,
+                                        "id": 20,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 16898,
+                                              "columnNumber": 44
+                                            },
+                                            "selfSize": 16392,
+                                            "id": 21,
+                                            "children": [
+                                              {
+                                                "callFrame": {
+                                                  "functionName": "loadInteractivityForFull",
+                                                  "scriptId": "5",
+                                                  "url": "",
+                                                  "lineNumber": 16905,
+                                                  "columnNumber": 42
+                                                },
+                                                "selfSize": 0,
+                                                "id": 22,
+                                                "children": [
+                                                  {
+                                                    "callFrame": {
+                                                      "functionName": "loadSlim",
+                                                      "scriptId": "5",
+                                                      "url": "",
+                                                      "lineNumber": 16442,
+                                                      "columnNumber": 27
+                                                    },
+                                                    "selfSize": 0,
+                                                    "id": 23,
+                                                    "children": [
+                                                      {
+                                                        "callFrame": {
+                                                          "functionName": "register",
+                                                          "scriptId": "5",
+                                                          "url": "",
+                                                          "lineNumber": 1887,
+                                                          "columnNumber": 22
+                                                        },
+                                                        "selfSize": 0,
+                                                        "id": 24,
+                                                        "children": [
+                                                          {
+                                                            "callFrame": {
+                                                              "functionName": "#runLoader",
+                                                              "scriptId": "5",
+                                                              "url": "",
+                                                              "lineNumber": 1904,
+                                                              "columnNumber": 24
+                                                            },
+                                                            "selfSize": 0,
+                                                            "id": 25,
+                                                            "children": [
+                                                              {
+                                                                "callFrame": {
+                                                                  "functionName": "",
+                                                                  "scriptId": "5",
+                                                                  "url": "",
+                                                                  "lineNumber": 1911,
+                                                                  "columnNumber": 35
+                                                                },
+                                                                "selfSize": 0,
+                                                                "id": 26,
+                                                                "children": [
+                                                                  {
+                                                                    "callFrame": {
+                                                                      "functionName": "",
+                                                                      "scriptId": "5",
+                                                                      "url": "",
+                                                                      "lineNumber": 16444,
+                                                                      "columnNumber": 44
+                                                                    },
+                                                                    "selfSize": 0,
+                                                                    "id": 27,
+                                                                    "children": [
+                                                                      {
+                                                                        "callFrame": {
+                                                                          "functionName": "loadBasic",
+                                                                          "scriptId": "5",
+                                                                          "url": "",
+                                                                          "lineNumber": 12869,
+                                                                          "columnNumber": 28
+                                                                        },
+                                                                        "selfSize": 0,
+                                                                        "id": 28,
+                                                                        "children": [
+                                                                          {
+                                                                            "callFrame": {
+                                                                              "functionName": "register",
+                                                                              "scriptId": "5",
+                                                                              "url": "",
+                                                                              "lineNumber": 1887,
+                                                                              "columnNumber": 22
+                                                                            },
+                                                                            "selfSize": 0,
+                                                                            "id": 29,
+                                                                            "children": [
+                                                                              {
+                                                                                "callFrame": {
+                                                                                  "functionName": "#runLoader",
+                                                                                  "scriptId": "5",
+                                                                                  "url": "",
+                                                                                  "lineNumber": 1904,
+                                                                                  "columnNumber": 24
+                                                                                },
+                                                                                "selfSize": 0,
+                                                                                "id": 30,
+                                                                                "children": [
+                                                                                  {
+                                                                                    "callFrame": {
+                                                                                      "functionName": "",
+                                                                                      "scriptId": "5",
+                                                                                      "url": "",
+                                                                                      "lineNumber": 1911,
+                                                                                      "columnNumber": 35
+                                                                                    },
+                                                                                    "selfSize": 0,
+                                                                                    "id": 31,
+                                                                                    "children": [
+                                                                                      {
+                                                                                        "callFrame": {
+                                                                                          "functionName": "",
+                                                                                          "scriptId": "5",
+                                                                                          "url": "",
+                                                                                          "lineNumber": 12871,
+                                                                                          "columnNumber": 44
+                                                                                        },
+                                                                                        "selfSize": 0,
+                                                                                        "id": 32,
+                                                                                        "children": [
+                                                                                          {
+                                                                                            "callFrame": {
+                                                                                              "functionName": "loadSizeUpdater",
+                                                                                              "scriptId": "5",
+                                                                                              "url": "",
+                                                                                              "lineNumber": 12860,
+                                                                                              "columnNumber": 34
+                                                                                            },
+                                                                                            "selfSize": 16408,
+                                                                                            "id": 35,
+                                                                                            "children": []
+                                                                                          }
+                                                                                        ]
+                                                                                      }
+                                                                                    ]
+                                                                                  }
+                                                                                ]
+                                                                              }
+                                                                            ]
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "callFrame": {
+          "functionName": "",
+          "scriptId": "7",
+          "url": "",
+          "lineNumber": 0,
+          "columnNumber": 1
+        },
+        "selfSize": 0,
+        "id": 3,
+        "children": [
+          {
+            "callFrame": {
+              "functionName": "createEngine",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 2705,
+              "columnNumber": 25
+            },
+            "selfSize": 0,
+            "id": 4,
+            "children": [
+              {
+                "callFrame": {
+                  "functionName": "Engine",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 2409,
+                  "columnNumber": 4
+                },
+                "selfSize": 0,
+                "id": 5,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "Engine",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 2410,
+                      "columnNumber": 8
+                    },
+                    "selfSize": 0,
+                    "id": 6,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "PluginManager",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 1757,
+                          "columnNumber": 19
+                        },
+                        "selfSize": 0,
+                        "id": 7,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "PluginManager",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 1736,
+                              "columnNumber": 8
+                            },
+                            "selfSize": 0,
+                            "id": 8,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "Set",
+                                  "scriptId": "0",
+                                  "url": "",
+                                  "lineNumber": -1,
+                                  "columnNumber": -1
+                                },
+                                "selfSize": 16400,
+                                "id": 9,
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "callFrame": {
+          "functionName": "",
+          "scriptId": "0",
+          "url": "",
+          "lineNumber": -1,
+          "columnNumber": -1
+        },
+        "selfSize": 0,
+        "id": 10,
+        "children": [
+          {
+            "callFrame": {
+              "functionName": "load",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 2514,
+              "columnNumber": 18
+            },
+            "selfSize": 33512,
+            "id": 92,
+            "children": [
+              {
+                "callFrame": {
+                  "functionName": "getCanvasFromContainer",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 1631,
+                  "columnNumber": 35
+                },
+                "selfSize": 16448,
+                "id": 93,
+                "children": []
+              },
+              {
+                "callFrame": {
+                  "functionName": "Container",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 25729,
+                  "columnNumber": 19
+                },
+                "selfSize": 16616,
+                "id": 94,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "CanvasManager",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 23641,
+                      "columnNumber": 19
+                    },
+                    "selfSize": 0,
+                    "id": 95,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "RenderManager",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 23057,
+                          "columnNumber": 19
+                        },
+                        "selfSize": 16400,
+                        "id": 96,
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "callFrame": {
+                      "functionName": "dispatchEvent",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 25827,
+                      "columnNumber": 21
+                    },
+                    "selfSize": 16392,
+                    "id": 100,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "callFrame": {
+                  "functionName": "start",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 25998,
+                  "columnNumber": 19
+                },
+                "selfSize": 0,
+                "id": 103,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 26011,
+                      "columnNumber": 34
+                    },
+                    "selfSize": 16536,
+                    "id": 104,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "callFrame": {
+              "functionName": "getPlugin",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 9740,
+              "columnNumber": 23
+            },
+            "selfSize": 16400,
+            "id": 148,
+            "children": []
+          },
+          {
+            "callFrame": {
+              "functionName": "loadInteractivityForSlim",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 16445,
+              "columnNumber": 45
+            },
+            "selfSize": 0,
+            "id": 74,
+            "children": [
+              {
+                "callFrame": {
+                  "functionName": "loadExternalPauseInteraction",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 14284,
+                  "columnNumber": 47
+                },
+                "selfSize": 0,
+                "id": 75,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "register",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 1887,
+                      "columnNumber": 22
+                    },
+                    "selfSize": 0,
+                    "id": 76,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "#runLoader",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 1904,
+                          "columnNumber": 24
+                        },
+                        "selfSize": 0,
+                        "id": 77,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 1911,
+                              "columnNumber": 35
+                            },
+                            "selfSize": 16392,
+                            "id": 78,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "callFrame": {
+              "functionName": "loadInteractionsForAll",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 22934,
+              "columnNumber": 43
+            },
+            "selfSize": 16392,
+            "id": 84,
+            "children": []
+          },
+          {
+            "callFrame": {
+              "functionName": "#initPlugins",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 25362,
+              "columnNumber": 26
+            },
+            "selfSize": 0,
+            "id": 224,
+            "children": [
+              {
+                "callFrame": {
+                  "functionName": "addParticle",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 24979,
+                  "columnNumber": 19
+                },
+                "selfSize": 0,
+                "id": 225,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "init",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 24423,
+                      "columnNumber": 12
+                    },
+                    "selfSize": 16464,
+                    "id": 226,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "resolveParticleOptions",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 24147,
+                          "columnNumber": 35
+                        },
+                        "selfSize": 0,
+                        "id": 239,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "loadParticlesOptions",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 2403,
+                              "columnNumber": 33
+                            },
+                            "selfSize": 0,
+                            "id": 240,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "loadOptions",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 1927,
+                                  "columnNumber": 24
+                                },
+                                "selfSize": 0,
+                                "id": 241,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "load",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 1063,
+                                      "columnNumber": 12
+                                    },
+                                    "selfSize": 0,
+                                    "id": 242,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "doLoad",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 2300,
+                                          "columnNumber": 14
+                                        },
+                                        "selfSize": 0,
+                                        "id": 243,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "loadParticlesOptions",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 8365,
+                                              "columnNumber": 28
+                                            },
+                                            "selfSize": 0,
+                                            "id": 279,
+                                            "children": [
+                                              {
+                                                "callFrame": {
+                                                  "functionName": "loadParticlesOptions",
+                                                  "scriptId": "5",
+                                                  "url": "",
+                                                  "lineNumber": 15871,
+                                                  "columnNumber": 28
+                                                },
+                                                "selfSize": 0,
+                                                "id": 280,
+                                                "children": [
+                                                  {
+                                                    "callFrame": {
+                                                      "functionName": "loadOptionProperty",
+                                                      "scriptId": "5",
+                                                      "url": "",
+                                                      "lineNumber": 815,
+                                                      "columnNumber": 31
+                                                    },
+                                                    "selfSize": 0,
+                                                    "id": 281,
+                                                    "children": [
+                                                      {
+                                                        "callFrame": {
+                                                          "functionName": "Collisions",
+                                                          "scriptId": "5",
+                                                          "url": "",
+                                                          "lineNumber": 15516,
+                                                          "columnNumber": 4
+                                                        },
+                                                        "selfSize": 0,
+                                                        "id": 282,
+                                                        "children": [
+                                                          {
+                                                            "callFrame": {
+                                                              "functionName": "Collisions",
+                                                              "scriptId": "5",
+                                                              "url": "",
+                                                              "lineNumber": 15517,
+                                                              "columnNumber": 8
+                                                            },
+                                                            "selfSize": 16492,
+                                                            "id": 283,
+                                                            "children": []
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "callFrame": {
+                                              "functionName": "loadOptions",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 10991,
+                                              "columnNumber": 19
+                                            },
+                                            "selfSize": 0,
+                                            "id": 292,
+                                            "children": [
+                                              {
+                                                "callFrame": {
+                                                  "functionName": "loadOptionProperty",
+                                                  "scriptId": "5",
+                                                  "url": "",
+                                                  "lineNumber": 815,
+                                                  "columnNumber": 31
+                                                },
+                                                "selfSize": 0,
+                                                "id": 293,
+                                                "children": [
+                                                  {
+                                                    "callFrame": {
+                                                      "functionName": "load",
+                                                      "scriptId": "5",
+                                                      "url": "",
+                                                      "lineNumber": 10838,
+                                                      "columnNumber": 12
+                                                    },
+                                                    "selfSize": 0,
+                                                    "id": 294,
+                                                    "children": [
+                                                      {
+                                                        "callFrame": {
+                                                          "functionName": "load",
+                                                          "scriptId": "5",
+                                                          "url": "",
+                                                          "lineNumber": 10789,
+                                                          "columnNumber": 12
+                                                        },
+                                                        "selfSize": 0,
+                                                        "id": 295,
+                                                        "children": [
+                                                          {
+                                                            "callFrame": {
+                                                              "functionName": "executeOnSingleOrMultiple$1",
+                                                              "scriptId": "5",
+                                                              "url": "",
+                                                              "lineNumber": 426,
+                                                              "columnNumber": 40
+                                                            },
+                                                            "selfSize": 0,
+                                                            "id": 296,
+                                                            "children": [
+                                                              {
+                                                                "callFrame": {
+                                                                  "functionName": "",
+                                                                  "scriptId": "5",
+                                                                  "url": "",
+                                                                  "lineNumber": 10802,
+                                                                  "columnNumber": 73
+                                                                },
+                                                                "selfSize": 16416,
+                                                                "id": 297,
+                                                                "children": []
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "callFrame": {
+                                              "functionName": "loadOptions",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 12195,
+                                              "columnNumber": 19
+                                            },
+                                            "selfSize": 0,
+                                            "id": 244,
+                                            "children": [
+                                              {
+                                                "callFrame": {
+                                                  "functionName": "loadOptionProperty",
+                                                  "scriptId": "5",
+                                                  "url": "",
+                                                  "lineNumber": 815,
+                                                  "columnNumber": 31
+                                                },
+                                                "selfSize": 0,
+                                                "id": 245,
+                                                "children": [
+                                                  {
+                                                    "callFrame": {
+                                                      "functionName": "load",
+                                                      "scriptId": "5",
+                                                      "url": "",
+                                                      "lineNumber": 12152,
+                                                      "columnNumber": 12
+                                                    },
+                                                    "selfSize": 0,
+                                                    "id": 246,
+                                                    "children": [
+                                                      {
+                                                        "callFrame": {
+                                                          "functionName": "load",
+                                                          "scriptId": "5",
+                                                          "url": "",
+                                                          "lineNumber": 1063,
+                                                          "columnNumber": 12
+                                                        },
+                                                        "selfSize": 0,
+                                                        "id": 247,
+                                                        "children": [
+                                                          {
+                                                            "callFrame": {
+                                                              "functionName": "doLoad",
+                                                              "scriptId": "5",
+                                                              "url": "",
+                                                              "lineNumber": 1205,
+                                                              "columnNumber": 14
+                                                            },
+                                                            "selfSize": 0,
+                                                            "id": 248,
+                                                            "children": [
+                                                              {
+                                                                "callFrame": {
+                                                                  "functionName": "load",
+                                                                  "scriptId": "5",
+                                                                  "url": "",
+                                                                  "lineNumber": 12140,
+                                                                  "columnNumber": 12
+                                                                },
+                                                                "selfSize": 16388,
+                                                                "id": 249,
+                                                                "children": []
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "callFrame": {
+                          "functionName": "runUpdaterInit",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 24224,
+                          "columnNumber": 27
+                        },
+                        "selfSize": 18200,
+                        "id": 231,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "init",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 12606,
+                              "columnNumber": 12
+                            },
+                            "selfSize": 16400,
+                            "id": 251,
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "callFrame": {
+                          "functionName": "#initPosition",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 24638,
+                          "columnNumber": 21
+                        },
+                        "selfSize": 0,
+                        "id": 227,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "#calcPosition",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 24491,
+                              "columnNumber": 21
+                            },
+                            "selfSize": 0,
+                            "id": 228,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "getRadius",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 24399,
+                                  "columnNumber": 17
+                                },
+                                "selfSize": 16560,
+                                "id": 229,
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "callFrame": {
+              "functionName": "init",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 25868,
+              "columnNumber": 18
+            },
+            "selfSize": 50096,
+            "id": 107,
+            "children": [
+              {
+                "callFrame": {
+                  "functionName": "init",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 23685,
+                  "columnNumber": 12
+                },
+                "selfSize": 0,
+                "id": 199,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "#initContext",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 23839,
+                      "columnNumber": 20
+                    },
+                    "selfSize": 16400,
+                    "id": 200,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "callFrame": {
+                  "functionName": "loadContainerOptions",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 25667,
+                  "columnNumber": 33
+                },
+                "selfSize": 0,
+                "id": 158,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "loadOptions",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 1927,
+                      "columnNumber": 24
+                    },
+                    "selfSize": 0,
+                    "id": 159,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "load",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 1063,
+                          "columnNumber": 12
+                        },
+                        "selfSize": 0,
+                        "id": 160,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "doLoad",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 2844,
+                              "columnNumber": 14
+                            },
+                            "selfSize": 0,
+                            "id": 161,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "load",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 1063,
+                                  "columnNumber": 12
+                                },
+                                "selfSize": 16464,
+                                "id": 162,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "doLoad",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 2300,
+                                      "columnNumber": 14
+                                    },
+                                    "selfSize": 32812,
+                                    "id": 163,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "load",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 1063,
+                                          "columnNumber": 12
+                                        },
+                                        "selfSize": 16412,
+                                        "id": 185,
+                                        "children": []
+                                      },
+                                      {
+                                        "callFrame": {
+                                          "functionName": "loadOptions",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 11692,
+                                          "columnNumber": 19
+                                        },
+                                        "selfSize": 0,
+                                        "id": 181,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "loadOptionProperty",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 815,
+                                              "columnNumber": 31
+                                            },
+                                            "selfSize": 16560,
+                                            "id": 182,
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "callFrame": {
+                                  "functionName": "forEach",
+                                  "scriptId": "0",
+                                  "url": "",
+                                  "lineNumber": -1,
+                                  "columnNumber": -1
+                                },
+                                "selfSize": 0,
+                                "id": 183,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 2890,
+                                      "columnNumber": 48
+                                    },
+                                    "selfSize": 16416,
+                                    "id": 184,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "loadOptions",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 8346,
+                                          "columnNumber": 19
+                                        },
+                                        "selfSize": 0,
+                                        "id": 186,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "load",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 8323,
+                                              "columnNumber": 12
+                                            },
+                                            "selfSize": 16576,
+                                            "id": 187,
+                                            "children": [
+                                              {
+                                                "callFrame": {
+                                                  "functionName": "load",
+                                                  "scriptId": "5",
+                                                  "url": "",
+                                                  "lineNumber": 8299,
+                                                  "columnNumber": 12
+                                                },
+                                                "selfSize": 0,
+                                                "id": 188,
+                                                "children": [
+                                                  {
+                                                    "callFrame": {
+                                                      "functionName": "loadModeOptions",
+                                                      "scriptId": "5",
+                                                      "url": "",
+                                                      "lineNumber": 11320,
+                                                      "columnNumber": 23
+                                                    },
+                                                    "selfSize": 0,
+                                                    "id": 192,
+                                                    "children": [
+                                                      {
+                                                        "callFrame": {
+                                                          "functionName": "loadOptionProperty",
+                                                          "scriptId": "5",
+                                                          "url": "",
+                                                          "lineNumber": 815,
+                                                          "columnNumber": 31
+                                                        },
+                                                        "selfSize": 16400,
+                                                        "id": 193,
+                                                        "children": [
+                                                          {
+                                                            "callFrame": {
+                                                              "functionName": "Drag",
+                                                              "scriptId": "5",
+                                                              "url": "",
+                                                              "lineNumber": 11202,
+                                                              "columnNumber": 4
+                                                            },
+                                                            "selfSize": 0,
+                                                            "id": 194,
+                                                            "children": [
+                                                              {
+                                                                "callFrame": {
+                                                                  "functionName": "Drag",
+                                                                  "scriptId": "5",
+                                                                  "url": "",
+                                                                  "lineNumber": 11203,
+                                                                  "columnNumber": 8
+                                                                },
+                                                                "selfSize": 16400,
+                                                                "id": 195,
+                                                                "children": []
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "callFrame": {
+                  "functionName": "#initPlugins",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 26138,
+                  "columnNumber": 20
+                },
+                "selfSize": 0,
+                "id": 196,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "stop",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 30797,
+                      "columnNumber": 12
+                    },
+                    "selfSize": 0,
+                    "id": 197,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 30805,
+                          "columnNumber": 18
+                        },
+                        "selfSize": 16400,
+                        "id": 198,
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "callFrame": {
+                  "functionName": "preInit",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 26579,
+                  "columnNumber": 15
+                },
+                "selfSize": 0,
+                "id": 108,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "#init",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 26602,
+                      "columnNumber": 19
+                    },
+                    "selfSize": 16732,
+                    "id": 109,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "getItemMapFromInitializer",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 26513,
+                          "columnNumber": 44
+                        },
+                        "selfSize": 0,
+                        "id": 110,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "map",
+                              "scriptId": "0",
+                              "url": "",
+                              "lineNumber": -1,
+                              "columnNumber": -1
+                            },
+                            "selfSize": 0,
+                            "id": 111,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 26514,
+                                  "columnNumber": 74
+                                },
+                                "selfSize": 0,
+                                "id": 112,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 7867,
+                                      "columnNumber": 75
+                                    },
+                                    "selfSize": 0,
+                                    "id": 113,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "CurlNoiseGenerator",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 7832,
+                                          "columnNumber": 19
+                                        },
+                                        "selfSize": 0,
+                                        "id": 114,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "SimplexNoise",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 7816,
+                                              "columnNumber": 19
+                                            },
+                                            "selfSize": 16400,
+                                            "id": 115,
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "callFrame": {
+                                      "functionName": "",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 10429,
+                                      "columnNumber": 78
+                                    },
+                                    "selfSize": 0,
+                                    "id": 116,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "FractalNoiseGenerator",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 10412,
+                                          "columnNumber": 19
+                                        },
+                                        "selfSize": 0,
+                                        "id": 117,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "NoiseFieldGenerator",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 10265,
+                                              "columnNumber": 19
+                                            },
+                                            "selfSize": 0,
+                                            "id": 118,
+                                            "children": [
+                                              {
+                                                "callFrame": {
+                                                  "functionName": "NoiseFieldGenerator",
+                                                  "scriptId": "5",
+                                                  "url": "",
+                                                  "lineNumber": 10258,
+                                                  "columnNumber": 8
+                                                },
+                                                "selfSize": 16400,
+                                                "id": 119,
+                                                "children": []
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "callFrame": {
+                  "functionName": "preInit",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 27266,
+                  "columnNumber": 21
+                },
+                "selfSize": 0,
+                "id": 127,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "initInteractors",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 27144,
+                      "columnNumber": 29
+                    },
+                    "selfSize": 0,
+                    "id": 128,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "map",
+                          "scriptId": "0",
+                          "url": "",
+                          "lineNumber": -1,
+                          "columnNumber": -1
+                        },
+                        "selfSize": 0,
+                        "id": 129,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 27149,
+                              "columnNumber": 106
+                            },
+                            "selfSize": 0,
+                            "id": 130,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 13956,
+                                  "columnNumber": 63
+                                },
+                                "selfSize": 0,
+                                "id": 131,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "Connector",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 13900,
+                                      "columnNumber": 19
+                                    },
+                                    "selfSize": 16400,
+                                    "id": 132,
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "callFrame": {
+              "functionName": "",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 26011,
+              "columnNumber": 34
+            },
+            "selfSize": 0,
+            "id": 949,
+            "children": [
+              {
+                "callFrame": {
+                  "functionName": "addListeners",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 24013,
+                  "columnNumber": 20
+                },
+                "selfSize": 0,
+                "id": 950,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "#manageListeners",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 24052,
+                      "columnNumber": 24
+                    },
+                    "selfSize": 0,
+                    "id": 951,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "#manageResize",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 24059,
+                          "columnNumber": 21
+                        },
+                        "selfSize": 16448,
+                        "id": 952,
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "callFrame": {
+              "functionName": "startPlugins",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 26033,
+              "columnNumber": 41
+            },
+            "selfSize": 0,
+            "id": 953,
+            "children": [
+              {
+                "callFrame": {
+                  "functionName": "start",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 27276,
+                  "columnNumber": 13
+                },
+                "selfSize": 0,
+                "id": 954,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "addListeners",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 27097,
+                      "columnNumber": 20
+                    },
+                    "selfSize": 0,
+                    "id": 955,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "addListeners",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 26794,
+                          "columnNumber": 20
+                        },
+                        "selfSize": 0,
+                        "id": 956,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "#manageListeners",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 26850,
+                              "columnNumber": 24
+                            },
+                            "selfSize": 0,
+                            "id": 957,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "manageListener$1",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 26740,
+                                  "columnNumber": 29
+                                },
+                                "selfSize": 18024,
+                                "id": 958,
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "callFrame": {
+              "functionName": "preInit",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 27266,
+              "columnNumber": 21
+            },
+            "selfSize": 0,
+            "id": 137,
+            "children": [
+              {
+                "callFrame": {
+                  "functionName": "init",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 27127,
+                  "columnNumber": 12
+                },
+                "selfSize": 16428,
+                "id": 138,
+                "children": []
+              }
+            ]
+          },
+          {
+            "callFrame": {
+              "functionName": "redrawInit",
+              "scriptId": "5",
+              "url": "",
+              "lineNumber": 27271,
+              "columnNumber": 24
+            },
+            "selfSize": 0,
+            "id": 3631,
+            "children": [
+              {
+                "callFrame": {
+                  "functionName": "init",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 27127,
+                  "columnNumber": 12
+                },
+                "selfSize": 0,
+                "id": 3632,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "push",
+                      "scriptId": "0",
+                      "url": "",
+                      "lineNumber": -1,
+                      "columnNumber": -1
+                    },
+                    "selfSize": 16560,
+                    "id": 3633,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "callFrame": {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 0,
+              "columnNumber": 1
+            },
+            "selfSize": 16440,
+            "id": 11,
+            "children": [
+              {
+                "callFrame": {
+                  "functionName": "drawParticles",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 23205,
+                  "columnNumber": 21
+                },
+                "selfSize": 0,
+                "id": 959,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "draw",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 23133,
+                      "columnNumber": 12
+                    },
+                    "selfSize": 0,
+                    "id": 1035,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 23209,
+                          "columnNumber": 22
+                        },
+                        "selfSize": 0,
+                        "id": 1036,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "drawParticles",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 25065,
+                              "columnNumber": 21
+                            },
+                            "selfSize": 0,
+                            "id": 1037,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "draw",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 24369,
+                                  "columnNumber": 12
+                                },
+                                "selfSize": 16400,
+                                "id": 1038,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "drawParticlePlugins",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 23198,
+                                      "columnNumber": 27
+                                    },
+                                    "selfSize": 0,
+                                    "id": 1039,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "draw",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 23133,
+                                          "columnNumber": 12
+                                        },
+                                        "selfSize": 0,
+                                        "id": 1040,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 23199,
+                                              "columnNumber": 22
+                                            },
+                                            "selfSize": 0,
+                                            "id": 1041,
+                                            "children": [
+                                              {
+                                                "callFrame": {
+                                                  "functionName": "#drawParticlePlugin",
+                                                  "scriptId": "5",
+                                                  "url": "",
+                                                  "lineNumber": 23414,
+                                                  "columnNumber": 27
+                                                },
+                                                "selfSize": 0,
+                                                "id": 1042,
+                                                "children": [
+                                                  {
+                                                    "callFrame": {
+                                                      "functionName": "drawParticle",
+                                                      "scriptId": "5",
+                                                      "url": "",
+                                                      "lineNumber": 28022,
+                                                      "columnNumber": 20
+                                                    },
+                                                    "selfSize": 0,
+                                                    "id": 1043,
+                                                    "children": [
+                                                      {
+                                                        "callFrame": {
+                                                          "functionName": "#drawTriangles",
+                                                          "scriptId": "5",
+                                                          "url": "",
+                                                          "lineNumber": 28150,
+                                                          "columnNumber": 22
+                                                        },
+                                                        "selfSize": 0,
+                                                        "id": 1044,
+                                                        "children": [
+                                                          {
+                                                            "callFrame": {
+                                                              "functionName": "#getCachedStyle",
+                                                              "scriptId": "5",
+                                                              "url": "",
+                                                              "lineNumber": 28186,
+                                                              "columnNumber": 23
+                                                            },
+                                                            "selfSize": 16740,
+                                                            "id": 1045,
+                                                            "children": [
+                                                              {
+                                                                "callFrame": {
+                                                                  "functionName": "getStyleFromOklch",
+                                                                  "scriptId": "5",
+                                                                  "url": "",
+                                                                  "lineNumber": 706,
+                                                                  "columnNumber": 30
+                                                                },
+                                                                "selfSize": 0,
+                                                                "id": 1046,
+                                                                "children": [
+                                                                  {
+                                                                    "callFrame": {
+                                                                      "functionName": "getCachedStyle",
+                                                                      "scriptId": "5",
+                                                                      "url": "",
+                                                                      "lineNumber": 491,
+                                                                      "columnNumber": 27
+                                                                    },
+                                                                    "selfSize": 0,
+                                                                    "id": 1047,
+                                                                    "children": [
+                                                                      {
+                                                                        "callFrame": {
+                                                                          "functionName": "",
+                                                                          "scriptId": "5",
+                                                                          "url": "",
+                                                                          "lineNumber": 720,
+                                                                          "columnNumber": 104
+                                                                        },
+                                                                        "selfSize": 0,
+                                                                        "id": 1048,
+                                                                        "children": [
+                                                                          {
+                                                                            "callFrame": {
+                                                                              "functionName": "mapOklchToSrgb$1",
+                                                                              "scriptId": "5",
+                                                                              "url": "",
+                                                                              "lineNumber": 366,
+                                                                              "columnNumber": 29
+                                                                            },
+                                                                            "selfSize": 0,
+                                                                            "id": 1049,
+                                                                            "children": [
+                                                                              {
+                                                                                "callFrame": {
+                                                                                  "functionName": "mapOklchToGamut$1",
+                                                                                  "scriptId": "5",
+                                                                                  "url": "",
+                                                                                  "lineNumber": 344,
+                                                                                  "columnNumber": 30
+                                                                                },
+                                                                                "selfSize": 0,
+                                                                                "id": 1050,
+                                                                                "children": [
+                                                                                  {
+                                                                                    "callFrame": {
+                                                                                      "functionName": "oklchToRgbFloat$1",
+                                                                                      "scriptId": "5",
+                                                                                      "url": "",
+                                                                                      "lineNumber": 336,
+                                                                                      "columnNumber": 30
+                                                                                    },
+                                                                                    "selfSize": 16416,
+                                                                                    "id": 1051,
+                                                                                    "children": []
+                                                                                  }
+                                                                                ]
+                                                                              }
+                                                                            ]
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "callFrame": {
+                                      "functionName": "drawParticle",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 28022,
+                                      "columnNumber": 20
+                                    },
+                                    "selfSize": 0,
+                                    "id": 2681,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "#drawTriangles",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 28150,
+                                          "columnNumber": 22
+                                        },
+                                        "selfSize": 0,
+                                        "id": 2684,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "rangeColorToOklch$1",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 611,
+                                              "columnNumber": 32
+                                            },
+                                            "selfSize": 16416,
+                                            "id": 2701,
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "callFrame": {
+                      "functionName": "container.particles.update",
+                      "scriptId": "7",
+                      "url": "",
+                      "lineNumber": 53,
+                      "columnNumber": 39
+                    },
+                    "selfSize": 16796,
+                    "id": 960,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "update",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 25181,
+                          "columnNumber": 14
+                        },
+                        "selfSize": 16480,
+                        "id": 961,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "#updateParticlesPhase1",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 25540,
+                              "columnNumber": 30
+                            },
+                            "selfSize": 0,
+                            "id": 962,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "insert",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 24719,
+                                  "columnNumber": 14
+                                },
+                                "selfSize": 0,
+                                "id": 963,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "#cellKeyFromCoords",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 24824,
+                                      "columnNumber": 26
+                                    },
+                                    "selfSize": 49160,
+                                    "id": 1154,
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "callFrame": {
+                              "functionName": "#updateParticlesPhase2",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 25587,
+                              "columnNumber": 30
+                            },
+                            "selfSize": 0,
+                            "id": 977,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "interact",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 16070,
+                                  "columnNumber": 16
+                                },
+                                "selfSize": 0,
+                                "id": 1163,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "queryCircle",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 24774,
+                                      "columnNumber": 19
+                                    },
+                                    "selfSize": 0,
+                                    "id": 1164,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "query",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 24728,
+                                          "columnNumber": 13
+                                        },
+                                        "selfSize": 0,
+                                        "id": 1165,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "#queryCell",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 24849,
+                                              "columnNumber": 18
+                                            },
+                                            "selfSize": 65544,
+                                            "id": 1166,
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "callFrame": {
+                                  "functionName": "postParticleUpdate",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 27258,
+                                  "columnNumber": 26
+                                },
+                                "selfSize": 16440,
+                                "id": 978,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "particlesInteract",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 27156,
+                                      "columnNumber": 25
+                                    },
+                                    "selfSize": 16392,
+                                    "id": 979,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "interact",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 16070,
+                                          "columnNumber": 16
+                                        },
+                                        "selfSize": 0,
+                                        "id": 980,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "queryCircle",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 24774,
+                                              "columnNumber": 19
+                                            },
+                                            "selfSize": 0,
+                                            "id": 981,
+                                            "children": [
+                                              {
+                                                "callFrame": {
+                                                  "functionName": "query",
+                                                  "scriptId": "5",
+                                                  "url": "",
+                                                  "lineNumber": 24728,
+                                                  "columnNumber": 13
+                                                },
+                                                "selfSize": 0,
+                                                "id": 2653,
+                                                "children": [
+                                                  {
+                                                    "callFrame": {
+                                                      "functionName": "#queryCell",
+                                                      "scriptId": "5",
+                                                      "url": "",
+                                                      "lineNumber": 24849,
+                                                      "columnNumber": 18
+                                                    },
+                                                    "selfSize": 0,
+                                                    "id": 2654,
+                                                    "children": [
+                                                      {
+                                                        "callFrame": {
+                                                          "functionName": "getDistanceSq$2",
+                                                          "scriptId": "5",
+                                                          "url": "",
+                                                          "lineNumber": 972,
+                                                          "columnNumber": 28
+                                                        },
+                                                        "selfSize": 16464,
+                                                        "id": 2666,
+                                                        "children": []
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "callFrame": {
+                              "functionName": "update",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 26597,
+                              "columnNumber": 14
+                            },
+                            "selfSize": 16520,
+                            "id": 1480,
+                            "children": []
+                          },
+                          {
+                            "callFrame": {
+                              "functionName": "postUpdate",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 27261,
+                              "columnNumber": 18
+                            },
+                            "selfSize": 0,
+                            "id": 975,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "externalInteract",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 27110,
+                                  "columnNumber": 24
+                                },
+                                "selfSize": 16412,
+                                "id": 976,
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "callFrame": {
+                  "functionName": "push",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 25124,
+                  "columnNumber": 12
+                },
+                "selfSize": 0,
+                "id": 2300,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "addParticle",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 24979,
+                      "columnNumber": 19
+                    },
+                    "selfSize": 0,
+                    "id": 2301,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "init",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 24423,
+                          "columnNumber": 12
+                        },
+                        "selfSize": 0,
+                        "id": 2302,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "resolveParticleOptions",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 24147,
+                              "columnNumber": 35
+                            },
+                            "selfSize": 0,
+                            "id": 2313,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "loadParticlesOptions",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 2403,
+                                  "columnNumber": 33
+                                },
+                                "selfSize": 0,
+                                "id": 2314,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "loadOptions",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 1927,
+                                      "columnNumber": 24
+                                    },
+                                    "selfSize": 0,
+                                    "id": 2315,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "doLoad",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 2300,
+                                          "columnNumber": 14
+                                        },
+                                        "selfSize": 0,
+                                        "id": 2316,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "loadOptions",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 20137,
+                                              "columnNumber": 19
+                                            },
+                                            "selfSize": 0,
+                                            "id": 2458,
+                                            "children": [
+                                              {
+                                                "callFrame": {
+                                                  "functionName": "loadOptionProperty",
+                                                  "scriptId": "5",
+                                                  "url": "",
+                                                  "lineNumber": 815,
+                                                  "columnNumber": 31
+                                                },
+                                                "selfSize": 0,
+                                                "id": 2459,
+                                                "children": [
+                                                  {
+                                                    "callFrame": {
+                                                      "functionName": "load",
+                                                      "scriptId": "5",
+                                                      "url": "",
+                                                      "lineNumber": 20031,
+                                                      "columnNumber": 12
+                                                    },
+                                                    "selfSize": 0,
+                                                    "id": 2460,
+                                                    "children": [
+                                                      {
+                                                        "callFrame": {
+                                                          "functionName": "doLoad",
+                                                          "scriptId": "5",
+                                                          "url": "",
+                                                          "lineNumber": 1197,
+                                                          "columnNumber": 14
+                                                        },
+                                                        "selfSize": 16408,
+                                                        "id": 2461,
+                                                        "children": []
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "callFrame": {
+                                              "functionName": "next",
+                                              "scriptId": "0",
+                                              "url": "",
+                                              "lineNumber": -1,
+                                              "columnNumber": -1
+                                            },
+                                            "selfSize": 16416,
+                                            "id": 2397,
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "callFrame": {
+                              "functionName": "runParticleCreatedPlugins",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 24234,
+                              "columnNumber": 38
+                            },
+                            "selfSize": 0,
+                            "id": 2303,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "particleCreated",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 27249,
+                                  "columnNumber": 23
+                                },
+                                "selfSize": 0,
+                                "id": 2304,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "load",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 8323,
+                                      "columnNumber": 12
+                                    },
+                                    "selfSize": 0,
+                                    "id": 2305,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "load",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 8299,
+                                          "columnNumber": 12
+                                        },
+                                        "selfSize": 0,
+                                        "id": 2306,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "loadModeOptions",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 11560,
+                                              "columnNumber": 23
+                                            },
+                                            "selfSize": 0,
+                                            "id": 2307,
+                                            "children": [
+                                              {
+                                                "callFrame": {
+                                                  "functionName": "loadOptionProperty",
+                                                  "scriptId": "5",
+                                                  "url": "",
+                                                  "lineNumber": 815,
+                                                  "columnNumber": 31
+                                                },
+                                                "selfSize": 0,
+                                                "id": 2308,
+                                                "children": [
+                                                  {
+                                                    "callFrame": {
+                                                      "functionName": "load",
+                                                      "scriptId": "5",
+                                                      "url": "",
+                                                      "lineNumber": 11457,
+                                                      "columnNumber": 12
+                                                    },
+                                                    "selfSize": 32824,
+                                                    "id": 2355,
+                                                    "children": []
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "callFrame": {
+                  "functionName": "destroy",
+                  "scriptId": "5",
+                  "url": "",
+                  "lineNumber": 25792,
+                  "columnNumber": 15
+                },
+                "selfSize": 0,
+                "id": 2464,
+                "children": [
+                  {
+                    "callFrame": {
+                      "functionName": "attemptCleanup",
+                      "scriptId": "5",
+                      "url": "",
+                      "lineNumber": 25673,
+                      "columnNumber": 27
+                    },
+                    "selfSize": 0,
+                    "id": 2465,
+                    "children": [
+                      {
+                        "callFrame": {
+                          "functionName": "",
+                          "scriptId": "5",
+                          "url": "",
+                          "lineNumber": 25797,
+                          "columnNumber": 36
+                        },
+                        "selfSize": 0,
+                        "id": 2466,
+                        "children": [
+                          {
+                            "callFrame": {
+                              "functionName": "stop",
+                              "scriptId": "5",
+                              "url": "",
+                              "lineNumber": 26068,
+                              "columnNumber": 12
+                            },
+                            "selfSize": 0,
+                            "id": 2467,
+                            "children": [
+                              {
+                                "callFrame": {
+                                  "functionName": "attemptCleanup",
+                                  "scriptId": "5",
+                                  "url": "",
+                                  "lineNumber": 25673,
+                                  "columnNumber": 27
+                                },
+                                "selfSize": 0,
+                                "id": 2468,
+                                "children": [
+                                  {
+                                    "callFrame": {
+                                      "functionName": "",
+                                      "scriptId": "5",
+                                      "url": "",
+                                      "lineNumber": 26111,
+                                      "columnNumber": 40
+                                    },
+                                    "selfSize": 16464,
+                                    "id": 2476,
+                                    "children": [
+                                      {
+                                        "callFrame": {
+                                          "functionName": "destroy",
+                                          "scriptId": "5",
+                                          "url": "",
+                                          "lineNumber": 27246,
+                                          "columnNumber": 15
+                                        },
+                                        "selfSize": 0,
+                                        "id": 2477,
+                                        "children": [
+                                          {
+                                            "callFrame": {
+                                              "functionName": "clearClickHandlers",
+                                              "scriptId": "5",
+                                              "url": "",
+                                              "lineNumber": 27243,
+                                              "columnNumber": 26
+                                            },
+                                            "selfSize": 16416,
+                                            "id": 2478,
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "samples": [
+    {
+      "size": 16400,
+      "nodeId": 148,
+      "ordinal": 62
+    },
+    {
+      "size": 16416,
+      "nodeId": 297,
+      "ordinal": 103
+    },
+    {
+      "size": 16576,
+      "nodeId": 187,
+      "ordinal": 73
+    },
+    {
+      "size": 16400,
+      "nodeId": 107,
+      "ordinal": 56
+    },
+    {
+      "size": 16796,
+      "nodeId": 960,
+      "ordinal": 741
+    },
+    {
+      "size": 18200,
+      "nodeId": 231,
+      "ordinal": 87
+    },
+    {
+      "size": 16392,
+      "nodeId": 78,
+      "ordinal": 22
+    },
+    {
+      "size": 16400,
+      "nodeId": 15,
+      "ordinal": 19
+    },
+    {
+      "size": 16400,
+      "nodeId": 66,
+      "ordinal": 18
+    },
+    {
+      "size": 16732,
+      "nodeId": 54,
+      "ordinal": 13
+    },
+    {
+      "size": 16392,
+      "nodeId": 979,
+      "ordinal": 762
+    },
+    {
+      "size": 16408,
+      "nodeId": 2355,
+      "ordinal": 36533
+    },
+    {
+      "size": 16400,
+      "nodeId": 195,
+      "ordinal": 75
+    },
+    {
+      "size": 16560,
+      "nodeId": 182,
+      "ordinal": 67
+    },
+    {
+      "size": 16412,
+      "nodeId": 142,
+      "ordinal": 58
+    },
+    {
+      "size": 16412,
+      "nodeId": 976,
+      "ordinal": 761
+    },
+    {
+      "size": 16412,
+      "nodeId": 46,
+      "ordinal": 10
+    },
+    {
+      "size": 16428,
+      "nodeId": 138,
+      "ordinal": 53
+    },
+    {
+      "size": 16520,
+      "nodeId": 1480,
+      "ordinal": 8767
+    },
+    {
+      "size": 16448,
+      "nodeId": 952,
+      "ordinal": 739
+    },
+    {
+      "size": 16400,
+      "nodeId": 193,
+      "ordinal": 71784
+    },
+    {
+      "size": 16400,
+      "nodeId": 119,
+      "ordinal": 47
+    },
+    {
+      "size": 16732,
+      "nodeId": 109,
+      "ordinal": 71780
+    },
+    {
+      "size": 16400,
+      "nodeId": 198,
+      "ordinal": 76
+    },
+    {
+      "size": 16416,
+      "nodeId": 184,
+      "ordinal": 70
+    },
+    {
+      "size": 16560,
+      "nodeId": 3633,
+      "ordinal": 71786
+    },
+    {
+      "size": 16416,
+      "nodeId": 2478,
+      "ordinal": 36630
+    },
+    {
+      "size": 16464,
+      "nodeId": 50,
+      "ordinal": 11
+    },
+    {
+      "size": 16416,
+      "nodeId": 2701,
+      "ordinal": 37338
+    },
+    {
+      "size": 16464,
+      "nodeId": 2666,
+      "ordinal": 37131
+    },
+    {
+      "size": 16412,
+      "nodeId": 185,
+      "ordinal": 72
+    },
+    {
+      "size": 16464,
+      "nodeId": 2476,
+      "ordinal": 36631
+    },
+    {
+      "size": 16408,
+      "nodeId": 2461,
+      "ordinal": 36613
+    },
+    {
+      "size": 16416,
+      "nodeId": 2397,
+      "ordinal": 36556
+    },
+    {
+      "size": 16416,
+      "nodeId": 2355,
+      "ordinal": 36534
+    },
+    {
+      "size": 65544,
+      "nodeId": 1166,
+      "ordinal": 2026
+    },
+    {
+      "size": 16560,
+      "nodeId": 229,
+      "ordinal": 84
+    },
+    {
+      "size": 16392,
+      "nodeId": 92,
+      "ordinal": 34
+    },
+    {
+      "size": 16480,
+      "nodeId": 961,
+      "ordinal": 742
+    },
+    {
+      "size": 16400,
+      "nodeId": 1038,
+      "ordinal": 1000
+    },
+    {
+      "size": 16400,
+      "nodeId": 9,
+      "ordinal": 2
+    },
+    {
+      "size": 16392,
+      "nodeId": 21,
+      "ordinal": 7
+    },
+    {
+      "size": 16400,
+      "nodeId": 163,
+      "ordinal": 68
+    },
+    {
+      "size": 16416,
+      "nodeId": 107,
+      "ordinal": 57
+    },
+    {
+      "size": 16740,
+      "nodeId": 1045,
+      "ordinal": 990
+    },
+    {
+      "size": 17280,
+      "nodeId": 107,
+      "ordinal": 55
+    },
+    {
+      "size": 16388,
+      "nodeId": 249,
+      "ordinal": 89
+    },
+    {
+      "size": 16412,
+      "nodeId": 163,
+      "ordinal": 69
+    },
+    {
+      "size": 16416,
+      "nodeId": 15,
+      "ordinal": 8
+    },
+    {
+      "size": 18024,
+      "nodeId": 958,
+      "ordinal": 740
+    },
+    {
+      "size": 16408,
+      "nodeId": 71,
+      "ordinal": 20
+    },
+    {
+      "size": 16400,
+      "nodeId": 200,
+      "ordinal": 79
+    },
+    {
+      "size": 16392,
+      "nodeId": 84,
+      "ordinal": 25
+    },
+    {
+      "size": 16400,
+      "nodeId": 251,
+      "ordinal": 108
+    },
+    {
+      "size": 16492,
+      "nodeId": 283,
+      "ordinal": 99
+    },
+    {
+      "size": 49160,
+      "nodeId": 1154,
+      "ordinal": 2013
+    },
+    {
+      "size": 16400,
+      "nodeId": 96,
+      "ordinal": 36
+    },
+    {
+      "size": 16400,
+      "nodeId": 115,
+      "ordinal": 46
+    },
+    {
+      "size": 16536,
+      "nodeId": 104,
+      "ordinal": 44
+    },
+    {
+      "size": 16448,
+      "nodeId": 93,
+      "ordinal": 35
+    },
+    {
+      "size": 16416,
+      "nodeId": 1051,
+      "ordinal": 991
+    },
+    {
+      "size": 16440,
+      "nodeId": 978,
+      "ordinal": 773
+    },
+    {
+      "size": 16392,
+      "nodeId": 100,
+      "ordinal": 39
+    },
+    {
+      "size": 16408,
+      "nodeId": 64,
+      "ordinal": 16
+    },
+    {
+      "size": 16400,
+      "nodeId": 132,
+      "ordinal": 50
+    },
+    {
+      "size": 16464,
+      "nodeId": 226,
+      "ordinal": 86
+    },
+    {
+      "size": 16408,
+      "nodeId": 35,
+      "ordinal": 5
+    },
+    {
+      "size": 16464,
+      "nodeId": 162,
+      "ordinal": 71
+    },
+    {
+      "size": 17120,
+      "nodeId": 92,
+      "ordinal": 40
+    },
+    {
+      "size": 16616,
+      "nodeId": 94,
+      "ordinal": 37
+    },
+    {
+      "size": 16440,
+      "nodeId": 11,
+      "ordinal": 3
+    },
+    {
+      "size": 17120,
+      "nodeId": 2,
+      "ordinal": 1
+    },
+    {
+      "size": 16416,
+      "nodeId": 15,
+      "ordinal": 17
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import type { ICoordinates } from "@tsparticles/engine";
+import type { ICoordinates } from "@tsparticles/core";
 
 export interface IPoissonPoint {
   gridPosition: ICoordinates;

@@ -4,7 +4,7 @@ import { ErrorCodes } from "./ErrorCodes.js";
  * Message templates for the image shape error codes, keyed by code.
  *
  * Placeholders use the `{0}`, `{1}` positional syntax understood by
- * {@link "@tsparticles/engine".getErrorMessage | getErrorMessage}.
+ * the local image error formatter.
  */
 const ErrorMessages: Record<string, string> = {
   [ErrorCodes.imageCollectionNotFound]: "No images collection found",

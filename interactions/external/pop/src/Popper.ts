@@ -1,22 +1,22 @@
 import {
   ExternalInteractorBase,
   type IInteractivityData,
-  type InteractivityContainer,
-  type InteractivityParticle,
+  type InteractivityRuntimeContainer,
+  type InteractivityRuntimeParticle,
 } from "@tsparticles/plugin-interactivity";
-import { isInArray } from "@tsparticles/engine";
+import { isInArray } from "@tsparticles/core";
 
 const popMode = "pop";
 
 /**
  * Particle attract manager
  */
-export class Popper extends ExternalInteractorBase {
+export class Popper extends ExternalInteractorBase<InteractivityRuntimeContainer, InteractivityRuntimeParticle> {
   handleClickMode: (mode: string, interactivityData: IInteractivityData) => void;
 
   readonly maxDistance = 0;
 
-  constructor(container: InteractivityContainer) {
+  constructor(container: InteractivityRuntimeContainer) {
     super(container);
 
     this.handleClickMode = (mode, interactivityData): void => {
@@ -44,10 +44,6 @@ export class Popper extends ExternalInteractorBase {
     };
   }
 
-  clear(): void {
-    // do nothing
-  }
-
   init(): void {
     // do nothing
   }
@@ -56,16 +52,12 @@ export class Popper extends ExternalInteractorBase {
     // do nothing
   }
 
-  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityParticle): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       options = container.actualOptions,
       mouse = interactivityData.mouse,
       events = (particle?.interactivity ?? options.interactivity)?.events;
 
     return !!events && mouse.clicking && mouse.inside && !!mouse.position && isInArray(popMode, events.onClick.mode);
-  }
-
-  reset(): void {
-    // do nothing
   }
 }

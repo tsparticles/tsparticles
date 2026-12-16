@@ -1,4 +1,4 @@
-import type { ICoordinates, ISourceOptions } from "@tsparticles/engine";
+import type { ICoordinates, ISourceOptions } from "@tsparticles/core";
 
 const rate = {
     delay: 0.1,

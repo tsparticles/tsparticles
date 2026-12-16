@@ -1,27 +1,48 @@
+import type { IAbsorber, IRangedCoordinates } from "./Options/Interfaces/IAbsorber.js";
 import {
-  type Container,
   type ICoordinates,
   type IDelta,
-  type IRgb,
-  type Particle,
-  type PluginManager,
+  type IDimension,
+  type IOklcha,
   type RecursivePartial,
   type RotateDirection,
   Vector,
-  calcPositionOrRandomFromSizeRanged,
+  type Vector3d,
+  defaultAlpha,
   doublePI,
   getDistanceSq,
   getRangeValue,
-  getStyleFromRgb,
-  isPointInside,
+  getStyleFromOklch,
   millisecondsToSeconds,
   minRadius,
+  none,
   originPoint,
-  rangeColorToRgb,
-} from "@tsparticles/engine";
+  rangeColorToOklch,
+} from "@tsparticles/core";
 import { Absorber } from "./Options/Classes/Absorber.js";
-import type { IAbsorber } from "./Options/Interfaces/IAbsorber.js";
+import type { AbsorberContainer } from "./AbsorberContainer.js";
 import type { IAbsorberSizeLimit } from "./Options/Interfaces/IAbsorberSizeLimit.js";
+import type { InteractivityParticle } from "@tsparticles/plugin-interactivity";
+
+function calcAbsorberPosition(
+  position: RecursivePartial<IRangedCoordinates> | undefined,
+  size: IDimension,
+  random: () => number,
+): ICoordinates {
+  const x = position?.x === undefined ? undefined : getRangeValue(position.x, random),
+    y = position?.y === undefined ? undefined : getRangeValue(position.y, random),
+    percent = 100,
+    randomPercent = (): number => getRangeValue({ min: 0, max: percent }, random);
+
+  return {
+    x: ((x ?? randomPercent()) * size.width) / percent,
+    y: ((y ?? randomPercent()) * size.height) / percent,
+  };
+}
+
+function isPointInsideCanvas(point: ICoordinates, size: IDimension): boolean {
+  return point.x > 0 && point.y > 0 && point.x < size.width && point.y < size.height;
+}
 
 const absorbFactor = 0.033,
   minOrbitLength = 0,
@@ -39,21 +60,23 @@ const absorbFactor = 0.033,
 /**
  * Particle extension type for Absorber orbit options
  */
-export type OrbitingParticle = Particle & {
-  /**
-   * Vector representing the orbit of the particle around the absorber
-   */
+export type OrbitingParticle = InteractivityParticle & {
   absorberOrbit?: Vector;
-
-  /**
-   * Particle orbit direction around the absorber
-   */
   absorberOrbitDirection?: RotateDirection;
-
-  /**
-   * Checks if the particle needs a new position after going inside the absorber
-   */
+  container: AbsorberContainer;
+  destroy: () => void;
+  destroyed: boolean;
+  getPosition: () => Vector3d;
+  getRadius: () => number;
+  initialVelocity: Vector;
   needsNewPosition?: boolean;
+  options: InteractivityParticle["options"] & {
+    move: { enable: boolean; size: boolean };
+  };
+  position: Vector;
+  retina: { moveSpeed: number };
+  size: { max: number; value: number };
+  velocity: Vector;
 };
 
 /**
@@ -64,7 +87,7 @@ export class AbsorberInstance {
   /**
    * The absorber color
    */
-  color: IRgb;
+  color: IOklcha;
 
   /**
    * The absorber size limit
@@ -90,7 +113,7 @@ export class AbsorberInstance {
    * Gets the absorber options
    * @internal
    */
-  readonly options;
+  readonly options: Absorber;
 
   /**
    * Whether the absorbed particles orbit around the absorber instead of being pulled towards it
@@ -117,24 +140,16 @@ export class AbsorberInstance {
   readonly #initialPosition?: Vector;
   readonly #initialSize;
   #lifeCount;
-  readonly #pluginManager;
   #spawnDelay?: number;
 
   /**
    * The absorber constructor, initializes the absorber based on the given options and position
-   * @param pluginManager - the plugin manager
    * @param container - the Container engine using the absorber plugin, containing the particles that will interact with this Absorber
    * @param options - the Absorber source options
    * @param position - the Absorber optional position, if not given, it will be searched in options, and if not available also there, a random one will be used
    */
-  constructor(
-    pluginManager: PluginManager,
-    container: Container,
-    options: RecursivePartial<IAbsorber>,
-    position?: ICoordinates,
-  ) {
+  constructor(container: AbsorberContainer, options: RecursivePartial<IAbsorber>, position?: ICoordinates) {
     this.#container = container;
-    this.#pluginManager = pluginManager;
 
     this.#currentDuration = 0;
     this.#currentSpawnDelay = 0;
@@ -151,7 +166,8 @@ export class AbsorberInstance {
     this.name = this.options.name;
     this.opacity = this.options.opacity;
     this.orbits = this.options.orbits;
-    this.size = getRangeValue(this.options.size.value) * container.retina.pixelRatio;
+    this.size =
+      getRangeValue(this.options.size.value, this.#container.engine.getRandomFn()) * container.retina.pixelRatio;
     this.mass = this.size * this.options.size.density * container.retina.reduceFactor;
 
     this.#initialSize = this.size;
@@ -164,19 +180,21 @@ export class AbsorberInstance {
       mass: limit.mass,
     };
 
-    this.color = rangeColorToRgb(this.#pluginManager, this.options.color) ?? {
-      b: 0,
-      g: 0,
-      r: 0,
+    this.color = rangeColorToOklch(this.#container.engine, this.options.color) ?? {
+      a: defaultAlpha,
+      c: none,
+      h: none,
+      l: none,
     };
 
-    this.position = this.#initialPosition?.copy() ?? this.#calcPosition();
+    this.position = this.#initialPosition ? Vector.clone(this.#initialPosition) : this.#calcPosition();
 
     this.#firstSpawn = !this.options.life.wait;
     this.#lifeCount = this.options.life.count ?? defaultLifeCount;
     this.#immortal = this.#lifeCount <= minLifeCount;
     this.#spawnDelay = container.retina.reduceFactor
-      ? (getRangeValue(this.options.life.delay ?? defaultLifeDelay) * millisecondsToSeconds) /
+      ? (getRangeValue(this.options.life.delay ?? defaultLifeDelay, this.#container.engine.getRandomFn()) *
+          millisecondsToSeconds) /
         container.retina.reduceFactor
       : Infinity;
   }
@@ -233,12 +251,13 @@ export class AbsorberInstance {
     context.beginPath();
     context.arc(originPoint.x, originPoint.y, this.size, minAngle, maxAngle, false);
     context.closePath();
-    context.fillStyle = getStyleFromRgb(
+    context.fillStyle = getStyleFromOklch(
       this.color,
       this.#container.hdr,
       this.opacity,
       this.#container.peakNits,
       this.#container.hdrMode,
+      this.#container.outputColorSpace,
     );
     context.fill();
   }
@@ -285,7 +304,7 @@ export class AbsorberInstance {
     const initialPosition = this.#initialPosition;
 
     this.position =
-      initialPosition && isPointInside(initialPosition, this.#container.canvas.size, Vector.origin)
+      initialPosition && isPointInsideCanvas(initialPosition, this.#container.canvas.size)
         ? initialPosition
         : this.#calcPosition();
   }
@@ -329,7 +348,8 @@ export class AbsorberInstance {
           this.position = this.#calcPosition();
 
           this.#spawnDelay = this.#container.retina.reduceFactor
-            ? (getRangeValue(this.options.life.delay ?? defaultLifeDelay) * millisecondsToSeconds) /
+            ? (getRangeValue(this.options.life.delay ?? defaultLifeDelay, this.#container.engine.getRandomFn()) *
+                millisecondsToSeconds) /
               this.#container.retina.reduceFactor
             : Infinity;
         }
@@ -359,10 +379,11 @@ export class AbsorberInstance {
    * @returns the calculated position for the absorber
    */
   #calcPosition(): Vector {
-    const exactPosition = calcPositionOrRandomFromSizeRanged({
-      size: this.#container.canvas.size,
-      position: this.options.position,
-    });
+    const exactPosition = calcAbsorberPosition(
+      this.options.position,
+      this.#container.canvas.size,
+      this.#container.engine.getRandomFn(),
+    );
 
     return Vector.create(exactPosition.x, exactPosition.y);
   }
@@ -388,7 +409,10 @@ export class AbsorberInstance {
    * @internal
    */
   #prepareToDie(): void {
-    const duration = this.options.life.duration !== undefined ? getRangeValue(this.options.life.duration) : undefined,
+    const duration =
+        this.options.life.duration !== undefined
+          ? getRangeValue(this.options.life.duration, this.#container.engine.getRandomFn())
+          : undefined,
       minDuration = 0;
 
     if ((this.#lifeCount > minLifeCount || this.#immortal) && duration !== undefined && duration > minDuration) {

@@ -20,7 +20,10 @@ export default defineConfig([
   // --- TypeScript: presets + type-aware parsing ---
   {
     files: tsFiles,
-    extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
+    extends: [
+      tseslint.configs.strictTypeChecked,
+      tseslint.configs.stylisticTypeChecked,
+    ],
     languageOptions: {
       parserOptions: hasTsconfig
         ? {
@@ -55,20 +58,34 @@ export default defineConfig([
     },
     rules: {
       // --- stylistic (only rules Prettier does not cover) ---
-      "@stylistic/lines-between-class-members": ["error", "always", { exceptAfterSingleLine: true }],
+      "@stylistic/lines-between-class-members": [
+        "error",
+        "always",
+        { exceptAfterSingleLine: true },
+      ],
       "@stylistic/padding-line-between-statements": [
         "error",
         { blankLine: "always", prev: "*", next: "return" },
         { blankLine: "always", prev: ["const", "let"], next: "*" },
         { blankLine: "any", prev: ["const", "let"], next: ["const", "let"] },
       ],
-      "@stylistic/spaced-comment": ["error", "always", { block: { balanced: true } }],
+      "@stylistic/spaced-comment": [
+        "error",
+        "always",
+        { block: { balanced: true } },
+      ],
 
       // --- typescript-eslint ---
       "@typescript-eslint/consistent-type-exports": "error",
       "@typescript-eslint/consistent-type-imports": "error",
-      "@typescript-eslint/explicit-function-return-type": ["error", { allowExpressions: true }],
-      "@typescript-eslint/explicit-member-accessibility": ["error", { accessibility: "no-public" }],
+      "@typescript-eslint/explicit-function-return-type": [
+        "error",
+        { allowExpressions: true },
+      ],
+      "@typescript-eslint/explicit-member-accessibility": [
+        "error",
+        { accessibility: "no-public" },
+      ],
       "@typescript-eslint/member-ordering": [
         "error",
         {
@@ -154,6 +171,8 @@ export default defineConfig([
         },
       ],
       // intentional downgrade from "error" (strictTypeChecked)
+      // PluginManager exposes its engine proxy as IEngine; loader APIs intentionally accept the concrete Engine type.
+      "@typescript-eslint/no-unsafe-class-instance-assignment": "off",
       "@typescript-eslint/no-empty-object-type": "warn",
       "@typescript-eslint/no-wrapper-object-types": "warn",
       "@typescript-eslint/no-unnecessary-type-arguments": "off",
@@ -223,10 +242,13 @@ export default defineConfig([
 
   // --- Tests, scripts and config files ---
   {
-    files: ["**/*.{test,spec}.{ts,tsx}", "scripts/**", "**/*.config.{ts,js,mjs,cjs}"],
+    files: [
+      "**/*.{test,spec}.{ts,tsx}",
+      "scripts/**",
+      "**/*.config.{ts,js,mjs,cjs}",
+    ],
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
-      "@typescript-eslint/no-magic-numbers": "off",
       "@typescript-eslint/no-non-null-assertion": "off",
       "no-console": "off",
     },

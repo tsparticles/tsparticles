@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IColorProvider, IEngine } from "@tsparticles/core";
 import { RollUpdater } from "./RollUpdater.js";
 
 declare const __VERSION__: string;
@@ -6,12 +6,12 @@ declare const __VERSION__: string;
 /**
  * @param engine - The engine instance
  */
-export async function loadRollUpdater(engine: Engine): Promise<void> {
+export async function loadRollUpdater(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {
     e.pluginManager.addParticleUpdater("roll", () => {
-      return Promise.resolve(new RollUpdater(e.pluginManager));
+      return Promise.resolve(new RollUpdater(e as unknown as IColorProvider));
     });
   });
 }

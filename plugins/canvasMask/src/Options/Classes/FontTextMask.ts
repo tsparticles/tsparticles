@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { IFontTextMask } from "../Interfaces/IFontTextMask.js";
 
 export class FontTextMask implements IFontTextMask, IOptionLoader<IFontTextMask> {

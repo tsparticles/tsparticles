@@ -104,7 +104,7 @@ export function listAvailableTemplates(): TemplateInfo[] {
  */
 export function resolveEngineVersion(): string {
   if (isWorkspaceMode) {
-    const enginePkgPath = path.join(repoRoot, "engine", "package.json");
+    const enginePkgPath = path.join(repoRoot, "foundation", "engine", "package.json");
 
     if (existsSync(enginePkgPath)) {
       const pkg = JSON.parse(readFileSync(enginePkgPath, "utf-8")) as { version?: string };

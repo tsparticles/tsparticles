@@ -1,4 +1,4 @@
-import type { IValueWithRandom } from "@tsparticles/engine";
+import type { IValueWithRandom } from "@tsparticles/core";
 
 /** The life duration options */
 export interface ILifeDuration extends IValueWithRandom {

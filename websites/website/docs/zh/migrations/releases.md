@@ -8,7 +8,7 @@
 
 - Monorepo 根：<https://github.com/tsparticles/tsparticles>
 - 捆绑包：<https://github.com/tsparticles/tsparticles/tree/main/bundles>
-- 引擎：<https://github.com/tsparticles/tsparticles/tree/main/engine>
+- 引擎：<https://github.com/tsparticles/tsparticles/tree/main/foundation/engine>
 - 包装器：<https://github.com/tsparticles/tsparticles/tree/main/wrappers>
 - 预设：<https://github.com/tsparticles/tsparticles/tree/main/presets>
 - 调色板：<https://github.com/tsparticles/tsparticles/tree/main/palettes>

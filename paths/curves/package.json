@@ -58,21 +58,21 @@
     "dist"
   ],
   "sideEffects": false,
-  "browser": "dist/browser/browser.js",
+  "browser": "dist/esm/index.js",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
-      "browser": "./dist/browser/browser.js",
+      "browser": "./dist/esm/index.js",
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.js",
       "default": "./dist/esm/index.js"
     },
     "./lazy": {
       "types": "./dist/types/index.lazy.d.ts",
-      "browser": "./dist/browser/browser.js",
+      "browser": "./dist/esm/index.lazy.js",
       "import": "./dist/esm/index.lazy.js",
       "require": "./dist/cjs/index.lazy.js",
       "default": "./dist/esm/index.lazy.js"
@@ -80,12 +80,10 @@
     "./package.json": "./dist/package.json"
   },
   "peerDependencies": {
-    "@tsparticles/engine": "workspace:*",
     "@tsparticles/plugin-move": "workspace:*"
   },
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/engine": "workspace:*",
     "@tsparticles/plugin-move": "workspace:*"
   },
   "publishConfig": {
@@ -93,5 +91,8 @@
     "directory": "dist",
     "linkDirectory": true
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@tsparticles/core": "workspace:*"
+  }
 }

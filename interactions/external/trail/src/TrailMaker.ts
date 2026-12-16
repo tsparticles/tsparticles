@@ -1,54 +1,50 @@
 import {
-  AnimatableColor,
+  ExternalInteractorBase,
+  type IInteractivityData,
+  type IInteractivityParticlesOptions,
+  type IModes,
+  type InteractivityParticle,
+  type Modes,
+} from "@tsparticles/plugin-interactivity";
+import {
+  type IColorProvider,
   type ICoordinates,
   type IDelta,
-  type IParticlesOptions,
+  type IRangeColor,
   type RangeValue,
   type RecursivePartial,
   deepExtend,
   getRangeMax,
   getRangeMin,
   hMax,
+  identity,
   isInArray,
   itemFromSingleOrMultiple,
-  lMax,
   loadOptionProperty,
   millisecondsToSeconds,
-  rangeColorToHsl,
-  sMax,
-} from "@tsparticles/engine";
-import {
-  ExternalInteractorBase,
-  type IInteractivityData,
-  type IModes,
-  type InteractivityParticle,
-  type InteractivityPluginManager,
-  type Modes,
-} from "@tsparticles/plugin-interactivity";
+  rangeColorToOklch,
+} from "@tsparticles/core";
 import type { ITrailMode, TrailContainer, TrailMode } from "./Types.js";
 import type { ITrailColorComponent } from "./Options/Interfaces/ITrailColorComponent.js";
 import { Trail } from "./Options/Classes/Trail.js";
 
 const trailMode = "trail",
   defaultMin = 0,
-  defaultWeight = 0;
+  defaultWeight = 0,
+  trailChromaMax = 0.4;
 
 /** Trail mode interactor */
 export class TrailMaker extends ExternalInteractorBase<TrailContainer> {
   readonly maxDistance = 0;
 
+  readonly #colorProvider: IColorProvider;
   #delay: number;
   #lastPosition?: ICoordinates;
-  readonly #pluginManager;
 
-  constructor(pluginManager: InteractivityPluginManager, container: TrailContainer) {
+  constructor(colorProvider: IColorProvider, container: TrailContainer) {
     super(container);
-    this.#pluginManager = pluginManager;
+    this.#colorProvider = colorProvider;
     this.#delay = 0;
-  }
-
-  clear(): void {
-    // do nothing
   }
 
   init(): void {
@@ -103,7 +99,7 @@ export class TrailMaker extends ExternalInteractorBase<TrailContainer> {
             y: mousePos.y / height,
           },
           hasWeights = (comp?: ITrailColorComponent): boolean => {
-            return !!(comp?.weights?.x ?? comp?.weights?.y);
+            return !!comp?.weights && (comp.weights.x !== defaultWeight || comp.weights.y !== defaultWeight);
           },
           calculateValue = (
             comp: ITrailColorComponent | undefined,
@@ -124,32 +120,38 @@ export class TrailMaker extends ExternalInteractorBase<TrailContainer> {
             return Math.min(max, Math.max(min, result));
           },
           trailPaintOptions = trailOptions.particles?.paint
-            ? itemFromSingleOrMultiple(trailOptions.particles.paint)
+            ? itemFromSingleOrMultiple(
+                trailOptions.particles.paint,
+                undefined,
+                undefined,
+                this.container.engine.getRandomFn(),
+              )
             : undefined,
           fillData = trailPaintOptions?.fill,
-          // Safe conversion of the particle color option to HSL structure
-          // This handles strings, RGB, and existing HSL objects correctly
-          baseHsl = fillData
-            ? rangeColorToHsl(this.#pluginManager, AnimatableColor.create(undefined, fillData.color))
+          // Resolve the trail color once into the canonical OKLCH model.
+          baseOklch = fillData
+            ? rangeColorToOklch(this.#colorProvider, fillData.color as IRangeColor | undefined)
             : undefined,
-          h = calculateValue(colorCoords.h, baseHsl?.h, hMax),
-          s = calculateValue(colorCoords.s, baseHsl?.s, sMax),
-          l = calculateValue(colorCoords.l, baseHsl?.l, lMax);
+          h = calculateValue(colorCoords.h, baseOklch?.h, hMax),
+          c = calculateValue(colorCoords.c, baseOklch?.c, trailChromaMax),
+          l = calculateValue(colorCoords.l, baseOklch?.l, identity);
 
-        if (h !== undefined || s !== undefined || l !== undefined) {
+        if (h !== undefined || c !== undefined || l !== undefined) {
           particleOptions = deepExtend({}, trailOptions.particles, {
             paint: {
               fill: {
                 color: {
                   value: {
-                    h: h ?? baseHsl?.h,
-                    s: s ?? baseHsl?.s,
-                    l: l ?? baseHsl?.l,
+                    oklch: {
+                      h: h ?? baseOklch?.h,
+                      c: c ?? baseOklch?.c,
+                      l: l ?? baseOklch?.l,
+                    },
                   },
                 },
               },
             },
-          }) as RecursivePartial<IParticlesOptions>;
+          }) as RecursivePartial<IInteractivityParticlesOptions>;
         }
       }
 
@@ -174,9 +176,5 @@ export class TrailMaker extends ExternalInteractorBase<TrailContainer> {
 
   loadModeOptions(options: Modes & TrailMode, ...sources: RecursivePartial<(IModes & ITrailMode) | undefined>[]): void {
     loadOptionProperty(options, "trail", Trail, ...sources);
-  }
-
-  reset(): void {
-    // do nothing
   }
 }

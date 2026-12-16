@@ -1,0 +1,43 @@
+E12 post-migration Nx graph and affected-set audit
+Date: 2026-11-29
+
+Toolchain
+  pnpm install completed locally; workspace Nx 24.0.6 is available. The current
+  graph was generated with:
+    NX_DAEMON=false NX_ISOLATE_PLUGINS=false NX_NO_CLOUD=true pnpm nx graph
+      --file=/private/tmp/e12-final-graph.json
+  The three current affected explanations were generated with `pnpm nx
+  affected -t build --files=<representative source path> --explain=<path>`.
+  Raw graph and explanations are under /private/tmp/e12-final-graph.json and
+  /private/tmp/e12-current-{engine,core,extension}.explain.json.
+
+Project graph
+  Nx projects: 458.
+  Direct project dependents of @tsparticles/engine: 89.
+  Direct project dependents of @tsparticles/core: 325 (including engine).
+  Of the 89 direct engine project dependents, the only independent extension
+  project is @tsparticles/tests; other engine dependents are composers/apps.
+  The separate source/manifest inventory contains 193 intended direct-engine
+  roots; many are generated templates and are not Nx projects.
+
+Affected build previews
+  engine/src/Core/Engine/Engine.ts: 99 affected build tasks/projects; only
+  @tsparticles/tests is an independent extension project in this set.
+  core/src/Interfaces/IEngine.ts: 422 affected build tasks/projects, including
+  323 extension project tasks.
+  shapes/cards/src/CardParticle.ts: 24 affected build tasks/projects; the
+  extension projects are @tsparticles/shape-cards and @tsparticles/tests.
+
+Build execution status at capture
+  The first full core-contract build batch ran 458 tasks: 265 succeeded, 36
+  were cached, 50 failed on lint in newly migrated packages, and 143 were
+  skipped. Package lint fixes and a clean full rerun are in progress; these
+  previews do not imply that the 422-task core build has passed.
+  @tsparticles/core:build passed (20/20 tasks) and @tsparticles/engine:build
+  passed (21/21 tasks) on the current source snapshot.
+  @tsparticles/cli-create-utils:test passed all 55 tests after updating its
+  Qwik test fixture for the E11 engine.getRandom() API.
+
+Task-hash comparison
+  Not yet captured. Save run.json task hashes from a successful controlled
+  engine-only/core-only/extension-only execution before marking E12 complete.

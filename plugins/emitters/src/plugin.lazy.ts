@@ -1,15 +1,6 @@
 import type { EmittersEngine } from "./EmittersEngine.js";
-import { ErrorMessages } from "./ErrorMessages.js";
-import { addErrorMessages } from "@tsparticles/engine/lazy";
 
-declare const __VERSION__: string,
-  process:
-    | {
-        env: {
-          NODE_ENV?: string;
-        };
-      }
-    | undefined;
+declare const __VERSION__: string;
 
 /**
  * @param engine - The [[EmittersEngine]] instance to load the plugin into
@@ -17,12 +8,9 @@ declare const __VERSION__: string,
 export async function loadEmittersPluginSimple(engine: EmittersEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  if (typeof process !== "undefined" && process.env.NODE_ENV !== "production") {
-    addErrorMessages(ErrorMessages);
-  }
-
-  await engine.pluginManager.register(async (e: EmittersEngine) => {
-    const [
+  await engine.pluginManager.register(async e => {
+    const emittersEngine = e as EmittersEngine,
+      [
         { addEmittersShapesManager },
         { getEmittersInstancesManager },
         { EmittersPlugin },
@@ -31,11 +19,11 @@ export async function loadEmittersPluginSimple(engine: EmittersEngine): Promise<
         import("./getEmittersInstancesManager.js"),
         import("./EmittersPlugin.js"),
       ]),
-      instancesManager = await getEmittersInstancesManager(e);
+      instancesManager = await getEmittersInstancesManager(emittersEngine);
 
-    await addEmittersShapesManager(e);
+    await addEmittersShapesManager(emittersEngine);
 
-    e.pluginManager.addPlugin(new EmittersPlugin(instancesManager));
+    emittersEngine.pluginManager.addPlugin(new EmittersPlugin(instancesManager));
   });
 }
 

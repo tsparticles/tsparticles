@@ -1,7 +1,7 @@
 import type { Bubble } from "./Options/Classes/Bubble.js";
 import type { BubbleOptions } from "./Options/Classes/BubbleOptions.js";
 import type { IBubble } from "./Options/Interfaces/IBubble.js";
-import type { InteractivityContainer } from "@tsparticles/plugin-interactivity";
+import type { InteractivityRuntimeContainer } from "@tsparticles/plugin-interactivity";
 
 /** Bubble mode interface */
 export interface IBubbleMode {
@@ -24,7 +24,7 @@ export interface IContainerBubble {
 }
 
 /** Bubble container interface */
-export type BubbleContainer = InteractivityContainer & {
+export type BubbleContainer = InteractivityRuntimeContainer & {
   actualOptions: BubbleOptions;
   bubble?: IContainerBubble;
   retina: {

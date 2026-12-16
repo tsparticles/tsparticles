@@ -1,0 +1,28 @@
+E12 emitter-shape boundary migration — 2026-11-27
+
+Migrated packages:
+- plugins/emittersShapes/canvas
+- plugins/emittersShapes/circle
+- plugins/emittersShapes/path
+- plugins/emittersShapes/polygon
+- plugins/emittersShapes/square
+
+Static checks:
+- `node scripts/check-e12-boundary.cjs` passes with all five packages included.
+- `git diff --check` passes.
+- All ten workspace/distribution package manifests parse as JSON and have no
+  direct engine dependency in dependencies, devDependencies, peerDependencies,
+  or optionalDependencies.
+- `pnpm-lock.yaml` parses; each of the five package importers links core and
+  contains no engine development dependency.
+- Source scans of all five packages report no `@tsparticles/engine` imports.
+
+Core APIs added for this slice: `quarter`, `squareExp`, `degToRad`,
+`toEnumValue`, `isFunction`, and `isString`.
+
+The path shape now resolves its two local error messages without registering
+them in the engine catalog. Its development messages and production code/link
+format are preserved.
+
+No Nx build or tests are claimed. The workspace Nx executable and pnpm virtual
+store are unavailable in this checkout.

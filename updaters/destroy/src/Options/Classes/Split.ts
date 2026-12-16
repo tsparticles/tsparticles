@@ -1,7 +1,6 @@
 import {
   type IOptionLoader,
-  type IParticlesOptions,
-  type IRangeHsl,
+  type IRangeOklch,
   OptionsColor,
   type RecursivePartial,
   type SingleOrMultiple,
@@ -9,8 +8,8 @@ import {
   executeOnSingleOrMultiple,
   isNull,
   loadProperty,
-} from "@tsparticles/engine";
-import type { ISplit } from "../Interfaces/ISplit.js";
+} from "@tsparticles/core";
+import type { ISplit, ISplitParticlesOptions } from "../Interfaces/ISplit.js";
 import { SplitFactor } from "./SplitFactor.js";
 import { SplitRate } from "./SplitRate.js";
 
@@ -23,9 +22,9 @@ export class Split implements ISplit, IOptionLoader<ISplit> {
   /** The split fill color */
   fillColor?: OptionsColor;
   /** The split fill color offset */
-  fillColorOffset?: Partial<IRangeHsl>;
+  fillColorOffset?: Partial<IRangeOklch>;
   /** The split particles options */
-  particles?: SingleOrMultiple<RecursivePartial<IParticlesOptions>>;
+  particles?: SingleOrMultiple<RecursivePartial<ISplitParticlesOptions>>;
   /** The split rate */
   readonly rate: SplitRate = new SplitRate();
   /** The split size offset */
@@ -33,7 +32,7 @@ export class Split implements ISplit, IOptionLoader<ISplit> {
   /** The split stroke color */
   strokeColor?: OptionsColor;
   /** The split stroke color offset */
-  strokeColorOffset?: Partial<IRangeHsl>;
+  strokeColorOffset?: Partial<IRangeOklch>;
 
   /** Split constructor */
 
@@ -60,7 +59,7 @@ export class Split implements ISplit, IOptionLoader<ISplit> {
     this.rate.load(data.rate);
 
     this.particles = executeOnSingleOrMultiple(data.particles, particles => {
-      return deepExtend({}, particles) as RecursivePartial<IParticlesOptions>;
+      return deepExtend({}, particles) as RecursivePartial<ISplitParticlesOptions>;
     });
 
     loadProperty(this, "sizeOffset", data.sizeOffset);
@@ -72,8 +71,8 @@ export class Split implements ISplit, IOptionLoader<ISplit> {
         this.fillColorOffset.h = data.fillColorOffset.h;
       }
 
-      if (data.fillColorOffset.s !== undefined) {
-        this.fillColorOffset.s = data.fillColorOffset.s;
+      if (data.fillColorOffset.c !== undefined) {
+        this.fillColorOffset.c = data.fillColorOffset.c;
       }
 
       if (data.fillColorOffset.l !== undefined) {
@@ -88,8 +87,8 @@ export class Split implements ISplit, IOptionLoader<ISplit> {
         this.strokeColorOffset.h = data.strokeColorOffset.h;
       }
 
-      if (data.strokeColorOffset.s !== undefined) {
-        this.strokeColorOffset.s = data.strokeColorOffset.s;
+      if (data.strokeColorOffset.c !== undefined) {
+        this.strokeColorOffset.c = data.strokeColorOffset.c;
       }
 
       if (data.strokeColorOffset.l !== undefined) {

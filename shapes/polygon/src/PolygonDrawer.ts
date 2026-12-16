@@ -1,6 +1,6 @@
 import type { ISide } from "./ISide.js";
-import type { Particle } from "@tsparticles/engine";
 import { PolygonDrawerBase } from "./PolygonDrawerBase.js";
+import type { PolygonParticle } from "./PolygonParticle.js";
 
 const yFactor = 2.66,
   sidesFactor = 3;
@@ -13,7 +13,7 @@ export class PolygonDrawer extends PolygonDrawerBase {
    * @param radius - The radius
    * @returns The result
    */
-  getSidesData(particle: Particle, radius: number): ISide {
+  getSidesData(particle: PolygonParticle, radius: number): ISide {
     const { sides } = particle;
 
     return {

@@ -1,7 +1,6 @@
-import type { IContainerPlugin } from "@tsparticles/engine";
 import type { ResponsiveContainer } from "./types.js";
 
-export class ResponsivePluginInstance implements IContainerPlugin {
+export class ResponsivePluginInstance {
   /** The responsive container */
   readonly #container;
 

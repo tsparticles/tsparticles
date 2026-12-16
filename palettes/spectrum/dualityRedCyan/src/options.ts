@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Duality - Red/Cyan",
@@ -7,10 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#ff0000",
-        "#00ffff",
-      ],
+      value: ["#ff0000", "#00ffff"],
     },
   },
 };

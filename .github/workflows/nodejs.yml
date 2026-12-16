@@ -58,6 +58,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+      - name: Check E12 engine boundary
+        run: pnpm run e12:check-boundary
+
       - name: Reset Nx Cloud client cache
         run: rm -rf .nx/cache/cloud
 

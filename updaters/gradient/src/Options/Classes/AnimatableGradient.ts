@@ -1,6 +1,7 @@
-import { GradientType, type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import { AnimatableGradientColor } from "./AnimatableGradientColor.js";
 import { GradientAngle } from "./GradientAngle.js";
+import { GradientType } from "../../Enums/GradientType.js";
 import type { IAnimatableGradient } from "../Interfaces/IAnimatableGradient.js";
 
 /**

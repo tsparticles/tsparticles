@@ -1,4 +1,4 @@
-import type { IDelta, ISourceOptions } from "@tsparticles/engine";
+import type { IDelta, ISourceOptions } from "@tsparticles/core";
 
 const saturation = 70,
   lightness = 50,

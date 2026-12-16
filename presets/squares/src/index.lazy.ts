@@ -1,3 +1,4 @@
+import type { EmittersEngine } from "@tsparticles/plugin-emitters/lazy";
 import type { Engine } from "@tsparticles/engine/lazy";
 
 const presetName = "squares";
@@ -26,12 +27,12 @@ export async function loadSquaresPreset(engine: Engine): Promise<void> {
     ]);
 
     await Promise.all([
-      loadHexColorPlugin(e),
-      loadEmittersPluginSimple(e),
-      loadSquareShape(e),
-      loadRotateUpdater(e),
-      loadSizeUpdater(e),
-      loadPaintUpdater(e),
+      loadHexColorPlugin(e as Engine),
+      loadEmittersPluginSimple(e as EmittersEngine),
+      loadSquareShape(e as Engine),
+      loadRotateUpdater(e as Engine),
+      loadSizeUpdater(e as Engine),
+      loadPaintUpdater(e as Engine),
     ]);
 
     e.pluginManager.addPreset(presetName, options);

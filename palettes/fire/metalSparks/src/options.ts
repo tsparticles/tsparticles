@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Metal Sparks",
@@ -7,14 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#FFFFFF",
-        "#FFEECC",
-        "#FFCC44",
-        "#FF8800",
-        "#FF4400",
-        "#881100",
-      ],
+      value: ["#FFFFFF", "#FFEECC", "#FFCC44", "#FF8800", "#FF4400", "#881100"],
     },
   },
 };

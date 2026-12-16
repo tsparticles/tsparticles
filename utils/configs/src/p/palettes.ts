@@ -1,4 +1,4 @@
-import type { IPalette, ISourceOptions } from "@tsparticles/engine";
+import type { IPalette, ISourceOptions } from "@tsparticles/core";
 import { palettes } from "../palettes.js";
 
 const getPaletteOptions = (key: string, palette: IPalette): ISourceOptions => ({

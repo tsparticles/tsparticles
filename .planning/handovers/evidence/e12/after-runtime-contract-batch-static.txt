@@ -1,0 +1,26 @@
+E12 runtime-contract batch — static checkpoint (2026-11-28)
+
+Migrated packages in this batch:
+- plugins/zoom
+- plugins/interactivity
+- plugins/infection
+- plugins/move
+- interactions/particles/collisions
+- updaters/outModes
+- shapes/image
+- shapes/ribbon
+- plugins/polygonMask
+
+All nine packages now use @tsparticles/core and, where needed, package-local
+structural contracts or @tsparticles/plugin-interactivity. Their source and
+workspace/distribution manifests contain no direct @tsparticles/engine
+references. pnpm importer entries link core; the checker includes these
+packages (shape packages are scanned under shapes/).
+
+Static checks:
+- node scripts/check-e12-boundary.cjs — passed.
+- git diff --check — passed for the migrated package files, lockfile, and checker.
+- Broad source/manifest scan across the 349 extension packages — 29 direct
+  engine dependents remain (down from the prior checkpoint's 38).
+
+No build or test was run or is claimed for this checkpoint.

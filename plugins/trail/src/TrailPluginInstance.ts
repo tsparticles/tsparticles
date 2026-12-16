@@ -1,14 +1,11 @@
 import {
-  DrawLayer,
-  type IContainerPlugin,
-  type IRgb,
-  type PluginManager,
-  getLogger,
-  getStyleFromRgb,
+  type IColorProvider,
+  type IOklcha,
+  getStyleFromOklch,
   inverseFactorNumerator,
-  rangeColorToRgb,
+  rangeColorToOklch,
   safeDocument,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { TrailContainer } from "./types.js";
 
 const minimumLength = 0;
@@ -16,20 +13,18 @@ const minimumLength = 0;
 /** Trail fill data for rendering */
 interface ITrailFillData {
   /** The trail fill color */
-  color?: IRgb;
+  color?: IOklcha;
   /** The trail fill image */
   image?: HTMLImageElement;
   /** The trail fill opacity */
   opacity: number;
 }
 
-export class TrailPluginInstance implements IContainerPlugin {
-  readonly layer: DrawLayer = DrawLayer.PluginContent;
-
+export class TrailPluginInstance {
+  /** The plugin manager */
+  readonly #colorProvider: IColorProvider;
   /** The particles container */
   readonly #container;
-  /** The plugin manager */
-  readonly #pluginManager;
   /** The trail fill data */
   #trailFill?: ITrailFillData;
 
@@ -38,9 +33,9 @@ export class TrailPluginInstance implements IContainerPlugin {
    * @param pluginManager - the plugin manager
    * @param container - the trail container
    */
-  constructor(pluginManager: PluginManager, container: TrailContainer) {
+  constructor(colorProvider: IColorProvider, container: TrailContainer) {
     this.#container = container;
-    this.#pluginManager = pluginManager;
+    this.#colorProvider = colorProvider;
   }
 
   canvasClear(): boolean {
@@ -58,7 +53,14 @@ export class TrailPluginInstance implements IContainerPlugin {
 
     if (trailFill.color) {
       canvas.render.paintBase(
-        getStyleFromRgb(trailFill.color, container.hdr, trailFill.opacity, container.peakNits, container.hdrMode),
+        getStyleFromOklch(
+          trailFill.color,
+          container.hdr,
+          trailFill.opacity,
+          container.peakNits,
+          container.hdrMode,
+          container.outputColorSpace,
+        ),
       );
 
       handled = true;
@@ -75,7 +77,7 @@ export class TrailPluginInstance implements IContainerPlugin {
     try {
       await this.#initTrail();
     } catch (e) {
-      getLogger().error(e);
+      this.#container.engine.getLogger().error(e);
     }
   }
 
@@ -91,7 +93,7 @@ export class TrailPluginInstance implements IContainerPlugin {
       opacity = inverseFactorNumerator / trail.length;
 
     if (trailFill.color) {
-      const fillColor = rangeColorToRgb(this.#pluginManager, trailFill.color);
+      const fillColor = rangeColorToOklch(this.#colorProvider, trailFill.color);
 
       if (!fillColor) {
         return;
@@ -121,7 +123,7 @@ export class TrailPluginInstance implements IContainerPlugin {
         });
 
         img.addEventListener("error", evt => {
-          getLogger().error(evt);
+          this.#container.engine.getLogger().error(evt);
 
           reject(new Error("Error loading image"));
         });

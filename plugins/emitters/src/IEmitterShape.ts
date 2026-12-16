@@ -1,4 +1,4 @@
-import type { ICoordinates, IDimension } from "@tsparticles/engine";
+import type { ICoordinates, IDimension } from "@tsparticles/core";
 import type { IRandomPositionData } from "./IRandomPositionData.js";
 
 export interface IEmitterShape {
@@ -12,7 +12,7 @@ export interface IEmitterShape {
 
   init(): Promise<void>;
 
-  randomPosition(): IRandomPositionData | null;
+  randomPosition(random: () => number): IRandomPositionData | null;
 
   resize(position: ICoordinates, size: IDimension): void;
 }

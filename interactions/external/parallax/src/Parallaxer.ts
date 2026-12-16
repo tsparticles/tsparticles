@@ -2,11 +2,11 @@ import {
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityRuntimeParticle,
   type Modes,
 } from "@tsparticles/plugin-interactivity";
 import type { IParallaxMode, ParallaxContainer, ParallaxMode } from "./Types.js";
-import { type Particle, type RecursivePartial, half, isInArray, loadOptionProperty } from "@tsparticles/engine";
+import { type RecursivePartial, half, isInArray, loadOptionProperty } from "@tsparticles/core";
 import { Parallax } from "./Options/Classes/Parallax.js";
 
 const parallaxMode = "parallax";
@@ -14,17 +14,8 @@ const parallaxMode = "parallax";
 /**
  * Particle parallax manager
  */
-export class Parallaxer extends ExternalInteractorBase<ParallaxContainer> {
+export class Parallaxer extends ExternalInteractorBase<ParallaxContainer, InteractivityRuntimeParticle> {
   readonly maxDistance = 0;
-
-  // eslint-disable-next-line @typescript-eslint/no-useless-constructor
-  constructor(container: ParallaxContainer) {
-    super(container);
-  }
-
-  clear(): void {
-    // no-op
-  }
 
   init(): void {
     // no-op
@@ -36,7 +27,7 @@ export class Parallaxer extends ExternalInteractorBase<ParallaxContainer> {
     }
   }
 
-  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityParticle): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       mouse = interactivityData.mouse,
       events = (particle?.interactivity ?? container.actualOptions.interactivity)?.events;
@@ -51,11 +42,7 @@ export class Parallaxer extends ExternalInteractorBase<ParallaxContainer> {
     loadOptionProperty(options, "parallax", Parallax, ...sources);
   }
 
-  reset(): void {
-    // no-op
-  }
-
-  #parallaxInteract(interactivityData: IInteractivityData, particle: Particle): void {
+  #parallaxInteract(interactivityData: IInteractivityData, particle: InteractivityRuntimeParticle): void {
     if (!this.isEnabled(interactivityData, particle)) {
       return;
     }

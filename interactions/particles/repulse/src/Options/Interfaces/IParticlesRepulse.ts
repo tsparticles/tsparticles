@@ -1,4 +1,9 @@
-import type { IValueWithRandom, RangeValue } from "@tsparticles/engine";
+import type { RangeValue } from "@tsparticles/core";
+
+/** Random numeric range shared with the engine's option contract. */
+export interface IValueWithRandom {
+  value: RangeValue;
+}
 
 /** Particles repulse options */
 export interface IParticlesRepulse extends IValueWithRandom {

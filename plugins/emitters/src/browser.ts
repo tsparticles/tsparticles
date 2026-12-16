@@ -9,3 +9,4 @@ globalObject.__tsParticlesInternals = globalObject.__tsParticlesInternals ?? {};
 globalObject.loadEmittersPlugin = loadEmittersPlugin;
 
 export * from "./index.js";
+export { loadEmittersPluginSimple } from "./plugin.js";

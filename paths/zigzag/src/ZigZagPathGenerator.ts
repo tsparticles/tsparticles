@@ -1,15 +1,13 @@
 import {
-  type Container,
   type IDelta,
-  type Particle,
+  type IPathGeneratorContainer,
   type RangeValue,
   Vector,
   deepExtend,
-  getRandom,
   getRangeValue,
   half,
-} from "@tsparticles/engine";
-import type { IMovePathGenerator } from "@tsparticles/plugin-move";
+} from "@tsparticles/core";
+import type { IMovePathGenerator, MoveParticle } from "@tsparticles/plugin-move";
 
 const angularFrequencyFactor = 0.5,
   halfPI = Math.PI * half;
@@ -17,7 +15,7 @@ const angularFrequencyFactor = 0.5,
 /**
  * Zigzag path particle extension type
  */
-export interface ZigZagParticle extends Particle {
+export interface ZigZagParticle extends MoveParticle {
   /** Zigzag data for this particle */
   zigzag?: ZigZagData;
 }
@@ -63,7 +61,7 @@ export class ZigZagPathGenerator implements IMovePathGenerator {
    * ZigZagPathGenerator constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: IPathGeneratorContainer) {
     this.#container = container;
     this.#res = Vector.origin;
     this.options = deepExtend({}, defaultOptions) as IZigZagOptions;
@@ -79,9 +77,9 @@ export class ZigZagPathGenerator implements IMovePathGenerator {
     const options = this.options;
 
     particle.zigzag ??= {
-      counter: getRandom(),
-      waveHeight: getRangeValue(options.waveHeight),
-      waveLength: getRangeValue(options.waveLength),
+      counter: this.#container.engine.getRandom(),
+      waveHeight: getRangeValue(options.waveHeight, this.#container.engine.getRandomFn()),
+      waveLength: getRangeValue(options.waveLength, this.#container.engine.getRandomFn()),
     };
 
     const angularFrequency = (angularFrequencyFactor / particle.zigzag.waveLength) * delta.factor;

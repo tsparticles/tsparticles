@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import { options } from "./options.js";
 
 const paletteName = "bokeh-cold";
@@ -6,7 +6,7 @@ const paletteName = "bokeh-cold";
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadBokehColdPalette(engine: Engine): Promise<void> {
+export async function loadBokehColdPalette(engine: IEngine): Promise<void> {
   await engine.pluginManager.register(e => {
     e.pluginManager.addPalette(paletteName, options);
   });

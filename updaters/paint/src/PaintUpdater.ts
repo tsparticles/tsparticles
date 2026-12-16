@@ -1,36 +1,32 @@
 import {
   AnimatableColor,
-  type Container,
+  type IColorProvider,
   type IDelta,
-  type IParticleUpdater,
-  type Paint,
-  type Particle,
-  type PluginManager,
-  getHslAnimationFromHsl,
+  getOklchAnimationFromOklch,
   getRangeValue,
   itemFromSingleOrMultiple,
-  rangeColorToHsl,
+  rangeColorToOklch,
   updateColor,
-} from "@tsparticles/engine";
-import type { PaintParticle } from "./Types.js";
+} from "@tsparticles/core";
+import type { IPaintOptions, IPaintUpdater, PaintContainer, PaintParticle } from "./Types.js";
 
 const defaultOpacity = 1;
 
 /** Paint updater plugin */
-export class PaintUpdater implements IParticleUpdater {
+export class PaintUpdater implements IPaintUpdater {
+  /** The plugin manager */
+  readonly #colorProvider;
   /** The particles container */
   readonly #container;
-  /** The plugin manager */
-  readonly #pluginManager;
 
   /**
    * PaintUpdater constructor
-   * @param pluginManager - The plugin manager
+   * @param colorProvider - Engine color resolution capabilities
    * @param container - The container to handle
    */
-  constructor(pluginManager: PluginManager, container: Container) {
+  constructor(colorProvider: IColorProvider, container: PaintContainer) {
     this.#container = container;
-    this.#pluginManager = pluginManager;
+    this.#colorProvider = colorProvider;
   }
 
   /**
@@ -40,7 +36,12 @@ export class PaintUpdater implements IParticleUpdater {
   init(particle: PaintParticle): void {
     const container = this.#container,
       options = particle.options,
-      paint = itemFromSingleOrMultiple(options.paint, particle.id, options.reduceDuplicates);
+      paint = itemFromSingleOrMultiple(
+        options.paint,
+        particle.id,
+        options.reduceDuplicates,
+        this.#container.engine.getRandomFn(),
+      );
 
     this.#initFill(paint, particle, container);
     this.#initStroke(paint, particle, container);
@@ -56,12 +57,12 @@ export class PaintUpdater implements IParticleUpdater {
       fillEnabled =
         !!fillAnimation &&
         ((fillColor?.h.value !== undefined && fillColor.h.enable) ||
-          (fillColor?.s.value !== undefined && fillColor.s.enable) ||
+          (fillColor?.c.value !== undefined && fillColor.c.enable) ||
           (fillColor?.l.value !== undefined && fillColor.l.enable)),
       strokeEnabled =
         !!strokeAnimation &&
         ((strokeColor?.h.value !== undefined && strokeColor.h.enable) ||
-          (strokeColor?.s.value !== undefined && strokeColor.s.enable) ||
+          (strokeColor?.c.value !== undefined && strokeColor.c.enable) ||
           (strokeColor?.l.value !== undefined && strokeColor.l.enable));
 
     return !particle.destroyed && !particle.spawning && (fillEnabled || strokeEnabled);
@@ -72,16 +73,16 @@ export class PaintUpdater implements IParticleUpdater {
    * @param particle - The particle to process
    * @param delta - The delta time
    */
-  update(particle: Particle, delta: IDelta): void {
+  update(particle: PaintParticle, delta: IDelta): void {
     if (!this.isEnabled(particle)) {
       return;
     }
 
-    updateColor(particle.fillColor, delta, this.#container.hdr);
-    updateColor(particle.strokeColor, delta, this.#container.hdr);
+    updateColor(particle.fillColor, delta, this.#container.hdr, this.#container.engine.getRandomFn());
+    updateColor(particle.strokeColor, delta, this.#container.hdr, this.#container.engine.getRandomFn());
   }
 
-  #initFill(paint: Paint | undefined, particle: PaintParticle, container: Container): void {
+  #initFill(paint: IPaintOptions | undefined, particle: PaintParticle, container: PaintContainer): void {
     const fill = paint?.fill,
       color = (paint as { color?: unknown } | undefined)?.color,
       paintColor = color ?? undefined;
@@ -101,19 +102,24 @@ export class PaintUpdater implements IParticleUpdater {
     );
 
     particle.fillEnabled = fill.enable;
-    particle.fillOpacity = getRangeValue(fill.opacity);
+    particle.fillOpacity = getRangeValue(fill.opacity, this.#container.engine.getRandomFn());
     particle.fillAnimation = fillColor.animation;
 
-    const fillHslColor = rangeColorToHsl(this.#pluginManager, fillColor);
+    const fillOklchColor = rangeColorToOklch(this.#colorProvider, fillColor);
 
-    if (!fillHslColor) {
+    if (!fillOklchColor) {
       return;
     }
 
-    particle.fillColor = getHslAnimationFromHsl(fillHslColor, particle.fillAnimation, container.retina.reduceFactor);
+    particle.fillColor = getOklchAnimationFromOklch(
+      fillOklchColor,
+      particle.fillAnimation,
+      container.retina.reduceFactor,
+      this.#container.engine.getRandomFn(),
+    );
   }
 
-  #initStroke(paint: Paint | undefined, particle: PaintParticle, container: Container): void {
+  #initStroke(paint: IPaintOptions | undefined, particle: PaintParticle, container: PaintContainer): void {
     const stroke = paint?.stroke,
       color = (paint as { color?: unknown } | undefined)?.color,
       paintColor = color ?? undefined;
@@ -132,20 +138,22 @@ export class PaintUpdater implements IParticleUpdater {
       stroke.color,
     );
 
-    particle.strokeWidth = getRangeValue(stroke.width) * container.retina.pixelRatio;
-    particle.strokeOpacity = getRangeValue(stroke.opacity ?? defaultOpacity);
+    particle.strokeWidth =
+      getRangeValue(stroke.width, this.#container.engine.getRandomFn()) * container.retina.pixelRatio;
+    particle.strokeOpacity = getRangeValue(stroke.opacity ?? defaultOpacity, this.#container.engine.getRandomFn());
     particle.strokeAnimation = strokeColor.animation;
 
-    const strokeHslColor = rangeColorToHsl(this.#pluginManager, strokeColor) ?? particle.getFillColor();
+    const strokeOklchColor = rangeColorToOklch(this.#colorProvider, strokeColor) ?? particle.getFillColor();
 
-    if (!strokeHslColor) {
+    if (!strokeOklchColor) {
       return;
     }
 
-    particle.strokeColor = getHslAnimationFromHsl(
-      strokeHslColor,
+    particle.strokeColor = getOklchAnimationFromOklch(
+      strokeOklchColor,
       particle.strokeAnimation,
       container.retina.reduceFactor,
+      this.#container.engine.getRandomFn(),
     );
   }
 }

@@ -1,7 +1,7 @@
 import type { Drag } from "./Options/Classes/Drag.js";
 import type { DragOptions } from "./Options/Classes/DragOptions.js";
 import type { IDrag } from "./Options/Interfaces/IDrag.js";
-import type { InteractivityContainer } from "@tsparticles/plugin-interactivity";
+import type { InteractivityRuntimeContainer } from "@tsparticles/plugin-interactivity";
 
 /** Drag mode interface */
 export interface IDragMode {
@@ -14,6 +14,6 @@ export interface DragMode {
 }
 
 /** Drag container interface */
-export type DragContainer = InteractivityContainer & {
+export type DragContainer = InteractivityRuntimeContainer & {
   actualOptions: DragOptions;
 };

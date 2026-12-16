@@ -1,0 +1,106 @@
+{
+  "purpose": "E13 O1 baseline profile; measurements precede runtime modifications",
+  "workingTree": true,
+  "bundle": {
+    "bundlePath": "bundles/all/dist/tsparticles.all.bundle.min.js",
+    "bundleSha256": "29c1cc318dc42e6d4074d279ee676aaa7c5f15b5b34aa428ad6325703e08e3ba"
+  },
+  "measuredAt": "2026-11-29T14:34:42.811Z",
+  "revision": "525b0f45ae34db8e80043627c02337efe1e31d45",
+  "browser": "Chrome/158.0.8127.38",
+  "viewport": {
+    "width": 800,
+    "height": 600,
+    "devicePixelRatio": 1
+  },
+  "seed": 123456789,
+  "warmupTicks": 10,
+  "measuredTicks": 30,
+  "repetitions": 3,
+  "selectedCase": "500:true",
+  "cpuProfilePath": "links-cpu-profile.json",
+  "previousAttempt": "9 repetitions with 30 warm-up and 60 measured ticks exceeded Puppeteer's default 180 s protocol timeout before results were returned; rerun uses a 600 s protocol timeout and reduced sampling.",
+  "errors": [],
+  "limitations": [
+    "Fixed-position headless Chrome profile; no GPU completion, heap allocation profile, or visual diff",
+    "Triangle draw cost is combined in drawMs; edgeCount is counted from the live link graph after warm-up",
+    "Churn measures remove/push latency only; long-duration emitter ID reuse and retained maps need a separate pass"
+  ],
+  "samples": [
+    {
+      "count": 500,
+      "triangles": true,
+      "repetition": 0,
+      "initializationMs": 38.699999928474426,
+      "updateMs": {
+        "samples": 30,
+        "median": 3.299999952316284,
+        "p95": 3.6999999284744263,
+        "min": 2.6999999284744263,
+        "max": 4.700000047683716
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 32,
+        "p95": 34.700000047683716,
+        "min": 29.100000023841858,
+        "max": 39.5
+      },
+      "edgeCount": 4625,
+      "churnMs": 7.300000071525574,
+      "teardownMs": 5,
+      "randomCalls": 27169,
+      "remainingContainers": 0
+    },
+    {
+      "count": 500,
+      "triangles": true,
+      "repetition": 1,
+      "initializationMs": 12.5,
+      "updateMs": {
+        "samples": 30,
+        "median": 2.6999999284744263,
+        "p95": 2.899999976158142,
+        "min": 2.399999976158142,
+        "max": 3
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 27.100000023841858,
+        "p95": 29.40000009536743,
+        "min": 25.399999976158142,
+        "max": 30.700000047683716
+      },
+      "edgeCount": 4625,
+      "churnMs": 2.100000023841858,
+      "teardownMs": 1.5,
+      "randomCalls": 27169,
+      "remainingContainers": 0
+    },
+    {
+      "count": 500,
+      "triangles": true,
+      "repetition": 2,
+      "initializationMs": 10,
+      "updateMs": {
+        "samples": 30,
+        "median": 2.6999999284744263,
+        "p95": 2.899999976158142,
+        "min": 2.5,
+        "max": 3
+      },
+      "drawMs": {
+        "samples": 30,
+        "median": 26.700000047683716,
+        "p95": 29.899999976158142,
+        "min": 25.199999928474426,
+        "max": 30.59999990463257
+      },
+      "edgeCount": 4625,
+      "churnMs": 2.100000023841858,
+      "teardownMs": 1.6999999284744263,
+      "randomCalls": 27169,
+      "remainingContainers": 0
+    }
+  ]
+}

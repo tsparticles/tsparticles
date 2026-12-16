@@ -1,11 +1,11 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IEngine } from "@tsparticles/core";
 
 const paletteName = "rust-and-corrosion";
 
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadRustAndCorrosionPalette(engine: Engine): Promise<void> {
+export async function loadRustAndCorrosionPalette(engine: IEngine): Promise<void> {
   await engine.pluginManager.register(async e => {
     const { options } = await import("./options.js");
 

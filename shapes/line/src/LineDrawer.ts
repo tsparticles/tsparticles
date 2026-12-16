@@ -1,4 +1,4 @@
-import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/engine";
+import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/core";
 import { drawLine } from "./Utils.js";
 
 const sides = 1;

@@ -1,8 +1,13 @@
 import type { ISquircleData } from "./ISquircleData.js";
-import type { Particle } from "@tsparticles/engine";
 
-export type SquircleParticle = Particle & {
+export interface SquircleParticle {
   shapeData?: ISquircleData;
   squircleExponent?: number;
   squircleSteps?: number;
-};
+}
+
+export interface SquircleContainer {
+  engine: {
+    getRandomFn(): () => number;
+  };
+}

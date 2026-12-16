@@ -1,25 +1,26 @@
-import type { Container, IContainerPlugin, IPlugin, PluginManager, RecursivePartial } from "@tsparticles/engine";
-import type { ITrailOptions, TrailOptions } from "./types.js";
+import type { IColorProvider, RecursivePartial } from "@tsparticles/core";
+import type { ITrailOptions, TrailContainer, TrailOptions } from "./types.js";
 import { Trail } from "./Options/Classes/Trail.js";
+import type { TrailPluginInstance } from "./TrailPluginInstance.js";
 
 /**
  */
-export class TrailPlugin implements IPlugin {
+export class TrailPlugin {
   readonly id = "trail";
 
-  readonly #pluginManager;
+  readonly #colorProvider;
 
-  constructor(pluginManager: PluginManager) {
-    this.#pluginManager = pluginManager;
+  constructor(colorProvider: IColorProvider) {
+    this.#colorProvider = colorProvider;
   }
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: TrailContainer): Promise<TrailPluginInstance> {
     const { TrailPluginInstance } = await import("./TrailPluginInstance.js");
 
-    return new TrailPluginInstance(this.#pluginManager, container);
+    return new TrailPluginInstance(this.#colorProvider, container);
   }
 
-  loadOptions(_container: Container, options: TrailOptions, source?: RecursivePartial<ITrailOptions>): void {
+  loadOptions(_container: unknown, options: TrailOptions, source?: RecursivePartial<ITrailOptions>): void {
     if (!this.needsPlugin()) {
       return;
     }

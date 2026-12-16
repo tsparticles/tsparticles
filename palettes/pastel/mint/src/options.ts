@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Pastel Mint",
@@ -7,14 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#BAFFC9",
-        "#B3F5E8",
-        "#BAFFFF",
-        "#D4FFEF",
-        "#C0F0DE",
-        "#CAFFCC",
-      ],
+      value: ["#BAFFC9", "#B3F5E8", "#BAFFFF", "#D4FFEF", "#C0F0DE", "#CAFFCC"],
     },
   },
 };

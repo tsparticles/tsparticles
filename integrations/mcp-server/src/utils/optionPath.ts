@@ -10,15 +10,22 @@
  * be either a single object or an array of objects) should normalize
  * with `asArray()` below and walk each entry individually instead of
  * relying on a dotted path through it.
- * @param obj
- * @param path
+ * @param obj - The obj parameter.
+ * @param path - The path parameter.
  */
-export function getOptionValue(obj: Record<string, unknown>, path: string): unknown {
+export function getOptionValue(
+  obj: Record<string, unknown>,
+  path: string,
+): unknown {
   const parts = path.split(".");
   let current: unknown = obj;
 
   for (const part of parts) {
-    if (current === undefined || current === null || typeof current !== "object") {
+    if (
+      current === undefined ||
+      current === null ||
+      typeof current !== "object"
+    ) {
       return undefined;
     }
     current = (current as Record<string, unknown>)[part];
@@ -31,11 +38,16 @@ export function getOptionValue(obj: Record<string, unknown>, path: string): unkn
  * tsParticles allows several option sections (emitters, absorbers) to be
  * either a single config object or an array of config objects. This
  * normalizes either shape into an array so callers can iterate uniformly.
- * @param value
+ * @param value - The value parameter.
  */
 export function asArray<T = Record<string, unknown>>(value: unknown): T[] {
-  if (value === undefined || value === null) return [];
-  if (Array.isArray(value)) return value as T[];
+  if (value === undefined || value === null) {
+    return [];
+  }
+  if (Array.isArray(value)) {
+    return value as T[];
+  }
+
   return [value as T];
 }
 
@@ -45,19 +57,32 @@ export function asArray<T = Record<string, unknown>>(value: unknown): T[] {
  * - non-empty arrays count as enabled
  * - objects are enabled unless they have an explicit `enable: false`
  * - any other defined value counts as enabled
- * @param obj
- * @param path
+ * @param obj - The obj parameter.
+ * @param path - The path parameter.
  */
-export function isOptionEnabled(obj: Record<string, unknown>, path: string): boolean {
+export function isOptionEnabled(
+  obj: Record<string, unknown>,
+  path: string,
+): boolean {
   const value = getOptionValue(obj, path);
 
-  if (value === undefined) return false;
-  if (typeof value === "boolean") return value;
-  if (Array.isArray(value)) return value.length > 0; // eslint-disable-line @typescript-eslint/no-magic-numbers
+  if (value === undefined) {
+    return false;
+  }
+  if (typeof value === "boolean") {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.length > 0;
+  }
 
   if (typeof value === "object" && value !== null) {
     const enableVal = (value as Record<string, unknown>).enable;
-    if (typeof enableVal === "boolean") return enableVal;
+
+    if (typeof enableVal === "boolean") {
+      return enableVal;
+    }
+
     return true;
   }
 

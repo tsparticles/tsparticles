@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Colored Smoke - Red",
@@ -7,14 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#110000",
-        "#330000",
-        "#661111",
-        "#992222",
-        "#CC4444",
-        "#FF8888",
-      ],
+      value: ["#110000", "#330000", "#661111", "#992222", "#CC4444", "#FF8888"],
     },
   },
 };

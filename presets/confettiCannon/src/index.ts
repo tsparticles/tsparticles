@@ -20,19 +20,19 @@ const presetNames = ["confettiCannon", "confetti-cannon"];
 export async function loadConfettiCannonPreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
     await Promise.all([
-      loadBasic(e),
-      loadConfettiPalette(e),
+      loadBasic(e as Engine),
+      loadConfettiPalette(e as Engine),
       (async (): Promise<void> => {
         await loadInteractivityPlugin(e);
         await loadExternalCannonInteraction(e);
       })(),
-      loadSquareShape(e),
-      loadMotionPlugin(e),
-      loadWobbleUpdater(e),
-      loadRollUpdater(e),
-      loadRotateUpdater(e),
-      loadTiltUpdater(e),
-      loadLifeUpdater(e),
+      loadSquareShape(e as Engine),
+      loadMotionPlugin(e as Engine),
+      loadWobbleUpdater(e as Engine),
+      loadRollUpdater(e as Engine),
+      loadRotateUpdater(e as Engine),
+      loadTiltUpdater(e as Engine),
+      loadLifeUpdater(e as Engine),
     ]);
 
     presetNames.forEach(name => {

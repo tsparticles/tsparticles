@@ -1,4 +1,4 @@
-import type { ICoordinates, IShapeDrawData } from "@tsparticles/engine";
+import type { ICoordinates, IShapeDrawData } from "@tsparticles/core";
 import type { StarParticle } from "./StarParticle.js";
 
 const defaultInset = 2,

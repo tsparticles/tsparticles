@@ -25,16 +25,16 @@ export async function loadBasic(engine: Engine): Promise<void> {
 
   await engine.pluginManager.register(async e => {
     await Promise.all([
-      loadBlendPlugin(e),
-      loadHexColorPlugin(e),
-      loadHslColorPlugin(e),
-      loadRgbColorPlugin(e),
-      loadMovePlugin(e),
-      loadCircleShape(e),
-      loadPaintUpdater(e),
-      loadOpacityUpdater(e),
-      loadOutModesUpdater(e),
-      loadSizeUpdater(e),
+      loadBlendPlugin(e as Engine),
+      loadHexColorPlugin(e as Engine),
+      loadHslColorPlugin(e as Engine),
+      loadRgbColorPlugin(e as Engine),
+      loadMovePlugin(e as Engine),
+      loadCircleShape(e as Engine),
+      loadPaintUpdater(e as Engine),
+      loadOpacityUpdater(e as Engine),
+      loadOutModesUpdater(e as Engine),
+      loadSizeUpdater(e as Engine),
     ]);
   });
 }

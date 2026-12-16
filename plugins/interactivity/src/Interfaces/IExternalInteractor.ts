@@ -1,7 +1,8 @@
-import type { IDelta, IOptionLoader, Particle, RecursivePartial } from "@tsparticles/engine";
+import type { IDelta, IOptionLoader, RecursivePartial } from "@tsparticles/core";
 import type { IInteractivityData } from "./IInteractivityData.js";
 import type { IModes } from "../Options/Interfaces/Modes/IModes.js";
 import type { IParticleInteractorBase } from "./IParticleInteractorBase.js";
+import type { Particle } from "../types.js";
 
 /**
   External interactor interface

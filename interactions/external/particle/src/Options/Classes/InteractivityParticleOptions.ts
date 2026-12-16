@@ -1,19 +1,13 @@
-import {
-  type IOptionLoader,
-  type IParticlesOptions,
-  type RecursivePartial,
-  deepExtend,
-  isNull,
-  loadProperty,
-} from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, deepExtend, isNull, loadProperty } from "@tsparticles/core";
 import type { IInteractivityParticleOptions } from "../Interfaces/IInteractivityParticleOptions.js";
+import type { IInteractivityParticlesOptions } from "@tsparticles/plugin-interactivity";
 
 /** Interactivity particle options class */
 export class InteractivityParticleOptions
   implements IInteractivityParticleOptions, IOptionLoader<IInteractivityParticleOptions>
 {
   /** The particle options applied to the interactivity particle */
-  options?: RecursivePartial<IParticlesOptions>;
+  options?: RecursivePartial<IInteractivityParticlesOptions>;
 
   /** Whether to pause the particle when the mouse stops moving */
   pauseOnStop = false;
@@ -28,7 +22,7 @@ export class InteractivityParticleOptions
     }
 
     if (data.options !== undefined) {
-      this.options = deepExtend({}, data.options) as RecursivePartial<IParticlesOptions>;
+      this.options = deepExtend({}, data.options) as RecursivePartial<IInteractivityParticlesOptions>;
     }
 
     loadProperty(this, "replaceCursor", data.replaceCursor);

@@ -1,15 +1,13 @@
 import {
-  type IContainerPlugin,
-  type IRgb,
-  type PluginManager,
+  type IColorProvider,
+  type IOklcha,
   getLinkColor as engineGetLinkColor,
-  getRandom,
+  getOklchStyle,
   getRangeValue,
-  getStyleFromRgb,
   half,
   originPoint,
-  rangeColorToRgb,
-} from "@tsparticles/engine";
+  rangeColorToOklch,
+} from "@tsparticles/core";
 import type { ILink, IParticlesFrequencies, ITwinkle } from "./Interfaces.js";
 import type { LinkContainer, LinkParticle, ParticlesLinkOptions } from "./Types.js";
 import { setLinkFrequency } from "./Utils.js";
@@ -18,16 +16,21 @@ const minOpacity = 0,
   minWidth = 0,
   minDistance = 0,
   maxFrequency = 1,
-  defaultFrequency = 0;
+  defaultFrequency = 0,
+  maxColorCacheSize = 2000;
 
-export class LinkInstance implements IContainerPlugin {
+export class LinkInstance {
   readonly #colorCache = new Map<string, string>();
+  readonly #colorProvider: IColorProvider;
   readonly #container: LinkContainer;
   readonly #freqs: IParticlesFrequencies;
-  readonly #pluginManager: PluginManager;
+  #lastStyle?: {
+    color: IOklcha;
+    style: string;
+  };
 
-  constructor(pluginManager: PluginManager, container: LinkContainer) {
-    this.#pluginManager = pluginManager;
+  constructor(colorProvider: IColorProvider, container: LinkContainer) {
+    this.#colorProvider = colorProvider;
     this.#container = container;
     this.#freqs = { links: new Map(), triangles: new Map() };
   }
@@ -53,114 +56,147 @@ export class LinkInstance implements IContainerPlugin {
       pathOpen = false;
 
     const flushLines = (): void => {
-      if (pathOpen) {
-        context.stroke();
-        pathOpen = false;
-      }
-    };
-
-    for (const link of links) {
-      if (
-        linkOpts.frequency < maxFrequency &&
-        this.#getLinkFrequency(particle, link.destination) > linkOpts.frequency
-      ) {
-        continue;
-      }
-
-      const pos2 = link.destination.getPosition();
-
-      if (trianglesEnabled && !link.isWarped && p1Destinations) {
-        flushLines();
-        this.#drawTriangles(options, particle, link, p1Destinations, pos1, pos2, context);
-      }
-
-      if (link.opacity <= minOpacity || width <= minWidth) {
-        continue;
-      }
-
-      if (!linkOpts.enable) {
-        continue;
-      }
-
-      let opacity = link.opacity,
-        colorLine = link.color;
-
-      const twinkleRgb =
-        twinkle?.enable && getRandom() < twinkle.frequency
-          ? rangeColorToRgb(this.#pluginManager, twinkle.color)
-          : undefined;
-
-      if (twinkle && twinkleRgb) {
-        colorLine = twinkleRgb;
-        opacity = getRangeValue(twinkle.opacity);
-      }
-
-      if (!colorLine) {
-        const linkColor =
-          linkOpts.id !== undefined
-            ? this.#container.particles.linksColors.get(linkOpts.id)
-            : this.#container.particles.linksColor;
-
-        colorLine = engineGetLinkColor(particle, link.destination, linkColor);
-      }
-
-      if (!colorLine) {
-        continue;
-      }
-
-      const colorStyle = this.#getCachedStyle(colorLine);
-
-      if (colorStyle !== currentColorStyle || width !== currentWidth || opacity !== currentAlpha) {
-        flushLines();
-
-        context.strokeStyle = colorStyle;
-        context.lineWidth = width;
-        context.globalAlpha = opacity;
-
-        currentColorStyle = colorStyle;
-        currentWidth = width;
-        currentAlpha = opacity;
-
-        context.beginPath();
-
-        pathOpen = true;
-      }
-
-      if (link.isWarped) {
-        const canvasSize = this.#container.canvas.size,
-          dx = pos2.x - pos1.x,
-          dy = pos2.y - pos1.y;
-
-        let sx = originPoint.x,
-          sy = originPoint.y;
-
-        if (Math.abs(dx) > canvasSize.width * half) {
-          sx = dx > minDistance ? -canvasSize.width : canvasSize.width;
+        if (pathOpen) {
+          context.stroke();
+          pathOpen = false;
         }
+      },
+      neutralFill =
+        !trianglesEnabled &&
+        !twinkle?.enable &&
+        typeof context.save === "function" &&
+        typeof context.restore === "function" &&
+        links.every(link => !!link.color);
 
-        if (Math.abs(dy) > canvasSize.height * half) {
-          sy = dy > minDistance ? -canvasSize.height : canvasSize.height;
-        }
-
-        context.moveTo(pos1.x, pos1.y);
-        context.lineTo(pos2.x + sx, pos2.y + sy);
-        context.moveTo(pos1.x - sx, pos1.y - sy);
-        context.lineTo(pos2.x, pos2.y);
-      } else {
-        context.moveTo(pos1.x, pos1.y);
-        context.lineTo(pos2.x, pos2.y);
-      }
+    // A stroke-only pass never uses fill paint; restore it natively without rounding its color.
+    if (neutralFill) {
+      context.save();
+      context.fillStyle = "transparent";
     }
 
-    flushLines();
+    try {
+      for (const link of links) {
+        if (
+          linkOpts.frequency < maxFrequency &&
+          this.#getLinkFrequency(particle, link.destination) > linkOpts.frequency
+        ) {
+          continue;
+        }
 
-    context.globalAlpha = originalAlpha;
+        const pos2 = link.destination.getPosition();
+
+        if (trianglesEnabled && !link.isWarped && p1Destinations) {
+          flushLines();
+          this.#drawTriangles(options, particle, link, p1Destinations, pos1, pos2, context);
+        }
+
+        if (link.opacity <= minOpacity || width <= minWidth) {
+          continue;
+        }
+
+        if (!linkOpts.enable) {
+          continue;
+        }
+
+        let opacity = link.opacity,
+          colorLine = link.color;
+
+        const twinkleRgb =
+          twinkle?.enable && this.#container.engine.getRandomFn()() < twinkle.frequency
+            ? rangeColorToOklch(this.#colorProvider, twinkle.color)
+            : undefined;
+
+        if (twinkle && twinkleRgb) {
+          colorLine = twinkleRgb;
+          opacity = getRangeValue(twinkle.opacity, this.#container.engine.getRandomFn());
+        }
+
+        if (!colorLine) {
+          const linkColor =
+            linkOpts.id !== undefined
+              ? this.#container.particles.linksColors.get(linkOpts.id)
+              : this.#container.particles.linksColor;
+
+          colorLine = engineGetLinkColor(particle, link.destination, linkColor);
+        }
+
+        if (!colorLine) {
+          continue;
+        }
+
+        const colorStyle = this.#getCachedStyle(colorLine);
+
+        if (colorStyle !== currentColorStyle || width !== currentWidth || opacity !== currentAlpha) {
+          flushLines();
+
+          if (colorStyle !== currentColorStyle) {
+            context.strokeStyle = colorStyle;
+          }
+
+          if (width !== currentWidth) {
+            context.lineWidth = width;
+          }
+
+          if (opacity !== currentAlpha) {
+            context.globalAlpha = opacity;
+          }
+
+          currentColorStyle = colorStyle;
+          currentWidth = width;
+          currentAlpha = opacity;
+
+          context.beginPath();
+
+          pathOpen = true;
+        }
+
+        if (link.isWarped) {
+          const canvasSize = this.#container.canvas.size,
+            dx = pos2.x - pos1.x,
+            dy = pos2.y - pos1.y;
+
+          let sx = originPoint.x,
+            sy = originPoint.y;
+
+          if (Math.abs(dx) > canvasSize.width * half) {
+            sx = dx > minDistance ? -canvasSize.width : canvasSize.width;
+          }
+
+          if (Math.abs(dy) > canvasSize.height * half) {
+            sy = dy > minDistance ? -canvasSize.height : canvasSize.height;
+          }
+
+          context.moveTo(pos1.x, pos1.y);
+          context.lineTo(pos2.x + sx, pos2.y + sy);
+          context.moveTo(pos1.x - sx, pos1.y - sy);
+          context.lineTo(pos2.x, pos2.y);
+        } else {
+          context.moveTo(pos1.x, pos1.y);
+          context.lineTo(pos2.x, pos2.y);
+        }
+      }
+
+      flushLines();
+    } finally {
+      if (neutralFill) {
+        context.restore();
+
+        // Keep the same outgoing stroke state as the ordinary link path.
+        if (currentColorStyle) {
+          context.strokeStyle = currentColorStyle;
+          context.lineWidth = currentWidth;
+        }
+      } else {
+        context.globalAlpha = originalAlpha;
+      }
+    }
   }
 
   init(): Promise<void> {
     this.#freqs.links.clear();
     this.#freqs.triangles.clear();
     this.#colorCache.clear();
+    this.#lastStyle = undefined;
 
     return Promise.resolve();
   }
@@ -223,7 +259,7 @@ export class LinkInstance implements IContainerPlugin {
       }
 
       const opacityTriangle = triangleOptions.opacity ?? (link.opacity + vertex.opacity) * half,
-        colorTriangle = rangeColorToRgb(this.#pluginManager, triangleOptions.color) ?? link.color;
+        colorTriangle = rangeColorToOklch(this.#colorProvider, triangleOptions.color) ?? link.color;
 
       if (!colorTriangle || opacityTriangle <= minOpacity) {
         continue;
@@ -246,23 +282,46 @@ export class LinkInstance implements IContainerPlugin {
     }
   }
 
-  #getCachedStyle(rgb: IRgb): string {
-    const key = `${rgb.r},${rgb.g},${rgb.b}-${this.#container.hdr}-${this.#container.peakNits}-${this.#container.hdrMode}`;
+  #getCachedStyle(color: IOklcha): string {
+    const last = this.#lastStyle;
+
+    if (last?.color.l === color.l && last.color.c === color.c && last.color.h === color.h && last.color.a === color.a) {
+      return last.style;
+    }
+
+    const key = `${color.l},${color.c},${color.h},${color.a}`;
     let style = this.#colorCache.get(key);
 
     if (!style) {
-      style = getStyleFromRgb(rgb, this.#container.hdr, undefined, this.#container.peakNits, this.#container.hdrMode);
+      style = getOklchStyle(color);
+      if (this.#colorCache.size >= maxColorCacheSize) {
+        this.#colorCache.clear();
+      }
+
       this.#colorCache.set(key, style);
+    }
+
+    if (last) {
+      last.color.l = color.l;
+      last.color.c = color.c;
+      last.color.h = color.h;
+      last.color.a = color.a;
+      last.style = style;
+    } else {
+      this.#lastStyle = {
+        color: { ...color },
+        style,
+      };
     }
 
     return style;
   }
 
   #getLinkFrequency(p1: LinkParticle, p2: LinkParticle): number {
-    return setLinkFrequency([p1, p2], this.#freqs.links);
+    return setLinkFrequency([p1, p2], this.#freqs.links, this.#container.engine.getRandomFn());
   }
 
   #getTriangleFrequency(p1: LinkParticle, p2: LinkParticle, p3: LinkParticle): number {
-    return setLinkFrequency([p1, p2, p3], this.#freqs.triangles);
+    return setLinkFrequency([p1, p2, p3], this.#freqs.triangles, this.#container.engine.getRandomFn());
   }
 }

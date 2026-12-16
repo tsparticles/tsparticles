@@ -1,4 +1,4 @@
-import type { IShapeDrawData } from "@tsparticles/engine";
+import type { IShapeDrawData } from "@tsparticles/core";
 
 interface ILineData {
   cap?: CanvasLineCap;

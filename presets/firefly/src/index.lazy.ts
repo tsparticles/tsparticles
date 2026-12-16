@@ -22,8 +22,8 @@ export async function loadFireflyPreset(engine: Engine): Promise<void> {
     ]);
 
     await Promise.all([
-      loadBasic(e),
-      loadLifeUpdater(e),
+      loadBasic(e as Engine),
+      loadLifeUpdater(e as Engine),
       (async (): Promise<void> => {
         await loadInteractivityPlugin(e);
 

@@ -1,7 +1,6 @@
 import type { IFilterData } from "./IFilterData.js";
-import type { Particle } from "@tsparticles/engine";
 
-export type FilterParticle = Particle & {
+export interface FilterParticle {
   effectData?: IFilterData;
   filterBlur?: number | string;
   filterBrightness?: number;
@@ -14,4 +13,4 @@ export type FilterParticle = Particle & {
   filterSaturate?: number;
   filterSepia?: number;
   filterUrl?: string;
-};
+}

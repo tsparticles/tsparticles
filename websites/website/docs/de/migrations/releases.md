@@ -8,7 +8,7 @@ Dieses Projekt wird jetzt aus einem einzigen Repository versendet: `tsparticles/
 
 - Monorepo-Stamm: <https://github.com/tsparticles/tsparticles>
 - Pakete: <https://github.com/tsparticles/tsparticles/tree/main/bundles>
-- Engine: <https://github.com/tsparticles/tsparticles/tree/main/engine>
+- Engine: <https://github.com/tsparticles/tsparticles/tree/main/foundation/engine>
 - Wrapper: <https://github.com/tsparticles/tsparticles/tree/main/wrappers>
 - Voreinstellungen: <https://github.com/tsparticles/tsparticles/tree/main/presets>
 - Paletten: <https://github.com/tsparticles/tsparticles/tree/main/palettes>

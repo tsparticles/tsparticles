@@ -1,5 +1,5 @@
 import { type InteractivityEngine, ensureInteractivityPluginLoaded } from "@tsparticles/plugin-interactivity";
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import { Pauser } from "./Pauser.js";
 
 declare const __VERSION__: string;
@@ -7,13 +7,15 @@ declare const __VERSION__: string;
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadExternalPauseInteraction(engine: Engine): Promise<void> {
+export async function loadExternalPauseInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e: InteractivityEngine) => {
-    ensureInteractivityPluginLoaded(e);
+  await engine.pluginManager.register(e => {
+    const interactivityEngine = e as InteractivityEngine;
 
-    e.pluginManager.addInteractor?.("externalPause", container => {
+    ensureInteractivityPluginLoaded(interactivityEngine);
+
+    interactivityEngine.pluginManager.addInteractor?.("externalPause", container => {
       return Promise.resolve(new Pauser(container));
     });
   });

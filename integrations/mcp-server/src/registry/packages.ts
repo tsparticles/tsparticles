@@ -23,7 +23,8 @@ const interactionExternal: PackageInfo[] = [
     },
     {
       name: "@tsparticles/interaction-external-bubble",
-      description: "Creates a bubble effect around the mouse, enlarging nearby particles",
+      description:
+        "Creates a bubble effect around the mouse, enlarging nearby particles",
       category: "interaction-external",
       loadFunction: "loadExternalBubbleInteraction",
       optionKeys: ["interactivity.modes.bubble"],
@@ -73,7 +74,8 @@ const interactionExternal: PackageInfo[] = [
     },
     {
       name: "@tsparticles/interaction-external-grab",
-      description: "Creates a grabbing effect connecting mouse to nearby particles with lines",
+      description:
+        "Creates a grabbing effect connecting mouse to nearby particles with lines",
       category: "interaction-external",
       loadFunction: "loadExternalGrabInteraction",
       optionKeys: ["interactivity.modes.grab"],
@@ -279,7 +281,8 @@ const interactionExternal: PackageInfo[] = [
     },
     {
       name: "@tsparticles/updater-out-modes",
-      description: "Out-of-bounds particle behavior (bounce, destroy, none, out)",
+      description:
+        "Out-of-bounds particle behavior (bounce, destroy, none, out)",
       category: "updater",
       loadFunction: "loadOutModesUpdater",
       optionKeys: ["particles.move.outModes"],
@@ -573,7 +576,8 @@ const interactionExternal: PackageInfo[] = [
   plugins: PackageInfo[] = [
     {
       name: "@tsparticles/plugin-absorbers",
-      description: "Absorber plugin - particles are absorbed into defined points",
+      description:
+        "Absorber plugin - particles are absorbed into defined points",
       category: "plugin",
       loadFunction: "loadAbsorbersPlugin",
       optionKeys: ["absorbers"],
@@ -597,7 +601,8 @@ const interactionExternal: PackageInfo[] = [
       category: "plugin",
       loadFunction: "loadBlendPlugin",
       optionKeys: ["blend", "particles.blend"],
-      needsPluginCheck: "options?.blend?.enable or options?.particles?.blend?.enable",
+      needsPluginCheck:
+        "options?.blend?.enable or options?.particles?.blend?.enable",
       alwaysNeeded: false,
       includedInBundles: ["basic", "fireworks"],
     },
@@ -717,7 +722,8 @@ const interactionExternal: PackageInfo[] = [
       category: "plugin",
       loadFunction: "loadPolygonMaskPlugin",
       optionKeys: ["polygon"],
-      needsPluginCheck: "options?.polygon?.enable or options?.polygon?.type !== none",
+      needsPluginCheck:
+        "options?.polygon?.enable or options?.polygon?.type !== none",
       alwaysNeeded: false,
       includedInBundles: [],
     },
@@ -1265,7 +1271,8 @@ const interactionExternal: PackageInfo[] = [
   bundles: PackageInfo[] = [
     {
       name: "@tsparticles/basic",
-      description: "Minimal bundle - circle shape, move plugin, basic updaters, essential color formats",
+      description:
+        "Minimal bundle - circle shape, move plugin, basic updaters, essential color formats",
       category: "bundle",
       loadFunction: "loadBasic",
       optionKeys: [],
@@ -1275,7 +1282,8 @@ const interactionExternal: PackageInfo[] = [
     },
     {
       name: "@tsparticles/slim",
-      description: "Standard bundle - extends basic with interactivity, links, collisions, many shapes and updaters",
+      description:
+        "Standard bundle - extends basic with interactivity, links, collisions, many shapes and updaters",
       category: "bundle",
       loadFunction: "loadSlim",
       optionKeys: [],
@@ -1285,7 +1293,8 @@ const interactionExternal: PackageInfo[] = [
     },
     {
       name: "tsparticles",
-      description: "Full bundle - extends slim with absorbers, emitters, drag/trail, more shapes and updaters",
+      description:
+        "Full bundle - extends slim with absorbers, emitters, drag/trail, more shapes and updaters",
       category: "bundle",
       loadFunction: "loadFull",
       optionKeys: [],
@@ -1295,7 +1304,8 @@ const interactionExternal: PackageInfo[] = [
     },
     {
       name: "@tsparticles/all",
-      description: "Everything bundle - all plugins, shapes, updaters, paths, effects, easing",
+      description:
+        "Everything bundle - all plugins, shapes, updaters, paths, effects, easing",
       category: "bundle",
       loadFunction: "loadAll",
       optionKeys: [],
@@ -1305,7 +1315,8 @@ const interactionExternal: PackageInfo[] = [
     },
     {
       name: "@tsparticles/confetti",
-      description: "Confetti-focused bundle with emitters, decorative shapes, and celebration effects",
+      description:
+        "Confetti-focused bundle with emitters, decorative shapes, and celebration effects",
       category: "bundle",
       loadFunction: "loadConfetti",
       optionKeys: [],
@@ -1315,7 +1326,8 @@ const interactionExternal: PackageInfo[] = [
     },
     {
       name: "@tsparticles/fireworks",
-      description: "Fireworks-focused bundle with emitters, sounds, and explosion effects",
+      description:
+        "Fireworks-focused bundle with emitters, sounds, and explosion effects",
       category: "bundle",
       loadFunction: "loadFireworks",
       optionKeys: [],
@@ -1325,7 +1337,8 @@ const interactionExternal: PackageInfo[] = [
     },
     {
       name: "@tsparticles/particles",
-      description: "Lightweight general particle system with collisions and links",
+      description:
+        "Lightweight general particle system with collisions and links",
       category: "bundle",
       loadFunction: "loadParticlesBundle",
       optionKeys: [],
@@ -1597,19 +1610,15 @@ export const allPackages: PackageInfo[] = [
  * @returns the package catalog
  */
 function buildCatalog(): PackageCatalog {
-  const byCategory = {} as PackageCatalog["byCategory"],
+  const byCategory: Partial<PackageCatalog["byCategory"]> = {},
     byName: Record<string, PackageInfo> = {};
 
   for (const pkg of allPackages) {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    if (!byCategory[pkg.category]) {
-      byCategory[pkg.category] = [];
-    }
-    byCategory[pkg.category].push(pkg);
+    (byCategory[pkg.category] ??= []).push(pkg);
     byName[pkg.name] = pkg;
   }
 
-  return { byCategory, byName };
+  return { byCategory: byCategory as PackageCatalog["byCategory"], byName };
 }
 
 export const packageCatalog = buildCatalog();

@@ -1,10 +1,10 @@
-import type { Container } from "@tsparticles/engine";
 import { FractalNoise } from "@tsparticles/fractal-noise";
+import type { INoiseFieldContainer } from "@tsparticles/noise-field";
 import { NoiseFieldGenerator } from "@tsparticles/noise-field";
 
 /** Fractal noise path generator for particle motion */
 export class FractalNoiseGenerator extends NoiseFieldGenerator {
-  constructor(container: Container) {
+  constructor(container: INoiseFieldContainer) {
     const fractalNoise = new FractalNoise();
 
     super(container, {

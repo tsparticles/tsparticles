@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RangeValue, type RecursivePartial, isNull, setRangeValue } from "@tsparticles/engine";
+import { type IOptionLoader, type RangeValue, type RecursivePartial, isNull, setRangeValue } from "@tsparticles/core";
 import type { ITrailColorComponent } from "../Interfaces/ITrailColorComponent.js";
 import { TrailColorWeight } from "./TrailColorWeight.js";
 

@@ -1,6 +1,6 @@
-import type { Particle } from "@tsparticles/engine";
+import type { MoveParticle } from "@tsparticles/plugin-move";
 
-export type LevyPathParticle = Particle & {
+export type LevyPathParticle = MoveParticle & {
   levy?: {
     angle: number;
     baseSpeed: number;

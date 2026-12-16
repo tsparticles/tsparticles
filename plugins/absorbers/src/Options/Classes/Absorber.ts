@@ -1,16 +1,15 @@
+import type { IAbsorber, IRangedCoordinates } from "../Interfaces/IAbsorber.js";
 import {
   type IOptionLoader,
-  type IRangedCoordinates,
   OptionsColor,
   type RecursivePartial,
   isNull,
   loadProperty,
   setRangeValue,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { AbsorberLife } from "./AbsorberLife.js";
 import { AbsorberSize } from "./AbsorberSize.js";
 import { AbsorberSplit } from "./AbsorberSplit.js";
-import type { IAbsorber } from "../Interfaces/IAbsorber.js";
 
 /**
  * [[include:Options/Plugins/Absorbers.md]]

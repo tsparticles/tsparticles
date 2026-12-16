@@ -1,11 +1,11 @@
-import type { Container, IContainerPlugin, IPlugin } from "@tsparticles/engine";
+import type { IExportImageContainer, IExportPluginInstance } from "./types.js";
 
 /** Image export plugin */
-export class ExportImagePlugin implements IPlugin {
+export class ExportImagePlugin {
   /** Plugin ID */
   readonly id = "export-image";
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: IExportImageContainer): Promise<IExportPluginInstance> {
     const { ExportImagePluginInstance } = await import("./ExportImagePluginInstance.js");
 
     return new ExportImagePluginInstance(container);

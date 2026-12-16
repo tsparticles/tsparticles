@@ -1,5 +1,4 @@
 import type { LinkParticle } from "./Types.js";
-import { getRandom } from "@tsparticles/engine";
 
 /**
  * @param ids - The ids
@@ -12,18 +11,21 @@ export function getLinkKey(ids: number[]): string {
 /**
  * @param particles - The particles
  * @param dictionary - The dictionary
+ * @param random - The random function
  * @returns the link frequency
  */
-export function setLinkFrequency(particles: LinkParticle[], dictionary: Map<string, number>): number {
-  const key = getLinkKey(particles.map(t => t.id));
+export function setLinkFrequency(
+  particles: LinkParticle[],
+  dictionary: Map<string, number>,
+  random: () => number,
+): number {
+  const key = getLinkKey(particles.map(particle => particle.id));
+  let frequency = dictionary.get(key);
 
-  let res = dictionary.get(key);
-
-  if (res === undefined) {
-    res = getRandom();
-
-    dictionary.set(key, res);
+  if (frequency === undefined) {
+    frequency = random();
+    dictionary.set(key, frequency);
   }
 
-  return res;
+  return frequency;
 }

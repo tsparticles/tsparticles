@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
 import type { ITextFontOptions } from "../Interfaces/ITextFontOptions.js";
 
 export class TextFontOptions implements ITextFontOptions, IOptionLoader<ITextFontOptions> {

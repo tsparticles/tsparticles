@@ -1,13 +1,4 @@
-import {
-  AlterType,
-  type IDelta,
-  type PluginManager,
-  doublePI,
-  getRandom,
-  getRangeValue,
-  half,
-  rangeColorToHsl,
-} from "@tsparticles/engine";
+import { type IColorProvider, type IDelta, doublePI, getRangeValue, half, rangeColorToOklch } from "@tsparticles/core";
 import { RollMode } from "./RollMode.js";
 import type { RollParticle } from "./Types.js";
 
@@ -17,8 +8,10 @@ const maxAngle = 360;
  * @param pluginManager - The plugin manager
  * @param particle - The particle to process
  */
-export function initParticle(pluginManager: PluginManager, particle: RollParticle): void {
+export function initParticle(pluginManager: IColorProvider, particle: RollParticle): void {
   const rollOpt = particle.options.roll;
+
+  particle.backColor = undefined;
 
   if (!rollOpt?.enable) {
     particle.roll = {
@@ -36,28 +29,31 @@ export function initParticle(pluginManager: PluginManager, particle: RollParticl
     enable: rollOpt.enable,
     horizontal: rollOpt.mode === RollMode.horizontal || rollOpt.mode === RollMode.both,
     vertical: rollOpt.mode === RollMode.vertical || rollOpt.mode === RollMode.both,
-    angle: getRandom() * doublePI,
-    speed: getRangeValue(rollOpt.speed) / maxAngle,
+    angle: particle.container.engine.getRandom() * doublePI,
+    speed: getRangeValue(rollOpt.speed, particle.container.engine.getRandomFn()) / maxAngle,
   };
 
   if (rollOpt.backColor) {
-    particle.backColor = rangeColorToHsl(pluginManager, rollOpt.backColor);
+    particle.backColor = rangeColorToOklch(pluginManager, rollOpt.backColor);
   } else if (rollOpt.darken.enable && rollOpt.enlighten.enable) {
-    const alterType = getRandom() >= half ? AlterType.darken : AlterType.enlighten;
+    const alterType = particle.container.engine.getRandom() >= half ? "darken" : "enlighten";
 
     particle.roll.alter = {
       type: alterType,
-      value: getRangeValue(alterType === AlterType.darken ? rollOpt.darken.value : rollOpt.enlighten.value),
+      value: getRangeValue(
+        alterType === "darken" ? rollOpt.darken.value : rollOpt.enlighten.value,
+        particle.container.engine.getRandomFn(),
+      ),
     };
   } else if (rollOpt.darken.enable) {
     particle.roll.alter = {
-      type: AlterType.darken,
-      value: getRangeValue(rollOpt.darken.value),
+      type: "darken",
+      value: getRangeValue(rollOpt.darken.value, particle.container.engine.getRandomFn()),
     };
   } else if (rollOpt.enlighten.enable) {
     particle.roll.alter = {
-      type: AlterType.enlighten,
-      value: getRangeValue(rollOpt.enlighten.value),
+      type: "enlighten",
+      value: getRangeValue(rollOpt.enlighten.value, particle.container.engine.getRandomFn()),
     };
   }
 }

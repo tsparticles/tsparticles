@@ -1,19 +1,24 @@
-import type { Container, IContainerPlugin, IPlugin, RecursivePartial } from "@tsparticles/engine";
-import type { IInfectionOptions, InfectionOptions } from "./Types.js";
+import type { IInfectionOptions, InfectableContainer, InfectionContainerPlugin, InfectionOptions } from "./Types.js";
 import { Infection } from "./Options/Classes/Infection.js";
+import type { InteractivityContainer } from "@tsparticles/plugin-interactivity";
+import type { RecursivePartial } from "@tsparticles/core";
 
 /**
  */
-export class InfectionPlugin implements IPlugin {
+export class InfectionPlugin {
   readonly id = "infection";
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: InteractivityContainer): Promise<InfectionContainerPlugin> {
     const { InfectionPluginInstance } = await import("./InfectionPluginInstance.js");
 
-    return new InfectionPluginInstance(container);
+    return new InfectionPluginInstance(container as InfectableContainer);
   }
 
-  loadOptions(_container: Container, options: InfectionOptions, source?: RecursivePartial<IInfectionOptions>): void {
+  loadOptions(
+    _container: InteractivityContainer,
+    options: InfectionOptions,
+    source?: RecursivePartial<IInfectionOptions>,
+  ): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }

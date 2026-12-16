@@ -14,6 +14,7 @@ export async function loadFull(engine: Engine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(async e => {
+    // The registered callback receives the live Engine instance, but exposes it as IEngine.
     const [
         { loadSlim },
         { loadExternalDragInteraction },
@@ -48,7 +49,7 @@ export async function loadFull(engine: Engine): Promise<void> {
         import("@tsparticles/updater-wobble/lazy"),
       ]),
       loadEmittersPluginBundle = async (e: Engine): Promise<void> => {
-        await loadEmittersPlugin(e);
+        await loadEmittersPlugin(e as unknown as Parameters<typeof loadEmittersPlugin>[0]);
 
         await Promise.all([
           loadEmittersShapeCircle(e),
@@ -68,7 +69,7 @@ export async function loadFull(engine: Engine): Promise<void> {
       };
 
     await Promise.all([
-      loadInteractivityForFull(e),
+      loadInteractivityForFull(e as Engine),
 
       loadDestroyUpdater(e),
       loadRollUpdater(e),

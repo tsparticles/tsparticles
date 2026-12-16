@@ -1,34 +1,51 @@
-/* eslint-disable @typescript-eslint/no-magic-numbers */
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-/* eslint-disable no-nested-ternary */
-import {
-  type Container,
-  type ICoordinates,
-  type IDimension,
-  Vector,
-  getRandom,
-  identity,
-  originPoint,
-} from "@tsparticles/engine";
+import { type ICoordinates, type IDimension, Vector, identity, originPoint } from "@tsparticles/core";
+import type { IMovePathGenerator, MoveContainer } from "@tsparticles/plugin-move";
+
+import { GridDirection } from "./GridPathParticle.js";
 import type { GridPathParticle } from "./GridPathParticle.js";
 import type { IGridPathOptions } from "./IGridPathOptions.js";
-import type { IMovePathGenerator } from "@tsparticles/plugin-move";
 
-const dirs = [
-    Vector.create(identity, originPoint.y), // 0 right
-    Vector.create(originPoint.x, identity), // 1 down
-    Vector.create(-identity, originPoint.y), // 2 left
-    Vector.create(originPoint.x, -identity), // 3 up
+const directionVectors: Record<GridDirection, Vector> = {
+    [GridDirection.right]: Vector.create(identity, originPoint.y),
+    [GridDirection.down]: Vector.create(originPoint.x, identity),
+    [GridDirection.left]: Vector.create(-identity, originPoint.y),
+    [GridDirection.up]: Vector.create(originPoint.x, -identity),
+  },
+  directionOffsets: Record<GridDirection, ICoordinates> = {
+    [GridDirection.right]: { x: identity, y: originPoint.y },
+    [GridDirection.down]: { x: originPoint.x, y: identity },
+    [GridDirection.left]: { x: -identity, y: originPoint.y },
+    [GridDirection.up]: { x: originPoint.x, y: -identity },
+  },
+  oppositeDirections: Record<GridDirection, GridDirection> = {
+    [GridDirection.right]: GridDirection.left,
+    [GridDirection.down]: GridDirection.up,
+    [GridDirection.left]: GridDirection.right,
+    [GridDirection.up]: GridDirection.down,
+  },
+  directionOrder = [
+    GridDirection.right,
+    GridDirection.down,
+    GridDirection.left,
+    GridDirection.up,
   ],
-  opposite = [2, 3, 0, 1],
+  directionByIndex: GridDirection[] = [...directionOrder],
+  directionCount = directionOrder.length,
+  randomTurnCount = directionCount - 1,
+  turnOffset = 1,
+  defaultCellSize = 40,
   minLength = 0;
+
+function toGridDirection(value: number): GridDirection {
+  return directionByIndex[value] ?? GridDirection.right;
+}
 
 /** Grid path generator plugin */
 export class GridPathGenerator implements IMovePathGenerator {
   /** Grid path options */
   readonly options: IGridPathOptions;
   /** The particles container */
-  readonly #container: Container;
+  readonly #container: MoveContainer;
   /** The result vector */
   readonly #res: Vector;
 
@@ -36,11 +53,11 @@ export class GridPathGenerator implements IMovePathGenerator {
    * GridPathGenerator constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: MoveContainer) {
     this.#container = container;
     this.#res = Vector.origin;
     this.options = {
-      cellSize: 40,
+      cellSize: defaultCellSize,
       graph: undefined,
       autoMaze: false,
     };
@@ -57,7 +74,7 @@ export class GridPathGenerator implements IMovePathGenerator {
     const size = this.options.cellSize;
 
     p.grid ??= {
-      direction: Math.trunc(getRandom() * dirs.length),
+      direction: toGridDirection(Math.trunc(this.#container.engine.getRandom() * directionCount)),
       speed: p.velocity.length,
       cellPosition: {
         x: Math.floor(p.position.x / size),
@@ -79,19 +96,24 @@ export class GridPathGenerator implements IMovePathGenerator {
         allowed = this.options.graph?.[key];
 
       if (allowed && allowed.length > minLength) {
-        grid.direction = allowed[Math.trunc(getRandom() * allowed.length)]!;
+        const randomIndex = Math.trunc(this.#container.engine.getRandom() * allowed.length),
+          allowedDirection = allowed[randomIndex];
+
+        if (allowedDirection !== undefined) {
+          grid.direction = toGridDirection(allowedDirection);
+        }
       } else if (!this.options.graph) {
         // free grid fallback
-        const turn = Math.trunc(getRandom() * 3) - 1;
+        const turn = Math.trunc(this.#container.engine.getRandom() * randomTurnCount) - turnOffset;
 
-        grid.direction = (grid.direction + turn + 4) % dirs.length;
+        grid.direction = toGridDirection((grid.direction + turn + directionCount) % directionCount);
       }
     }
 
     p.velocity.x = 0;
     p.velocity.y = 0;
 
-    const d = dirs[grid.direction]!;
+    const d = directionVectors[grid.direction];
 
     this.#res.x = d.x * grid.speed;
     this.#res.y = d.y * grid.speed;
@@ -138,43 +160,57 @@ export class GridPathGenerator implements IMovePathGenerator {
   // ---------- MAZE GENERATION (DFS) ----------
   #generateMazeGraph({ height, width }: IDimension): Record<string, number[]> {
     const graph: Record<string, number[]> = {},
-      visited: boolean[][] = [];
-
-    for (let y = 0; y < height; y++) {
-      visited[y] = [];
-    }
-
-    const stack: ICoordinates[] = [{ x: originPoint.x, y: originPoint.y }];
+      visited = new Set<string>(),
+      stack: ICoordinates[] = [{ x: originPoint.x, y: originPoint.y }];
 
     while (stack.length > 0) {
-      const { x, y } = stack[stack.length - 1]!;
+      const currentCell = stack.at(-1);
 
-      if (!visited[y]![x]) {
-        visited[y]![x] = true;
+      if (!currentCell) {
+        break;
       }
 
-      const dirsOrder = [0, 1, 2, 3].sort(() => getRandom() - 0.5);
+      const { x, y } = currentCell,
+        currentKey = `${x},${y}`;
+
+      visited.add(currentKey);
+
+      const dirsOrder = [...directionOrder];
+
+      for (let index = dirsOrder.length - 1; index > minLength; index--) {
+        const randomIndex = Math.trunc(this.#container.engine.getRandom() * (index + turnOffset)),
+          current = dirsOrder[index],
+          random = dirsOrder[randomIndex];
+
+        if (current !== undefined && random !== undefined) {
+          dirsOrder[index] = random;
+          dirsOrder[randomIndex] = current;
+        }
+      }
+
       let moved = false;
 
       for (const d of dirsOrder) {
-        const n: ICoordinates = {
-          x: x + (d === 0 ? 1 : d === 2 ? -1 : 0),
-          y: y + (d === 1 ? 1 : d === 3 ? -1 : 0),
-        };
+        const offset = directionOffsets[d],
+          n: ICoordinates = {
+            x: x + offset.x,
+            y: y + offset.y,
+          };
 
         if (n.x < 0 || n.y < 0 || n.x >= width || n.y >= height) {
           continue;
         }
 
-        if (!visited[n.y]![n.x]) {
-          const key = `${x},${y}`,
-            nKey = `${n.x},${n.y}`;
+        const nKey = `${n.x},${n.y}`;
+
+        if (!visited.has(nKey)) {
+          const key = currentKey;
 
           graph[key] ??= [];
           graph[nKey] ??= [];
 
           graph[key].push(d);
-          graph[nKey].push(opposite[d]!);
+          graph[nKey].push(oppositeDirections[d]);
 
           stack.push(n);
           moved = true;

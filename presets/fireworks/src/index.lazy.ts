@@ -7,6 +7,7 @@ const presetName = "fireworks";
  */
 export async function loadFireworksPreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
+    // The callback uses this live Engine instance, though register types it as IEngine.
     const [
         { loadBasic },
         { loadEmittersPluginSimple },
@@ -31,20 +32,20 @@ export async function loadFireworksPreset(engine: Engine): Promise<void> {
         import("./options.js"),
       ]),
       loadEmittersForFireworks = async (e: Engine): Promise<void> => {
-        await loadEmittersPluginSimple(e);
+        await loadEmittersPluginSimple(e as unknown as Parameters<typeof loadEmittersPluginSimple>[0]);
 
         await loadEmittersShapeSquare(e);
       };
 
     await Promise.all([
-      loadBasic(e),
-      loadEmittersForFireworks(e),
-      loadTrailEffect(e),
-      loadSoundsPlugin(e),
-      loadLineShape(e),
-      loadRotateUpdater(e),
-      loadDestroyUpdater(e),
-      loadLifeUpdater(e),
+      loadBasic(e as Engine),
+      loadEmittersForFireworks(e as Engine),
+      loadTrailEffect(e as Engine),
+      loadSoundsPlugin(e as Engine),
+      loadLineShape(e as Engine),
+      loadRotateUpdater(e as Engine),
+      loadDestroyUpdater(e as Engine),
+      loadLifeUpdater(e as Engine),
     ]);
 
     e.pluginManager.addPreset(presetName, initOptions(), false);

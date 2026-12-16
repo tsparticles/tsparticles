@@ -44,7 +44,10 @@ export function getRibbonsId(engine: Engine, canvas?: HTMLCanvasElement | null):
  * @param container - The container to handle
  * @param actualOptions - The actualOptions
  */
-export async function addEmitter(container: EmitterContainer, actualOptions: RibbonsOptions): Promise<void> {
+export async function addEmitter(
+  container: Pick<EmitterContainer, "addEmitter">,
+  actualOptions: RibbonsOptions,
+): Promise<void> {
   await container.addEmitter?.({
     startCount: actualOptions.count,
     position: {
@@ -117,6 +120,10 @@ export async function addEmitter(container: EmitterContainer, actualOptions: Rib
       },
     },
   });
+}
+
+function isEmitterContainer(container: Container): container is Container & Pick<EmitterContainer, "addEmitter"> {
+  return "addEmitter" in container && typeof container.addEmitter === "function";
 }
 
 /**
@@ -237,10 +244,8 @@ export async function setRibbons(engine: Engine, params: RibbonsParams): Promise
   const container = containerOrPromise as Container | undefined;
 
   if (container && !container.destroyed) {
-    const alias = container as EmitterContainer;
-
-    if ("addEmitter" in alias) {
-      await addEmitter(alias, actualOptions);
+    if (isEmitterContainer(container)) {
+      await addEmitter(container, actualOptions);
 
       return container;
     }

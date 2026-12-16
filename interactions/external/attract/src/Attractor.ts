@@ -3,17 +3,17 @@ import {
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityRuntimeParticle,
   type Modes,
   mouseMoveEvent,
 } from "@tsparticles/plugin-interactivity";
 import {
-  type PluginManager,
+  type IPluginManager,
   type RecursivePartial,
   isInArray,
   loadOptionProperty,
   millisecondsToSeconds,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { clickAttract, hoverAttract } from "./Utils.js";
 import { Attract } from "./Options/Classes/Attract.js";
 
@@ -25,7 +25,7 @@ const attractMode = "attract",
 
 interface IAttractRestoreData {
   lastInteractionTime: number;
-  target: InteractivityParticle["position"];
+  target: InteractivityRuntimeParticle["position"];
 }
 
 /**
@@ -36,16 +36,16 @@ export class Attractor extends ExternalInteractorBase<AttractContainer> {
 
   readonly #interactedThisFrame;
   #maxDistance;
-  readonly #pluginManager;
+  readonly #pluginManager: IPluginManager;
   readonly #restoreData;
 
-  constructor(pluginManager: PluginManager, container: AttractContainer) {
+  constructor(pluginManager: IPluginManager, container: AttractContainer) {
     super(container);
 
     this.#pluginManager = pluginManager;
     this.#maxDistance = 0;
-    this.#interactedThisFrame = new Set<InteractivityParticle>();
-    this.#restoreData = new Map<InteractivityParticle, IAttractRestoreData>();
+    this.#interactedThisFrame = new Set<InteractivityRuntimeParticle>();
+    this.#restoreData = new Map<InteractivityRuntimeParticle, IAttractRestoreData>();
 
     container.attract ??= { particles: [] };
 
@@ -87,10 +87,6 @@ export class Attractor extends ExternalInteractorBase<AttractContainer> {
 
   get maxDistance(): number {
     return this.#maxDistance;
-  }
-
-  clear(): void {
-    // do nothing
   }
 
   init(): void {
@@ -151,7 +147,7 @@ export class Attractor extends ExternalInteractorBase<AttractContainer> {
    * @param particle - The particle to process
    * @returns The boolean value
    */
-  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityParticle): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       options = container.actualOptions,
       mouse = interactivityData.mouse,
@@ -176,10 +172,6 @@ export class Attractor extends ExternalInteractorBase<AttractContainer> {
     ...sources: RecursivePartial<(IModes & IAttractMode) | undefined>[]
   ): void {
     loadOptionProperty(options, "attract", Attract, ...sources);
-  }
-
-  reset(): void {
-    // do nothing
   }
 
   #restoreParticles(): void {
@@ -243,7 +235,7 @@ export class Attractor extends ExternalInteractorBase<AttractContainer> {
     }
   }
 
-  #trackInteractedParticle(particle: InteractivityParticle): void {
+  #trackInteractedParticle(particle: InteractivityRuntimeParticle): void {
     this.#interactedThisFrame.add(particle);
 
     const restore = this.container.actualOptions.interactivity?.modes.attract?.restore;

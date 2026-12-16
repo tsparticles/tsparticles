@@ -1,4 +1,5 @@
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { IColorPluginEngine } from "./types.js";
+import type { IEngine } from "@tsparticles/core";
 
 declare const __VERSION__: string;
 
@@ -6,12 +7,13 @@ declare const __VERSION__: string;
  * This function is used to load the Lch color plugin lazily
  * @param engine - The engine, used to add the color manager
  */
-export async function loadLchColorPlugin(engine: Engine): Promise<void> {
+export async function loadLchColorPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(async e => {
-    const { LchColorManager } = await import("./LchColorManager.js");
+    const colorEngine = e as IColorPluginEngine,
+      { LchColorManager } = await import("./LchColorManager.js");
 
-    e.pluginManager.addColorManager("lch", new LchColorManager());
+    colorEngine.addColorManager("lch", new LchColorManager(colorEngine.getRandomFn()));
   });
 }
