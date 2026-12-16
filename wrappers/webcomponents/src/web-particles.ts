@@ -1,4 +1,6 @@
 import type { Container, Engine, ISourceOptions } from "@tsparticles/engine";
+import { createSceneHost } from "@tsparticles/engine/host";
+import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/engine/host";
 
 export type ParticlesPluginRegistrar = (engine: Engine) => Promise<void> | void;
 
@@ -57,6 +59,18 @@ export async function waitForParticlesEngineInitialization(engine: Engine): Prom
 
 export class Particles extends HTMLElement {
   #engine?: Engine;
+  #worker = false;
+  workerProfile?: WorkerProfile;
+  get worker(): boolean {
+    return this.#worker;
+  }
+  set worker(value: boolean) {
+    if (value === this.#worker) return;
+    this.#worker = value;
+    this.toggleAttribute("data-worker", value);
+    this.container.current?.destroy();
+    if (this.isConnected) void this.#loadParticles(++this.#loadId);
+  }
   get engine(): Engine | undefined {
     return this.#engine;
   }
@@ -74,7 +88,7 @@ export class Particles extends HTMLElement {
   // Observe 'url' and 'options' attributes so consumers can use setAttribute
   // (common in plain HTML demos) and the element updates its properties.
   static get observedAttributes(): string[] {
-    return ["url", "options", "data-id", "data-theme"];
+    return ["url", "options", "data-id", "data-theme", "data-worker"];
   }
 
   get id(): string {
@@ -105,10 +119,14 @@ export class Particles extends HTMLElement {
 
         void this.#loadParticles(++this.#loadId);
       }
+    } else if (name === "data-worker") {
+      this.#worker = newValue !== null;
+      this.container.current?.destroy();
+      if (this.isConnected) void this.#loadParticles(++this.#loadId);
     } else if (name === "data-theme") {
       const container = this.container.current;
 
-      if (container && newValue) {
+      if (container && !("isWorkerScene" in container) && newValue) {
         (container as unknown as { loadTheme?: (name?: string) => Promise<void> }).loadTheme?.(newValue);
       }
     } else if (name === "url") {
@@ -173,7 +191,7 @@ export class Particles extends HTMLElement {
   #loadId = 0;
 
   public container: {
-    current?: Container;
+    current?: Container | WorkerSceneHandle;
   };
 
   constructor() {
@@ -221,9 +239,31 @@ export class Particles extends HTMLElement {
         return;
       }
 
-      let container: Container | undefined;
+      let container: Container | WorkerSceneHandle | undefined;
 
-      if (this.#url) {
+      if (this.#worker) {
+        let canvas = this.querySelector("canvas");
+        if (!(canvas instanceof HTMLCanvasElement)) {
+          canvas = document.createElement("canvas");
+          this.append(canvas);
+        }
+        const common = { id: this.id, element: canvas };
+        if (this.#url) {
+          let urlParam = this.#url;
+          try {
+            urlParam = new URL(urlParam, document.baseURI).toString();
+          } catch {}
+          container = await createSceneHost({
+            engine,
+            ...(this.workerProfile && { profile: this.workerProfile }),
+          }).load({ ...common, url: urlParam });
+        } else if (this.#options) {
+          container = await createSceneHost({
+            engine,
+            ...(this.workerProfile && { profile: this.workerProfile }),
+          }).load({ ...common, options: { ...this.#options, worker: true } });
+        }
+      } else if (this.#url) {
         // Normalize URL early and log for diagnostics so demo pages can
         // inspect what the wrapper sends to the engine when loads fail.
         let urlParam = this.#url;
@@ -298,12 +338,15 @@ export class Particles extends HTMLElement {
     }
   }
 
-  async #notifyParticlesLoaded(container: Container | undefined, currentLoadId: number): Promise<void> {
+  async #notifyParticlesLoaded(
+    container: Container | WorkerSceneHandle | undefined,
+    currentLoadId: number,
+  ): Promise<void> {
     this.container.current = container;
 
     const theme = this.getAttribute("data-theme");
 
-    if (container && theme) {
+    if (container && !("isWorkerScene" in container) && theme) {
       await (container as unknown as { loadTheme?: (name?: string) => Promise<void> }).loadTheme?.(theme);
     }
 

@@ -1,13 +1,16 @@
 <template>
-  <div :id="id" :key="id" />
+  <canvas v-if="worker" :id="id" :key="id" ref="canvasElement" />
+  <div v-else :id="id" :key="id" />
 </template>
 
 <script setup lang="ts">
 import type { Container, ISourceOptions } from "@tsparticles/engine";
+import { createSceneHost } from "@tsparticles/engine/host";
+import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/engine/host";
 import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useParticlesProvider } from "./particles-provider";
 
-let container: Container | undefined,
+let container: Container | WorkerSceneHandle | undefined,
   loadId = 0;
 
 const props = defineProps<{
@@ -15,12 +18,15 @@ const props = defineProps<{
     options?: ISourceOptions;
     url?: string;
     theme?: string;
+    worker?: boolean;
+    workerProfile?: WorkerProfile;
   }>(),
   emit = defineEmits<{
-    (e: "particlesLoaded", container?: Container): void;
+    (e: "particlesLoaded", container?: Container | WorkerSceneHandle): void;
   }>(),
   provider = useParticlesProvider(),
   isMounted = ref(false),
+  canvasElement = ref<HTMLCanvasElement>(),
   loadParticles = async (): Promise<void> => {
     const currentLoadId = ++loadId,
       engine = provider.engine;
@@ -30,11 +36,22 @@ const props = defineProps<{
     container = undefined;
 
     try {
-      const newContainer = await engine.load({
-        id: props.id,
-        url: props.url,
-        options: props.options,
-      });
+      const newContainer =
+        props.worker && canvasElement.value
+          ? await createSceneHost({
+              engine,
+              ...(props.workerProfile && { profile: props.workerProfile }),
+            }).load({
+              id: props.id,
+              url: props.url,
+              element: canvasElement.value,
+              options: { ...props.options, worker: true },
+            })
+          : await engine.load({
+              id: props.id,
+              url: props.url,
+              options: props.options,
+            });
 
       if (currentLoadId !== loadId) {
         newContainer?.destroy();
@@ -44,7 +61,7 @@ const props = defineProps<{
 
       container = newContainer;
 
-      if (container && props.theme) {
+      if (container && "engine" in container && props.theme) {
         (container as unknown as { loadTheme?: (name?: string) => Promise<void> }).loadTheme?.(props.theme);
       }
 
@@ -126,8 +143,17 @@ watch(
 watch(
   () => props.theme,
   newTheme => {
-    if (!container) return;
+    if (!container || "isWorkerScene" in container) return;
     (container as unknown as { loadTheme?: (name?: string) => Promise<void> }).loadTheme?.(newTheme);
+  },
+);
+
+watch(
+  () => [props.worker, props.workerProfile],
+  () => {
+    if (provider.loaded && isMounted.value) {
+      void loadParticles();
+    }
   },
 );
 </script>

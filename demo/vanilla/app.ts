@@ -516,6 +516,7 @@ app.use("/interaction-external-particle", express.static("./node_modules/@tspart
 app.use("/interaction-external-pop", express.static("./node_modules/@tsparticles/interaction-external-pop"));
 app.use("/interaction-light", express.static("./node_modules/@tsparticles/interaction-light"));
 app.use("/interaction-particles-repulse", express.static("./node_modules/@tsparticles/interaction-particles-repulse"));
+app.use("/updater-color-transitions", express.static("./node_modules/@tsparticles/updater-color-transitions"));
 app.use("/updater-gradient", express.static("./node_modules/@tsparticles/updater-gradient"));
 app.use("/updater-orbit", express.static("./node_modules/@tsparticles/updater-orbit"));
 app.use("/plugin-move", express.static("./node_modules/@tsparticles/plugin-move"));

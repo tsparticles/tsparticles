@@ -2,13 +2,14 @@
 
 import { NextParticles } from "@tsparticles/nextjs";
 import type { Container } from "@tsparticles/engine";
+import type { WorkerSceneHandle } from "@tsparticles/engine/host";
 import { useCallback, useMemo, useRef } from "react";
 
 export default function ParticlesComponent(props: { id: string }) {
-  const containerRef = useRef<Container | undefined>(undefined);
+  const containerRef = useRef<Container | WorkerSceneHandle | undefined>(undefined);
 
   const particlesLoaded = useCallback(
-    (container?: Container) => {
+    (container?: Container | WorkerSceneHandle) => {
       containerRef.current = container;
 
       globalThis.particlesContainer = container as typeof globalThis.particlesContainer;

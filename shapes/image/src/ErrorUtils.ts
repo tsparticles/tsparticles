@@ -7,7 +7,7 @@ import { ErrorMessages } from "./ErrorMessages.js";
  * @returns The formatted error message.
  */
 export function getErrorMessage(code: string, ...args: unknown[]): string {
-  if (process?.env.NODE_ENV === "production") {
+  if (typeof process === "undefined" ? false : process.env.NODE_ENV === "production") {
     return `[tsParticles Error ${code}] https://particles.js.org/errors/#${code}`;
   }
 

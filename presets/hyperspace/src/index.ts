@@ -21,8 +21,8 @@ export async function loadHyperspacePreset(engine: Engine): Promise<void> {
 
         await loadEmittersShapeSquare(e);
       })(),
-      loadTrailPlugin(e as Engine),
-      loadLifeUpdater(e as Engine),
+      loadTrailPlugin(e),
+      loadLifeUpdater(e),
     ]);
 
     e.pluginManager.addPreset(presetName, options);

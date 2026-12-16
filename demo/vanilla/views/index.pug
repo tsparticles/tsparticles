@@ -21,11 +21,6 @@ html(lang="en")
         link(href="/fontawesome/css/all.css" rel="stylesheet" type="text/css")
         link(href="/jsoneditor/jsoneditor.css" rel="stylesheet" type="text/css")
         link(href="/stylesheets/main.css" rel="stylesheet" type="text/css")
-        style.
-            #tsparticles {
-                width: 500px;
-                height: 500px;
-            }
 
     body
         .container-fluid.m-0.vh-100
@@ -64,6 +59,11 @@ html(lang="en")
                         .col
                             #editor
                 #tsparticles-container.col.p-0.h-100
+                    #tsparticles-mode-control
+                        a(href="/") DOM
+                        |
+                        a(href="/?worker=1") Worker
+                        span#tsparticles-mode
                     .circle.repulse(style="width: 200px; height: 200px; background-color: rgba(255, 255, 255, .5); border-radius: 100px; position: absolute; top: 10%; left: 10%; margin-left: -100px; margin-bottom: -100px; z-index: 200")
                     .circle.bubble(style="width: 200px; height: 200px; background-color: rgba(255, 255, 255, .5); border-radius: 100px; position: absolute; top: 10%; right: 10%; margin-right: -100px; margin-bottom: -100px; z-index: 200")
                     .rectangle.repulse(style="width: 200px; height: 200px; background-color: rgba(255, 255, 255, .5); position: absolute; bottom: 10%; left: 10%; margin-left: -100px; margin-top: -100px; z-index: 200")
@@ -170,6 +170,7 @@ html(lang="en")
         script(src="/interaction-external-pop/tsparticles.interaction.external.pop.min.js")
         script(src="/interaction-light/tsparticles.interaction.light.min.js")
         script(src="/interaction-particles-repulse/tsparticles.interaction.particles.repulse.min.js")
+        script(src="/updater-color-transitions/tsparticles.updater.colorTransitions.min.js")
         script(src="/updater-gradient/tsparticles.updater.gradient.min.js")
         script(src="/updater-orbit/tsparticles.updater.orbit.min.js")
         script(src="/plugin-background-mask/tsparticles.plugin.background-mask.min.js")

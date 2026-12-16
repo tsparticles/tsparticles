@@ -4,7 +4,15 @@ import Particles from "../src/Particles";
 import { initParticlesEngine } from "../src/initParticlesEngine";
 import { isValidElement } from "preact";
 
-const { errorMock, loadMock } = vi.hoisted(() => ({ errorMock: vi.fn(), loadMock: vi.fn() }));
+const { errorMock, loadMock, sceneHostLoadMock, sceneHostMock } = vi.hoisted(() => {
+  const sceneHostLoadMock = vi.fn();
+  return {
+    errorMock: vi.fn(),
+    loadMock: vi.fn(),
+    sceneHostLoadMock,
+    sceneHostMock: vi.fn(() => ({ load: sceneHostLoadMock })),
+  };
+});
 
 const engine = {
   load: loadMock,
@@ -16,6 +24,10 @@ vi.mock("@tsparticles/engine", () => ({
   tsParticles: { load: loadMock },
 }));
 
+vi.mock("@tsparticles/engine/host", () => ({
+  createSceneHost: sceneHostMock,
+}));
+
 beforeAll(async () => {
   await initParticlesEngine(engine);
 });
@@ -23,6 +35,9 @@ beforeAll(async () => {
 beforeEach(() => {
   errorMock.mockClear();
   loadMock.mockReset();
+  sceneHostMock.mockClear();
+  sceneHostLoadMock.mockReset();
+  vi.unstubAllGlobals();
 });
 
 function mount(props: Omit<IParticlesProps, "engine">): Particles {
@@ -86,4 +101,29 @@ it("keys the canvas by the scene id", () => {
 
     expect(isValidElement(canvas) && canvas.key).toBe(id);
   }
+});
+
+it("loads a managed worker handle through the scene host", async () => {
+  const handle = { isWorkerScene: true, destroy: vi.fn(async () => undefined) };
+  sceneHostLoadMock.mockResolvedValueOnce(handle);
+  const profile = { createWorker: vi.fn() };
+  const canvas = { transferControlToOffscreen: vi.fn() } as unknown as HTMLCanvasElement;
+  vi.stubGlobal("document", {
+    getElementById: (id: string) => (id === "worker-particles" ? canvas : null),
+  });
+  const component = mount({
+    id: "worker-particles",
+    worker: true,
+    workerProfile: profile,
+    options: { particles: { number: { value: 1 } } },
+  });
+
+  await vi.waitFor(() => expect(sceneHostLoadMock).toHaveBeenCalledOnce());
+  const call = sceneHostLoadMock.mock.calls[0]?.[0];
+  expect(call.id).toBe("worker-particles");
+  expect(call.element).toBe(canvas);
+  expect(call.options).toEqual({ particles: { number: { value: 1 } }, worker: true });
+
+  component.componentWillUnmount();
+  expect(handle.destroy).toHaveBeenCalledOnce();
 });

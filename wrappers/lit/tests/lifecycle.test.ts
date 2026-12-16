@@ -1,7 +1,12 @@
 import { LitParticles, initParticlesEngine } from "../src/lit-tsparticles.js";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-const { errorMock, loadMock } = vi.hoisted(() => ({ errorMock: vi.fn(), loadMock: vi.fn() }));
+const { errorMock, loadMock, sceneHostLoadMock, sceneHostMock } = vi.hoisted(() => ({
+  errorMock: vi.fn(),
+  loadMock: vi.fn(),
+  sceneHostLoadMock: vi.fn(),
+  sceneHostMock: vi.fn(() => ({ load: sceneHostLoadMock })),
+}));
 
 const engine = {
   load: loadMock,
@@ -13,6 +18,10 @@ vi.mock("@tsparticles/engine", () => ({
   tsParticles: { load: loadMock },
 }));
 
+vi.mock("@tsparticles/engine/host", () => ({
+  createSceneHost: sceneHostMock,
+}));
+
 beforeAll(async () => {
   await initParticlesEngine(engine);
 });
@@ -20,6 +29,8 @@ beforeAll(async () => {
 beforeEach(() => {
   errorMock.mockClear();
   loadMock.mockReset();
+  sceneHostMock.mockClear();
+  sceneHostLoadMock.mockReset();
 });
 
 afterEach(() => {
@@ -103,4 +114,30 @@ it("replaces the canvas when the id changes during startup", async () => {
   await vi.waitFor(() => expect(stale.destroy).toHaveBeenCalledOnce());
   expect(element.container).toBe(current);
   expect(loaded).toHaveBeenCalledOnce();
+});
+
+it("loads through the worker scene host with a canvas", async () => {
+  const handle = { isWorkerScene: true, destroy: vi.fn(async () => undefined) };
+  sceneHostLoadMock.mockResolvedValueOnce(handle);
+  const element = document.createElement("lit-particles") as LitParticles,
+    loaded = vi.fn();
+
+  element.engine = engine;
+  element.id = "worker-particles";
+  element.worker = true;
+  element.workerProfile = { createWorker: vi.fn() };
+  element.options = { particles: { number: { value: 1 } } };
+  element.addEventListener("particlesLoaded", loaded);
+  document.body.append(element);
+
+  await vi.waitFor(() => expect(sceneHostLoadMock).toHaveBeenCalledOnce());
+  const canvas = element.querySelector("canvas");
+  expect(canvas).toBeInstanceOf(HTMLCanvasElement);
+  const call = sceneHostLoadMock.mock.calls[0]?.[0];
+  expect(call.id).toBe("worker-particles");
+  expect(call.element).toBe(canvas);
+  expect(call.options).toEqual({ particles: { number: { value: 1 } }, worker: true });
+
+  element.remove();
+  expect(handle.destroy).toHaveBeenCalledOnce();
 });

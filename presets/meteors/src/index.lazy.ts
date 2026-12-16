@@ -29,7 +29,7 @@ export async function loadMeteorsPreset(engine: Engine): Promise<void> {
     await Promise.all([
       loadBasic(e as Engine),
       loadEmittersCustom(e as Engine),
-      loadTrailEffect(e as Engine),
+      loadTrailEffect(e),
     ]);
 
     e.pluginManager.addPreset(presetName, options);

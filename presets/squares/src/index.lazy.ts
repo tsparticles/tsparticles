@@ -27,12 +27,12 @@ export async function loadSquaresPreset(engine: Engine): Promise<void> {
     ]);
 
     await Promise.all([
-      loadHexColorPlugin(e as Engine),
+      loadHexColorPlugin(e),
       loadEmittersPluginSimple(e as EmittersEngine),
-      loadSquareShape(e as Engine),
-      loadRotateUpdater(e as Engine),
-      loadSizeUpdater(e as Engine),
-      loadPaintUpdater(e as Engine),
+      loadSquareShape(e),
+      loadRotateUpdater(e),
+      loadSizeUpdater(e),
+      loadPaintUpdater(e),
     ]);
 
     e.pluginManager.addPreset(presetName, options);

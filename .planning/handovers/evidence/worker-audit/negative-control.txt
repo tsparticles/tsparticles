@@ -1,0 +1,16 @@
+Removed safeMatchMedia from the saved motion P cell in an isolated copy.
+Exit 1
+file:///Users/matteo/Projects/GitHub/tsparticles/tsparticles/scripts/worker-audit-golden.mjs:51
+      throw Error("Failed control: " + [root, symbol, pass, expected].join(" "));
+            ^
+
+Error: Failed control: plugins/motion safeMatchMedia DOM P
+    at fail (file:///Users/matteo/Projects/GitHub/tsparticles/tsparticles/scripts/worker-audit-golden.mjs:51:13)
+    at checkGolden (file:///Users/matteo/Projects/GitHub/tsparticles/tsparticles/scripts/worker-audit-golden.mjs:88:7)
+    at file:///Users/matteo/Projects/GitHub/tsparticles/tsparticles/scripts/audit-worker.mjs:308:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5)
+
+Node.js v26.13.0

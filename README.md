@@ -179,6 +179,50 @@ Useful docs for the next step:
 - Load the bundle before calling `engine.load(...)`
 - Start from a small config, then extend incrementally
 
+## Managed worker quick start
+
+Direct `Engine.load(...)` remains the DOM/local mode. For an opt-in dedicated worker, use `createSceneHost` and a published profile:
+
+```typescript
+import { createEngine } from "@tsparticles/engine";
+import { createSceneHost } from "@tsparticles/engine/host";
+import { loadBasic } from "@tsparticles/basic";
+import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
+
+const engine = createEngine();
+await loadBasic(engine);
+
+const host = createSceneHost({
+  engine,
+  profile: createBasicWorkerProfile(new URL("./particles.worker.ts", import.meta.url)),
+});
+
+const canvas = document.querySelector("canvas");
+
+if (!canvas) {
+  throw new Error("Canvas element not found");
+}
+
+await host.load({
+  id: "tsparticles",
+  element: canvas,
+  options: { worker: true, particles: { number: { value: 80 } } },
+});
+```
+
+The worker entry installs the runtime and registers the same bundle:
+
+```typescript
+import { installWorkerRuntime } from "@tsparticles/engine/worker";
+import { loadBasic } from "@tsparticles/basic";
+
+installWorkerRuntime({
+  register: async (engine) => {
+    await loadBasic(engine);
+  },
+});
+```
+
 ## Choose your quick-start path
 
 - **I want fewer dependencies**: use `@tsparticles/engine` + only needed feature packages

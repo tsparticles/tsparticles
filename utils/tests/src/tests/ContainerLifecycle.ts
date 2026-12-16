@@ -804,3 +804,178 @@ describe("Container lifecycle", () => {
     second.destroy();
   });
 });
+
+it.each(["dom", "direct"])("applies live DPR and density in resize hook order on %s surfaces", async route => {
+  const engine = createEngine(),
+    direct = route === "direct",
+    metrics = { width: 100, height: 50, pixelRatio: 1 },
+    htmlCanvas = document.createElement("canvas"),
+    hook = vi.fn<(id: string) => void>();
+
+  vi.stubGlobal("devicePixelRatio", metrics.pixelRatio);
+  Object.defineProperties(htmlCanvas, {
+    offsetWidth: { get: () => metrics.width },
+    offsetHeight: { get: () => metrics.height },
+  });
+  await engine.pluginManager.register(owner => {
+    for (const id of ["first", "second"]) {
+      owner.pluginManager.addPlugin({
+        id,
+        needsPlugin: () => true,
+        loadOptions: () => undefined,
+        getPlugin: () =>
+          Promise.resolve({
+            resize: () => {
+              hook(id);
+            },
+          }),
+      });
+    }
+  });
+  const scene = await engine.load({
+    element: direct ? new OffscreenCanvas(metrics.width, metrics.height) : htmlCanvas,
+    canvasMetrics: direct ? metrics : undefined,
+    options: {
+      autoPlay: false,
+      particles: { number: { value: 4, density: { enable: true, width: 100, height: 50 } } },
+    },
+  });
+
+  if (!scene) {
+    throw new Error("Missing resize scene");
+  }
+  const resize = (): Promise<void> => (direct ? scene.canvas.updateMetrics(metrics) : scene.canvas.windowResize());
+
+  try {
+    const options = vi.spyOn(scene, "updateActualOptions"),
+      density = vi.spyOn(scene.particles, "setDensity"),
+      refresh = vi.spyOn(scene, "refresh");
+
+    expect(scene.particles.count).toBe(4);
+    metrics.pixelRatio = 2;
+    vi.stubGlobal("devicePixelRatio", metrics.pixelRatio);
+    await resize();
+    expect(scene.canvas.size).toEqual({ width: 200, height: 100 });
+    expect(scene.retina.pixelRatio).toBe(2);
+    expect(scene.particles.count).toBe(4);
+    expect(scene.animationStatus).toBe(false);
+    expect(hook.mock.calls).toEqual([["first"], ["second"]]);
+    expect(density.mock.invocationCallOrder[0]).toBeLessThan(hook.mock.invocationCallOrder[0] ?? 0);
+    expect(hook.mock.invocationCallOrder[1]).toBeLessThan(refresh.mock.invocationCallOrder[0] ?? 0);
+    expect(options.mock.invocationCallOrder[0]).toBeLessThan(density.mock.invocationCallOrder[0] ?? 0);
+    expect(refresh).toHaveBeenCalledOnce();
+    options.mockClear();
+    density.mockClear();
+    await resize();
+    expect(options).not.toHaveBeenCalled();
+    expect(density).not.toHaveBeenCalled();
+    expect(hook).toHaveBeenCalledTimes(2);
+    metrics.width *= 2;
+    await resize();
+    expect(scene.particles.count).toBe(8);
+    expect(refresh).toHaveBeenCalledOnce();
+  } finally {
+    scene.destroy();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("composes direct canvas resize bursts and snapshots queued measurements", async () => {
+  const engine = createEngine(),
+    metrics = { width: 100, height: 50, pixelRatio: 1 },
+    scene = await engine.load({
+      element: new OffscreenCanvas(100, 50),
+      options: { autoPlay: false, particles: { number: { value: 0 } } },
+    });
+
+  if (!scene) {
+    throw new Error("Missing resize scene");
+  }
+  try {
+    const particle = scene.particles.addParticle({ x: 20, y: 10 }),
+      stationary = scene.particles.addParticle({ x: 20, y: 10 }),
+      delta = { factor: 0, value: 0 };
+
+    if (!particle || !stationary) {
+      throw new Error("Missing resize particles");
+    }
+    scene.particles.update(delta);
+    stationary.ignoresResizeRatio = true;
+    Object.assign(metrics, { width: 200, height: 100 });
+    const first = scene.canvas.updateMetrics(metrics);
+
+    Object.assign(metrics, { width: 300, height: 150 });
+    const last = scene.canvas.updateMetrics(metrics);
+
+    metrics.width = -1;
+    await expect(scene.canvas.updateMetrics(metrics)).rejects.toThrow(RangeError);
+    await Promise.all([first, last]);
+    scene.particles.update(delta);
+    for (const position of [particle.position, particle.initialPosition]) {
+      expect([position.x, position.y]).toEqual([60, 30]);
+    }
+    expect([stationary.position.x, stationary.position.y]).toEqual([20, 10]);
+    scene.particles.update(delta);
+    expect(particle.position.x).toBe(60);
+    expect(scene.canvas.size).toEqual({ width: 300, height: 150 });
+  } finally {
+    scene.destroy();
+  }
+});
+
+it("retains a manually playing scene across a DPR refresh and applies the next queued resize", async () => {
+  const metrics = { width: 100, height: 50, pixelRatio: 1 },
+    scene = await createEngine().load({
+      element: new OffscreenCanvas(metrics.width, metrics.height),
+      canvasMetrics: metrics,
+      options: { autoPlay: false, particles: { number: { value: 0 } } },
+    });
+
+  if (!scene) {
+    throw new Error("Missing resize scene");
+  }
+  try {
+    scene.play();
+    const refresh = scene.canvas.updateMetrics({ ...metrics, pixelRatio: 2 }),
+      resize = scene.canvas.updateMetrics({ ...metrics, width: 150, pixelRatio: 2 });
+
+    await Promise.all([refresh, resize]);
+    expect(scene.animationStatus).toBe(true);
+    expect(scene.canvas.size).toEqual({ width: 300, height: 100 });
+    scene.pause();
+    const obsolete = scene.canvas.updateMetrics(metrics);
+
+    scene.stop();
+    await obsolete;
+    await scene.start();
+    expect(scene.canvas.size).toEqual({ width: 300, height: 100 });
+  } finally {
+    scene.destroy();
+  }
+});
+
+it("retains display scale while Retina is off and honors the live resize option", async () => {
+  const metrics = { width: 100, height: 50, pixelRatio: 1 },
+    options = { autoPlay: false, particles: { number: { value: 0 } } },
+    scene = await createEngine().load({
+      element: new OffscreenCanvas(metrics.width, metrics.height),
+      canvasMetrics: metrics,
+      options: { ...options, detectRetina: false },
+    });
+
+  if (!scene) {
+    throw new Error("Missing resize scene");
+  }
+  try {
+    await scene.canvas.updateMetrics({ ...metrics, pixelRatio: 2 });
+    expect(scene.retina.pixelRatio).toBe(1);
+    expect(scene.canvas.displayPixelRatio).toBe(2);
+    await scene.reset({ ...options, resize: { enable: false } });
+    expect(scene.canvas.size).toEqual({ width: 200, height: 100 });
+    await scene.canvas.updateMetrics({ ...metrics, width: 200 });
+    expect(scene.canvas.size).toEqual({ width: 200, height: 100 });
+    expect(scene.canvas.displayPixelRatio).toBe(2);
+  } finally {
+    scene.destroy();
+  }
+});

@@ -22,20 +22,10 @@ export class Retina {
    * Initializes all the values needing a pixel ratio factor (sizes, widths, distances)
    */
   init(): void {
-    const container = this.#container,
-      options = container.actualOptions;
+    const container = this.#container;
 
-    this.pixelRatio = options.detectRetina ? devicePixelRatio : defaultRatio;
+    this.pixelRatio = container.actualOptions.detectRetina ? container.canvas.displayPixelRatio : defaultRatio;
     this.reduceFactor = defaultReduceFactor;
-
-    const ratio = this.pixelRatio,
-      canvas = container.canvas,
-      element = canvas.domElement;
-
-    if (element) {
-      canvas.size.width = element.offsetWidth * ratio;
-      canvas.size.height = element.offsetHeight * ratio;
-    }
   }
 
   /**

@@ -15,7 +15,7 @@ interface ITrailFillData {
   /** The trail fill color */
   color?: IOklcha;
   /** The trail fill image */
-  image?: HTMLImageElement;
+  image?: HTMLImageElement | ImageBitmap;
   /** The trail fill opacity */
   opacity: number;
 }
@@ -106,6 +106,34 @@ export class TrailPluginInstance {
         opacity,
       };
     } else {
+      const imageSource = trailFill.image;
+
+      if (!imageSource) {
+        return;
+      }
+
+      if (typeof document === "undefined") {
+        if (typeof fetch !== "function" || typeof createImageBitmap !== "function") {
+          throw new Error("Worker image trail requires fetch and createImageBitmap");
+        }
+
+        const response = await fetch(imageSource);
+
+        if (!response.ok) {
+          throw new Error(`Error loading trail image: ${response.status}`);
+        }
+
+        const blob = await response.blob(),
+          image = await createImageBitmap(blob);
+
+        this.#trailFill = {
+          image,
+          opacity,
+        };
+
+        return;
+      }
+
       await new Promise<void>((resolve, reject) => {
         if (!trailFill.image) {
           return;
@@ -128,7 +156,7 @@ export class TrailPluginInstance {
           reject(new Error("Error loading image"));
         });
 
-        img.src = trailFill.image;
+        img.src = imageSource;
       });
     }
   }

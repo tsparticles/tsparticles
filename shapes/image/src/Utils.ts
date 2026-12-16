@@ -13,7 +13,7 @@ const stringStart = 0,
  */
 export interface IImage {
   color?: IOklcha;
-  element?: HTMLImageElement;
+  element?: CanvasImageSource;
   error: boolean;
   loading: boolean;
   name: string;
@@ -30,7 +30,7 @@ export interface IImage {
 export interface IParticleImage {
   color?: IOklcha;
   data: IImage;
-  element?: HTMLImageElement;
+  element?: CanvasImageSource;
   loaded?: boolean;
   ratio: number;
   replaceColor: boolean;
@@ -88,6 +88,33 @@ function replaceColorSvg(
  * @param image - the image to load
  */
 export async function loadImage(image: IImage, logger: ILogger): Promise<void> {
+  if (typeof Image === "undefined") {
+    try {
+      const response = await fetch(image.source),
+        blob = await response.blob();
+
+      if (
+        !response.ok ||
+        image.type === "svg" ||
+        blob.type.split(";")[0] === "image/svg+xml" ||
+        typeof createImageBitmap !== "function"
+      ) {
+        throw new Error("Worker image must be a supported raster image");
+      }
+
+      image.element = await createImageBitmap(blob);
+      image.loading = false;
+      image.error = false;
+    } catch {
+      image.element = undefined;
+      image.error = true;
+      image.loading = false;
+      logger.error(`Error loading image: ${image.source}`);
+    }
+
+    return;
+  }
+
   return new Promise<void>(resolve => {
     image.loading = true;
 
@@ -183,8 +210,12 @@ export function replaceImageColor(
       source: imageData.src,
     };
 
+  if (typeof Image === "undefined") {
+    return Promise.resolve(imageRes);
+  }
+
   return new Promise<IParticleImage>(resolve => {
-    const svg = new Blob([svgColoredData], { type: "image/svg+xml" }), // prepare to create img with colored svg,
+    const svg = new Blob([svgColoredData], { type: "image/svg+xml" }),
       url = URL.createObjectURL(svg),
       img = new Image();
 

@@ -1,14 +1,16 @@
 import { ErrorCodes, getErrorMessage } from "../../Utils/ErrorUtils.js";
 import { cloneStyle, getFullScreenStyle, safeMatchMedia, safeMutationObserver } from "../../Utils/Utils.js";
-import { defaultZoom, generatedAttribute, half } from "../Utils/Constants.js";
+import { defaultRatio, defaultZoom, generatedAttribute, half } from "../Utils/Constants.js";
 import { getOklchStyle, rangeColorToOklch } from "../../Utils/ColorUtils.js";
 import type { Container } from "../Container/Container.js";
 import { HdrMode } from "../../Enums/Modes/HdrMode.js";
+import type { ICanvasMetrics } from "../Interfaces/ILoadParams.js";
 import type { IContainerPlugin } from "../Interfaces/IContainerPlugin.js";
 import type { ICoordinates } from "../Interfaces/ICoordinates.js";
 import type { IDimension } from "../Interfaces/IDimension.js";
 import type { PluginManager } from "../Engine/PluginManager.js";
 import { RenderManager } from "../Rendering/RenderManager.js";
+import { captureCanvasMetrics } from "./CanvasMetrics.js";
 import { toEnumValue } from "../../Utils/TypeUtils.js";
 import { transferredCanvasKey } from "./CanvasOwnership.js";
 
@@ -155,6 +157,7 @@ export class CanvasManager {
    */
   zoom = defaultZoom;
 
+  #canvasMetrics?: Readonly<ICanvasMetrics>;
   readonly #container;
   #generated;
   #hdrListenerGeneration = 0;
@@ -164,6 +167,7 @@ export class CanvasManager {
   readonly #pluginManager;
   #pointerEvents: string;
   #resizePlugins: IContainerPlugin[];
+  #resizeQueue = Promise.resolve();
   readonly #standardSize: IDimension;
 
   /**
@@ -175,8 +179,10 @@ export class CanvasManager {
    * Constructor of canvas manager
    * @param pluginManager - the engine managing the whole library
    * @param container - the parent container
+   * @param canvasMetrics - initial direct surface measurements
    */
-  constructor(pluginManager: PluginManager, container: Container) {
+  constructor(pluginManager: PluginManager, container: Container, canvasMetrics?: ICanvasMetrics) {
+    this.#canvasMetrics = canvasMetrics ? { ...canvasMetrics } : undefined;
     this.#pluginManager = pluginManager;
     this.#container = container;
     this.render = new RenderManager(pluginManager, container, this);
@@ -196,6 +202,11 @@ export class CanvasManager {
     this.#generated = false;
     this.#resizePlugins = [];
     this.#pointerEvents = "none";
+  }
+
+  /** Display scale before the scene's Retina preference is applied. */
+  get displayPixelRatio(): number {
+    return this.domElement ? globalThis.devicePixelRatio : (this.#canvasMetrics?.pixelRatio ?? defaultRatio);
   }
 
   get #fullScreen(): boolean {
@@ -326,7 +337,7 @@ export class CanvasManager {
    * Loads the canvas HTML element
    * @param canvas - the canvas source element or OffscreenCanvas
    */
-  loadCanvas(canvas: HTMLCanvasElement | OffscreenCanvas): void {
+  loadCanvas(canvas: HTMLCanvasElement | OffscreenCanvas, allowTransfer = true): void {
     if (this.#generated && this.domElement) {
       this.domElement.remove();
     }
@@ -335,7 +346,18 @@ export class CanvasManager {
 
     this.domElement = domCanvas;
     this.#generated = domCanvas ? domCanvas.dataset[generatedAttribute] === "true" : false;
-    this.renderCanvas = domCanvas ? getTransferredCanvas(domCanvas) : (canvas as OffscreenCanvas);
+    if (domCanvas) {
+      const transferred = (domCanvas as HTMLCanvasElement & { [transferredCanvasKey]?: OffscreenCanvas })[
+        transferredCanvasKey
+      ];
+      let surface = transferred;
+
+      surface ??= allowTransfer ? getTransferredCanvas(domCanvas) : (domCanvas as unknown as OffscreenCanvas);
+
+      this.renderCanvas = surface;
+    } else {
+      this.renderCanvas = canvas as OffscreenCanvas;
+    }
 
     const domElement = this.domElement;
 
@@ -345,22 +367,17 @@ export class CanvasManager {
       this.#originalStyle = cloneStyle(domElement.style);
     }
 
-    const standardSize = this.#standardSize,
-      renderCanvas = this.renderCanvas;
+    const renderCanvas = this.renderCanvas;
+
+    this.size.width = renderCanvas.width;
+    this.size.height = renderCanvas.height;
 
     if (domElement) {
-      standardSize.height = domElement.offsetHeight;
-      standardSize.width = domElement.offsetWidth;
+      this.resize();
     } else {
-      standardSize.height = renderCanvas.height;
-      standardSize.width = renderCanvas.width;
+      this.#standardSize.width = this.#canvasMetrics?.width ?? renderCanvas.width;
+      this.#standardSize.height = this.#canvasMetrics?.height ?? renderCanvas.height;
     }
-
-    const pxRatio = this.#container.retina.pixelRatio,
-      retinaSize = this.size;
-
-    renderCanvas.height = retinaSize.height = standardSize.height * pxRatio;
-    renderCanvas.width = retinaSize.width = standardSize.width * pxRatio;
   }
 
   /**
@@ -368,48 +385,45 @@ export class CanvasManager {
    * @returns true if the size changed
    */
   resize(): boolean {
-    const element = this.domElement;
+    const element = this.domElement,
+      renderCanvas = this.renderCanvas;
 
-    if (!element) {
+    if (!renderCanvas || (!element && !this.#canvasMetrics)) {
       return false;
     }
 
     const container = this.#container,
-      renderCanvas = this.renderCanvas;
-
-    if (renderCanvas === undefined) {
-      return false;
-    }
-
-    const currentSize = container.canvas.#standardSize,
-      newSize = {
-        width: element.offsetWidth,
-        height: element.offsetHeight,
-      },
-      pxRatio = container.retina.pixelRatio,
-      retinaSize = {
-        width: newSize.width * pxRatio,
-        height: newSize.height * pxRatio,
-      };
+      currentSize = this.#standardSize,
+      width = element?.offsetWidth ?? this.#canvasMetrics?.width ?? currentSize.width,
+      height = element?.offsetHeight ?? this.#canvasMetrics?.height ?? currentSize.height,
+      ratio = container.retina.pixelRatio,
+      bitmapWidth = Math.floor(width * ratio),
+      bitmapHeight = Math.floor(height * ratio);
 
     if (
-      newSize.height === currentSize.height &&
-      newSize.width === currentSize.width &&
-      retinaSize.height === renderCanvas.height &&
-      retinaSize.width === renderCanvas.width
+      height === currentSize.height &&
+      width === currentSize.width &&
+      bitmapHeight === renderCanvas.height &&
+      bitmapWidth === renderCanvas.width
     ) {
       return false;
     }
 
     const oldSize = { ...currentSize };
 
-    currentSize.height = newSize.height;
-    currentSize.width = newSize.width;
+    currentSize.height = height;
+    currentSize.width = width;
 
-    const canvasSize = this.size;
+    if (renderCanvas.width !== bitmapWidth) {
+      renderCanvas.width = bitmapWidth;
+    }
 
-    renderCanvas.width = canvasSize.width = retinaSize.width;
-    renderCanvas.height = canvasSize.height = retinaSize.height;
+    if (renderCanvas.height !== bitmapHeight) {
+      renderCanvas.height = bitmapHeight;
+    }
+
+    this.size.width = bitmapWidth;
+    this.size.height = bitmapHeight;
 
     if (this.#container.started) {
       container.particles.setResizeFactor({
@@ -461,23 +475,54 @@ export class CanvasManager {
   }
 
   /**
-   * The window resize event handler
+   * Applies new host measurements to a direct OffscreenCanvas.
+   * @param metrics - logical dimensions and current display scale
    */
-  async windowResize(): Promise<void> {
-    if (!this.domElement || !this.resize()) {
+  async updateMetrics(metrics: ICanvasMetrics): Promise<void> {
+    if (this.#container.destroyed) {
       return;
     }
 
-    const container = this.#container,
-      needsRefresh = container.updateActualOptions();
+    const snapshot = captureCanvasMetrics(metrics, this.domElement ?? this.renderCanvas);
 
-    /* density particles enabled */
+    await this.#queueResize(snapshot);
+  }
+
+  /** The window resize event handler. */
+  async windowResize(): Promise<void> {
+    if (this.domElement) {
+      await this.#queueResize();
+    }
+  }
+
+  async #applyResize(metrics?: ICanvasMetrics): Promise<void> {
+    const container = this.#container;
+
+    if (container.destroyed || !container.started || !container.actualOptions.resize.enable) {
+      return;
+    }
+
+    if (metrics) {
+      this.#canvasMetrics = metrics;
+    }
+
+    const ratio = container.actualOptions.detectRetina ? this.displayPixelRatio : defaultRatio,
+      scaleChanged = ratio !== container.retina.pixelRatio;
+
+    container.retina.pixelRatio = ratio;
+
+    if (!this.resize() && !scaleChanged) {
+      return;
+    }
+
+    const needsRefresh = container.updateActualOptions();
+
     container.particles.setDensity();
-
     this.#applyResizePlugins();
 
-    if (needsRefresh) {
-      await container.refresh();
+    // Particle speed, spatial grid cells and plugin caches are initialized in backing pixels.
+    if ((scaleChanged || needsRefresh) && this.#container.started) {
+      await container.refresh(true);
     }
   }
 
@@ -641,6 +686,16 @@ export class CanvasManager {
 
       element.style.setProperty(key, value, "important");
     }
+  }
+
+  #queueResize(metrics?: ICanvasMetrics): Promise<void> {
+    const resize = this.#resizeQueue.then(() => this.#applyResize(metrics));
+
+    this.#resizeQueue = resize.catch(() => {
+      // The caller receives the error. A later snapshot can still be applied.
+    });
+
+    return resize;
   }
 
   #removeHdrListeners(): void {

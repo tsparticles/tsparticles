@@ -1,4 +1,5 @@
 import type { Container, Engine, ISourceOptions } from "@tsparticles/engine";
+import type { WorkerSceneHandle } from "@tsparticles/engine/host";
 import { NgParticlesService, NgxParticlesModule } from "@tsparticles/angular";
 import { CommonModule } from "@angular/common";
 import { Component } from "@angular/core";
@@ -67,7 +68,7 @@ export class AppComponent {
     });
   }
 
-  public particlesLoaded(container?: Container): void {
+  public particlesLoaded(container?: Container | WorkerSceneHandle): void {
     console.log("loaded", container);
   }
 }

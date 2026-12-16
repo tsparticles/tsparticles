@@ -24,6 +24,6 @@
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
-    "browserslist": "^4"
+    "browserslist": "^4.29.6"
   }
 }

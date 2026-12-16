@@ -152,6 +152,34 @@ export function getImageData(
   offset: number,
   canvasSettings?: CanvasRenderingContext2DSettings,
 ): Promise<CanvasPixelData> {
+  if (typeof Image === "undefined" && typeof createImageBitmap === "function") {
+    return fetch(src).then(async response => {
+      if (!response.ok) {
+        throw new Error(`Could not load image: ${src}`);
+      }
+
+      const bitmap = await createImageBitmap(await response.blob()),
+        canvas =
+          typeof OffscreenCanvas === "undefined"
+            ? safeDocument().createElement("canvas")
+            : new OffscreenCanvas(bitmap.width, bitmap.height);
+
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+
+      const context = canvas.getContext("2d", canvasSettings) as
+        CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+
+      if (!context) {
+        throw new Error("Could not get canvas context");
+      }
+
+      (context as CanvasRenderingContext2D).drawImage(bitmap, originPoint.x, originPoint.y);
+
+      return getCanvasImageData(context, canvas, offset);
+    });
+  }
+
   const image = new Image();
 
   image.crossOrigin = "Anonymous";
@@ -206,8 +234,12 @@ export function getTextData(
   fill: boolean,
   canvasSettings?: CanvasRenderingContext2DSettings,
 ): CanvasPixelData | undefined {
-  const canvas = safeDocument().createElement("canvas"),
-    context = canvas.getContext("2d", canvasSettings),
+  const canvas =
+      typeof OffscreenCanvas === "undefined"
+        ? safeDocument().createElement("canvas")
+        : new OffscreenCanvas(defaultWidth, defaultWidth),
+    context = canvas.getContext("2d", canvasSettings) as
+      CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null,
     { font, text, lines: linesOptions, color } = textOptions;
 
   if (!text || !context) {
@@ -266,6 +298,63 @@ export function getTextData(
  * @param weight - font weight
  */
 export async function loadFont(font?: string, weight?: string): Promise<void> {
+  if (typeof document === "undefined") {
+    const workerGlobal = globalThis as unknown as {
+        FontFace?: new (
+          family: string,
+          source: ArrayBuffer,
+          descriptors?: { style?: string; weight?: string },
+        ) => FontFace;
+        fonts?: {
+          add(font: FontFace): void;
+          load(font: string): Promise<unknown>;
+        };
+      },
+      fontName = font ?? "Verdana",
+      fontSet = workerGlobal.fonts,
+      FontFaceClass = workerGlobal.FontFace;
+
+    if (FontFaceClass && fontName.includes("Font Awesome")) {
+      let fontFile: string | undefined;
+
+      if (fontName.includes("Brands")) {
+        fontFile = "/fontawesome/webfonts/fa-brands-400.woff2";
+      } else if (weight === "900") {
+        fontFile = "/fontawesome/webfonts/fa-solid-900.woff2";
+      } else {
+        fontFile = "/fontawesome/webfonts/fa-regular-400.woff2";
+      }
+
+      try {
+        const response = await fetch(fontFile);
+
+        if (response.ok) {
+          const fontFace = new FontFaceClass(fontName, await response.arrayBuffer(), {
+            style: "normal",
+            weight: weight ?? "400",
+          });
+
+          await fontFace.load();
+          fontSet?.add(fontFace);
+        }
+      } catch {
+        // Font loading failures must not stop worker scene initialization.
+      }
+
+      return;
+    }
+
+    if (fontSet) {
+      try {
+        await fontSet.load(`${weight ?? "400"} 36px '${fontName}'`);
+      } catch {
+        // Optional font loading must not block scene initialization.
+      }
+    }
+
+    return;
+  }
+
   try {
     await safeDocument().fonts.load(`${weight ?? "400"} 36px '${font ?? "Verdana"}'`);
   } catch {

@@ -37,6 +37,7 @@ export function getOptionsGuideResource(): string {
     "| `preset` | `string \\| string[]` | — | Preset name(s) to load |",
     "| `smooth` | `boolean` | `false` | Enable smooth rendering |",
     "| `style` | `object` | `{}` | CSS styles for the canvas element |",
+    "| `worker` | `boolean` | `false` | Opt into managed dedicated-worker rendering through `createSceneHost`; direct `Engine.load()` remains local |",
     "| `zLayers` | `number` | `100` | Maximum number of z-layers |",
     "",
     "## Particles Options (`particles` property)",

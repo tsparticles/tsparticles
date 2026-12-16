@@ -25,9 +25,55 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 ### Features
 
+- Add host preflight support for managed worker profiles; a failed or unavailable profile stays local before canvas transfer.
+
+- Add a root `worker` option and the first managed scene host/worker transport for Basic bundles. `@tsparticles/engine/host` exposes scene handles and metrics, while `@tsparticles/engine/worker` and `@tsparticles/basic/worker-profile` provide the module-worker runtime entry.
+
+- Add a managed-worker toggle to the vanilla Basic demo, with separate DOM and worker routes and a worker entry served by the demo.
+
+- Publish managed `worker-profile` and `worker` subpaths for the Basic, Slim, Full and All official bundles.
+
+- Add managed-worker opt-in to the React scaffold template through `VITE_TSPARTICLES_WORKER=1` and a packaged worker entry.
+
+- Add Chrome preset-worker evidence for all 22 official preset packages in a fresh All-runtime engine.
+
+- Extend worker preset evidence with infection/interactivity, motion/confetti and polygon/click plugin combinations.
+
+- Add `worker` and `workerProfile` props to the React wrapper, with managed-worker canvas routing and WorkerSceneHandle callback typing.
+
+- Add `worker` and `workerProfile` props to the Preact wrapper, with managed-worker canvas routing and WorkerSceneHandle callback/ref typing.
+
+- Add `worker` and `workerProfile` props to the Vue 3 wrapper, with canvas/host routing and WorkerSceneHandle loaded-event typing.
+
+- Add `worker` and `workerProfile` props to the Svelte wrapper, with canvas/host routing and WorkerSceneHandle event typing.
+
+- Add `worker` and `workerProfile` props to the Solid wrapper, with scene-host routing and WorkerSceneHandle callback typing.
+
+- Add `worker` and `workerProfile` support to Lit and plain Web Components wrappers, with canvas host routing and WorkerSceneHandle event typing.
+
+- Update Next.js and Angular demo callbacks for `Container | WorkerSceneHandle | undefined` wrapper results.
+
+- Update MCP options and bundle guides with managed-worker route and fallback guidance.
+
+- Add `worker-profile` and `worker` subpaths to the Confetti package.
+
+- Add `worker-profile` and `worker` subpaths to the Fireworks package.
+
+- Add `worker-profile` and `worker` subpaths to the Particles and Ribbons packages.
+
+- Add `worker` and `workerProfile` inputs to the Angular wrapper, with scene-host canvas routing and WorkerSceneHandle event typing.
+
+- Add `observeCanvasMetrics` to `@tsparticles/engine/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.
+
+- Update a running OffscreenCanvas scene with `container.canvas.updateMetrics({ width, height, pixelRatio })`. Layout changes compose between frames. Effective DPR changes rebuild scale-dependent state and preserve playback.
+
+- Accept initial `canvasMetrics` (logical width, height and display pixel ratio) in `engine.load` for direct OffscreenCanvas rendering. The same measurements apply across refreshes and Retina option resets.
+
 - Add lifetime color transitions for fill and stroke, with OKLCH interpolation, alpha and a shared rendering path for SDR and HDR.
 
 ### Bug fixes
+
+- Start Basic on a standalone `OffscreenCanvas` with default Retina settings. Direct surfaces use their supplied bitmap dimensions and a pixel ratio of one, including on high-DPI pages.
 
 - Isolate nested particle drawing and restore transforms/alpha on draw failures; release destroyed rendering contexts and ignore retired canvas observers/HDR callbacks.
 - Allow interactivity startup and teardown in workers without `document` or `HTMLElement`; keep DOM canvas transfer and export surfaces unchanged.

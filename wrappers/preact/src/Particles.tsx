@@ -1,17 +1,20 @@
 import { Container } from "@tsparticles/engine";
+import { createSceneHost } from "@tsparticles/engine/host";
+import type { WorkerSceneHandle } from "@tsparticles/engine/host";
 import { isParticlesEngineInitialized, waitForParticlesEngineInitialization } from "./initParticlesEngine";
 import { Component } from "preact/compat";
 import { ComponentChild } from "preact";
 import type { IParticlesProps } from "./IParticlesProps";
 import type { IParticlesState } from "./IParticlesState";
-import React from "preact/compat";
+import React, { createRef } from "preact/compat";
 import { deepCompare } from "./Utils";
 
 /**
  * @param {IParticlesProps}
  */
 export default class Particles extends Component<IParticlesProps, IParticlesState> {
-  #container?: Container;
+  #container?: Container | WorkerSceneHandle;
+  #canvas = createRef<HTMLCanvasElement>();
   #loadId = 0;
   #mounted = false;
 
@@ -42,7 +45,7 @@ export default class Particles extends Component<IParticlesProps, IParticlesStat
     }
 
     this.#container = undefined;
-    container.destroy();
+    void container.destroy();
 
     if (this.#mounted) {
       this.setState({ library: undefined });
@@ -62,6 +65,8 @@ export default class Particles extends Component<IParticlesProps, IParticlesStat
       !deepCompare(nextProps.style, this.props.style) ||
       nextProps.particlesLoaded !== this.props.particlesLoaded ||
       nextProps.theme !== this.props.theme ||
+      nextProps.worker !== this.props.worker ||
+      nextProps.workerProfile !== this.props.workerProfile ||
       !deepCompare(nextProps.options ?? nextProps.params, this.props.options ?? this.props.params, key =>
         key.startsWith("_"),
       )
@@ -69,7 +74,7 @@ export default class Particles extends Component<IParticlesProps, IParticlesStat
   }
 
   componentDidUpdate(prevProps: Readonly<IParticlesProps>): void {
-    if (prevProps.theme !== this.props.theme && this.#container) {
+    if (prevProps.theme !== this.props.theme && this.#container && "engine" in this.#container) {
       void this.loadTheme(this.#container);
     }
 
@@ -83,6 +88,8 @@ export default class Particles extends Component<IParticlesProps, IParticlesStat
       prevProps.width !== this.props.width ||
       !deepCompare(prevProps.style, this.props.style) ||
       prevProps.particlesLoaded !== this.props.particlesLoaded ||
+      prevProps.worker !== this.props.worker ||
+      prevProps.workerProfile !== this.props.workerProfile ||
       !deepCompare(prevProps.options ?? prevProps.params, this.props.options ?? this.props.params, key =>
         key.startsWith("_"),
       )
@@ -143,6 +150,7 @@ export default class Particles extends Component<IParticlesProps, IParticlesStat
       <div className={className} id={id}>
         <canvas
           key={id}
+          ref={this.#canvas}
           className={canvasClassName}
           style={{
             ...this.props.style,
@@ -167,14 +175,31 @@ export default class Particles extends Component<IParticlesProps, IParticlesStat
 
     const loadId = ++this.#loadId,
       engine = this.props.engine;
-    let container: Container | undefined;
+    let container: Container | WorkerSceneHandle | undefined;
 
     try {
-      container = await engine.load({
-        url: this.props.url,
-        options: this.props.options,
-        id: this.props.id,
-      });
+      const workerCanvas = this.props.worker
+        ? (this.#canvas.current ??
+          (document.getElementById(this.props.id ?? "tsparticles") as HTMLCanvasElement | null))
+        : undefined;
+
+      if (this.props.worker && workerCanvas) {
+        container = await createSceneHost({
+          engine,
+          ...(this.props.workerProfile && { profile: this.props.workerProfile }),
+        }).load({
+          url: this.props.url,
+          element: workerCanvas,
+          options: { ...this.props.options, worker: true },
+          id: this.props.id,
+        });
+      } else {
+        container = await engine.load({
+          url: this.props.url,
+          options: this.props.options,
+          id: this.props.id,
+        });
+      }
     } catch (error: unknown) {
       if (loadId === this.#loadId) {
         engine.getLogger().error("Particles: error loading particles", error);
@@ -184,7 +209,7 @@ export default class Particles extends Component<IParticlesProps, IParticlesStat
     }
 
     if (loadId !== this.#loadId) {
-      container?.destroy();
+      void container?.destroy();
 
       return;
     }
@@ -197,7 +222,7 @@ export default class Particles extends Component<IParticlesProps, IParticlesStat
 
     this.setState({ library: container });
 
-    if (container && this.props.theme) {
+    if (container && "engine" in container && this.props.theme) {
       await this.loadTheme(container);
     }
 
@@ -205,7 +230,8 @@ export default class Particles extends Component<IParticlesProps, IParticlesStat
       try {
         await this.props.particlesLoaded?.(container);
       } catch (error: unknown) {
-        (container?.engine ?? engine).getLogger().error("Particles: error in particlesLoaded callback", error);
+        const sceneEngine = container && "engine" in container ? container.engine : engine;
+        sceneEngine.getLogger().error("Particles: error in particlesLoaded callback", error);
       }
     }
   }

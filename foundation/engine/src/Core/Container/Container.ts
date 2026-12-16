@@ -7,6 +7,7 @@ import type { Engine } from "../Engine/Engine.js";
 import { EventListeners } from "./EventListeners.js";
 import { EventType } from "../../Enums/Types/EventType.js";
 import { HdrMode } from "../../Enums/Modes/HdrMode.js";
+import type { ICanvasMetrics } from "../Interfaces/ILoadParams.js";
 import type { IContainerPlugin } from "../Interfaces/IContainerPlugin.js";
 import type { IDelta } from "../Interfaces/IDelta.js";
 import type { IEffectDrawer } from "../Interfaces/IEffectDrawer.js";
@@ -24,6 +25,8 @@ import { toEnumValue } from "../../Utils/TypeUtils.js";
 
 /** Container constructor parameters */
 export interface ContainerParams {
+  /** Initial measurements captured by the engine for a direct surface. */
+  canvasMetrics?: ICanvasMetrics;
   /** Event dispatch callback */
   dispatchCallback: (eventType: string, args?: CustomEventArgs) => void;
   /** The owning engine and its runtime services */
@@ -201,6 +204,7 @@ export class Container {
   #particlePositionPlugins = emptyPlugins;
   #paused;
   #pendingPlugins: IContainerPlugin[] = [];
+  #playbackRequestDuringStart?: boolean;
   readonly #pluginManager;
   #plugins = emptyPlugins;
   #smooth;
@@ -243,7 +247,7 @@ export class Container {
     this.shapeDrawers = new Map();
     this.particleUpdaters = [];
     this.retina = new Retina(this);
-    this.canvas = new CanvasManager(this.#pluginManager, this);
+    this.canvas = new CanvasManager(this.#pluginManager, this, params.canvasMetrics);
     this.particles = new ParticlesManager(this.#pluginManager, this);
     /* tsParticles variables with default values */
     this.#options = loadContainerOptions(this.#pluginManager, this);
@@ -561,9 +565,13 @@ export class Container {
   /**
    * Pauses animations
    */
-  pause(): void {
+  pause(fromVisibilityChange = false): void {
     if (!guardCheck(this)) {
       return;
+    }
+
+    if (this.#startPromise && !fromVisibilityChange) {
+      this.#playbackRequestDuringStart = false;
     }
 
     if (this.#drawAnimationFrame !== undefined) {
@@ -591,14 +599,18 @@ export class Container {
    * Starts animations and resume from pause
    * @param force - The force
    */
-  play(force?: boolean): void {
+  play(force?: boolean, fromVisibilityChange = false): void {
     if (!guardCheck(this)) {
       return;
     }
 
+    if (this.#startPromise && !fromVisibilityChange) {
+      this.#playbackRequestDuringStart = true;
+    }
+
     const needsUpdate = this.#paused || force;
 
-    if (this.#firstStart && !this.actualOptions.autoPlay) {
+    if (this.#firstStart && !this.actualOptions.autoPlay && !force) {
       this.#firstStart = false;
 
       return;
@@ -622,18 +634,20 @@ export class Container {
   }
 
   /**
-   * Restarts the container, just a {@link Container.stop}/{@link Container.start} alias
+   * Restarts the container.
+   * @param preservePlayback - resume the current playback state after reinitialization
    * @returns the Promise of the start method
    */
-  async refresh(): Promise<void> {
+  async refresh(preservePlayback = false): Promise<void> {
     if (!guardCheck(this)) {
       return;
     }
 
-    /* restart */
+    const playOnStart = preservePlayback ? !this.#paused : undefined;
+
     this.stop();
 
-    return this.start();
+    return this.start(playOnStart);
   }
 
   /**
@@ -655,15 +669,22 @@ export class Container {
   }
 
   /**
-   * Starts the container, initializes what are needed to create animations and event handling
+   * Starts the container and initializes animation and event handling.
+   * @param playOnStart - override configured autoplay for this start
    */
-  async start(): Promise<void> {
+  async start(playOnStart?: boolean): Promise<void> {
     if (!guardCheck(this) || this.started) {
       return;
     }
 
     if (this.#startPromise) {
       return this.#startPromise;
+    }
+
+    this.#playbackRequestDuringStart = undefined;
+
+    if (playOnStart === false) {
+      this.#paused = true;
     }
 
     const generation = ++this.#startGeneration;
@@ -718,7 +739,19 @@ export class Container {
         }
 
         this.dispatchEvent(EventType.containerStarted);
-        this.play();
+
+        if (playOnStart !== undefined) {
+          this.#firstStart = false;
+        }
+
+        if (this.#playbackRequestDuringStart === false) {
+          this.#firstStart = false;
+          this.pause();
+        } else if (this.#playbackRequestDuringStart === true) {
+          this.play(true);
+        } else if (playOnStart !== false && !(playOnStart && this.pageHidden)) {
+          this.play();
+        }
       } catch (error) {
         if (generation === this.#startGeneration && !this.destroyed) {
           try {
@@ -733,6 +766,7 @@ export class Container {
         if (generation === this.#startGeneration) {
           this.#startPromise = undefined;
           this.#startCancel = undefined;
+          this.#playbackRequestDuringStart = undefined;
         }
       }
     })();

@@ -3,6 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type WebcomponentsModule = typeof import("../src/web-particles.js");
 
+const { sceneHostLoadMock, sceneHostMock } = vi.hoisted(() => {
+  const sceneHostLoadMock = vi.fn();
+  return {
+    sceneHostLoadMock,
+    sceneHostMock: vi.fn(() => ({ load: sceneHostLoadMock })),
+  };
+});
+
+vi.mock("@tsparticles/engine/host", () => ({
+  createSceneHost: sceneHostMock,
+}));
+
 const initMock = vi.fn(async () => Promise.resolve()),
   destroyMock = vi.fn(),
   loadThemeMock = vi.fn(async () => Promise.resolve()),
@@ -20,6 +32,8 @@ beforeEach(() => {
   loadMock.mockClear();
   loadThemeMock.mockClear();
   destroyMock.mockClear();
+  sceneHostMock.mockClear();
+  sceneHostLoadMock.mockReset();
   engine = { init: initMock, load: loadMock } as unknown as import("@tsparticles/engine").Engine;
 });
 
@@ -258,6 +272,32 @@ describe("webcomponents Particles element", () => {
       element.remove();
       consoleError.mockRestore();
     }
+  });
+
+  it("loads through the worker scene host with a canvas", async () => {
+    const module = await loadModule(),
+      handle = { isWorkerScene: true, destroy: vi.fn(async () => undefined) };
+
+    sceneHostLoadMock.mockResolvedValueOnce(handle);
+    await module.initParticlesEngine(engine);
+    module.defineParticlesElement();
+
+    const element = document.createElement("web-particles") as unknown as InstanceType<typeof module.Particles>;
+    element.engine = engine;
+    element.worker = true;
+    element.workerProfile = { createWorker: vi.fn() };
+    element.options = { particles: { number: { value: 1 } } };
+    document.body.appendChild(element);
+
+    await vi.waitFor(() => expect(sceneHostLoadMock.mock.calls.length).toBeGreaterThan(0));
+    const canvas = element.querySelector("canvas");
+    expect(canvas).toBeInstanceOf(HTMLCanvasElement);
+    const call = sceneHostLoadMock.mock.calls[0]?.[0];
+    expect(call.element).toBe(canvas);
+    expect(call.options).toEqual({ particles: { number: { value: 1 } }, worker: true });
+
+    element.remove();
+    expect(handle.destroy).toHaveBeenCalledOnce();
   });
 
   it("reports load failures against the element's engine", async () => {

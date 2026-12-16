@@ -20,10 +20,16 @@ html(lang="en")
         link(href="/stylesheets/main.css" rel="stylesheet" type="text/css")
 
     body
-        #tsparticles
+        #tsparticles-mode-control
+            a(href="/basic") DOM
+            |
+            a(href="/basic?worker=1") Worker
+            span#tsparticles-mode
+        canvas#tsparticles-canvas(width="1920", height="1080")
 
         script(src="/tsparticles-core/tsparticles.core.min.js")
         script(src="/tsparticles-engine/tsparticles.engine.min.js")
+        script(src="/plugin-blend/tsparticles.plugin.blend.min.js")
         script(src="/plugin-hex-color/tsparticles.plugin.hexColor.min.js")
         script(src="/plugin-hsl-color/tsparticles.plugin.hslColor.min.js")
         script(src="/plugin-rgb-color/tsparticles.plugin.rgbColor.min.js")

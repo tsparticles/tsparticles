@@ -119,6 +119,12 @@ export interface IOptions {
   style: RecursivePartial<CSSStyleDeclaration>;
 
   /**
+   * Requests managed worker rendering when loaded through a SceneHost.
+   * Direct Engine.load calls remain local.
+   */
+  worker?: boolean;
+
+  /**
    * Finite positive depth range. Fractional values use at least one bucket.
    */
   zLayers: number;

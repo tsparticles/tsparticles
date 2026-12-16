@@ -1,4 +1,5 @@
 import type { Container, ISourceOptions } from "@tsparticles/engine";
+import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/engine/host";
 import type { CSSProperties } from "react";
 
 export interface IParticlesProps {
@@ -7,5 +8,7 @@ export interface IParticlesProps {
   url?: string;
   style?: CSSProperties;
   className?: string;
-  particlesLoaded?: (container?: Container) => Promise<void> | void;
+  particlesLoaded?: (container?: Container | WorkerSceneHandle) => Promise<void> | void;
+  worker?: boolean;
+  workerProfile?: WorkerProfile;
 }
