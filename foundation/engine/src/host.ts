@@ -66,14 +66,43 @@ async function prepareWorkerImageOptions(options: unknown, signal?: AbortSignal)
       if (Array.isArray(value)) {
         value.forEach(visit);
       } else if (isRecord(value)) {
-        resolveImages(value["preload"]);
         const shape = value["shape"];
 
         if (isRecord(shape) && isRecord(shape["options"])) {
+          if (shape["type"] === "random") {
+            delete shape["options"]["image"];
+            delete shape["options"]["path"];
+            delete value["preload"];
+            shape["type"] = [
+              "arrow",
+              "cards",
+              "circle",
+              "clubs",
+              "cog",
+              "diamonds",
+              "heart",
+              "infinity",
+              "line",
+              "matrix",
+              "polygon",
+              "ribbon",
+              "rounded-polygon",
+              "rounded-rect",
+              "spiral",
+              "spades",
+              "square",
+              "squircle",
+              "star",
+              "text",
+              "triangle",
+            ];
+          }
+
           resolveImages(shape["options"]["image"]);
           resolveImages(shape["options"]["images"]);
         }
 
+        resolveImages(value["preload"]);
         Object.values(value).forEach(visit);
       }
     };

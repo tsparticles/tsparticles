@@ -34,7 +34,7 @@ export class PathDrawer implements IShapeDrawer<PathParticle> {
   particleInit(_container: unknown, particle: PathParticle): void {
     const shape = particle.shapeData;
 
-    if (!shape) {
+    if (!shape || !Array.isArray(shape.segments)) {
       return;
     }
 

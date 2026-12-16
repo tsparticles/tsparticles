@@ -15,6 +15,7 @@ import { TestOffscreenCanvas } from "../Fixture/OffscreenCanvas.js";
 import { TextDrawer } from "../../../../shapes/text/src/TextDrawer.js";
 import { createEngine } from "@tsparticles/engine";
 import { installWorkerRuntime } from "../../../../foundation/engine/src/worker.js";
+import { TrailPluginInstance } from "../../../../plugins/trail/src/TrailPluginInstance.js";
 
 const workerSurfaceWidth = 96,
   workerSurfaceHeight = 64,
@@ -26,6 +27,48 @@ const workerSurfaceWidth = 96,
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it("loads image trails with ImageBitmap in worker mode", async () => {
+  vi.stubGlobal("document", undefined);
+
+  const bitmap = {} as ImageBitmap,
+    paintImage = vi.fn(),
+    fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      blob: vi.fn().mockResolvedValue(new Blob(["trail"], { type: "image/png" })),
+    }),
+    createBitmap = vi.fn().mockResolvedValue(bitmap),
+    container = {
+      actualOptions: {
+        trail: {
+          enable: true,
+          length: 20,
+          fill: { image: "https://example.test/trail.png" },
+        },
+      },
+      canvas: {
+        render: { paintImage },
+      },
+      engine: { getLogger: (): { error: () => void } => ({ error: vi.fn() }) },
+      hdr: false,
+      outputColorSpace: "srgb",
+    };
+
+  vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("createImageBitmap", createBitmap);
+
+  const instance = new TrailPluginInstance(
+    {} as Parameters<typeof TrailPluginInstance>[0],
+    container as unknown as Parameters<typeof TrailPluginInstance>[1],
+  );
+
+  await instance.init();
+
+  expect(fetchMock).toHaveBeenCalledWith("https://example.test/trail.png");
+  expect(createBitmap).toHaveBeenCalledTimes(1);
+  expect(instance.canvasClear()).toBe(true);
+  expect(paintImage).toHaveBeenCalledWith(bitmap, 1 / 20);
 });
 
 it("initializes worker text when an optional font fails to load", async () => {

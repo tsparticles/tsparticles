@@ -484,7 +484,7 @@ export class RenderManager {
    * @param image - The image
    * @param opacity - The opacity value
    */
-  paintImage(image: HTMLImageElement | undefined | null, opacity: number): void {
+  paintImage(image: HTMLImageElement | ImageBitmap | undefined | null, opacity: number): void {
     this.draw(ctx => {
       if (!image) {
         return;

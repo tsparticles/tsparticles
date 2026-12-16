@@ -286,7 +286,11 @@
 
   const reloadScene = async (options, isCurrent) => {
     const useWorkerScene =
-      workerMode && sceneHost && !options.polygon?.enable && typeof options.backgroundMask?.cover?.draw !== "function";
+      workerMode &&
+      sceneHost &&
+      !options.polygon?.enable &&
+      !options.trail?.fill?.image &&
+      typeof options.backgroundMask?.cover?.draw !== "function";
 
     if (workerScene) {
       await workerScene.destroy().catch(() => undefined);
