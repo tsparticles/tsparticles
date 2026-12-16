@@ -13,15 +13,16 @@ import { InteractionManager } from "../../../../plugins/interactivity/src/Intera
 import type { InteractivityContainer } from "../../../../plugins/interactivity/src/types.js";
 import { TestOffscreenCanvas } from "../Fixture/OffscreenCanvas.js";
 import { TextDrawer } from "../../../../shapes/text/src/TextDrawer.js";
+import { TrailPluginInstance } from "../../../../plugins/trail/src/TrailPluginInstance.js";
 import { createEngine } from "@tsparticles/engine";
 import { installWorkerRuntime } from "../../../../foundation/engine/src/worker.js";
-import { TrailPluginInstance } from "../../../../plugins/trail/src/TrailPluginInstance.js";
 
 const workerSurfaceWidth = 96,
   workerSurfaceHeight = 64,
   pointerRecordCount = 4,
   pointerClientX = 107,
   pointerClientY = 51,
+  trailLength = 20,
   zoomMin = 0.1,
   zoomMax = 5;
 
@@ -43,7 +44,7 @@ it("loads image trails with ImageBitmap in worker mode", async () => {
       actualOptions: {
         trail: {
           enable: true,
-          length: 20,
+          length: trailLength,
           fill: { image: "https://example.test/trail.png" },
         },
       },
@@ -68,7 +69,7 @@ it("loads image trails with ImageBitmap in worker mode", async () => {
   expect(fetchMock).toHaveBeenCalledWith("https://example.test/trail.png");
   expect(createBitmap).toHaveBeenCalledTimes(1);
   expect(instance.canvasClear()).toBe(true);
-  expect(paintImage).toHaveBeenCalledWith(bitmap, 1 / 20);
+  expect(paintImage).toHaveBeenCalledWith(bitmap, 1 / trailLength);
 });
 
 it("initializes worker text when an optional font fails to load", async () => {
