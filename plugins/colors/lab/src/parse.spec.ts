@@ -27,5 +27,13 @@ describe("lab string parsing", () => {
   it("accepts valid alpha tokens", () => {
     expect(manager.parseString("lab(50% 10 10 / 0.8)")).toBeDefined();
     expect(manager.parseString("lab(50% 10 10 / 80%)")).toBeDefined();
+    expect(manager.parseString("lab(50% 10 10 / .5)")).toBeDefined();
+  });
+
+  it("rejects a long malformed alpha token quickly", () => {
+    const start = performance.now();
+
+    expect(manager.parseString(`lab(50% 10 10 / ${"1".repeat(20000)}.)`)).toBeUndefined();
+    expect(performance.now() - start).toBeLessThan(50);
   });
 });

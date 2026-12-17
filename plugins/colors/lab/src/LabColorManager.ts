@@ -96,7 +96,7 @@ export class LabColorManager implements IColorManager {
     const alphaStr = result[indexes.a];
 
     // validate the full alpha token: must be a plain decimal or a percent value, not "." or "0.5.5"
-    if (alphaStr !== undefined && !/^\d*\.?\d+%?$/.test(alphaStr)) {
+    if (alphaStr !== undefined && !/^(?:\d+(?:\.\d+)?|\.\d+)%?$/.test(alphaStr)) {
       return;
     }
 
