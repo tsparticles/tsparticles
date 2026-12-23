@@ -57,7 +57,7 @@
     "@types/estree": "^1.0.10",
     "@types/klaw": "^3.0.8",
     "@types/node": "^26.6.12",
-    "browserslist": "^4.29.6",
+    "browserslist": "^4.30.0",
     "copyfiles": "^2.4.1",
     "cross-env": "^10.1.0",
     "ts-node": "^10.9.2",

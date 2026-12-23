@@ -69,6 +69,6 @@
     "rimraf": "^6.1.5",
     "rolldown": "^1.2.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.77.0"
   }
 }

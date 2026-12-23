@@ -56,8 +56,8 @@
     "rimraf": "^6.1.5",
     "swc-loader": "^0.2.7",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0",
-    "webpack": "^5.113.0"
+    "typescript-eslint": "^8.77.0",
+    "webpack": "^5.114.2"
   },
   "devDependencies": {
     "@types/estree": "^1.0.10",
@@ -65,7 +65,7 @@
     "@types/node": "^26.6.12",
     "@types/prompts": "^2.4.9",
     "@types/webpack-env": "^1.18.8",
-    "browserslist": "^4.29.6",
+    "browserslist": "^4.30.0",
     "commander": "^15.0.0",
     "copyfiles": "^2.4.1",
     "cross-env": "^10.1.0",

@@ -43,7 +43,7 @@
     "prettier-plugin-multiline-arrays": "^4.1.11",
     "rimraf": "^6.1.5",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   },
   "devDependencies": {

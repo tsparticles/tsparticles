@@ -91,7 +91,7 @@
     "@tsparticles/prettier-config": "workspace:*",
     "@tsparticles/rollup-plugin": "workspace:*",
     "@tsparticles/tsconfig": "workspace:*",
-    "browserslist": "^4.29.6",
+    "browserslist": "^4.30.0",
     "copyfiles": "^2.4.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -100,7 +100,7 @@
     "rimraf": "^6.1.5",
     "rollup": "^4.67.4",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.77.0"
   },
   "peerDependencies": {
     "@tsparticles/engine": "^4.6.0"

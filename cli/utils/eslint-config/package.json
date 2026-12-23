@@ -46,7 +46,7 @@
     "prettier": "^3.10.3",
     "prettier-plugin-multiline-arrays": "^4.1.11",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.77.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
