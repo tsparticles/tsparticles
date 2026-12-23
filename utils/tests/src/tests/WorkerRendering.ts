@@ -23,6 +23,7 @@ const workerSurfaceWidth = 96,
   pointerClientX = 107,
   pointerClientY = 51,
   trailLength = 20,
+  audioBufferByteLength = 8,
   zoomMin = 0.1,
   zoomMax = 5;
 
@@ -242,9 +243,9 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
       "https://example.test/explosion1.mp3",
       "https://example.test/explosion2.mp3",
     ],
-    audioPlay = vi.fn().mockResolvedValue(undefined),
+    audioPlay = vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
     sourceStart = vi.fn(),
-    decodeAudioData = vi.fn().mockResolvedValue({} as AudioBuffer);
+    decodeAudioData = vi.fn<(buffer: ArrayBuffer) => Promise<AudioBuffer>>().mockResolvedValue({} as AudioBuffer);
 
   class MockAudioContext {
     readonly destination = {};
@@ -252,10 +253,6 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
 
     close(): Promise<void> {
       return Promise.resolve();
-    }
-
-    createGain(): GainNode {
-      return { connect: vi.fn(), gain: { value: 0 } } as unknown as GainNode;
     }
 
     createBufferSource(): AudioBufferSourceNode {
@@ -267,6 +264,10 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
       } as unknown as AudioBufferSourceNode;
     }
 
+    createGain(): GainNode {
+      return { connect: vi.fn(), gain: { value: 0 } } as unknown as GainNode;
+    }
+
     decodeAudioData(buffer: ArrayBuffer): Promise<AudioBuffer> {
       return decodeAudioData(buffer);
     }
@@ -275,14 +276,13 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
   class MockAudio {
     currentTime = 0;
     loop = false;
+    pause = vi.fn();
     preload = "";
     volume = 1;
 
     play(): Promise<void> {
       return audioPlay();
     }
-
-    pause(): void {}
   }
 
   class AudioWorker {
@@ -299,13 +299,13 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
     }
 
     postMessage(message: Record<string, unknown>): void {
-      if (message["type"] === "attach") {
+      if (message.type === "attach") {
         queueMicrotask(() => {
-          this.emit({ type: "ready", requestId: message["requestId"] });
+          this.emit({ type: "ready", requestId: message.requestId });
         });
-      } else if (message["type"] === "destroy") {
+      } else if (message.type === "destroy") {
         queueMicrotask(() => {
-          this.emit({ type: "destroyed", requestId: message["requestId"] });
+          this.emit({ type: "destroyed", requestId: message.requestId });
         });
       }
     }
@@ -324,7 +324,7 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValue({
-      arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
+      arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(audioBufferByteLength)),
     }),
   );
   vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
