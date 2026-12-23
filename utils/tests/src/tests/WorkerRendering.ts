@@ -486,9 +486,82 @@ it("cancels a superseded polygon fetch before transferring its canvas", async ()
   }
 });
 
+it("attaches before the preparation deadline with many raster preloads", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+
+  const engine = createEngine(),
+    preloadCount = 16,
+    headerDelay = 600,
+    deadline = 8000,
+    preload = Array.from({ length: preloadCount }, (_, index) => ({ src: `/render?id=${index}&name=icon.svg` })),
+    worker = Object.assign(new EventTarget(), {
+      postMessage: vi.fn((message: { requestId: number; type: string }) => {
+        worker.dispatchEvent(
+          new MessageEvent("message", {
+            data: { requestId: message.requestId, type: message.type === "attach" ? "ready" : "destroyed" },
+          }),
+        );
+      }),
+      terminate: vi.fn(),
+    }),
+    host = createSceneHost({ engine, profile: { createWorker: () => worker as unknown as Worker } });
+  let inFlight = 0,
+    peakInFlight = 0;
+
+  const fetchImage = vi.fn(
+    (_url: string, { signal }: { signal: AbortSignal }) =>
+      new Promise<Response>(resolve => {
+        ++inFlight;
+        peakInFlight = Math.max(peakInFlight, inFlight);
+        const timer = setTimeout(() => {
+          --inFlight;
+          resolve(new Response(null, { headers: { "content-type": "image/png" } }));
+        }, headerDelay);
+
+        signal.addEventListener(
+          "abort",
+          () => {
+            clearTimeout(timer);
+            resolve(Response.error());
+          },
+          { once: true },
+        );
+      }),
+  );
+
+  vi.stubGlobal("fetch", fetchImage);
+
+  try {
+    const load = host.load({
+      id: "raster-preloads",
+      element: new OffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+      options: { worker: true, autoPlay: false, preload },
+    });
+
+    await vi.advanceTimersByTimeAsync(deadline);
+
+    const scene = await load;
+
+    try {
+      expect(isWorkerSceneHandle(scene)).toBe(true);
+      expect(fetchImage).toHaveBeenCalledTimes(preloadCount);
+      expect(peakInFlight).toBeGreaterThan(1);
+      expect(peakInFlight).toBeLessThan(preloadCount);
+      expect(new Set(fetchImage.mock.calls.map(([, { signal }]) => signal)).size).toBe(1);
+    } finally {
+      await scene?.destroy();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it.each([
   ["an extensionless SVG", "assets/example"],
   ["a raster blocked by CORS", "https://example.test/image.png"],
+  ["an SVGZ path", "/assets/example.SVGZ?v=1"],
+  ["an SVG data URL", "data:image/svg+xml,%3Csvg/%3E"],
 ])("keeps the scene on the page for %s", async (kind, source) => {
   const engine = createEngine(),
     canvas = document.createElement("canvas"),
@@ -500,7 +573,7 @@ it.each([
   Object.defineProperty(canvas, "transferControlToOffscreen", { value: transfer });
   if (kind === "an extensionless SVG") {
     fetchImage.mockResolvedValue(new Response("<svg/>", { headers: { "content-type": "image/svg+xml" } }));
-  } else {
+  } else if (kind === "a raster blocked by CORS") {
     fetchImage.mockRejectedValue(new TypeError("Failed to fetch"));
   }
   vi.stubGlobal("fetch", fetchImage);
@@ -517,7 +590,11 @@ it.each([
   });
 
   try {
-    expect(fetchImage).toHaveBeenCalledWith(new URL(source, document.baseURI).href, expect.anything());
+    if (kind === "an extensionless SVG" || kind === "a raster blocked by CORS") {
+      expect(fetchImage).toHaveBeenCalledWith(new URL(source, document.baseURI).href, expect.anything());
+    } else {
+      expect(fetchImage).not.toHaveBeenCalled();
+    }
     expect(scene).toBeDefined();
     expect(isWorkerSceneHandle(scene)).toBe(false);
     expect(transfer).not.toHaveBeenCalled();
@@ -561,7 +638,7 @@ it("times out a posted attach when the worker never becomes ready", async () => 
   }
 });
 
-it("removes the startup visibility listener even if closing the host bridge throws", async () => {
+it("closes remaining watches and removes the startup visibility listener when a disposer throws", async () => {
   vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
   const engine = createEngine(),
     registry = new HostContractRegistry(),
@@ -570,6 +647,7 @@ it("removes the startup visibility listener even if closing the host bridge thro
     close = vi.fn(() => {
       throw subscriptionError;
     }),
+    closeRemaining = vi.fn(),
     addListener = vi.spyOn(document, "addEventListener"),
     removeListener = vi.spyOn(document, "removeEventListener"),
     warning = vi.spyOn(engine.getLogger(), "warning").mockImplementation(() => undefined),
@@ -585,6 +663,7 @@ it("removes the startup visibility listener even if closing the host bridge thro
 
         queueMicrotask(() => {
           emit({ type: "host-watch", contract, stream: "state", subscriptionId: 1 });
+          emit({ type: "host-watch", contract, stream: "other", subscriptionId: 2 });
           emit({ type: "error", error: "attach failed", requestId: message.requestId });
         });
       },
@@ -593,6 +672,7 @@ it("removes the startup visibility listener even if closing the host bridge thro
     host = createSceneHost({ engine, registry, profile: { createWorker: () => worker as unknown as Worker } });
 
   registry.provideWatch(contract, "state", () => close);
+  registry.provideWatch(contract, "other", () => closeRemaining);
 
   try {
     await expect(
@@ -609,7 +689,8 @@ it("removes the startup visibility listener even if closing the host bridge thro
     expect(removeListener).toHaveBeenCalledWith("visibilitychange", visibilityListener);
     expect(close).toHaveBeenCalledOnce();
     expect(worker.terminate).toHaveBeenCalledOnce();
-    expect(warning).toHaveBeenCalledWith("Error closing the managed worker bridge during attach", subscriptionError);
+    expect(closeRemaining).toHaveBeenCalledOnce();
+    expect(warning).toHaveBeenCalledWith("Error closing host watch", subscriptionError);
   } finally {
     addListener.mockRestore();
     removeListener.mockRestore();

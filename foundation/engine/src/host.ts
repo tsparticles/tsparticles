@@ -6,6 +6,7 @@ import type { IResizeEvent } from "./Options/Interfaces/IResizeEvent.js";
 
 const defaultPolygonSampleCount = 400,
   defaultWorkerSvgPointCount = 300,
+  workerImageProbeConcurrency = 4,
   workerReplyTimeout = 8000,
   workerPreparationTimeout = 8000;
 
@@ -109,23 +110,49 @@ async function prepareWorkerImageOptions(options: unknown, signal?: AbortSignal)
 
   visit(options);
 
-  // Keep the entire scene on the page if a worker cannot fetch an image (including CORS failures).
-  // SVG decoding also needs the page's Image API; check MIME for extensionless or redirected URLs.
+  // SVG decoding needs the page's Image API. Reject known SVGs before starting any fetches.
   for (const source of sources) {
-    if (/^data:image\/svg\+xml[;,]|\.svgz?(?:[?#]|$)/iu.test(source)) {
-      return false;
-    }
-
-    const response = await fetch(source, { signal });
-
-    void response.body?.cancel().catch(() => undefined);
-
-    if (!response.ok || /^image\/svg\+xml(?:\s*;|$)/iu.test(response.headers.get("content-type") ?? "")) {
+    if (/^data:image\/svg\+xml[;,]/iu.test(source) || /\.svgz?$/iu.test(new URL(source).pathname)) {
       return false;
     }
   }
 
-  return true;
+  return new Promise<boolean>((resolve, reject) => {
+    const pending = sources.values();
+    let stopped = false;
+
+    const probe = async (): Promise<void> => {
+      while (!stopped && !signal?.aborted) {
+        const next = pending.next();
+
+        if (next.done) {
+          return;
+        }
+
+        const response = await fetch(next.value, { signal });
+
+        void response.body?.cancel().catch(() => undefined);
+
+        // A failed fetch or SVG MIME type keeps the entire scene on the page.
+        if (!response.ok || /^image\/svg\+xml(?:\s*;|$)/iu.test(response.headers.get("content-type") ?? "")) {
+          stopped = true;
+          resolve(false);
+
+          return;
+        }
+      }
+    };
+
+    void Promise.all(Array.from({ length: Math.min(workerImageProbeConcurrency, sources.size) }, probe)).then(
+      () => {
+        resolve(!signal?.aborted);
+      },
+      (error: unknown) => {
+        stopped = true;
+        reject(error instanceof Error ? error : new Error("Image probe failed", { cause: error }));
+      },
+    );
+  });
 }
 
 async function prepareWorkerPolygonOptions(sanitized: unknown, signal?: AbortSignal): Promise<unknown> {
@@ -961,6 +988,9 @@ export function createSceneHost(options: SceneHostOptions): {
           engine.getLogger().warning("Error preparing managed worker resources", error);
         }
       } finally {
+        if (!workerOptions) {
+          abortPreparation();
+        }
         globalThis.clearTimeout(timer);
         request.signal?.removeEventListener("abort", abortPreparation);
       }
@@ -1625,7 +1655,11 @@ async function attachWorker(
     }
     hostCalls.clear();
     for (const subscription of hostWatches.values()) {
-      subscription.close();
+      try {
+        subscription.close();
+      } catch (error) {
+        engine.getLogger().warning("Error closing host watch", error);
+      }
     }
     hostWatches.clear();
   };
