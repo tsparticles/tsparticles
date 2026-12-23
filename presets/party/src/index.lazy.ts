@@ -42,15 +42,15 @@ export async function loadPartyPreset(engine: Engine): Promise<void> {
 
     await Promise.all([
       loadBasic(e as Engine),
-      loadConfettiPalette(e as Engine),
+      loadConfettiPalette(e),
       loadEmittersCustom(e as Engine),
-      loadPolygonShape(e as Engine),
-      loadRibbonShape(e as Engine),
-      loadSquareShape(e as Engine),
-      loadRollUpdater(e as Engine),
-      loadRotateUpdater(e as Engine),
-      loadTiltUpdater(e as Engine),
-      loadWobbleUpdater(e as Engine),
+      loadPolygonShape(e),
+      loadRibbonShape(e),
+      loadSquareShape(e),
+      loadRollUpdater(e),
+      loadRotateUpdater(e),
+      loadTiltUpdater(e),
+      loadWobbleUpdater(e),
     ]);
 
     e.pluginManager.addPreset(presetName, options);

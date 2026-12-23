@@ -20,7 +20,7 @@ export async function loadSeaAnemonePreset(engine: Engine): Promise<void> {
         await loadCurvesPath(e);
       })(),
       loadEmittersPluginSimple(e as unknown as Parameters<typeof loadEmittersPluginSimple>[0]),
-      loadTrailPlugin(e as Engine),
+      loadTrailPlugin(e),
     ]);
 
     e.pluginManager.addPreset(presetName, options);

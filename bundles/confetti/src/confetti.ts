@@ -41,21 +41,21 @@ export function createConfetti(tsParticles: Engine): ConfettiApi {
     await engine.pluginManager.register(async e => {
       await Promise.all([
         loadBasic(e as Engine),
-        loadMotionPlugin(e as Engine),
+        loadMotionPlugin(e),
         loadEmittersPluginSimple(e as EmittersEngine),
-        loadCardSuitsShape(e as Engine),
-        loadHeartShape(e as Engine),
+        loadCardSuitsShape(e),
+        loadHeartShape(e),
         loadImageShape(e as Parameters<typeof loadImageShape>[0]),
-        loadPolygonShape(e as Engine),
-        loadSquareShape(e as Engine),
-        loadStarShape(e as Engine),
-        loadEmojiShape(e as Engine),
+        loadPolygonShape(e),
+        loadSquareShape(e),
+        loadStarShape(e),
+        loadEmojiShape(e),
 
-        loadRotateUpdater(e as Engine),
-        loadLifeUpdater(e as Engine),
-        loadRollUpdater(e as Engine),
-        loadTiltUpdater(e as Engine),
-        loadWobbleUpdater(e as Engine),
+        loadRotateUpdater(e),
+        loadLifeUpdater(e),
+        loadRollUpdater(e),
+        loadTiltUpdater(e),
+        loadWobbleUpdater(e),
       ]);
     });
   }

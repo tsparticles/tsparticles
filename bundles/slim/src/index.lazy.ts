@@ -111,18 +111,18 @@ export async function loadSlim(engine: Engine): Promise<void> {
 
       loadInteractivityForSlim(e as Engine),
 
-      loadEasingQuadPlugin(e as Engine),
+      loadEasingQuadPlugin(e),
 
-      loadEmojiShape(e as Engine),
+      loadEmojiShape(e),
       loadImageShape(e as unknown as Parameters<typeof loadImageShape>[0]),
-      loadLineShape(e as Engine),
-      loadPolygonShape(e as Engine),
-      loadSquareShape(e as Engine),
-      loadStarShape(e as Engine),
+      loadLineShape(e),
+      loadPolygonShape(e),
+      loadSquareShape(e),
+      loadStarShape(e),
 
-      loadLifeUpdater(e as Engine),
-      loadPaintUpdater(e as Engine),
-      loadRotateUpdater(e as Engine),
+      loadLifeUpdater(e),
+      loadPaintUpdater(e),
+      loadRotateUpdater(e),
     ]);
   });
 }

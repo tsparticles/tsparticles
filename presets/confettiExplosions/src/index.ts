@@ -20,14 +20,14 @@ export async function loadConfettiExplosionsPreset(engine: Engine): Promise<void
   await engine.pluginManager.register(async e => {
     await Promise.all([
       loadBasic(e as Engine),
-      loadConfettiPalette(e as Engine),
+      loadConfettiPalette(e),
       loadEmittersPluginSimple(e as EmittersEngine),
-      loadSquareShape(e as Engine),
-      loadMotionPlugin(e as Engine),
-      loadWobbleUpdater(e as Engine),
-      loadRollUpdater(e as Engine),
-      loadRotateUpdater(e as Engine),
-      loadTiltUpdater(e as Engine),
+      loadSquareShape(e),
+      loadMotionPlugin(e),
+      loadWobbleUpdater(e),
+      loadRollUpdater(e),
+      loadRotateUpdater(e),
+      loadTiltUpdater(e),
     ]);
 
     presetNames.forEach(name => {

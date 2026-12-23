@@ -21,8 +21,8 @@ export async function loadSnowPreset(engine: Engine): Promise<void> {
 
     await Promise.all([
       loadBasic(e as Engine),
-      loadWobbleUpdater(e as Engine),
-      loadSnowfallPalette(e as Engine),
+      loadWobbleUpdater(e),
+      loadSnowfallPalette(e),
     ]);
 
     e.pluginManager.addPreset(presetName, options);
