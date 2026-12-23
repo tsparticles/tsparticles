@@ -8,13 +8,12 @@ import {
   type IRgb,
   type IRgba,
   type IValueColor,
-  defaultAlpha,
   getRangeValue,
   parseAlpha,
 } from "@tsparticles/engine";
 import { labToRgb, labaToRgba } from "./utils.js";
 
-const labRegex = /lab\(\s*(\d+(\.\d+)?)%\s+(\d+(\.\d+)?)\s+(\d+(\.\d+)?)(?:\s*\/\s*(0|1|0?\.\d+|\d{1,3}%))?\s*\)/i;
+const labRegex = /lab\(\s*([\d.]+)%\s+([-\d.]+)\s+([-\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)/i;
 
 /** LAB color manager */
 export class LabColorManager implements IColorManager {
@@ -76,18 +75,36 @@ export class LabColorManager implements IColorManager {
     const result = labRegex.exec(input),
       indexes = {
         l: 1, // Lightness
-        aAxis: 3, // Chroma
-        bAxis: 5, // Hue
-        a: 7, // Optional alpha for LAB
+        aAxis: 2, // Green-red axis
+        bAxis: 3, // Blue-yellow axis
+        a: 4, // Optional alpha for LAB
       };
 
-    return result
-      ? labaToRgba({
-          a: result[indexes.a] ? parseAlpha(result[indexes.a]) : defaultAlpha,
-          aAxis: Number.parseFloat(result[indexes.aAxis] ?? "0"),
-          bAxis: Number.parseFloat(result[indexes.bAxis] ?? "0"),
-          l: Number.parseFloat(result[indexes.l] ?? "0"),
-        })
-      : undefined; // LAB parsing without alpha
+    if (!result) {
+      return;
+    }
+
+    const l = Number(result[indexes.l]),
+      aAxis = Number(result[indexes.aAxis]),
+      bAxis = Number(result[indexes.bAxis]);
+
+    // the character classes above also match malformed numbers such as "1.2.3" or "-", which Number turns into NaN
+    if (Number.isNaN(l) || Number.isNaN(aAxis) || Number.isNaN(bAxis)) {
+      return;
+    }
+
+    const alphaStr = result[indexes.a];
+
+    // validate the full alpha token: must be a plain decimal or a percent value, not "." or "0.5.5"
+    if (alphaStr !== undefined && !/^(?:\d+(?:\.\d+)?|\.\d+)%?$/.test(alphaStr)) {
+      return;
+    }
+
+    return labaToRgba({
+      a: parseAlpha(alphaStr),
+      aAxis,
+      bAxis,
+      l,
+    });
   }
 }
