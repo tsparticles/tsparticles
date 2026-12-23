@@ -1,4 +1,5 @@
-import type { IOptions, Options, SingleOrMultiple } from "@tsparticles/engine";
+import type { IDelta, RecursivePartial, SingleOrMultiple } from "@tsparticles/core";
+import type { IInteractivityOptions, InteractivityOptions, Modes } from "@tsparticles/plugin-interactivity";
 import type { Emitter } from "./Options/Classes/Emitter.js";
 import type { IEmitter } from "./Options/Interfaces/IEmitter.js";
 
@@ -47,21 +48,36 @@ export interface IEmitterModeOptions {
 }
 
 /** Emitter options type */
-export type IEmitterOptions = IOptions & {
+export interface IEmitterOptions {
   /** The emitters */
-  emitters: SingleOrMultiple<IEmitter>;
+  emitters?: SingleOrMultiple<IEmitter>;
   /** Interactivity modes */
-  interactivity: {
-    modes: IEmitterModeOptions;
-  };
-};
+  interactivity?: RecursivePartial<
+    NonNullable<IInteractivityOptions["interactivity"]> & {
+      modes: IEmitterModeOptions;
+    }
+  >;
+}
 
 /** Emitter options */
-export type EmitterOptions = Options & {
+export interface EmitterOptions {
   /** The emitters */
   emitters: SingleOrMultiple<Emitter>;
   /** Interactivity modes */
-  interactivity: {
-    modes: EmitterModeOptions;
+  interactivity: NonNullable<InteractivityOptions["interactivity"]> & {
+    modes: Modes & EmitterModeOptions;
   };
-};
+  particles: { number: { value: number } };
+}
+
+/** Lifecycle callbacks implemented by the emitters container plugin. */
+export interface EmittersContainerPlugin {
+  destroy(): void;
+  draw(context: OffscreenCanvasRenderingContext2D, delta: IDelta): void;
+  init(): Promise<void>;
+  pause(): void;
+  play(): void;
+  resize(): void;
+  stop(): void;
+  update(delta: IDelta): void;
+}

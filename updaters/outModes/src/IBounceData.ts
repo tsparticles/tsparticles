@@ -1,4 +1,5 @@
-import type { IBounds, ICoordinates, IDimension, OutMode, OutModeDirection, Particle } from "@tsparticles/engine";
+import type { IBounds, IParticle, OutMode, OutModeDirection } from "./Types.js";
+import type { ICoordinates, IDimension } from "@tsparticles/core";
 
 /** Bounce data interface for out mode handling */
 export interface IBounceData {
@@ -15,7 +16,7 @@ export interface IBounceData {
   /** True when particle-owned bounds report outside for this direction */
   outOfCanvas: boolean;
   /** The particle */
-  particle: Particle;
+  particle: IParticle;
   /** Particle size */
   size: number;
 }

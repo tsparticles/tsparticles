@@ -1,0 +1,34 @@
+E12 color/HDR consumer batch — 2026-11-28
+
+Core now owns `HdrMode`, `IColorProvider`, `rangeColorToOklch`,
+`getStyleFromOklch`, link color helpers, `getRandomRgbColor`,
+`ILinkColorParticleSource`, `OptionsColor`/`IOptionsColor`, and the `random` /
+`mid` color tokens. The engine retains compatibility wrappers and re-exports;
+core has no engine import.
+
+Migrated packages in this batch (15):
+- Interactions: `external/{bubble,cannon,connect,grab,trail}`, `light`, and
+  `particles/links`.
+- Effects: `bubble` and `shadow`.
+- Shape: `cards`.
+- Updaters: `orbit`, `roll`, and `twinkle`.
+- Plugins: `trail` and `backgroundMask`.
+
+These packages now import shared types/utilities from core and use local
+structural views for the engine objects passed at runtime. The background mask
+does not set `IContainerPlugin.layer`: RenderManager assigns the background
+layer through its `canvasPaint` hook, and does not dispatch on the metadata
+property.
+
+Static validation for the cumulative 50-package batch:
+- `node scripts/check-e12-boundary.cjs` passes.
+- `git diff --check` passes.
+- All 50 workspace and distribution manifests parse and contain no direct
+  engine dependency.
+- All 50 pnpm importers link core and contain no engine entry.
+- Core source contains no `@tsparticles/engine` reference.
+- Workspace scan: 349 extension packages checked; 38 direct engine manifest
+  edges remain.
+
+No build or test is claimed. Nx and the pnpm virtual store are unavailable in
+this checkout.

@@ -36,7 +36,7 @@ export async function loadConfettiCannonPreset(engine: Engine): Promise<void> {
     ]);
 
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
       loadConfettiPalette(e),
       (async (): Promise<void> => {
         await loadInteractivityPlugin(e);

@@ -1,18 +1,15 @@
-import {
-  type IDelta,
-  type IParticleTransformValues,
-  type IParticleUpdater,
-  type Particle,
-  type PluginManager,
-  type RecursivePartial,
-  loadOptionProperty,
-} from "@tsparticles/engine";
+import { type IColorProvider, type IDelta, type RecursivePartial, loadOptionProperty } from "@tsparticles/core";
 import type { IRollParticlesOptions, RollParticle, RollParticlesOptions } from "./Types.js";
 import { initParticle, updateRoll } from "./Utils.js";
 import { Roll } from "./Options/Classes/Roll.js";
 
 /** Roll updater plugin */
-export class RollUpdater implements IParticleUpdater {
+interface IParticleTransformValues {
+  a?: number;
+  d?: number;
+}
+
+export class RollUpdater {
   /** The plugin manager */
   readonly #pluginManager;
 
@@ -20,7 +17,7 @@ export class RollUpdater implements IParticleUpdater {
    * RollUpdater constructor
    * @param pluginManager - The plugin manager
    */
-  constructor(pluginManager: PluginManager) {
+  constructor(pluginManager: IColorProvider) {
     this.#pluginManager = pluginManager;
   }
 
@@ -29,7 +26,7 @@ export class RollUpdater implements IParticleUpdater {
    * @param particle - The particle to process
    * @returns The result
    */
-  getTransformValues(particle: Particle): Partial<IParticleTransformValues> {
+  getTransformValues(particle: RollParticle): Partial<IParticleTransformValues> {
     const roll = particle.roll?.enable && particle.roll,
       rollHorizontal = roll && roll.horizontal,
       rollVertical = roll && roll.vertical;
@@ -76,7 +73,7 @@ export class RollUpdater implements IParticleUpdater {
    * @param particle - The particle to process
    * @param delta - The delta time
    */
-  update(particle: Particle, delta: IDelta): void {
+  update(particle: RollParticle, delta: IDelta): void {
     if (!this.isEnabled(particle)) {
       return;
     }

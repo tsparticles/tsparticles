@@ -1,23 +1,18 @@
-import {
-  type Container,
-  type IDelta,
-  OutMode,
-  type OutModeDirection,
-  type Particle,
-  ParticleOutType,
-  minVelocity,
-} from "@tsparticles/engine";
+import type { IContainer, IParticle, OutModeDirection } from "./Types.js";
+import { OutMode, ParticleOutType } from "./Types.js";
+import type { IDelta } from "@tsparticles/core";
 import type { IOutModeManager } from "./IOutModeManager.js";
+import { minVelocity } from "./Utils.js";
 
 export class DestroyOutMode implements IOutModeManager {
   modes: (OutMode | keyof typeof OutMode)[];
 
-  constructor(_container: Container) {
+  constructor(_container: IContainer) {
     this.modes = [OutMode.destroy];
   }
 
   update(
-    particle: Particle,
+    particle: IParticle,
     direction: OutModeDirection,
     _delta: IDelta,
     outMode: OutMode | keyof typeof OutMode,

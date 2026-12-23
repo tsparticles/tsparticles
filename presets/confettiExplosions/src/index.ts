@@ -1,3 +1,4 @@
+import type { EmittersEngine } from "@tsparticles/plugin-emitters";
 import type { Engine } from "@tsparticles/engine";
 import { loadBasic } from "@tsparticles/basic";
 import { loadConfettiPalette } from "@tsparticles/palette-confetti";
@@ -18,9 +19,9 @@ const presetNames = ["confettiExplosions", "confetti-explosions"];
 export async function loadConfettiExplosionsPreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
       loadConfettiPalette(e),
-      loadEmittersPluginSimple(e),
+      loadEmittersPluginSimple(e as EmittersEngine),
       loadSquareShape(e),
       loadMotionPlugin(e),
       loadWobbleUpdater(e),

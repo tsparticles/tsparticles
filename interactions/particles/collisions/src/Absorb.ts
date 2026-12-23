@@ -1,4 +1,4 @@
-import { type IDelta, type Particle, clamp } from "@tsparticles/engine";
+import { type IDelta, clamp } from "@tsparticles/core";
 import type { CollisionParticle } from "./Types.js";
 
 const minAbsorbAmount = 0;
@@ -41,7 +41,7 @@ function updateAbsorb(
  * @param delta - The delta time
  * @param pixelRatio - The pixel ratio
  */
-export function absorb(p1: Particle, p2: Particle, delta: IDelta, pixelRatio: number): void {
+export function absorb(p1: CollisionParticle, p2: CollisionParticle, delta: IDelta, pixelRatio: number): void {
   const r1 = p1.getRadius(),
     r2 = p2.getRadius();
 

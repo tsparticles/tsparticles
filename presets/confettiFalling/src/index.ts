@@ -17,7 +17,7 @@ const presetNames = ["confettiFalling", "confetti-falling"];
 export async function loadConfettiFallingPreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
       loadConfettiPalette(e),
       loadSquareShape(e),
       loadMotionPlugin(e),

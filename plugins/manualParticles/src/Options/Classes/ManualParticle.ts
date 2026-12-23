@@ -1,19 +1,18 @@
 import {
   type ICoordinatesWithMode,
   type IOptionLoader,
-  type IParticlesOptions,
   PixelMode,
   type RecursivePartial,
   deepExtend,
   isNull,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IManualParticle } from "../Interfaces/IManualParticle.js";
 
 const manualDefaultPosition = 50;
 
 export class ManualParticle implements IManualParticle, IOptionLoader<IManualParticle> {
   /** Particle options, these properties will override the general particles configuration */
-  options?: RecursivePartial<IParticlesOptions>;
+  options?: object;
   /** Particle position in canvas size percent, if undefined a random position will be used */
   position?: ICoordinatesWithMode;
 
@@ -31,7 +30,7 @@ export class ManualParticle implements IManualParticle, IOptionLoader<IManualPar
     }
 
     if (data.options) {
-      this.options = deepExtend({}, data.options) as RecursivePartial<IParticlesOptions>;
+      this.options = deepExtend({}, data.options) as object;
     }
   }
 }

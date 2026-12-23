@@ -8,7 +8,7 @@
 
 - मोनोरेपो रूट: <https://github.com/tsparticles/tsparticles>
 - बंडल: <https://github.com/tsparticles/tsparticles/tree/main/bundles>
-- इंजन: <https://github.com/tsparticles/tsparticles/tree/main/engine>
+- इंजन: <https://github.com/tsparticles/tsparticles/tree/main/foundation/engine>
 - रैपर: <https://github.com/tsparticles/tsparticles/tree/main/wrappers>
 - प्रीसेट: <https://github.com/tsparticles/tsparticles/tree/main/presets>
 - पैलेट्स: <https://github.com/tsparticles/tsparticles/tree/main/palettes>

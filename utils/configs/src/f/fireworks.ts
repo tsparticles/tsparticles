@@ -1,4 +1,4 @@
-import { EventType, type ISourceOptions, type Particle } from "@tsparticles/engine";
+import { EventType, type IParticle, type ISourceOptions } from "@tsparticles/core";
 
 const options: ISourceOptions = {
   key: "fireworks",
@@ -214,7 +214,7 @@ const options: ISourceOptions = {
     events: [
       {
         event: EventType.particleRemoved,
-        filter: (args: { data: { particle: Particle } }) => args.data.particle.options.move.gravity.inverse,
+        filter: (args: { data: { particle: IParticle } }) => args.data.particle.options.move.gravity.inverse,
         audio: [
           "https://particles.js.org/audio/explosion0.mp3",
           "https://particles.js.org/audio/explosion1.mp3",

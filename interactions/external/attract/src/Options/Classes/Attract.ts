@@ -1,5 +1,5 @@
 import type { IAttract, IAttractRestore } from "../Interfaces/IAttract.js";
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 
 /** Attract mode options class */
 export class Attract implements IAttract, IOptionLoader<IAttract> {

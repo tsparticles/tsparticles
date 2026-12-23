@@ -37,6 +37,7 @@
       ],
       "inputs": [
         "production",
+        "{projectRoot}/package.dist.json",
         "^production"
       ],
       "cache": true,

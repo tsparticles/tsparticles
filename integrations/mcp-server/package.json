@@ -13,7 +13,7 @@
   ],
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
-    "dev": "tsc --watch",
+    "dev": "tsc --project tsconfig.build.json --watch",
     "lint": "eslint src --ext .js,.jsx,.ts,.tsx --fix",
     "lint:ci": "eslint src --ext .js,.jsx,.ts,.tsx",
     "start": "node dist/index.js",
@@ -50,8 +50,8 @@
   },
   "devDependencies": {
     "@tsparticles/eslint-config": "workspace:*",
-    "@types/node": "^26.6.6",
-    "eslint": "^10.14.0",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0"
   }

@@ -5,7 +5,7 @@ import {
   isNull,
   isString,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { BackgroundMaskCover } from "./BackgroundMaskCover.js";
 import type { IBackgroundMask } from "../Interfaces/IBackgroundMask.js";
 import type { IBackgroundMaskCover } from "../Interfaces/IBackgroundMaskCover.js";

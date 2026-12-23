@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import { easingsFunctions } from "./easingsFunctions.js";
 
 declare const __VERSION__: string;
@@ -7,7 +7,7 @@ declare const __VERSION__: string;
  * Loads the easing linear plugin for tsParticles
  * @param engine - The engine to load the shape in
  */
-export async function loadEasingLinearPlugin(engine: Engine): Promise<void> {
+export async function loadEasingLinearPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(e => {

@@ -1,27 +1,20 @@
-import { type Engine, type Particle, addErrorMessages, getErrorMessage } from "@tsparticles/engine";
-import type { InteractivityContainer, InteractivityEngine, InteractorInitializer } from "./types.js";
+import type { InteractivityEngine, InteractorInitializer, Particle } from "./types.js";
 import { ErrorCodes } from "./ErrorCodes.js";
 import { ErrorMessages } from "./ErrorMessages.js";
+import type { IEngine } from "@tsparticles/core";
 import { InteractivityPlugin } from "./InteractivityPlugin.js";
 
-declare const __VERSION__: string,
-  process:
-    | {
-        env: {
-          NODE_ENV?: string;
-        };
-      }
-    | undefined;
+function getErrorMessage(code: string): string {
+  return ErrorMessages[code] ?? code;
+}
+
+declare const __VERSION__: string;
 
 /**
  * @param engine - The engine instance
  */
-export async function loadInteractivityPlugin(engine: Engine): Promise<void> {
+export async function loadInteractivityPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
-
-  if (typeof process !== "undefined" && process.env.NODE_ENV !== "production") {
-    addErrorMessages(ErrorMessages);
-  }
 
   await engine.pluginManager.register(e => {
     const interactivityEngine = e as InteractivityEngine,
@@ -47,7 +40,7 @@ export async function loadInteractivityPlugin(engine: Engine): Promise<void> {
     };
 
     /**
-     * Adds another click handler to all the loaded {@link Container} objects.
+     * Adds another click handler to all the loaded containers.
      * @param callback - The function called after the click event is fired
      */
     interactivityPluginManager.setOnClickHandler = (callback: (e: Event, particles?: Particle[]) => void): void => {
@@ -58,7 +51,7 @@ export async function loadInteractivityPlugin(engine: Engine): Promise<void> {
       }
 
       items.forEach(item => {
-        const interactivityContainer = item as InteractivityContainer;
+        const interactivityContainer = item;
 
         interactivityContainer.addClickHandler?.(callback);
       });

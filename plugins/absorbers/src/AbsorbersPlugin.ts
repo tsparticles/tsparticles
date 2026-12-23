@@ -1,20 +1,11 @@
-import type { AbsorberOptions, IAbsorberOptions } from "./types.js";
-import {
-  type Container,
-  type IContainerPlugin,
-  type IOptions,
-  type IPlugin,
-  type RecursivePartial,
-  executeOnSingleOrMultiple,
-  isArray,
-} from "@tsparticles/engine";
+import type { AbsorberOptions, IAbsorberOptions, IAbsorbersContainerPlugin, IAbsorbersPlugin } from "./types.js";
+import { type RecursivePartial, executeOnSingleOrMultiple } from "@tsparticles/core";
 import { Absorber } from "./Options/Classes/Absorber.js";
 import type { AbsorberContainer } from "./AbsorberContainer.js";
 import type { AbsorbersInstancesManager } from "./AbsorbersInstancesManager.js";
 
-/**
- */
-export class AbsorbersPlugin implements IPlugin {
+/** Absorbers plugin entrypoint and option loader. */
+export class AbsorbersPlugin implements IAbsorbersPlugin {
   readonly id = "absorbers";
 
   readonly #instancesManager;
@@ -23,13 +14,17 @@ export class AbsorbersPlugin implements IPlugin {
     this.#instancesManager = instancesManager;
   }
 
-  async getPlugin(container: AbsorberContainer): Promise<IContainerPlugin> {
+  async getPlugin(container: AbsorberContainer): Promise<IAbsorbersContainerPlugin> {
     const { AbsorbersPluginInstance } = await import("./AbsorbersPluginInstance.js");
 
     return new AbsorbersPluginInstance(container, this.#instancesManager);
   }
 
-  loadOptions(_container: Container, options: AbsorberOptions, source?: RecursivePartial<IAbsorberOptions>): void {
+  loadOptions(
+    _container: AbsorberContainer,
+    options: AbsorberOptions,
+    source?: RecursivePartial<IAbsorberOptions>,
+  ): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }
@@ -45,19 +40,9 @@ export class AbsorbersPlugin implements IPlugin {
     }
   }
 
-  needsPlugin(options?: RecursivePartial<IOptions & IAbsorberOptions>): boolean {
-    if (!options) {
-      return false;
-    }
+  needsPlugin(options?: RecursivePartial<IAbsorberOptions | AbsorberOptions>): boolean {
+    const absorbers = options?.absorbers;
 
-    const absorbers = options.absorbers;
-
-    if (isArray(absorbers)) {
-      return !!absorbers.length;
-    } else if (absorbers) {
-      return true;
-    }
-
-    return false;
+    return Array.isArray(absorbers) ? !!absorbers.length : !!absorbers;
   }
 }

@@ -1,4 +1,5 @@
-import type { GradientType, IOptionsColor, RangeValue, RotateDirection, RotateDirectionAlt } from "@tsparticles/engine";
+import type { IOptionsColor, RangeValue, RotateDirection, RotateDirectionAlt } from "@tsparticles/core";
+import type { GradientType } from "../../Enums/GradientType.js";
 
 /** The gradient color opacity options */
 export interface IGradientColorOpacity {

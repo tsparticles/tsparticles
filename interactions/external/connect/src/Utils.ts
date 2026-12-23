@@ -1,12 +1,7 @@
 import type { ConnectContainer, LinkParticle } from "./Types.js";
-import {
-  type ICoordinates,
-  type Particle,
-  clamp,
-  colorMix,
-  getStyleFromHsl,
-  getStyleFromRgb,
-} from "@tsparticles/engine";
+import { clamp, getStyleFromOklch, mixOklch } from "@tsparticles/core";
+import type { ICoordinates } from "@tsparticles/core";
+import type { InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import { drawLine } from "@tsparticles/canvas-utils";
 
 const gradientMin = 0,
@@ -25,8 +20,8 @@ const gradientMin = 0,
 export function gradient(
   container: ConnectContainer,
   context: OffscreenCanvasRenderingContext2D,
-  p1: Particle,
-  p2: Particle,
+  p1: InteractivityRuntimeParticle,
+  p2: InteractivityRuntimeParticle,
   opacity: number,
 ): CanvasGradient | undefined {
   const gradStop = Math.floor(p2.getRadius() / p1.getRadius()),
@@ -39,20 +34,41 @@ export function gradient(
 
   const sourcePos = p1.getPosition(),
     destPos = p2.getPosition(),
-    midRgb = colorMix(color1, color2, p1.getRadius(), p2.getRadius(), container.hdr),
+    midColor = mixOklch(color1, color2, p1.getRadius(), p2.getRadius()),
     grad = context.createLinearGradient(sourcePos.x, sourcePos.y, destPos.x, destPos.y);
 
   grad.addColorStop(
     gradientMin,
-    getStyleFromHsl(color1, container.hdr, opacity, container.peakNits, container.hdrMode),
+    getStyleFromOklch(
+      color1,
+      container.hdr,
+      opacity,
+      container.peakNits,
+      container.hdrMode,
+      container.outputColorSpace,
+    ),
   );
   grad.addColorStop(
     clamp(gradStop, gradientMin, gradientMax),
-    getStyleFromRgb(midRgb, container.hdr, opacity, container.peakNits, container.hdrMode),
+    getStyleFromOklch(
+      midColor,
+      container.hdr,
+      opacity,
+      container.peakNits,
+      container.hdrMode,
+      container.outputColorSpace,
+    ),
   );
   grad.addColorStop(
     gradientMax,
-    getStyleFromHsl(color2, container.hdr, opacity, container.peakNits, container.hdrMode),
+    getStyleFromOklch(
+      color2,
+      container.hdr,
+      opacity,
+      container.peakNits,
+      container.hdrMode,
+      container.outputColorSpace,
+    ),
   );
 
   return grad;
@@ -91,8 +107,8 @@ export function drawConnectLine(
 export function lineStyle(
   container: ConnectContainer,
   ctx: OffscreenCanvasRenderingContext2D,
-  p1: Particle,
-  p2: Particle,
+  p1: InteractivityRuntimeParticle,
+  p2: InteractivityRuntimeParticle,
 ): CanvasGradient | undefined {
   const options = container.actualOptions,
     connectOptions = options.interactivity?.modes.connect;

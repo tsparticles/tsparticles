@@ -3,12 +3,12 @@ import {
   ExternalInteractorBase,
   type IInteractivityData,
   type IModes,
-  type InteractivityParticle,
+  type InteractivityRuntimeParticle,
   type Modes,
   isDivModeEnabled,
   mouseMoveEvent,
 } from "@tsparticles/plugin-interactivity";
-import { type RecursivePartial, isInArray, loadOptionProperty } from "@tsparticles/engine";
+import { type RecursivePartial, isInArray, loadOptionProperty } from "@tsparticles/core";
 import { divBounce, mouseBounce } from "./Utils.js";
 import { Bounce } from "./Options/Classes/Bounce.js";
 
@@ -26,10 +26,6 @@ export class Bouncer extends ExternalInteractorBase<BounceContainer> {
 
   get maxDistance(): number {
     return this.#maxDistance;
-  }
-
-  clear(): void {
-    // do nothing
   }
 
   init(): void {
@@ -66,7 +62,7 @@ export class Bouncer extends ExternalInteractorBase<BounceContainer> {
     }
   }
 
-  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityParticle): boolean {
+  isEnabled(interactivityData: IInteractivityData, particle?: InteractivityRuntimeParticle): boolean {
     const container = this.container,
       options = container.actualOptions,
       mouse = interactivityData.mouse,
@@ -89,9 +85,5 @@ export class Bouncer extends ExternalInteractorBase<BounceContainer> {
     ...sources: RecursivePartial<(IModes & IBounceMode) | undefined>[]
   ): void {
     loadOptionProperty(options, "bounce", Bounce, ...sources);
-  }
-
-  reset(): void {
-    // do nothing
   }
 }

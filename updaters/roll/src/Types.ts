@@ -1,15 +1,27 @@
-import type { IParticlesOptions, Particle, ParticlesOptions } from "@tsparticles/engine";
+import type { IOklcha } from "@tsparticles/core";
 import type { IRoll } from "./Options/Interfaces/IRoll.js";
 import type { Roll } from "./Options/Classes/Roll.js";
 
-export type RollParticlesOptions = ParticlesOptions & {
+export interface RollParticlesOptions {
   roll?: Roll;
-};
+}
 
-export type IRollParticlesOptions = IParticlesOptions & {
+export interface IRollParticlesOptions {
   roll?: IRoll;
-};
+}
 
-export type RollParticle = Particle & {
+export interface RollParticle {
+  backColor?: IOklcha;
+  container: { engine: { getRandom(): number; getRandomFn(): () => number } };
+  destroyed: boolean;
   options: RollParticlesOptions;
-};
+  roll?: {
+    alter?: { type: "darken" | "enlighten"; value: number };
+    angle: number;
+    enable: boolean;
+    horizontal: boolean;
+    speed: number;
+    vertical: boolean;
+  };
+  spawning: boolean;
+}

@@ -1,9 +1,12 @@
 import { type IPathData, SegmentType } from "@tsparticles/path-utils";
-import { empty, half, quarter, threeQuarter } from "@tsparticles/engine";
+import { half, quarter } from "@tsparticles/core";
 import type { ICardSuitsPath } from "./ICardSuitsPath.js";
 import { SuitType } from "./SuitType.js";
 
-const eighth = quarter * half,
+const empty = 0,
+  triple = 3,
+  threeQuarter = quarter * triple,
+  eighth = quarter * half,
   n = half,
   halfN = n * half,
   oppositeN = -n,

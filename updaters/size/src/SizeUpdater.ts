@@ -1,21 +1,18 @@
 import {
-  type Container,
   type IDelta,
-  type IParticleUpdater,
   type RecursivePartial,
-  getRandom,
   getRangeValue,
   loadOptionProperty,
   percentDenominator,
-} from "@tsparticles/engine";
-import type { ISizeParticlesOptions, SizeParticle, SizeParticlesOptions } from "./Types.js";
+} from "@tsparticles/core";
+import type { ISizeParticlesOptions, SizeContainer, SizeParticle, SizeParticlesOptions } from "./Types.js";
 import { initParticleNumericAnimationValue, updateAnimation } from "@tsparticles/animation-utils";
 import { Size } from "./Options/Classes/Size.js";
 
 const minLoops = 0;
 
 /** Size updater plugin */
-export class SizeUpdater implements IParticleUpdater {
+export class SizeUpdater {
   /** The particles container */
   readonly #container;
 
@@ -23,7 +20,7 @@ export class SizeUpdater implements IParticleUpdater {
    * SizeUpdater constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: SizeContainer) {
     this.#container = container;
   }
 
@@ -51,7 +48,7 @@ export class SizeUpdater implements IParticleUpdater {
       return;
     }
 
-    particle.size.velocity *= getRandom();
+    particle.size.velocity *= this.#container.engine.getRandom();
   }
 
   /**
@@ -96,9 +93,10 @@ export class SizeUpdater implements IParticleUpdater {
     }
 
     /* size */
-    particle.size = initParticleNumericAnimationValue(sizeOptions, pxRatio);
+    particle.size = initParticleNumericAnimationValue(sizeOptions, pxRatio, this.#container.engine.getRandomFn());
 
-    particle.retina.sizeAnimationSpeed = getRangeValue(sizeOptions.animation.speed) * pxRatio;
+    particle.retina.sizeAnimationSpeed =
+      getRangeValue(sizeOptions.animation.speed, this.#container.engine.getRandomFn()) * pxRatio;
   }
 
   /**

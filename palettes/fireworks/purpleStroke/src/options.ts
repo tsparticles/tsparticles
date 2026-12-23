@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Fireworks - Purple Stroke",
@@ -7,13 +7,7 @@ export const options: IPalette = {
   colors: [
     {
       stroke: {
-        value: [
-          "#FFFFFF",
-          "#EEDDFF",
-          "#CC99FF",
-          "#AA55FF",
-          "#7700FF",
-        ],
+        value: ["#FFFFFF", "#EEDDFF", "#CC99FF", "#AA55FF", "#7700FF"],
         width: {
           min: 0.6,
           max: 1.8,
@@ -22,12 +16,7 @@ export const options: IPalette = {
     },
     {
       stroke: {
-        value: [
-          "#EEDDFF",
-          "#CC99FF",
-          "#AA55FF",
-          "#440088",
-        ],
+        value: ["#EEDDFF", "#CC99FF", "#AA55FF", "#440088"],
         width: {
           min: 1.4,
           max: 3.2,

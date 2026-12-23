@@ -1,4 +1,4 @@
-import { type ICoordinates, type IShapeDrawData, double, doublePI, half } from "@tsparticles/engine";
+import { type ICoordinates, type IShapeDrawData, double, doublePI, half } from "@tsparticles/core";
 import type { ISide } from "./ISide.js";
 
 const polygonCache = new Map<number, ICoordinates[]>(),

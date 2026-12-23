@@ -1,5 +1,5 @@
-import { type IHsl, type Particle, degToRad, double, getStyleFromHsl, half } from "@tsparticles/engine";
-import type { OrbitContainer } from "./Types.js";
+import { type IOklcha, degToRad, double, getStyleFromOklch, half } from "@tsparticles/core";
+import type { OrbitContainer, OrbitParticle } from "./Types.js";
 
 const minWidth = 0;
 
@@ -19,8 +19,8 @@ const minWidth = 0;
 export function drawEllipse(
   container: OrbitContainer,
   context: OffscreenCanvasRenderingContext2D,
-  particle: Particle,
-  fillColorValue: IHsl | undefined,
+  particle: OrbitParticle,
+  fillColorValue: IOklcha | undefined,
   radius: number,
   opacity: number,
   width: number,
@@ -35,12 +35,13 @@ export function drawEllipse(
   const pos = particle.getPosition();
 
   if (fillColorValue) {
-    context.strokeStyle = getStyleFromHsl(
+    context.strokeStyle = getStyleFromOklch(
       fillColorValue,
       container.hdr,
       opacity,
       container.peakNits,
       container.hdrMode,
+      container.outputColorSpace,
     );
   }
 

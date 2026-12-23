@@ -1,5 +1,6 @@
-import type { IAnimatable, IAnimatableColor, IAnimation, StartValueType } from "@tsparticles/engine";
+import type { IAnimatableColor, IAnimation, StartValueType } from "@tsparticles/core";
 import type { IGradient, IGradientColor, IGradientColorOpacity } from "./Gradients.js";
+import type { IAnimatable } from "./IAnimatable.js";
 
 /** The gradient color opacity animation options */
 export interface IGradientColorOpacityAnimation extends IAnimation {

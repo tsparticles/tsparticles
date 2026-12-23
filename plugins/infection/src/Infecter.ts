@@ -1,5 +1,5 @@
 import type { InfectableContainer, InfectableParticle } from "./Types.js";
-import { millisecondsToSeconds } from "@tsparticles/engine";
+import { millisecondsToSeconds } from "@tsparticles/core";
 
 const minStage = 0,
   minDuration = 0;

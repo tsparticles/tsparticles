@@ -1,49 +1,52 @@
 import {
   AnimationStatus,
-  type Container,
-  GradientType,
+  type IColorProvider,
   type IDelta,
   type IParticleColorStyle,
-  type IParticleUpdater,
-  type PluginManager,
   type RecursivePartial,
   RotateDirection,
   StartValueType,
   doublePI,
   executeOnSingleOrMultiple,
-  getHslAnimationFromHsl,
-  getRandom,
+  getOklchAnimationFromOklch,
   getRangeMax,
   getRangeMin,
   getRangeValue,
-  getStyleFromHsl,
+  getStyleFromOklch,
   half,
   itemFromSingleOrMultiple,
   millisecondsToSeconds,
   minRadius,
   originPoint,
   percentDenominator,
-  randomInRangeValue,
-  rangeColorToHsl,
-} from "@tsparticles/engine";
-import type { GradientParticle, GradientParticlesOptions, IGradientParticlesOptions } from "./Types.js";
+  rangeColorToOklch,
+} from "@tsparticles/core";
+import type {
+  GradientContainer,
+  GradientParticle,
+  GradientParticlesOptions,
+  IGradientParticlesOptions,
+  IGradientUpdater,
+} from "./Types.js";
 import { AnimatableGradient } from "./Options/Classes/AnimatableGradient.js";
+import { GradientType } from "./Enums/GradientType.js";
 import { updateGradient } from "./Utils.js";
 
 /** Gradient updater plugin */
-export class GradientUpdater implements IParticleUpdater {
+export class GradientUpdater implements IGradientUpdater {
+  /** The particles container */
+  /** The plugin manager */
+  readonly #colorProvider;
   /** The particles container */
   readonly #container;
-  /** The plugin manager */
-  readonly #pluginManager;
 
   /**
    * GradientUpdater constructor
-   * @param pluginManager - The plugin manager
+   * @param colorProvider - Engine color resolution capabilities
    * @param container - The container to handle
    */
-  constructor(pluginManager: PluginManager, container: Container) {
-    this.#pluginManager = pluginManager;
+  constructor(colorProvider: IColorProvider, container: GradientContainer) {
+    this.#colorProvider = colorProvider;
     this.#container = container;
   }
 
@@ -80,15 +83,22 @@ export class GradientUpdater implements IParticleUpdater {
             );
 
     for (const { stop, value, opacity: cOpacity } of gradient.colors) {
-      const hsl = {
+      const oklch = {
+        c: value.c.value,
         h: value.h.value,
-        s: value.s.value,
         l: value.l.value,
       };
 
       fillGradient.addColorStop(
         stop,
-        getStyleFromHsl(hsl, container.hdr, cOpacity?.value ?? opacity, container.peakNits, container.hdrMode),
+        getStyleFromOklch(
+          oklch,
+          container.hdr,
+          cOpacity?.value ?? opacity,
+          container.peakNits,
+          container.hdrMode,
+          container.outputColorSpace,
+        ),
       );
     }
 
@@ -100,7 +110,14 @@ export class GradientUpdater implements IParticleUpdater {
    * @param particle - The particle to process
    */
   init(particle: GradientParticle): void {
-    const gradient = itemFromSingleOrMultiple(particle.options.gradient);
+    particle.gradient = undefined;
+
+    const gradient = itemFromSingleOrMultiple(
+      particle.options.gradient,
+      undefined,
+      undefined,
+      this.#container.engine.getRandomFn(),
+    );
 
     if (!gradient) {
       return;
@@ -113,11 +130,13 @@ export class GradientUpdater implements IParticleUpdater {
 
     particle.gradient = {
       angle: {
-        value: getRangeValue(angle.value),
+        value: getRangeValue(angle.value, this.#container.engine.getRandomFn()),
         enable: angle.animation.enable,
-        velocity: (getRangeValue(angle.animation.speed) / speedFactor) * container.retina.reduceFactor,
-        decay: delayOffset - getRangeValue(angle.animation.decay),
-        delayTime: getRangeValue(angle.animation.delay) * millisecondsToSeconds,
+        velocity:
+          (getRangeValue(angle.animation.speed, this.#container.engine.getRandomFn()) / speedFactor) *
+          container.retina.reduceFactor,
+        decay: delayOffset - getRangeValue(angle.animation.decay, this.#container.engine.getRandomFn()),
+        delayTime: getRangeValue(angle.animation.delay, this.#container.engine.getRandomFn()) * millisecondsToSeconds,
         max: doublePI,
         min: 0,
         time: 0,
@@ -129,7 +148,8 @@ export class GradientUpdater implements IParticleUpdater {
     let rotateDirection = gradient.angle.direction;
 
     if (rotateDirection === RotateDirection.random) {
-      rotateDirection = getRandom() > half ? RotateDirection.counterClockwise : RotateDirection.clockwise;
+      rotateDirection =
+        this.#container.engine.getRandom() > half ? RotateDirection.counterClockwise : RotateDirection.clockwise;
     }
 
     switch (rotateDirection) {
@@ -148,27 +168,37 @@ export class GradientUpdater implements IParticleUpdater {
     const reduceDuplicates = particle.options.reduceDuplicates;
 
     for (const grColor of gradient.colors) {
-      const grHslColor = rangeColorToHsl(this.#pluginManager, grColor.value, particle.id, reduceDuplicates);
+      const grOklchColor = rangeColorToOklch(this.#colorProvider, grColor.value, particle.id, reduceDuplicates);
 
-      if (!grHslColor) {
+      if (!grOklchColor) {
         continue;
       }
 
-      const grHslAnimation = getHslAnimationFromHsl(grHslColor, grColor.value.animation, container.retina.reduceFactor),
+      const grOklchAnimation = getOklchAnimationFromOklch(
+          grOklchColor,
+          grColor.value.animation,
+          container.retina.reduceFactor,
+          this.#container.engine.getRandomFn(),
+        ),
         addColor = {
           stop: grColor.stop,
-          value: grHslAnimation,
+          value: grOklchAnimation,
           opacity: grColor.opacity
             ? {
                 enable: grColor.opacity.animation.enable,
                 max: getRangeMax(grColor.opacity.value),
                 min: getRangeMin(grColor.opacity.value),
                 status: AnimationStatus.increasing,
-                value: getRangeValue(grColor.opacity.value),
+                value: getRangeValue(grColor.opacity.value, this.#container.engine.getRandomFn()),
                 velocity:
-                  (getRangeValue(grColor.opacity.animation.speed) / percentDenominator) * container.retina.reduceFactor,
-                decay: delayOffset - getRangeValue(grColor.opacity.animation.decay),
-                delayTime: getRangeValue(grColor.opacity.animation.delay) * millisecondsToSeconds,
+                  (getRangeValue(grColor.opacity.animation.speed, this.#container.engine.getRandomFn()) /
+                    percentDenominator) *
+                  container.retina.reduceFactor,
+                decay:
+                  delayOffset - getRangeValue(grColor.opacity.animation.decay, this.#container.engine.getRandomFn()),
+                delayTime:
+                  getRangeValue(grColor.opacity.animation.delay, this.#container.engine.getRandomFn()) *
+                  millisecondsToSeconds,
                 time: 0,
               }
             : undefined,
@@ -198,8 +228,12 @@ export class GradientUpdater implements IParticleUpdater {
 
           case StartValueType.random:
           default:
-            addOpacity.value = randomInRangeValue(addOpacity);
-            addOpacity.status = getRandom() >= half ? AnimationStatus.increasing : AnimationStatus.decreasing;
+            addOpacity.value = getRangeValue(
+              { min: addOpacity.min, max: addOpacity.max },
+              this.#container.engine.getRandomFn(),
+            );
+            addOpacity.status =
+              this.#container.engine.getRandom() >= half ? AnimationStatus.increasing : AnimationStatus.decreasing;
 
             break;
         }
@@ -219,7 +253,7 @@ export class GradientUpdater implements IParticleUpdater {
       !particle.destroyed &&
       !particle.spawning &&
       (!!particle.gradient?.angle.enable ||
-        (particle.gradient?.colors.some(c => c.value.h.enable || c.value.s.enable || c.value.l.enable) ?? false))
+        (particle.gradient?.colors.some(c => c.value.h.enable || c.value.c.enable || c.value.l.enable) ?? false))
     );
   }
 

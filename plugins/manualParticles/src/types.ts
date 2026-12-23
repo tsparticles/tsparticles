@@ -1,15 +1,19 @@
-import type { Container, IOptions, Options } from "@tsparticles/engine";
+import type { ICoordinates, IDimension } from "@tsparticles/core";
 import type { IManualParticle } from "./Options/Interfaces/IManualParticle.js";
 import type { ManualParticle } from "./Options/Classes/ManualParticle.js";
 
-export type IManualParticlesOptions = IOptions & {
+export interface IManualParticlesOptions {
   manualParticles?: IManualParticle[];
-};
+}
 
-export type ManualParticlesOptions = Options & {
+export interface ManualParticlesOptions {
   manualParticles?: ManualParticle[];
-};
+}
 
-export type ManualParticlesContainer = Container & {
+export interface ManualParticlesContainer {
   actualOptions: ManualParticlesOptions;
-};
+  canvas: { size: IDimension };
+  particles: {
+    addParticle(position?: ICoordinates, options?: object): unknown;
+  };
+}

@@ -22,15 +22,15 @@ const EMPTY_SIZE = 0,
   // Public export predicate per kind
   getPublicExports = (exports: string[], kind: IifeBuildKind): string[] => {
     const fixedPublicMap: Record<Exclude<IifeBuildKind, "bundle" | "package">, string> = {
-      confetti: "confetti",
-      engine: "tsParticles",
-      fireworks: "fireworks",
+      confetti: "createConfetti",
+      engine: "createEngine",
+      fireworks: "createFireworks",
       pjs: "initPjs",
     };
 
     if (kind === "bundle") {
-      // Bundles expose load* functions AND the tsParticles instance (needed for bundle users)
-      return exports.filter(t => /^load[A-Z]/.test(t) || t === "tsParticles");
+      // Bundles expose loader and factory definitions without creating an engine.
+      return exports.filter(t => /^load[A-Z]/.test(t) || /^create[A-Z]/.test(t));
     }
 
     if (kind === "package") {
@@ -47,9 +47,9 @@ const EMPTY_SIZE = 0,
   },
   validatePublicExports = (publicExports: string[], allExports: string[], kind: IifeBuildKind): void => {
     const fixedPublicMap: Record<Exclude<IifeBuildKind, "bundle" | "package">, string> = {
-      confetti: "confetti",
-      engine: "tsParticles",
-      fireworks: "fireworks",
+      confetti: "createConfetti",
+      engine: "createEngine",
+      fireworks: "createFireworks",
       pjs: "initPjs",
     };
 
@@ -68,7 +68,7 @@ const EMPTY_SIZE = 0,
     }
 
     // For bundle/package: only load* (and tsParticles for bundle) are allowed on window
-    const invalid = publicExports.filter(t => !/^load[A-Z]/.test(t) && t !== "tsParticles");
+    const invalid = publicExports.filter(t => !/^load[A-Z]/.test(t) && !/^create[A-Z]/.test(t));
 
     if (invalid.length > EMPTY_SIZE) {
       throw new Error(
@@ -109,19 +109,36 @@ const EMPTY_SIZE = 0,
 
     const assignments = publicExports.map(exp => `${exp}: (globalThis.${scope} || {}).${exp}`).join(", ");
 
-    return `Object.assign(globalThis.window || globalThis, { ${assignments} });\n`;
+    return `Object.assign(globalThis.tsParticles = globalThis.tsParticles || {}, { ${assignments} });\n`;
   },
   buildBundleEngineAliasCode = (iifePolicy: IifePolicyData): string => {
-    if (iifePolicy.kind !== "bundle") {
+    if (iifePolicy.kind === "engine" || iifePolicy.kind === "package") {
       return "";
     }
 
     // Keep backward compatibility for packages that still resolve engine externals from internals.engine.
     return (
-      `globalThis.__tsParticlesInternals = globalThis.__tsParticlesInternals || {};\n` +
-      `if (!globalThis.__tsParticlesInternals.engine || !globalThis.__tsParticlesInternals.engine.tsParticles) {\n` +
-      `  globalThis.__tsParticlesInternals.engine = globalThis.${iifePolicy.scope} || {};\n` +
+      `if (!globalThis.__tsParticlesInternals.engine.createEngine && globalThis.${iifePolicy.scope}.createEngine) {\n` +
+      `  Object.assign(globalThis.__tsParticlesInternals.engine, globalThis.${iifePolicy.scope});\n` +
       `}\n`
+    );
+  },
+  buildVersionGuardedIifeCode = (code: string, scope: string, version: string): string => {
+    const marker = JSON.stringify(`@tsparticles/iife:${scope}`),
+      fixedVersion = JSON.stringify(version),
+      message = JSON.stringify(`A different version of ${scope} is already loaded`);
+
+    return (
+      `(() => {\n` +
+      `  const namespace = globalThis.${scope};\n` +
+      `  const marker = Symbol.for(${marker});\n` +
+      `  if (marker in namespace) {\n` +
+      `    if (namespace[marker] !== ${fixedVersion}) throw new Error(${message});\n` +
+      `    return;\n` +
+      `  }\n` +
+      `${redirectIifeToGlobalScope(code)}\n` +
+      `  Object.defineProperty(namespace, marker, { value: ${fixedVersion} });\n` +
+      `})();\n`
     );
   },
   buildLazyRuntimePath = (name: string): string => {
@@ -192,7 +209,9 @@ const EMPTY_SIZE = 0,
       runtimeInputPath = getLazyRuntimeInputPath(dir),
       lazyExports = resolveLazyEntryExports(runtimeInputPath),
       publicExports = getPublicExports(
-        [...new Set(iifePolicy.kind === "bundle" ? [...lazyExports, "tsParticles"] : lazyExports)],
+        [
+          ...new Set(iifePolicy.kind === "bundle" ? [...lazyExports, "tsParticles"] : lazyExports),
+        ],
         iifePolicy.kind,
       ),
       needsEngineExports = publicExports.includes("tsParticles") || iifePolicy.kind === "bundle",
@@ -238,7 +257,7 @@ export { ${namedExports} };
       },
     };
   },
-  exposeEntryExports = (enabled: boolean, iifePolicy?: IifePolicyData): Plugin => {
+  exposeEntryExports = (enabled: boolean, iifePolicy?: IifePolicyData, version = "0.0.0"): Plugin => {
     return {
       name: "expose-entry-exports",
       renderChunk(code: string, chunk: RenderedChunk): { code: string; map: null } | null {
@@ -255,7 +274,7 @@ export { ${namedExports} };
           }
 
           return {
-            code: `${getIifeGlobalsBootstrap()}${redirectIifeToGlobalScope(code)}`,
+            code: `${getIifeGlobalsBootstrap(iifePolicy.scope, chunk.imports)}${buildVersionGuardedIifeCode(code, iifePolicy.scope, version)}`,
             map: null,
           };
         }
@@ -265,7 +284,7 @@ export { ${namedExports} };
           const assignments = exports.map(t => `${t}: ${t}`).join(", ");
 
           return {
-            code: `${code}\nObject.assign(globalThis.window || globalThis, { ${assignments} });\n`,
+            code: `${code}\nObject.assign(globalThis.tsParticles = globalThis.tsParticles || {}, { ${assignments} });\n`,
             map: null,
           };
         }
@@ -284,7 +303,7 @@ export { ${namedExports} };
           engineAliasCode = buildBundleEngineAliasCode(iifePolicy);
 
         return {
-          code: `${getIifeGlobalsBootstrap()}${redirectIifeToGlobalScope(code)}\n${windowCode}${engineAliasCode}`,
+          code: `${getIifeGlobalsBootstrap(iifePolicy.scope, chunk.imports)}${buildVersionGuardedIifeCode(code, iifePolicy.scope, version)}\n${windowCode}${engineAliasCode}`,
           map: null,
         };
       },
@@ -344,7 +363,7 @@ export const createSingleConfig = (params: ConfigParams, min: boolean, lazy: boo
           browser: true,
         }),
         replace(getReplacements(min, version)),
-        exposeEntryExports(true, params.iifePolicy),
+        exposeEntryExports(true, params.iifePolicy, params.version),
         min && terser(),
       ].filter(Boolean),
       output: {
@@ -370,7 +389,7 @@ export const createSingleConfig = (params: ConfigParams, min: boolean, lazy: boo
         browser: true,
       }),
       replace(getReplacements(min, version)),
-      exposeEntryExports(true, params.iifePolicy),
+      exposeEntryExports(true, params.iifePolicy, params.version),
       !min && createLazyVisualizer(path.resolve(dir, "dist/report.html")),
       min && terser(),
     ].filter(Boolean),

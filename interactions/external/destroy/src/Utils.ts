@@ -1,4 +1,4 @@
-import { Circle, Rectangle, type SingleOrMultiple, double, half, minRadius, safeDocument } from "@tsparticles/engine";
+import { Circle, Rectangle, type SingleOrMultiple, double, half, minRadius, safeDocument } from "@tsparticles/core";
 import { type DivEvent, DivType, type IInteractivityData, divModeExecute } from "@tsparticles/plugin-interactivity";
 import type { DestroyContainer } from "./Types.js";
 

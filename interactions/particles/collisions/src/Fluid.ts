@@ -1,23 +1,21 @@
+import type { CollisionParticle, ICollisionContainer } from "./Types.js";
 import {
-  type Container,
-  type Particle,
   Vector,
   type Vector3d,
   clamp,
-  defaultAngle,
   double,
   getDistance,
   getRangeValue,
   half,
   identity,
   inverseFactorNumerator,
-  minCount,
   minRadius,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import { CollisionMode } from "./CollisionMode.js";
-import type { CollisionParticle } from "./Types.js";
 
-const wallMarginFactor = 0.15,
+const defaultAngle = 0,
+  minCount = 0,
+  wallMarginFactor = 0.15,
   /**
    * Share of the velocity a particle keeps once it counts as supported.
    *
@@ -118,7 +116,7 @@ export class FluidSolver {
    * Checks if the given particle can be used as a fluid neighbor of the particle being solved, it's
    * kept as a bound function since the spatial grid calls the check callback without any receiver.
    */
-  readonly #isNeighbor: (particle: Particle) => boolean;
+  readonly #isNeighbor: (particle: CollisionParticle) => boolean;
 
   #maxNeighbors = minCount;
   readonly #neighbors: CollisionParticle[] = [];
@@ -126,9 +124,9 @@ export class FluidSolver {
   #ownerZ = defaultAngle;
 
   constructor() {
-    this.#isNeighbor = (particle: Particle): boolean => {
+    this.#isNeighbor = (particle: CollisionParticle): boolean => {
       const owner = this.#owner,
-        neighbor = particle as CollisionParticle;
+        neighbor = particle;
 
       if (
         !owner ||
@@ -197,7 +195,7 @@ export class FluidSolver {
    * @param container - the container of the particle
    * @param particle - the particle to solve
    */
-  solve(container: Container, particle: CollisionParticle): void {
+  solve(container: ICollisionContainer, particle: CollisionParticle): void {
     const collisionsOptions = particle.options.collisions;
 
     if (!collisionsOptions) {
@@ -206,12 +204,12 @@ export class FluidSolver {
 
     const fluidOptions = collisionsOptions.fluid,
       pixelRatio = container.retina.pixelRatio,
-      radius = getRangeValue(fluidOptions.radius) * pixelRatio,
+      radius = getRangeValue(fluidOptions.radius, container.engine.getRandomFn()) * pixelRatio,
       radiusSq = radius * Math.abs(radius),
-      stiffness = getRangeValue(fluidOptions.stiffness),
-      nearStiffness = getRangeValue(fluidOptions.nearStiffness),
-      restDensity = getRangeValue(fluidOptions.restDensity),
-      maxForce = getRangeValue(fluidOptions.maxForce),
+      stiffness = getRangeValue(fluidOptions.stiffness, container.engine.getRandomFn()),
+      nearStiffness = getRangeValue(fluidOptions.nearStiffness, container.engine.getRandomFn()),
+      restDensity = getRangeValue(fluidOptions.restDensity, container.engine.getRandomFn()),
+      maxForce = getRangeValue(fluidOptions.maxForce, container.engine.getRandomFn()),
       maxNeighbors = fluidOptions.maxNeighbors,
       particleRadius = particle.getRadius(),
       position = particle.position,
@@ -422,7 +420,12 @@ export class FluidSolver {
    * @param radius - the neighborhood radius
    * @param maxNeighbors - the maximum number of neighbors to collect
    */
-  #queryNeighbors(container: Container, particle: CollisionParticle, radius: number, maxNeighbors: number): void {
+  #queryNeighbors(
+    container: ICollisionContainer,
+    particle: CollisionParticle,
+    radius: number,
+    maxNeighbors: number,
+  ): void {
     /* the shared buffer must be emptied even when the query is skipped, otherwise the previous
        particle's neighborhood is reused by the density solve and by the overlap projection */
     this.#neighbors.length = 0;

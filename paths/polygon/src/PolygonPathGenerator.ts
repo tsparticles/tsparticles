@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { type Container, type ICoordinates, Vector, deepExtend, getRandom } from "@tsparticles/engine";
+import { type ICoordinates, type IPathGeneratorContainer, Vector, deepExtend } from "@tsparticles/core";
 import type { IMovePathGenerator } from "@tsparticles/plugin-move";
+
 import type { IPolygonPathOptions } from "./IPolygonPathOptions.js";
 import type { PolygonPathParticle } from "./PolygonPathParticle.js";
 
@@ -26,7 +27,7 @@ export class PolygonPathGenerator implements IMovePathGenerator {
    * PolygonPathGenerator constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: IPathGeneratorContainer) {
     this.#container = container;
     this.#res = Vector.origin;
     this.dirsList = [];
@@ -42,11 +43,15 @@ export class PolygonPathGenerator implements IMovePathGenerator {
     const { sides, turnSteps } = this.options;
 
     p.hexStep ??= 0;
-    p.hexDirection ??= sides === 6 ? ((getRandom() * 3) | 0) * 2 : (getRandom() * sides) | 0;
+    p.hexDirection ??=
+      sides === 6
+        ? ((this.#container.engine.getRandom() * 3) | 0) * 2
+        : (this.#container.engine.getRandom() * sides) | 0;
     p.hexSpeed ??= p.velocity.length;
 
     if (p.hexStep % turnSteps === 0) {
-      p.hexDirection = getRandom() > 0.5 ? (p.hexDirection + 1) % sides : (p.hexDirection + sides - 1) % sides;
+      p.hexDirection =
+        this.#container.engine.getRandom() > 0.5 ? (p.hexDirection + 1) % sides : (p.hexDirection + sides - 1) % sides;
     }
 
     p.velocity.x = 0;

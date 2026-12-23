@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, loadProperty } from "@tsparticles/core";
 import type { ITrailColorWeight } from "../Interfaces/ITrailColorWeight.js";
 
 export class TrailColorWeight implements ITrailColorWeight, IOptionLoader<ITrailColorWeight> {

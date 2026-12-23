@@ -5,7 +5,7 @@ import {
   isNull,
   loadProperty,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IRotateAnimation } from "../Interfaces/IRotateAnimation.js";
 
 /** Rotate animation options class */

@@ -1,6 +1,6 @@
-import type { Particle } from "@tsparticles/engine";
+import type { MoveParticle } from "@tsparticles/plugin-move";
 
-export type BranchesPathParticle = Particle & {
+export type BranchesPathParticle = MoveParticle & {
   branching?: {
     angle: number;
     baseSpeed: number;

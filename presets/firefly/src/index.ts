@@ -13,7 +13,7 @@ const presetName = "firefly";
 export async function loadFireflyPreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
       loadLifeUpdater(e),
       (async (): Promise<void> => {
         await loadInteractivityPlugin(e);

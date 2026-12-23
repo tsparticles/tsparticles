@@ -1,0 +1,7 @@
+E12 configs to core static checkpoint — 2026-11-28
+
+Migrated @tsparticles/configs source and manifests from @tsparticles/engine to @tsparticles/core. Core now owns the ISourceOptions contract, the option schemas used by it, configuration callback contracts, shared enum values, and the IPluginManager.addConfig capability. Engine keeps compatibility re-exports for ISourceOptions and the migrated enums.
+
+The configs package retains its loadConfigs(engine) public API and uses IEngine from core. Its source, package.json, package.dist.json, and pnpm importer no longer reference engine. At this checkpoint the CLI preset generator had temporarily been changed to core-only output. The owner clarified that presets provide integrated bundles, so that change was reverted; see [`after-preset-composer-correction-static.txt`](after-preset-composer-correction-static.txt). The current boundary checker validates direct engine dependencies for preset composers and scans utilities except utils/tests, an intentional direct engine test consumer.
+
+Validation: node scripts/check-e12-boundary.cjs passes; config manifest/importer/source and core option-contract relative imports were checked; git diff --check passes. Checkpoint inventory before the preset composer correction: 349 packages, 348 without direct engine references, 1 remaining (utils/tests). No build or test was run.

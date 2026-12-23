@@ -9,8 +9,8 @@ Sections not explicitly corrected remain historical. [v5 execution plan](../hand
 
 **Primary:**
 
-- TypeScript 6.x - monorepo source language across packages and demos in `engine/`, `bundles/`, `plugins/`, `paths/`, `updaters/`, `interactions/`, `effects/`, `utils/`, and demo apps like `demo/vite/package.json` and `demo/vanilla/package.json`.
-- JavaScript (ESM + Node scripts) - build/deploy automation and configuration in `deploy.docs-json.js`, `engine/webpack.config.js`, per-package `webpack.config.js`, and GitHub workflows under `.github/workflows/*.yml`.
+- TypeScript 6.x - monorepo source language across packages and demos in `foundation/engine/`, `bundles/`, `plugins/`, `paths/`, `updaters/`, `interactions/`, `effects/`, `utils/`, and demo apps like `demo/vite/package.json` and `demo/vanilla/package.json`.
+- JavaScript (ESM + Node scripts) - build/deploy automation and configuration in `deploy.docs-json.js`, `foundation/engine/webpack.config.js`, per-package `webpack.config.js`, and GitHub workflows under `.github/workflows/*.yml`.
 
 **Secondary:**
 
@@ -22,7 +22,7 @@ Sections not explicitly corrected remain historical. [v5 execution plan](../hand
 **Environment:**
 
 - Node.js 26 in CI (`actions/setup-node@v7` with `node-version: "26"`) in `.github/workflows/nodejs.yml` and `.github/workflows/npm-publish.yml`.
-- Browser runtime for published libraries and demos (`engine/package.json` and `bundles/full/package.json` expose browser/cjs/esm outputs).
+- Browser runtime for published libraries and demos (`foundation/engine/package.json` and `bundles/full/package.json` expose browser/cjs/esm outputs).
 
 **Package Manager:**
 
@@ -34,7 +34,7 @@ Sections not explicitly corrected remain historical. [v5 execution plan](../hand
 **Core:**
 
 - Nx 24.0.3 - monorepo task orchestration and affected builds (`package.json`, `nx.json`).
-- tsParticles CLI (`@tsparticles/cli`) - package build pipeline invoked by package scripts (`engine/package.json`, `bundles/full/package.json`).
+- tsParticles CLI (`@tsparticles/cli`) - package build pipeline invoked by package scripts (`foundation/engine/package.json`, `bundles/full/package.json`).
 
 **Testing:**
 
@@ -52,7 +52,7 @@ Sections not explicitly corrected remain historical. [v5 execution plan](../hand
 
 **Critical:**
 
-- `@tsparticles/engine` (`engine/package.json`) - foundational runtime consumed by all bundles/plugins and demos (`demo/vanilla/package.json`, `demo/vite/package.json`).
+- `@tsparticles/engine` (`foundation/engine/package.json`) - foundational runtime consumed by all bundles/plugins and demos (`demo/vanilla/package.json`, `demo/vite/package.json`).
 - `@tsparticles/rollup-plugin`, `@tsparticles/rolldown-plugin`, `@tsparticles/webpack-plugin` - adapters for their respective bundlers; presence does not imply execution in the default build.
 - `nx` + `nx-cloud` (`package.json`) - incremental/distributed CI and affected-task execution (`nx.json`, `.github/workflows/nodejs.yml`).
 
@@ -74,7 +74,7 @@ Sections not explicitly corrected remain historical. [v5 execution plan](../hand
 
 - Workspace build orchestration: `package.json`, `nx.json`, `pnpm-workspace.yaml`.
 - Compiler and docs config: `tsconfig.json`, package-local tsconfig files (example `demo/vanilla/tsconfig.json`), `typedoc.json`.
-- Bundling config: package-level `webpack.config.js` files (example `engine/webpack.config.js`, `bundles/full/webpack.config.js`).
+- Bundling config: package-level `webpack.config.js` files (example `foundation/engine/webpack.config.js`, `bundles/full/webpack.config.js`).
 
 ## Platform Requirements
 
@@ -85,7 +85,7 @@ Sections not explicitly corrected remain historical. [v5 execution plan](../hand
 
 **Production:**
 
-- npm registry publication target for packages (`.github/workflows/npm-publish.yml`, package `publishConfig` such as `engine/package.json`).
+- npm registry publication target for packages (`.github/workflows/npm-publish.yml`, package `publishConfig` such as `foundation/engine/package.json`).
 - Firebase Hosting deployment target for website/demo assets (`firebase.json`, `.github/workflows/nodejs.yml`).
 
 ---

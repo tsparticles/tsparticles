@@ -1,4 +1,4 @@
-import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/engine";
+import type { IShapeDrawData, IShapeDrawer } from "@tsparticles/core";
 import { drawHeart } from "./Utils.js";
 
 /** Heart shape drawer plugin */

@@ -30,7 +30,7 @@ export async function loadConfettiFallingPreset(engine: Engine): Promise<void> {
     ]);
 
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
       loadConfettiPalette(e),
       loadSquareShape(e),
       loadMotionPlugin(e),

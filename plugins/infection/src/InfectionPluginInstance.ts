@@ -1,10 +1,10 @@
-import { type IContainerPlugin, type IOptionsColor, type Particle, itemFromArray } from "@tsparticles/engine";
-import type { InfectableContainer, InfectableParticle } from "./Types.js";
+import type { InfectableContainer, InfectableParticle, InfectionContainerPlugin } from "./Types.js";
+import type { IOptionsColor } from "@tsparticles/core";
 import { Infecter } from "./Infecter.js";
 
 const minStage = 0;
 
-export class InfectionPluginInstance implements IContainerPlugin {
+export class InfectionPluginInstance implements InfectionContainerPlugin {
   /** The particles container */
   readonly #container;
 
@@ -15,6 +15,10 @@ export class InfectionPluginInstance implements IContainerPlugin {
   constructor(container: InfectableContainer) {
     this.#container = container;
     this.#container.infecter = new Infecter(this.#container);
+  }
+
+  particleCreated(particle: InfectableParticle): void {
+    particle.infection = undefined;
   }
 
   particleFillColor(particle: InfectableParticle): string | IOptionsColor | undefined {
@@ -40,13 +44,13 @@ export class InfectionPluginInstance implements IContainerPlugin {
 
     for (let i = 0; i < options.infection.infections; i++) {
       const notInfected = this.#container.particles.filter(p => {
-          const infP = p as InfectableParticle;
+          const infP = p;
 
           infP.infection ??= {};
 
           return infP.infection.stage === undefined;
         }),
-        infected = itemFromArray(notInfected);
+        infected = randomParticle(notInfected, this.#container.engine.getRandomFn());
 
       if (!infected) {
         continue;
@@ -56,7 +60,18 @@ export class InfectionPluginInstance implements IContainerPlugin {
     }
   }
 
-  particleStrokeColor(particle: Particle): string | IOptionsColor | undefined {
+  particleStrokeColor(particle: InfectableParticle): string | IOptionsColor | undefined {
     return this.particleFillColor(particle);
   }
+}
+
+function randomParticle(particles: InfectableParticle[], random: () => number): InfectableParticle | undefined {
+  if (particles.length === 0) {
+    return;
+  }
+
+  const value = random(),
+    normalizedValue = Number.isFinite(value) ? Math.min(Math.max(value, 0), 1 - Number.EPSILON) : 0;
+
+  return particles[Math.floor(normalizedValue * particles.length)];
 }

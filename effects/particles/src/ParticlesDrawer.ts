@@ -1,16 +1,16 @@
 import {
-  type Container,
+  type ICoordinates,
   type IEffectDrawer,
-  type IParticlesOptions,
   type IShapeDrawData,
   type IShapeValues,
-  type Particle,
   type RangeValue,
   type RecursivePartial,
   deepExtend,
   getRangeValue,
   millisecondsToSeconds,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
+
+type IParticlesOptions = Record<string, unknown>;
 
 const minSpawnRate = 0,
   defaultSpawnRate = 1,
@@ -43,7 +43,7 @@ export interface IParticlesData extends IShapeValues {
 /**
  * Particles effect particle extension type
  */
-export type ParticlesParticle = Particle & {
+export interface ParticlesParticle {
   /** Effect data */
   effectData?: IParticlesData;
   /** Particles data for spawning */
@@ -54,7 +54,17 @@ export type ParticlesParticle = Particle & {
   particlesSpawnQuantity?: number;
   /** Spawn rate in ms */
   particlesSpawnRate?: number;
-};
+  getPosition(): ICoordinates;
+}
+
+export interface ParticlesContainer {
+  engine: {
+    getRandomFn(): () => number;
+  };
+  particles: {
+    addParticle(position: ICoordinates, options: RecursivePartial<IParticlesOptions>): void;
+  };
+}
 
 /** Particles spawning effect drawer plugin */
 export class ParticlesDrawer implements IEffectDrawer<ParticlesParticle> {
@@ -65,7 +75,7 @@ export class ParticlesDrawer implements IEffectDrawer<ParticlesParticle> {
    * ParticlesDrawer constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: ParticlesContainer) {
     this.#container = container;
   }
 
@@ -99,16 +109,30 @@ export class ParticlesDrawer implements IEffectDrawer<ParticlesParticle> {
     }
   }
 
+  /** Clears spawner-specific state before a particle enters the pool. */
+  particleDestroy(particle: ParticlesParticle): void {
+    delete particle.particlesData;
+    delete particle.particlesNextSpawn;
+    delete particle.particlesSpawnQuantity;
+    delete particle.particlesSpawnRate;
+  }
+
   /**
    * Initializes the particle spawner properties
    * @param _container - The container to handle
    * @param particle - The particle to process
    */
-  particleInit(_container: Container, particle: ParticlesParticle): void {
+  particleInit(_container: unknown, particle: ParticlesParticle): void {
     const effectData = particle.effectData,
-      spawnRate = getRangeValue(effectData?.spawn?.rate?.delay ?? defaultSpawnRate);
+      spawnRate = getRangeValue(
+        effectData?.spawn?.rate?.delay ?? defaultSpawnRate,
+        this.#container.engine.getRandomFn(),
+      );
 
-    particle.particlesSpawnQuantity = getRangeValue(effectData?.spawn?.rate?.quantity ?? defaultSpawnQuantity);
+    particle.particlesSpawnQuantity = getRangeValue(
+      effectData?.spawn?.rate?.quantity ?? defaultSpawnQuantity,
+      this.#container.engine.getRandomFn(),
+    );
     particle.particlesSpawnRate = (spawnRate > minSpawnRate ? spawnRate : defaultSpawnRate) * millisecondsToSeconds;
     particle.particlesNextSpawn = performance.now() + particle.particlesSpawnRate;
     particle.particlesData = effectData;

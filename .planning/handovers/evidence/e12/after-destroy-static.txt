@@ -1,0 +1,19 @@
+E12 destroy updater migration — static checkpoint (2026-11-28)
+
+`updaters/destroy` now depends on core. Core exports the `IParticleOptionsLoader`
+capability, and Engine implements it by delegating to the existing particle
+options loader with the same plugin manager, container, and source options.
+Destroy requires this capability and calls it without a fallback. Local
+structural container, particle, and options contracts preserve the updater's
+runtime path.
+
+The package source and workspace/distribution manifests have no direct engine
+references. Its pnpm importer links core, and the E12 boundary checker covers
+the package.
+
+Static checks:
+- `node scripts/check-e12-boundary.cjs` — passed.
+- Broad scan across 349 extension packages — 24 direct engine dependents remain.
+- `git diff --check` — passed for the destroy package and core/engine changes.
+
+No build or test was run or is claimed for this checkpoint.

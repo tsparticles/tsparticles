@@ -1,3 +1,4 @@
+import type { EmittersEngine } from "@tsparticles/plugin-emitters";
 import type { Engine } from "@tsparticles/engine";
 import { loadBasic } from "@tsparticles/basic";
 import { loadDestroyUpdater } from "@tsparticles/updater-destroy";
@@ -13,9 +14,9 @@ const presetName = "fountain";
 export async function loadFountainPreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
       loadDestroyUpdater(e),
-      loadEmittersPluginSimple(e),
+      loadEmittersPluginSimple(e as EmittersEngine),
       loadTrailPlugin(e),
     ]);
 

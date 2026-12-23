@@ -5,7 +5,7 @@ import {
   type RecursivePartial,
   isNull,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { ISizeAnimation } from "../Interfaces/ISizeAnimation.js";
 
 /**

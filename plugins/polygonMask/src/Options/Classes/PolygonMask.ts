@@ -1,18 +1,18 @@
 import {
   type ICoordinates,
   type IOptionLoader,
-  type PluginManager,
   type RecursivePartial,
   deepExtend,
   isNull,
   isString,
   loadProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IPolygonMask } from "../Interfaces/IPolygonMask.js";
 import { PolygonMaskDraw } from "./PolygonMaskDraw.js";
 import { PolygonMaskInline } from "./PolygonMaskInline.js";
 import { PolygonMaskLocalSvg } from "./PolygonMaskLocalSvg.js";
 import { PolygonMaskMove } from "./PolygonMaskMove.js";
+import type { PolygonMaskPluginManager } from "../../types.js";
 import { PolygonMaskType } from "../../Enums/PolygonMaskType.js";
 
 /**
@@ -38,7 +38,7 @@ export class PolygonMask implements IPolygonMask, IOptionLoader<IPolygonMask> {
   /** The polygon mask SVG url */
   url?: string;
 
-  constructor(pluginManager: PluginManager) {
+  constructor(pluginManager: PolygonMaskPluginManager) {
     this.draw = new PolygonMaskDraw(pluginManager);
   }
 

@@ -1,4 +1,4 @@
-import { type ICoordinates, type RecursivePartial, isNumber, minIndex } from "@tsparticles/engine";
+import { type ICoordinates, type RecursivePartial, isNumber, minIndex } from "@tsparticles/core";
 import { Emitter } from "./Options/Classes/Emitter.js";
 import type { EmitterContainer } from "./EmitterContainer.js";
 import type { EmitterInstance } from "./EmitterInstance.js";
@@ -12,7 +12,7 @@ export class EmittersInstancesManager {
   readonly #pluginManager;
 
   constructor(pluginManager: EmittersPluginManager) {
-    this.#containerArrays = new Map<EmitterContainer, EmitterInstance[]>();
+    this.#containerArrays = new WeakMap<EmitterContainer, EmitterInstance[]>();
     this.#pluginManager = pluginManager;
   }
 
@@ -26,7 +26,10 @@ export class EmittersInstancesManager {
 
   async addEmitters(
     container: EmitterContainer,
-    emitters: { options: RecursivePartial<IEmitter>; position?: ICoordinates }[],
+    emitters: {
+      options: RecursivePartial<IEmitter>;
+      position?: ICoordinates;
+    }[],
   ): Promise<EmitterInstance[]> {
     const { EmitterInstance } = await import("./EmitterInstance.js"),
       res = [];
@@ -59,7 +62,16 @@ export class EmittersInstancesManager {
   clear(container: EmitterContainer): void {
     this.initContainer(container);
 
+    for (const emitter of this.#containerArrays.get(container) ?? []) {
+      emitter.dispose();
+    }
+
     this.#containerArrays.set(container, []);
+  }
+
+  destroyContainer(container: EmitterContainer): void {
+    this.clear(container);
+    this.#containerArrays.delete(container);
   }
 
   getArray(container: EmitterContainer): EmitterInstance[] {
@@ -97,7 +109,10 @@ export class EmittersInstancesManager {
     ): Promise<EmitterInstance | undefined> => this.addEmitter(container, options, position);
 
     container.addEmitters = async (
-      emitters: { options: RecursivePartial<IEmitter>; position?: ICoordinates }[],
+      emitters: {
+        options: RecursivePartial<IEmitter>;
+        position?: ICoordinates;
+      }[],
     ): Promise<EmitterInstance[]> => this.addEmitters(container, emitters);
 
     container.removeEmitter = (idxOrName?: number | string): void => {

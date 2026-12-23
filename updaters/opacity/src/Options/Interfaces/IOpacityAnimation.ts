@@ -1,4 +1,4 @@
-import type { DestroyType, IRangedAnimation } from "@tsparticles/engine";
+import type { DestroyType, IRangedAnimation } from "@tsparticles/core";
 
 /** Opacity animation options */
 export interface IOpacityAnimation extends IRangedAnimation {

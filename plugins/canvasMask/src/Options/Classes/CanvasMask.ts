@@ -1,10 +1,4 @@
-import {
-  type ICoordinates,
-  type IOptionLoader,
-  type RecursivePartial,
-  isNull,
-  loadProperty,
-} from "@tsparticles/engine";
+import { type ICoordinates, type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import { CanvasMaskOverride } from "./CanvasMaskOverride.js";
 import { CanvasMaskPixels } from "./CanvasMaskPixels.js";
 import type { ICanvasMask } from "../Interfaces/ICanvasMask.js";

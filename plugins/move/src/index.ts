@@ -1,27 +1,14 @@
-import { type Engine, addErrorMessages, getErrorMessage } from "@tsparticles/engine";
 import type { MoveEngine, PathGeneratorInitializer } from "./Types.js";
-import { ErrorCodes } from "./ErrorCodes.js";
-import { ErrorMessages } from "./ErrorMessages.js";
+import type { IEngine } from "@tsparticles/core";
 import { MovePlugin } from "./MovePlugin.js";
 
-declare const __VERSION__: string,
-  process:
-    | {
-        env: {
-          NODE_ENV?: string;
-        };
-      }
-    | undefined;
+declare const __VERSION__: string;
 
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadMovePlugin(engine: Engine): Promise<void> {
+export async function loadMovePlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
-
-  if (typeof process !== "undefined" && process.env.NODE_ENV !== "production") {
-    addErrorMessages(ErrorMessages);
-  }
 
   await engine.pluginManager.register(e => {
     const moveEngine = e as MoveEngine,
@@ -44,7 +31,7 @@ export async function loadMovePlugin(engine: Engine): Promise<void> {
       movePluginManager.initializers.pathGenerators.set(name, generator);
     };
 
-    e.pluginManager.addPlugin(new MovePlugin(e.pluginManager));
+    moveEngine.pluginManager.addPlugin(new MovePlugin(moveEngine.pluginManager));
   });
 }
 
@@ -53,7 +40,7 @@ export async function loadMovePlugin(engine: Engine): Promise<void> {
  */
 export function ensureBaseMoverLoaded(e: MoveEngine): void {
   if (!e.pluginManager.addPathGenerator) {
-    throw new Error(getErrorMessage(ErrorCodes.baseMoverNotLoaded));
+    throw new Error("tsParticles Base Mover is not loaded");
   }
 }
 

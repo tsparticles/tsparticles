@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine as Engine, IColorProvider } from "@tsparticles/core";
 import { ShadowDrawer } from "./ShadowDrawer.js";
 
 declare const __VERSION__: string;
@@ -11,7 +11,7 @@ export async function loadShadowEffect(engine: Engine): Promise<void> {
 
   await engine.pluginManager.register(e => {
     e.pluginManager.addEffect("shadow", container => {
-      return Promise.resolve(new ShadowDrawer(e.pluginManager, container));
+      return Promise.resolve(new ShadowDrawer(e as Engine & IColorProvider, container));
     });
   });
 }

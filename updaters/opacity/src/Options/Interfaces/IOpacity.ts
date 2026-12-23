@@ -1,5 +1,5 @@
 import type { IOpacityAnimation } from "./IOpacityAnimation.js";
-import type { IValueWithRandom } from "@tsparticles/engine";
+import type { IValueWithRandom } from "@tsparticles/core";
 
 /**
  * [[include:Options/Particles/Opacity.md]]

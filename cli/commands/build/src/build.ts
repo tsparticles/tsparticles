@@ -1,12 +1,11 @@
-/* eslint-disable sort-imports */
-import { Command } from "commander";
-import { bundleWebpack, bundleWebpackCommand } from "@tsparticles/cli-command-build-bundle-webpack";
-import { bundleRollup, bundleRollupCommand } from "@tsparticles/cli-command-build-bundle-rollup";
+import { type IDistStats, getDistStats } from "@tsparticles/cli-command-build-diststats";
+import { buildDistFiles, distFilesCommand } from "@tsparticles/cli-command-build-distfiles";
+import { buildTS, tscCommand } from "@tsparticles/cli-command-build-tsc";
 import { bundleRolldown, bundleRolldownCommand } from "@tsparticles/cli-command-build-bundle-rolldown";
+import { bundleRollup, bundleRollupCommand } from "@tsparticles/cli-command-build-bundle-rollup";
+import { bundleWebpack, bundleWebpackCommand } from "@tsparticles/cli-command-build-bundle-webpack";
 import { circularDeps as checkCircularDeps, circularDepsCommand } from "@tsparticles/cli-command-build-circular-deps";
 import { clearCommand, clearDist } from "@tsparticles/cli-command-build-clear";
-import { buildDistFiles, distFilesCommand } from "@tsparticles/cli-command-build-distfiles";
-import { getDistStats, type IDistStats } from "@tsparticles/cli-command-build-diststats";
 import { esLintCommand, lint } from "@tsparticles/cli-command-build-eslint";
 import {
   prettierCommand,
@@ -15,7 +14,7 @@ import {
   prettifyReadme,
   prettifySrc,
 } from "@tsparticles/cli-command-build-prettier";
-import { buildTS, tscCommand } from "@tsparticles/cli-command-build-tsc";
+import { Command } from "commander";
 import path from "node:path";
 
 const minSize = 0;

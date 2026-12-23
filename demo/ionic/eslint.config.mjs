@@ -1,6 +1,12 @@
 import tsParser from "@typescript-eslint/parser";
 import angularPlugin from "@angular-eslint/eslint-plugin";
 
+const recommendedAngularRules = Object.fromEntries(
+  Object.entries(angularPlugin.rules)
+    .filter(([, rule]) => rule.meta?.docs?.recommended === "recommended")
+    .map(([name]) => [`@angular-eslint/${name}`, "error"]),
+);
+
 export default [
   {
     ignores: ["projects/**", "node_modules/**", "www/**", "dist/**"],
@@ -20,7 +26,7 @@ export default [
       "@angular-eslint": angularPlugin,
     },
     rules: {
-      ...angularPlugin.configs.recommended.rules,
+      ...recommendedAngularRules,
       "@angular-eslint/no-empty-lifecycle-method": "off",
       "@angular-eslint/use-lifecycle-interface": "off",
       "@angular-eslint/prefer-inject": "off",

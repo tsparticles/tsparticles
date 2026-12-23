@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Monochrome - Cyan",
@@ -7,14 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#DFFFFF",
-        "#88FFFF",
-        "#33EEEE",
-        "#00AACC",
-        "#006688",
-        "#003344",
-      ],
+      value: ["#DFFFFF", "#88FFFF", "#33EEEE", "#00AACC", "#006688", "#003344"],
     },
   },
 };

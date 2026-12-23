@@ -1,16 +1,14 @@
-import type { AbsorberContainer } from "./AbsorberContainer.js";
-import type { Engine } from "@tsparticles/engine/lazy";
+import type { AbsorberContainer, AbsorberEngine } from "./AbsorberContainer.js";
+import type { IEngine } from "@tsparticles/core";
 import type { InteractivityEngine } from "@tsparticles/plugin-interactivity/lazy";
 
 declare const __VERSION__: string;
 
-/**
- * @param engine - The engine to load the shape in
- */
-export async function loadAbsorbersInteraction(engine: Engine): Promise<void> {
+/** @param engine - The engine to load the interaction in */
+export async function loadAbsorbersInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register(async (e: InteractivityEngine) => {
+  await engine.pluginManager.register(async e => {
     const [
         { ensureInteractivityPluginLoaded },
         { getAbsorbersInstancesManager },
@@ -18,15 +16,15 @@ export async function loadAbsorbersInteraction(engine: Engine): Promise<void> {
         import("@tsparticles/plugin-interactivity/lazy"),
         import("./getAbsorbersInstancesManager.js"),
       ]),
-      pluginManager = e.pluginManager,
-      instancesManager = await getAbsorbersInstancesManager(e);
+      interactivityEngine = e as InteractivityEngine & AbsorberEngine,
+      instancesManager = await getAbsorbersInstancesManager(interactivityEngine);
 
-    ensureInteractivityPluginLoaded(e);
+    ensureInteractivityPluginLoaded(interactivityEngine);
 
-    pluginManager.addInteractor?.("externalAbsorbers", async container => {
+    interactivityEngine.pluginManager.addInteractor?.("externalAbsorbers", async container => {
       const { AbsorbersInteractor } = await import("./AbsorbersInteractor.js");
 
-      return new AbsorbersInteractor(container as AbsorberContainer, instancesManager);
+      return new AbsorbersInteractor(container as unknown as AbsorberContainer, instancesManager);
     });
   });
 }

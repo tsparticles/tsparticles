@@ -1,4 +1,4 @@
-import type { InteractivityContainer, InteractivityParticle } from "@tsparticles/plugin-interactivity";
+import type { InteractivityRuntimeContainer, InteractivityRuntimeParticle } from "@tsparticles/plugin-interactivity";
 import type { Connect } from "./Options/Classes/Connect.js";
 import type { ConnectOptions } from "./Options/Classes/ConnectOptions.js";
 import type { IConnect } from "./Options/Interfaces/IConnect.js";
@@ -14,7 +14,7 @@ export interface ConnectMode {
 }
 
 /** Connect container interface */
-export type ConnectContainer = InteractivityContainer & {
+export type ConnectContainer = InteractivityRuntimeContainer & {
   actualOptions: ConnectOptions;
   retina: {
     connectModeDistance?: number;
@@ -23,7 +23,7 @@ export type ConnectContainer = InteractivityContainer & {
 };
 
 /** Connect link particle */
-export type LinkParticle = InteractivityParticle & {
+export type LinkParticle = InteractivityRuntimeParticle & {
   retina: {
     linksWidth?: number;
   };

@@ -1,8 +1,33 @@
-import { type Container, type Particle, Vector, deepExtend, doublePI, getRandom, identity } from "@tsparticles/engine";
 import type { IFactorValues, IOffsetValues } from "./IFactorOffsetValues.js";
-import type { IMovePathGenerator } from "@tsparticles/plugin-move";
+import type { IMovePathGenerator, MoveParticle } from "@tsparticles/plugin-move";
+import { Vector, deepExtend, doublePI, identity } from "@tsparticles/core";
 import type { INoiseFieldOptions } from "./INoiseFieldOptions.js";
 import type { INoiseGenerator } from "./INoiseGenerator.js";
+
+export interface INoiseFieldContainer {
+  actualOptions: {
+    particles: {
+      move: {
+        path: {
+          options: Record<string, unknown>;
+        };
+      };
+    };
+  };
+  canvas: {
+    render: {
+      draw: (callback: (context: OffscreenCanvasRenderingContext2D) => void) => void;
+    };
+    size: {
+      height: number;
+      width: number;
+    };
+  };
+  engine: {
+    getRandom: () => number;
+  };
+  zLayers: number;
+}
 
 const originCoordinate = 0,
   firstIndex = 0,
@@ -34,17 +59,19 @@ const originCoordinate = 0,
       y: 40000,
       z: 40000,
     },
-  };
+  },
+  globalEvents = globalThis as unknown as Pick<Partial<typeof globalThis>, "addEventListener" | "removeEventListener">;
 
 export abstract class NoiseFieldGenerator implements IMovePathGenerator {
-  readonly container: Container;
+  readonly container: INoiseFieldContainer;
   field: Vector[][][];
   readonly noiseGen: INoiseGenerator;
   noiseW: number;
   readonly options: INoiseFieldOptions;
   readonly #res: Vector;
+  #resizeHandler?: () => void;
 
-  protected constructor(container: Container, noiseGen: INoiseGenerator) {
+  protected constructor(container: INoiseFieldContainer, noiseGen: INoiseGenerator) {
     this.container = container;
     this.noiseGen = noiseGen;
     this.field = [];
@@ -53,7 +80,14 @@ export abstract class NoiseFieldGenerator implements IMovePathGenerator {
     this.options = deepExtend({}, defaultOptions) as INoiseFieldOptions;
   }
 
-  generate(particle: Particle): Vector {
+  destroy(): void {
+    if (this.#resizeHandler) {
+      globalEvents.removeEventListener?.("resize", this.#resizeHandler);
+      this.#resizeHandler = undefined;
+    }
+  }
+
+  generate(particle: MoveParticle): Vector {
     const pos = particle.getPosition(),
       { size } = this.options,
       sizeFactor = identity / size,
@@ -238,7 +272,7 @@ export abstract class NoiseFieldGenerator implements IMovePathGenerator {
     options.factor.length = factor?.length ?? defaultOptions.factor.length;
     options.seed = sourceOptions["seed"] as number | undefined;
 
-    this.noiseGen.seed(options.seed ?? getRandom());
+    this.noiseGen.seed(options.seed ?? container.engine.getRandom());
 
     options.columns = Math.floor(options.width / options.size) + optionsSizeOffset;
     options.rows = Math.floor(options.height / options.size) + optionsSizeOffset;
@@ -252,8 +286,11 @@ export abstract class NoiseFieldGenerator implements IMovePathGenerator {
 
     this.#resetField();
 
-    addEventListener("resize", () => {
+    this.destroy();
+    this.#resizeHandler = (): void => {
       this.#resetField();
-    });
+    };
+
+    globalEvents.addEventListener?.("resize", this.#resizeHandler);
   }
 }

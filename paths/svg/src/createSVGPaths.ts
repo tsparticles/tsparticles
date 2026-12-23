@@ -1,5 +1,5 @@
 import type { SVGPathData } from "./types.js";
-import { safeDocument } from "@tsparticles/engine";
+import { safeDocument } from "@tsparticles/core";
 
 /**
  * @param data - The data to handle

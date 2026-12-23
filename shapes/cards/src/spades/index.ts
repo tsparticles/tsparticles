@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine as Engine } from "@tsparticles/core";
 import { SpadeDrawer } from "./SpadeDrawer.js";
 
 declare const __VERSION__: string;

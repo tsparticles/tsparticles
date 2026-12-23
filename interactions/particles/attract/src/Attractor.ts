@@ -1,5 +1,5 @@
-import type { AttractParticle, IParticlesAttractOptions, ParticlesAttractOptions } from "./Types.js";
-import { type Container, type RecursivePartial, getRangeValue, isNull, loadOptionProperty } from "@tsparticles/engine";
+import type { AttractContainer, AttractParticle, IParticlesAttractOptions, ParticlesAttractOptions } from "./Types.js";
+import { type RecursivePartial, getRangeValue, isNull, loadOptionProperty } from "@tsparticles/core";
 import { Attract } from "./Options/Classes/Attract.js";
 import { ParticlesInteractorBase } from "@tsparticles/plugin-interactivity";
 
@@ -7,10 +7,10 @@ const attractFactor = 1000,
   identity = 1;
 
 /** Particle attract interactor */
-export class Attractor extends ParticlesInteractorBase<Container, AttractParticle> {
+export class Attractor extends ParticlesInteractorBase<AttractContainer, AttractParticle> {
   #maxDistance;
 
-  constructor(container: Container) {
+  constructor(container: AttractContainer) {
     super(container);
 
     this.#maxDistance = 0;
@@ -36,7 +36,7 @@ export class Attractor extends ParticlesInteractorBase<Container, AttractParticl
     const container = this.container;
 
     if (isNull(p1.attractDistance)) {
-      const attractDistance = getRangeValue(p1.options.attract.distance);
+      const attractDistance = getRangeValue(p1.options.attract.distance, container.engine.getRandomFn());
 
       if (attractDistance > this.#maxDistance) {
         this.#maxDistance = attractDistance;
@@ -79,9 +79,5 @@ export class Attractor extends ParticlesInteractorBase<Container, AttractParticl
     ...sources: (RecursivePartial<IParticlesAttractOptions> | undefined)[]
   ): void {
     loadOptionProperty(options, "attract", Attract, ...sources);
-  }
-
-  reset(): void {
-    // do nothing
   }
 }

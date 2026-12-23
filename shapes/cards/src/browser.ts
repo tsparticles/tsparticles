@@ -9,3 +9,4 @@ globalObject.__tsParticlesInternals = globalObject.__tsParticlesInternals ?? {};
 globalObject.loadCardsShape = loadCardsShape;
 
 export * from "./index.js";
+export { loadCardSuitsShape } from "./suits.js";

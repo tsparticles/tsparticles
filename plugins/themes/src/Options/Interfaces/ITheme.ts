@@ -1,4 +1,3 @@
-import type { ISourceOptions } from "@tsparticles/engine";
 import type { IThemeDefault } from "./IThemeDefault.js";
 
 /**
@@ -19,5 +18,5 @@ export interface ITheme {
   /**
    * All options the theme will override
    */
-  options?: ISourceOptions;
+  options?: object;
 }

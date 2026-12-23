@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
-import { type ICoordinates, tsParticles } from "@tsparticles/engine";
+import { type Container, type ICoordinates, type Particle, Rectangle, createEngine } from "@tsparticles/engine";
 import type { LinkContainer, LinkParticle } from "../../../../interactions/particles/links/src/Types.js";
 import { describe, expect, it } from "vitest";
 import { CircleWarp } from "../../../../interactions/particles/links/src/CircleWarp.js";
@@ -7,6 +7,10 @@ import { Linker } from "../../../../interactions/particles/links/src/Linker.js";
 import { Links } from "../../../../interactions/particles/links/src/Options/Classes/Links.js";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
+
+const tsParticles = createEngine();
+
+type TestLinkContainer = Container & LinkContainer;
 
 let id = 0;
 const width = 800,
@@ -33,8 +37,12 @@ async function checkLinks(
   const container = (await tsParticles.load({
     id: `links-warp-${++id}`,
     element: createCustomCanvas(width, height) as unknown as HTMLCanvasElement,
-    options: { autoPlay: false, detectRetina: false, particles: { number: { value: 0 } } },
-  })) as LinkContainer | undefined;
+    options: {
+      autoPlay: false,
+      detectRetina: false,
+      particles: { number: { value: 0 } },
+    },
+  })) as TestLinkContainer | undefined;
 
   if (!container) {
     throw new Error("Container missing");
@@ -43,7 +51,7 @@ async function checkLinks(
     container.canvas.size.width = width;
     container.canvas.size.height = height;
     const links = new Links(),
-      particle = (position: ICoordinates): LinkParticle =>
+      particle = (position: ICoordinates): LinkParticle & Particle =>
         ({
           getPosition: () => position,
           options: { links },
@@ -53,7 +61,7 @@ async function checkLinks(
           spawning: false,
           getFillColor: () => undefined,
           getStrokeColor: () => undefined,
-        }) as unknown as LinkParticle,
+        }) as unknown as LinkParticle & Particle,
       p1 = particle(p1Position),
       p2 = particle(p2Position),
       linker = new Linker(tsParticles.pluginManager, container);
@@ -65,9 +73,10 @@ async function checkLinks(
     container.particles.grid.insert(p1);
     container.particles.grid.insert(p2);
     if (warp) {
-      const query = new CircleWarp(p1Position.x, p1Position.y, distance, { width, height }).query(
-        container.particles.grid,
-      );
+      const query = new CircleWarp(p1Position.x, p1Position.y, distance, {
+        width,
+        height,
+      }).query(container.particles.grid);
 
       expect(query).toHaveLength(expected ? 2 : 1);
       expect(new Set(query).size).toBe(query.length);
@@ -88,6 +97,14 @@ async function checkLinks(
 
 describe("Warped links", () => {
   globalThis.window = TestWindow;
+  it("rejects distant rectangles and includes rectangles tangent across a wrapped corner", () => {
+    const circle = new CircleWarp(0, 0, 5, { width, height });
+
+    expect(circle.intersects(new Rectangle(400, 0, 1, 1))).toBe(false);
+    expect(circle.intersects(new Rectangle(width - 4, height - 5, 1, 1))).toBe(true);
+    expect(circle.intersects(new Rectangle(width - 5, height - 5, 1, 1))).toBe(false);
+  });
+
   it("includes the wrapped corner at the exact radius", () => {
     const circle = new CircleWarp(0, 0, 5, { width, height });
 

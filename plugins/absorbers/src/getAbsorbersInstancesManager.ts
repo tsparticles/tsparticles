@@ -1,20 +1,21 @@
-import type { Engine, PluginManager } from "@tsparticles/engine";
+import type { AbsorberEngine } from "./AbsorberContainer.js";
 import type { AbsorbersInstancesManager } from "./AbsorbersInstancesManager.js";
+import type { IPluginManager } from "@tsparticles/core";
 
-const instancesManagers = new WeakMap<PluginManager, Promise<AbsorbersInstancesManager>>();
+const instancesManagers = new WeakMap<IPluginManager, Promise<AbsorbersInstancesManager>>();
 
 /**
- * @param e - The engine instance whose plugin manager will be used to resolve the absorbers manager.
- * @returns A promise that resolves to the absorbers instances manager for the given engine.
+ * @param engine - The engine instance whose plugin manager resolves the absorbers manager.
+ * @returns A promise for the manager associated with the given engine.
  */
-export function getAbsorbersInstancesManager(e: Engine): Promise<AbsorbersInstancesManager> {
-  const pluginManager = e.pluginManager;
+export function getAbsorbersInstancesManager(engine: AbsorberEngine): Promise<AbsorbersInstancesManager> {
+  const pluginManager = engine.pluginManager;
 
   let manager = instancesManagers.get(pluginManager);
 
   if (!manager) {
     manager = import("./AbsorbersInstancesManager.js")
-      .then(({ AbsorbersInstancesManager }) => new AbsorbersInstancesManager(pluginManager))
+      .then(({ AbsorbersInstancesManager }) => new AbsorbersInstancesManager(engine))
       .catch((error: unknown) => {
         instancesManagers.delete(pluginManager);
 

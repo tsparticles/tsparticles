@@ -1,5 +1,5 @@
 import type { ITrailColorWeight } from "./ITrailColorWeight.js";
-import type { RangeValue } from "@tsparticles/engine";
+import type { RangeValue } from "@tsparticles/core";
 
 /**
  * Configuration for a single HSL component mapping

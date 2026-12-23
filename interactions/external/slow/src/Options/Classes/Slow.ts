@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull } from "@tsparticles/core";
 import type { ISlow } from "../Interfaces/ISlow.js";
 
 /** Slow mode options class */
@@ -13,7 +13,12 @@ export class Slow implements ISlow, IOptionLoader<ISlow> {
       return;
     }
 
-    loadProperty(this, "factor", data.factor);
-    loadProperty(this, "radius", data.radius);
+    if (data.factor !== undefined) {
+      this.factor = data.factor;
+    }
+
+    if (data.radius !== undefined) {
+      this.radius = data.radius;
+    }
   }
 }

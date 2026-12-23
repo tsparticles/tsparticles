@@ -4,7 +4,7 @@ import {
   type RecursivePartial,
   isNull,
   loadRangeProperty,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IEmitterRate } from "../Interfaces/IEmitterRate.js";
 
 /**

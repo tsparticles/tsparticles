@@ -8,7 +8,7 @@ This project now ships from a single repository: `tsparticles/tsparticles`.
 
 - Monorepo root: <https://github.com/tsparticles/tsparticles>
 - Bundles: <https://github.com/tsparticles/tsparticles/tree/main/bundles>
-- Engine: <https://github.com/tsparticles/tsparticles/tree/main/engine>
+- Engine: <https://github.com/tsparticles/tsparticles/tree/main/foundation/engine>
 - Wrappers: <https://github.com/tsparticles/tsparticles/tree/main/wrappers>
 - Presets: <https://github.com/tsparticles/tsparticles/tree/main/presets>
 - Palettes: <https://github.com/tsparticles/tsparticles/tree/main/palettes>

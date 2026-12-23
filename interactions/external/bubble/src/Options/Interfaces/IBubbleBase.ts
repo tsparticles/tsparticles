@@ -1,4 +1,4 @@
-import type { IOptionsColor, SingleOrMultiple } from "@tsparticles/engine";
+import type { IOptionsColor, SingleOrMultiple } from "@tsparticles/core";
 
 /** The bubble base mode options */
 export interface IBubbleBase {

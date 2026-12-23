@@ -1,4 +1,4 @@
-import { type IDelta, double, getRandom } from "@tsparticles/engine";
+import { type IDelta, double } from "@tsparticles/core";
 import { type IInteractivityData, ParticlesInteractorBase } from "@tsparticles/plugin-interactivity";
 import type { InfectableContainer, InfectableParticle } from "./Types.js";
 
@@ -6,7 +6,7 @@ const minStagesCount = 1;
 
 /**
  */
-export class ParticlesInfecter extends ParticlesInteractorBase<InfectableContainer> {
+export class ParticlesInfecter extends ParticlesInteractorBase<InfectableContainer, InfectableParticle> {
   #maxDistance;
 
   constructor(container: InfectableContainer) {
@@ -72,7 +72,7 @@ export class ParticlesInfecter extends ParticlesInteractorBase<InfectableContain
         infP2.destroyed ||
         infP2.spawning ||
         !(infP2.infection?.stage === undefined || infP2.infection.stage !== p1.infection.stage) ||
-        getRandom() >= infections / neighbors
+        container.engine.getRandom() >= infections / neighbors
       ) {
         continue;
       }
@@ -99,7 +99,7 @@ export class ParticlesInfecter extends ParticlesInteractorBase<InfectableContain
     return this.container.actualOptions.infection?.enable ?? false;
   }
 
-  reset(): void {
+  override reset(): void {
     // do nothing
   }
 }

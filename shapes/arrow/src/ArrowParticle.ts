@@ -1,9 +1,14 @@
 import type { IArrowData } from "./IArrowData.js";
-import type { Particle } from "@tsparticles/engine";
 
-export type ArrowParticle = Particle & {
+export interface ArrowParticle {
   bodyHeightFactor?: number;
   headWidthFactor?: number;
   heightFactor?: number;
   shapeData?: IArrowData;
-};
+}
+
+export interface ArrowContainer {
+  engine: {
+    getRandomFn(): () => number;
+  };
+}

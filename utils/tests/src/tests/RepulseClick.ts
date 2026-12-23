@@ -1,17 +1,23 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
+import { type Container, type Particle, Vector, createEngine } from "@tsparticles/engine";
 import { type IInteractivityData, loadInteractivityPlugin } from "@tsparticles/plugin-interactivity";
-import { type Particle, Vector, tsParticles } from "@tsparticles/engine";
+import { type IMoveContainerPlugin, loadMovePlugin } from "@tsparticles/plugin-move";
 import { beforeAll, describe, expect, it } from "vitest";
 import { Repulse } from "../../../../interactions/external/repulse/src/Options/Classes/Repulse.js";
 import type { RepulseContainer } from "../../../../interactions/external/repulse/src/Types.js";
 import { Repulser } from "../../../../interactions/external/repulse/src/Repulser.js";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
-import { loadMovePlugin } from "@tsparticles/plugin-move";
+
+const tsParticles = createEngine();
+
+type ClickRepulseContainer = RepulseContainer & Container;
 
 globalThis.window = TestWindow;
 
-const clickData: IInteractivityData = { mouse: { clickPosition: { x: 100, y: 100 }, clicking: false, inside: true } };
+const clickData: IInteractivityData = {
+  mouse: { clickPosition: { x: 100, y: 100 }, clicking: false, inside: true },
+};
 let nextId = 0;
 
 /**
@@ -27,11 +33,18 @@ async function fixture(
   speed = 1,
   enabled = true,
   verticalDistance = 0,
-): Promise<{ container: RepulseContainer; interactor: Repulser; particle: Particle }> {
+): Promise<{
+  container: ClickRepulseContainer;
+  interactor: Repulser;
+  particle: Particle;
+}> {
   const base = await tsParticles.load({
     id: `click-repulse-${nextId++}`,
     element: createCustomCanvas(300, 300) as unknown as HTMLCanvasElement,
-    options: { autoPlay: false, particles: { number: { value: 0 }, move: { enable: true, speed: 2 } } },
+    options: {
+      autoPlay: false,
+      particles: { number: { value: 0 }, move: { enable: true, speed: 2 } },
+    },
   });
 
   if (!base) {
@@ -39,7 +52,7 @@ async function fixture(
   }
 
   try {
-    const container = base as RepulseContainer,
+    const container = base as ClickRepulseContainer,
       interactivity = container.actualOptions.interactivity,
       repulse = new Repulse();
 
@@ -53,7 +66,10 @@ async function fixture(
     container.actualOptions.interactivity = interactivity;
     container.repulse = { clicking: true, particles: [] };
     container.retina.repulseModeDistance = 60;
-    const particle = base.particles.addParticle({ x: 100 + distance, y: 100 + verticalDistance });
+    const particle = base.particles.addParticle({
+      x: 100 + distance,
+      y: 100 + verticalDistance,
+    });
 
     if (!particle) {
       throw new Error("Test particle was not initialized");
@@ -85,7 +101,8 @@ describe("click repulse", () => {
       expect(Number.isFinite(particle.velocity.y)).toBe(true);
       expect(particle.velocity.x).toBeCloseTo(distance === 0 ? 0 : (Math.sign(distance) * 1000) / distance ** 2);
       expect(particle.velocity.y).toBeCloseTo(0);
-      const mover = container.plugins.find(plugin => plugin.constructor.name === "MovePluginInstance");
+      const mover = container.plugins.find(plugin => plugin.constructor.name === "MovePluginInstance") as
+        IMoveContainerPlugin | undefined;
 
       if (!mover?.particleUpdate) {
         throw new Error("Move plugin was not initialized");

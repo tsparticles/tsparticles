@@ -1,5 +1,18 @@
-import type { Particle } from "@tsparticles/engine";
+import type { IStarShape } from "./IStarShape.js";
 
-export type StarParticle = Particle & {
+export interface StarParticle {
+  container: {
+    engine: {
+      getRandomFn(): () => number;
+    };
+  };
+  shapeData?: IStarShape;
+  sides: number;
   starInset?: number;
-};
+}
+
+export interface StarContainer {
+  engine: {
+    getRandomFn(): () => number;
+  };
+}

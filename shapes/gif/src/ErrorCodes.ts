@@ -5,8 +5,7 @@
  * message template in {@link "./ErrorMessages.js"} and to one row on the website errors
  * page (`https://particles.js.org/errors/#TSP-xxxx`).
  *
- * The GIF shape registers these codes at load time through
- * `addErrorMessages(ErrorMessages)`, so they never grow the engine catalog.
+ * The GIF shape formats these codes locally, so the extension does not grow the engine catalog.
  */
 export const ErrorCodes = {
   /** The file is not a supported GIF */

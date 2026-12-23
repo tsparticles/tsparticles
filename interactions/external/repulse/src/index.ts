@@ -1,5 +1,5 @@
 import { type InteractivityEngine, ensureInteractivityPluginLoaded } from "@tsparticles/plugin-interactivity";
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import { Repulser } from "./Repulser.js";
 
 declare const __VERSION__: string;
@@ -7,10 +7,12 @@ declare const __VERSION__: string;
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadExternalRepulseInteraction(engine: Engine): Promise<void> {
+export async function loadExternalRepulseInteraction(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
-  await engine.pluginManager.register((e: InteractivityEngine) => {
+  await engine.pluginManager.register(engine => {
+    const e = engine as InteractivityEngine;
+
     ensureInteractivityPluginLoaded(e);
 
     const pluginManager = e.pluginManager;

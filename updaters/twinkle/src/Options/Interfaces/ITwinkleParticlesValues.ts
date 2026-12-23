@@ -1,4 +1,4 @@
-import type { IOptionsColor, RangeValue } from "@tsparticles/engine";
+import type { IOptionsColor, RangeValue } from "@tsparticles/core";
 
 /** The twinkle particles values options */
 export interface ITwinkleParticlesValues {

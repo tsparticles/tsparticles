@@ -1,4 +1,4 @@
-import type { ICoordinates } from "@tsparticles/engine";
+import type { ICoordinates } from "@tsparticles/core";
 import type { IPolygonMaskDraw } from "./IPolygonMaskDraw.js";
 import type { IPolygonMaskInline } from "./IPolygonMaskInline.js";
 import type { IPolygonMaskLocalSvg } from "./IPolygonMaskLocalSvg.js";

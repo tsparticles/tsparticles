@@ -1,5 +1,7 @@
-import type { IRangeValue, Particle } from "@tsparticles/engine";
+import type { ICircleShapeData } from "./ICircleShapeData.js";
+import type { IRangeValue } from "@tsparticles/core";
 
-export type CircleParticle = Particle & {
+export interface CircleParticle {
   circleRange?: IRangeValue;
-};
+  shapeData?: ICircleShapeData;
+}

@@ -1,4 +1,4 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine as Engine } from "@tsparticles/core";
 import { loadClubsSuitShape } from "./clubs/index.js";
 import { loadDiamondsSuitShape } from "./diamonds/index.js";
 import { loadHeartsSuitShape } from "./hearts/index.js";

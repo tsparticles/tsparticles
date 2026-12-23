@@ -91,16 +91,16 @@
     "@tsparticles/prettier-config": "^4.6.0",
     "@tsparticles/rollup-plugin": "^4.6.0",
     "@tsparticles/tsconfig": "^4.6.0",
-    "browserslist": "^4.29.5",
+    "browserslist": "^4.29.6",
     "copyfiles": "^2.4.1",
-    "eslint": "^10.14.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "prettier": "^3.10.1",
     "prettier-plugin-multiline-arrays": "^4.1.11",
     "rimraf": "^6.1.4",
     "rollup": "^4.67.4",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.2"
+    "typescript-eslint": "^8.74.0"
   },
   "peerDependencies": {
     "@tsparticles/engine": "^4.6.0"

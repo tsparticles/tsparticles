@@ -7,7 +7,7 @@ import {
   inverseFactorNumerator,
   percentDenominator,
   rgbMax,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 // OKLab → LMS (non-linear)
 const OKLAB_LMS = {
     l: { L: 1, a: 0.3963377774, b: 0.2158037573 },

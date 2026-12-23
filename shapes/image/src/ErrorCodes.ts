@@ -5,8 +5,7 @@
  * message template in {@link "./ErrorMessages.js"} and to one row on the website errors
  * page (`https://particles.js.org/errors/#TSP-xxxx`).
  *
- * The image shape registers these codes at load time through
- * `addErrorMessages(ErrorMessages)`, so they never grow the engine catalog.
+ * These codes resolve through the package-local image error formatter.
  */
 export const ErrorCodes = {
   /** The images collection is missing */

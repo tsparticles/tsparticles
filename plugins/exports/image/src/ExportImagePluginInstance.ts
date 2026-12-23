@@ -1,16 +1,16 @@
-import type { Container, ExportResult, IContainerPlugin } from "@tsparticles/engine";
+import type { IExportImageContainer, IExportPluginInstance } from "./types.js";
 import type { IExportImageData } from "./IExportImageData.js";
 
 /** Image export plugin instance */
-export class ExportImagePluginInstance implements IContainerPlugin {
-  readonly #container: Container;
+export class ExportImagePluginInstance implements IExportPluginInstance {
+  readonly #container: IExportImageContainer;
 
-  constructor(container: Container) {
+  constructor(container: IExportImageContainer) {
     this.#container = container;
   }
 
-  async export(type: string, data: Record<string, unknown>): Promise<ExportResult> {
-    const res: ExportResult = {
+  async export(type: string, data: Record<string, unknown>): Promise<{ blob?: Blob; supported: boolean }> {
+    const res: { blob?: Blob; supported: boolean } = {
       supported: false,
     };
 

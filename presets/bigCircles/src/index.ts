@@ -9,7 +9,7 @@ const presetNames = ["bigCircles", "big-circles"];
  */
 export async function loadBigCirclesPreset(engine: Engine): Promise<void> {
   await engine.pluginManager.register(async e => {
-    await loadBasic(e);
+    await loadBasic(e as Engine);
 
     presetNames.forEach(name => {
       e.pluginManager.addPreset(name, options);

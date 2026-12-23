@@ -1,4 +1,4 @@
-import type { IDimension } from "@tsparticles/engine";
+import type { IDimension } from "@tsparticles/core";
 
 export interface PlainTextData {
   /**

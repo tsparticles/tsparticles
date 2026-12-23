@@ -1,30 +1,32 @@
-import type { Container, IContainerPlugin, IPlugin, PluginManager, RecursivePartial } from "@tsparticles/engine";
-import type { IPolygonMaskOptions, PolygonMaskOptions } from "./types.js";
+import type {
+  IPolygonMaskOptions,
+  PolygonMaskContainer,
+  PolygonMaskContainerPlugin,
+  PolygonMaskOptions,
+  PolygonMaskPluginManager,
+} from "./types.js";
 import { PolygonMask } from "./Options/Classes/PolygonMask.js";
 import { PolygonMaskType } from "./Enums/PolygonMaskType.js";
+import type { RecursivePartial } from "@tsparticles/core";
 
 /**
  */
-export class PolygonMaskPlugin implements IPlugin {
+export class PolygonMaskPlugin {
   readonly id = "polygon-mask";
 
   readonly #pluginManager;
 
-  constructor(pluginManager: PluginManager) {
+  constructor(pluginManager: PolygonMaskPluginManager) {
     this.#pluginManager = pluginManager;
   }
 
-  async getPlugin(container: Container): Promise<IContainerPlugin> {
+  async getPlugin(container: PolygonMaskContainer): Promise<PolygonMaskContainerPlugin> {
     const { PolygonMaskInstance } = await import("./PolygonMaskInstance.js");
 
     return new PolygonMaskInstance(this.#pluginManager, container);
   }
 
-  loadOptions(
-    _container: Container,
-    options: PolygonMaskOptions,
-    source?: RecursivePartial<IPolygonMaskOptions>,
-  ): void {
+  loadOptions(_container: unknown, options: PolygonMaskOptions, source?: RecursivePartial<IPolygonMaskOptions>): void {
     if (!this.needsPlugin(options) && !this.needsPlugin(source)) {
       return;
     }

@@ -1,11 +1,11 @@
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import { options } from "./options.js";
 const paletteName = "vibrant-tropical";
 
 /**
  * @param engine - The engine to load the shape in
  */
-export async function loadVibrantTropicalPalette(engine: Engine): Promise<void> {
+export async function loadVibrantTropicalPalette(engine: IEngine): Promise<void> {
   await engine.pluginManager.register(e => {
     e.pluginManager.addPalette(paletteName, options);
   });

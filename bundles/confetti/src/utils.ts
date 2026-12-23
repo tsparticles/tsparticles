@@ -20,7 +20,7 @@ const defaultGravity = 9.81,
  * @param opacitySpeed - The opacitySpeed
  */
 export async function addEmitter(
-  container: EmitterContainer,
+  container: Pick<EmitterContainer, "addEmitter">,
   actualOptions: ConfettiOptions,
   opacitySpeed: number,
 ): Promise<void> {
@@ -133,6 +133,10 @@ export async function addEmitter(
       },
     },
   });
+}
+
+function isEmitterContainer(container: Container): container is Container & Pick<EmitterContainer, "addEmitter"> {
+  return "addEmitter" in container && typeof container.addEmitter === "function";
 }
 
 /**
@@ -312,10 +316,8 @@ export async function setConfetti(engine: Engine, params: ConfettiParams): Promi
 
   /* If the container exists and is active, we just add a new emitter (fast path) */
   if (container && !container.destroyed) {
-    const alias = container as EmitterContainer;
-
-    if ("addEmitter" in alias) {
-      await addEmitter(alias, actualOptions, opacitySpeed);
+    if (isEmitterContainer(container)) {
+      await addEmitter(container, actualOptions, opacitySpeed);
 
       return container;
     }

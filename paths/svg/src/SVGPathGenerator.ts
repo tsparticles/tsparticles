@@ -1,21 +1,18 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import {
-  type Container,
   type ICoordinates,
   type ICoordinatesWithMode,
   type IDelta,
   type IDimension,
-  type Particle,
   PixelMode,
   Vector,
-  getLogger,
   getPosition,
-  getRandom,
+  getRangeValue,
   half,
   minIndex,
-  randomInRangeValue,
-} from "@tsparticles/engine";
-import type { IMovePathGenerator } from "@tsparticles/plugin-move";
+} from "@tsparticles/core";
+import type { IMovePathGenerator, MoveContainer, MoveParticle } from "@tsparticles/plugin-move";
+
 import type { SVGPathData } from "./types.js";
 import { createSVGPaths } from "./createSVGPaths.js";
 import { loadSVGFromString } from "./loadSVGFromString.js";
@@ -33,7 +30,7 @@ const minStep = 0,
 /**
  * SVG path particle extension type
  */
-export type SVGPathParticle = Particle & {
+export type SVGPathParticle = MoveParticle & {
   /** Direction along the SVG path */
   svgDirection?: SVGPathDirection;
   /** Initial position when the particle started following the path */
@@ -61,6 +58,12 @@ interface SVGPathOptions {
   width?: number;
 }
 
+interface ISVGPathGeneratorContainer extends MoveContainer {
+  engine: MoveContainer["engine"] & {
+    getLogger?: () => { error: (...args: unknown[]) => void };
+  };
+}
+
 /** SVG path generator plugin */
 export class SVGPathGenerator implements IMovePathGenerator {
   /** The particles container */
@@ -86,7 +89,7 @@ export class SVGPathGenerator implements IMovePathGenerator {
    * SVGPathGenerator constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: ISVGPathGeneratorContainer) {
     this.#container = container;
     this.#paths = [];
     this.#ready = false;
@@ -116,13 +119,20 @@ export class SVGPathGenerator implements IMovePathGenerator {
     const container = this.#container,
       pxRatio = container.retina.pixelRatio;
 
-    particle.svgDirection ??= getRandom() > half ? SVGPathDirection.normal : SVGPathDirection.reverse;
-    particle.svgPathIndex ??= Math.floor(getRandom() * this.#paths.length);
+    particle.svgDirection ??=
+      this.#container.engine.getRandom() > half ? SVGPathDirection.normal : SVGPathDirection.reverse;
+    particle.svgPathIndex ??= Math.floor(this.#container.engine.getRandom() * this.#paths.length);
     particle.svgSpeed ??= particle.velocity.mult(particle.retina.moveSpeed * half).length;
-    particle.svgStep ??= randomInRangeValue({ min: 0, max: this.#paths[particle.svgPathIndex]!.length }) * pxRatio;
+    particle.svgStep ??=
+      getRangeValue({ min: 0, max: this.#paths[particle.svgPathIndex]!.length }, this.#container.engine.getRandomFn()) *
+      pxRatio;
     particle.svgOffset ??= {
-      width: randomInRangeValue({ min: -this.#width * half, max: this.#width * half }) * pxRatio,
-      height: randomInRangeValue({ min: -this.#width * half, max: this.#width * half }) * pxRatio,
+      width:
+        getRangeValue({ min: -this.#width * half, max: this.#width * half }, this.#container.engine.getRandomFn()) *
+        pxRatio,
+      height:
+        getRangeValue({ min: -this.#width * half, max: this.#width * half }, this.#container.engine.getRandomFn()) *
+        pxRatio,
     };
     particle.svgInitialPosition ??= particle.position.copy();
     particle.velocity.x = 0;
@@ -230,7 +240,7 @@ export class SVGPathGenerator implements IMovePathGenerator {
           this.#size.height = size.height;
         } catch (error) {
           if (requestId === this.#requestId) {
-            getLogger().error("error loading SVG path", error);
+            this.#container.engine.getLogger?.().error("error loading SVG path", error);
           }
         }
       })();

@@ -1,4 +1,4 @@
-import type { IOptionsColor } from "@tsparticles/engine";
+import type { IOptionsColor } from "@tsparticles/core";
 
 /** Links shadow options */
 export interface ILinksShadow {

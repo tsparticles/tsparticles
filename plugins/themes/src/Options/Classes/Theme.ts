@@ -1,11 +1,4 @@
-import {
-  type IOptionLoader,
-  type ISourceOptions,
-  type RecursivePartial,
-  deepExtend,
-  isNull,
-  loadProperty,
-} from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, deepExtend, isNull, loadProperty } from "@tsparticles/core";
 import type { ITheme } from "../Interfaces/ITheme.js";
 import { ThemeDefault } from "./ThemeDefault.js";
 
@@ -27,7 +20,7 @@ export class Theme implements ITheme, IOptionLoader<ITheme> {
   /** Theme name, use it when changing theme */
   name = "";
   /** All options the theme will override */
-  options?: ISourceOptions;
+  options?: object;
 
   load(data?: RecursivePartial<ITheme>): void {
     if (isNull(data)) {
@@ -39,11 +32,13 @@ export class Theme implements ITheme, IOptionLoader<ITheme> {
     this.default.load(data.default);
 
     if (data.options !== undefined) {
-      const options = deepExtend({}, data.options) as ISourceOptions,
-        sourceBackgroundMask = data.options["backgroundMask"] as { cover?: unknown } | undefined,
-        copiedBackgroundMask = options["backgroundMask"] as { cover?: unknown } | undefined;
+      const sourceOptions = data.options as Record<string, unknown>,
+        options = deepExtend({}, data.options) as object,
+        sourceBackgroundMask = sourceOptions["backgroundMask"] as { cover?: unknown } | undefined,
+        copiedBackgroundMask = (options as Record<string, unknown>)["backgroundMask"] as
+          { cover?: unknown } | undefined;
 
-      preserveElementReference(data.options.background, options.background);
+      preserveElementReference(sourceOptions["background"], (options as Record<string, unknown>)["background"]);
       preserveElementReference(sourceBackgroundMask?.cover, copiedBackgroundMask?.cover);
 
       this.options = options;

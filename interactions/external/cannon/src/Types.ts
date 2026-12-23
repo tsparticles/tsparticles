@@ -1,7 +1,7 @@
 import type { Cannon } from "./Options/Classes/Cannon.js";
 import type { CannonOptions } from "./Options/Classes/CannonOptions.js";
 import type { ICannon } from "./Options/Interfaces/ICannon.js";
-import type { InteractivityContainer } from "@tsparticles/plugin-interactivity";
+import type { InteractivityRuntimeContainer } from "@tsparticles/plugin-interactivity";
 
 /** Cannon mode interface */
 export interface ICannonMode {
@@ -14,6 +14,6 @@ export interface CannonMode {
 }
 
 /** Cannon container interface */
-export type CannonContainer = InteractivityContainer & {
+export type CannonContainer = InteractivityRuntimeContainer & {
   actualOptions: CannonOptions;
 };

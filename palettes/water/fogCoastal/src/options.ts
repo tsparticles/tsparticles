@@ -1,4 +1,4 @@
-import type { IPalette } from "@tsparticles/engine";
+import type { IPalette } from "@tsparticles/core";
 
 export const options: IPalette = {
   name: "Fog - Coastal",
@@ -7,13 +7,7 @@ export const options: IPalette = {
   colors: {
     fill: {
       enable: true,
-      value: [
-        "#99AABB",
-        "#AABBCC",
-        "#BBCCDD",
-        "#CCDDE0",
-        "#DDE8EE",
-      ],
+      value: ["#99AABB", "#AABBCC", "#BBCCDD", "#CCDDE0", "#DDE8EE"],
     },
   },
 };

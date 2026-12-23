@@ -1,14 +1,13 @@
 import {
-  type Container,
   type IDelta,
+  type IPathGeneratorContainer,
   type RangeValue,
   Vector,
   deepExtend,
   doublePI,
-  getRandom,
   getRangeValue,
   minRadius,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { IMovePathGenerator } from "@tsparticles/plugin-move";
 import type { ISpiralOptions } from "./ISpiralOptions.js";
 import { SpiralDirection } from "./SpiralDirection.js";
@@ -34,7 +33,7 @@ export class SpiralPathGenerator implements IMovePathGenerator {
    * SpiralPathGenerator constructor
    * @param container - The container to handle
    */
-  constructor(container: Container) {
+  constructor(container: IPathGeneratorContainer) {
     this.#container = container;
     this.#res = Vector.origin;
     this.options = deepExtend({}, defaultOptions) as ISpiralOptions;
@@ -50,12 +49,12 @@ export class SpiralPathGenerator implements IMovePathGenerator {
     const options = this.options;
 
     particle.spiral ??= {
-      angle: getRandom() * doublePI,
+      angle: this.#container.engine.getRandom() * doublePI,
       radius: minRadius,
       direction: SpiralDirection.positive,
-      maxRadius: getRangeValue(options.maxRadius),
-      angularSpeed: getRangeValue(options.angularSpeed) * speedFactor,
-      radialSpeed: getRangeValue(options.radialSpeed) * speedFactor,
+      maxRadius: getRangeValue(options.maxRadius, this.#container.engine.getRandomFn()),
+      angularSpeed: getRangeValue(options.angularSpeed, this.#container.engine.getRandomFn()) * speedFactor,
+      radialSpeed: getRangeValue(options.radialSpeed, this.#container.engine.getRandomFn()) * speedFactor,
     };
 
     const spiral = particle.spiral;

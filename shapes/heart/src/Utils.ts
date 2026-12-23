@@ -1,4 +1,4 @@
-import { type IShapeDrawData, double, half } from "@tsparticles/engine";
+import { type IShapeDrawData, double, half } from "@tsparticles/core";
 
 /**
  *

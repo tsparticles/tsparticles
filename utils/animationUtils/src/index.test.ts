@@ -2,16 +2,16 @@
 import {
   AnimationStatus,
   DestroyType,
+  type IAnimationParticle,
   type IDelta,
   type IParticleNumericValueAnimation,
-  type Particle,
-  type RangedAnimationValueWithRandom,
-} from "@tsparticles/engine";
+  type IRangedAnimationValueWithRandom,
+} from "@tsparticles/core";
 import { initParticleNumericAnimationValue, updateAnimation } from "./index.js";
 import { describe, expect, it } from "vitest";
 
-function createParticle() {
-  return { destroyed: false, destroy: (): void => {} } as unknown as Particle;
+function createParticle(): IAnimationParticle {
+  return { destroyed: false, destroy: (): void => {} };
 }
 
 describe("animation-utils", () => {
@@ -29,7 +29,7 @@ describe("animation-utils", () => {
           count: 0,
           sync: true,
         },
-      } as unknown as RangedAnimationValueWithRandom,
+      } as IRangedAnimationValueWithRandom,
       2,
     );
 

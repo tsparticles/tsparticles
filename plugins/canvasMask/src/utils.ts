@@ -1,15 +1,12 @@
+import type { CanvasMaskContainer, CanvasMaskParticleOptions } from "./types.js";
 import {
-  type Container,
   type ICoordinates,
-  type IParticlesOptions,
   type IRgba,
   type RecursivePartial,
-  getRandom,
   half,
-  lengthOffset,
   minIndex,
   percentDenominator,
-} from "@tsparticles/engine";
+} from "@tsparticles/core";
 import type { CanvasPixelData } from "@tsparticles/canvas-utils";
 import type { ICanvasMaskOverride } from "./Options/Interfaces/ICanvasMaskOverride.js";
 
@@ -22,16 +19,16 @@ import type { ICanvasMaskOverride } from "./Options/Interfaces/ICanvasMaskOverri
  * @param filter - The filter
  */
 export function addParticlesFromCanvasPixels(
-  container: Container,
+  container: CanvasMaskContainer,
   data: CanvasPixelData,
   position: ICoordinates,
   scale: number,
   override: ICanvasMaskOverride,
-  filter: (pixel: IRgba) => boolean,
+  filter: (pixel: IRgba, colorSpace?: "display-p3" | "srgb") => boolean,
 ): void {
   const { height, width } = data,
     numPixels = height * width,
-    indexArray = shuffle(range(numPixels)),
+    indexArray = shuffle(range(numPixels), container.engine.getRandomFn()),
     maxParticles = Math.min(numPixels, container.actualOptions.particles.number.value),
     canvasSize = container.canvas.size;
 
@@ -61,7 +58,8 @@ export function addParticlesFromCanvasPixels(
       continue;
     }
 
-    const shouldCreateParticle = filter(pixel);
+    const colorSpace = data.colorSpace ?? "srgb",
+      shouldCreateParticle = filter(pixel, colorSpace);
 
     if (!shouldCreateParticle) {
       continue;
@@ -71,13 +69,13 @@ export function addParticlesFromCanvasPixels(
         x: pixelPos.x * scale + positionOffset.x,
         y: pixelPos.y * scale + positionOffset.y,
       },
-      pOptions: RecursivePartial<IParticlesOptions> = {};
+      pOptions: RecursivePartial<CanvasMaskParticleOptions> = {};
 
     if (override.color) {
       pOptions.paint = {
         fill: {
           color: {
-            value: pixel,
+            value: { ...pixel, a: override.opacity ? 1 : pixel.a, colorSpace },
           },
           enable: true,
         },
@@ -85,7 +83,7 @@ export function addParticlesFromCanvasPixels(
     }
 
     if (override.opacity) {
-      pOptions["opacity"] = {
+      pOptions.opacity = {
         value: pixel.a,
       };
     }
@@ -100,15 +98,11 @@ export function addParticlesFromCanvasPixels(
  * @param array - The array
  * @returns the shuffled array
  */
-function shuffle<T>(array: T[]): T[] {
-  for (let currentIndex = array.length - lengthOffset; currentIndex >= minIndex; currentIndex--) {
-    const randomIndex = Math.floor(getRandom() * currentIndex),
+function shuffle<T>(array: T[], random: () => number): T[] {
+  for (let currentIndex = array.length - 1; currentIndex > minIndex; currentIndex--) {
+    const randomIndex = Math.floor(random() * (currentIndex + 1)),
       currentItem = array[currentIndex],
       randomItem = array[randomIndex];
-
-    if (randomItem === currentItem) {
-      continue;
-    }
 
     if (randomItem === undefined || currentItem === undefined) {
       continue;

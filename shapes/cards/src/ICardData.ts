@@ -1,5 +1,5 @@
 import type { CardValue } from "./CardValue.js";
-import type { IShapeValues } from "@tsparticles/engine";
+import type { IShapeValues } from "@tsparticles/core";
 import type { SuitType } from "./SuitType.js";
 
 export interface ICardData extends IShapeValues {

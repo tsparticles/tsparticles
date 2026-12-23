@@ -63,7 +63,7 @@ Types & API surfaces
 
 - Prefer explicit types and interfaces for public package APIs. Avoid `any` on exported types.
 - Use `unknown` instead of `any` when receiving untyped input and narrow immediately with type guards.
-- Keep public option shapes documented and typed under `engine/src/Options/Interfaces/*`.
+- Keep public option shapes documented and typed under `foundation/engine/src/Options/Interfaces/*`.
 
 Naming
 
@@ -115,7 +115,7 @@ PRs
 - Root `package.json` — workspace scripts and devDependencies
 - `pnpm-workspace.yaml` — workspace packages
 - `nx.json` — Nx task configuration
-- `engine/src/` — core runtime
+- `foundation/engine/src/` — core runtime
 - `bundles/*/` — bundle assembly and webpack configs
 - `utils/tests/` — primary test package and fixtures
 - `.github/workflows/` — CI and publish pipelines
@@ -150,9 +150,9 @@ If you are an automated agent making changes: run the full test suite locally (`
 
 ## Cross-package impact awareness
 
-When editing the engine (`engine/src/`), changes can break downstream packages (updaters, plugins, interactions, bundles) that re-export or extend engine types. Always verify:
+When editing the engine (`foundation/engine/src/`), changes can break downstream packages (updaters, plugins, interactions, bundles) that re-export or extend engine types. Always verify:
 
-1. **Exported types**: If you rename or restructure an API, update `engine/src/exports.ts` and `engine/src/export-types.ts` so symbols remain reachable from `@tsparticles/engine`.
+1. **Exported types**: If you rename or restructure an API, update `foundation/engine/src/exports.ts` and `foundation/engine/src/export-types.ts` so symbols remain reachable from `@tsparticles/engine`.
 2. **Plugin option classes**: Many plugins implement `IOptionLoader` from the engine with their own `load()` method. Changing that interface breaks them all.
 3. **Inheritance chains**: Classes like `RangedAnimationValueWithRandom` and `AnimationOptions` are extended by multiple plugins. Their public API must remain stable.
 4. **Build impacted packages**: After engine changes, run `pnpm nx show projects --json | jq -r '.[]' | grep -vE "cli|website|palette" | xargs pnpm nx run-many -t build --projects` to rebuild all non-CLI/non-website packages from scratch.

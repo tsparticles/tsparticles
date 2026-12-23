@@ -1,4 +1,4 @@
-import type { ICoordinates, RangeValue } from "@tsparticles/engine";
+import type { ICoordinates, RangeValue } from "@tsparticles/core";
 
 /**
  */

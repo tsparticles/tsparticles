@@ -1,60 +1,36 @@
-import type { IOptionsColor, IRangedCoordinates, RecursivePartial } from "@tsparticles/engine";
+import type { IOptionsColor, RangeValue, RecursivePartial } from "@tsparticles/core";
 import type { IAbsorberLife } from "./IAbsorberLife.js";
 import type { IAbsorberSize } from "./IAbsorberSize.js";
 import type { IAbsorberSplit } from "./IAbsorberSplit.js";
+
+export interface IRangedCoordinates {
+  x: RangeValue;
+  y: RangeValue;
+}
 
 /**
  * Absorber options
  * [[include:Options/Plugins/Absorbers.md]]
  */
 export interface IAbsorber {
-  /**
-   * Absorber color
-   */
+  /** Absorber color */
   color: string | IOptionsColor;
-
-  /**
-   * Absorber destroy, this enable particle destruction, if disabled the particle will randomly respawn
-   */
+  /** Enables particle destruction, if disabled the particle is randomly respawned */
   destroy: boolean;
-
-  /**
-   * Absorber draggable, this enables dragging on absorbers
-   */
+  /** Enables dragging on absorbers */
   draggable: boolean;
-
-  /**
-   * Absorber life
-   */
+  /** Absorber life */
   life: IAbsorberLife;
-
-  /**
-   * Absorber name
-   */
+  /** Absorber name */
   name?: string;
-
-  /**
-   * Absorber opacity
-   */
+  /** Absorber opacity */
   opacity: number;
-
-  /**
-   * Absorber orbits, this enable particles orbiting while being attracted by the attracter
-   */
+  /** Enables particle orbits around the absorber */
   orbits: boolean;
-
-  /**
-   * Absorber position, percent values calculated on canvas size
-   */
+  /** Position in percentages of the canvas size */
   position?: RecursivePartial<IRangedCoordinates>;
-
-  /**
-   * Absorber size, these values will be used as pixels
-   */
+  /** Absorber size options */
   size: IAbsorberSize;
-
-  /**
-   * Absorber split, this splits the absorber in particles when it reaches its size limits
-   */
+  /** Splits the absorber after reaching a configured size limit */
   split: IAbsorberSplit;
 }

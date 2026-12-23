@@ -24,7 +24,7 @@ export async function loadMatrixPreset(engine: Engine): Promise<void> {
     ]);
 
     await Promise.all([
-      loadBasic(e),
+      loadBasic(e as Engine),
       loadShadowEffect(e),
       loadTrailPlugin(e),
       loadPoissonDiscPlugin(e),

@@ -1,28 +1,25 @@
 import {
-  type Container,
   type IDelta,
-  type IParticleUpdater,
   type RecursivePartial,
-  getRandom,
   getRangeValue,
   loadOptionProperty,
   percentDenominator,
-} from "@tsparticles/engine";
-import type { IOpacityParticlesOptions, OpacityParticle, OpacityParticlesOptions } from "./Types.js";
+} from "@tsparticles/core";
+import type { IOpacityParticlesOptions, OpacityContainer, OpacityParticle, OpacityParticlesOptions } from "./Types.js";
 import { initParticleNumericAnimationValue, updateAnimation } from "@tsparticles/animation-utils";
 import { Opacity } from "./Options/Classes/Opacity.js";
 
 /**
  * The opacity updater, it manages the opacity on each particle
  */
-export class OpacityUpdater implements IParticleUpdater {
+export class OpacityUpdater {
   readonly #container;
 
   /**
    * Constructor of opacity updater
    * @param container - The container to manage
    */
-  constructor(container: Container) {
+  constructor(container: OpacityContainer) {
     this.#container = container;
   }
 
@@ -39,16 +36,17 @@ export class OpacityUpdater implements IParticleUpdater {
       return;
     }
 
-    particle.opacity = initParticleNumericAnimationValue(opacityOptions, pxRatio);
+    particle.opacity = initParticleNumericAnimationValue(opacityOptions, pxRatio, this.#container.engine.getRandomFn());
 
     const opacityAnimation = opacityOptions.animation;
 
     if (opacityAnimation.enable) {
       particle.opacity.velocity =
-        (getRangeValue(opacityAnimation.speed) / percentDenominator) * this.#container.retina.reduceFactor;
+        (getRangeValue(opacityAnimation.speed, this.#container.engine.getRandomFn()) / percentDenominator) *
+        this.#container.retina.reduceFactor;
 
       if (!opacityAnimation.sync) {
-        particle.opacity.velocity *= getRandom();
+        particle.opacity.velocity *= this.#container.engine.getRandom();
       }
     }
   }

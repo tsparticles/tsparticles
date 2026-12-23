@@ -1,9 +1,13 @@
-// eslint-disable-next-line @typescript-eslint/no-magic-numbers
-export const MAX_REQUEST_BODY_BYTES = 1024 * 1024; // 1 MB
-// eslint-disable-next-line @typescript-eslint/no-magic-numbers
-export const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
-// eslint-disable-next-line @typescript-eslint/no-magic-numbers
-export const SESSION_SWEEP_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+const BYTES_PER_KIBIBYTE = 1024,
+  MILLISECONDS_PER_MINUTE = 60_000,
+  SESSION_IDLE_TIMEOUT_MINUTES = 30,
+  SESSION_SWEEP_INTERVAL_MINUTES = 5;
+
+export const MAX_REQUEST_BODY_BYTES = BYTES_PER_KIBIBYTE * BYTES_PER_KIBIBYTE; // 1 MB
+export const SESSION_IDLE_TIMEOUT_MS =
+  SESSION_IDLE_TIMEOUT_MINUTES * MILLISECONDS_PER_MINUTE;
+export const SESSION_SWEEP_INTERVAL_MS =
+  SESSION_SWEEP_INTERVAL_MINUTES * MILLISECONDS_PER_MINUTE;
 export const MAX_CONCURRENT_HTTP_SESSIONS = 500;
 export const MAX_HTTP_SESSIONS_PER_CLIENT = 10;
 

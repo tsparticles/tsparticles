@@ -1,4 +1,4 @@
-import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/engine";
+import { type IOptionLoader, type RecursivePartial, isNull, loadProperty } from "@tsparticles/core";
 import type { ISoundsMelody } from "../Interfaces/ISoundsMelody.js";
 import { SoundsNote } from "./SoundsNote.js";
 
