@@ -3960,10 +3960,10 @@ importers:
         version: 3.0.0(supports-color@10.2.2)
       ember-cli:
         specifier: ~7.1.0
-        version: 7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8)
+        version: 7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8)
       ember-cli-dependency-checker:
         specifier: ^3.4.0
-        version: 3.4.0(@babel/core@7.29.7(supports-color@10.2.2))(ember-cli@7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8))(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))
+        version: 3.4.0(@babel/core@7.29.7(supports-color@10.2.2))(ember-cli@7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8))(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))
       ember-cli-inject-live-reload:
         specifier: ^2.1.0
         version: 2.1.0
@@ -4683,7 +4683,7 @@ importers:
         version: 3.50.0
       nuxt:
         specifier: ^2.18.1
-        version: 2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(buffer@6.0.3)(consola@3.4.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(encoding@0.1.13)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)
+        version: 2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(buffer@6.0.3)(consola@3.4.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(encoding@0.1.13)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)
       tsparticles:
         specifier: workspace:*
         version: link:../../bundles/full/dist
@@ -4771,7 +4771,7 @@ importers:
         version: 10.4.1(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
       vue-loader:
         specifier: ^15.11.1
-        version: 15.11.1(@vue/compiler-sfc@3.5.41)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@5.2.7(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@4.47.0)
+        version: 15.11.1(@vue/compiler-sfc@3.5.41)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@5.2.7(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@4.47.0)
       vue-template-babel-compiler:
         specifier: ^2.0.0
         version: 2.0.0(supports-color@10.2.2)(vue-template-compiler@2.7.16)
@@ -6552,13 +6552,13 @@ importers:
         version: 8.72.1(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       '@vue/cli-plugin-babel':
         specifier: ^5.0.9
-        version: 5.0.9(affc36b71317f52fe2bb25618739a4b8)
+        version: 5.0.9(f79bde9ff0d2f4fc78c40a505b803d50)
       '@vue/cli-plugin-typescript':
         specifier: ^5.0.9
-        version: 5.0.9(32f025b3cbdb2f47c8edc8081007460a)
+        version: 5.0.9(f0b6a05602085199d368ff880bb7253e)
       '@vue/cli-service':
         specifier: ^5.0.9
-        version: 5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.9)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)
+        version: 5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.10)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)
       babel-loader:
         specifier: ^10.1.1
         version: 10.1.1(@babel/core@8.1.0)(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0)
@@ -6609,7 +6609,7 @@ importers:
         version: 10.4.1(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
       vue-loader:
         specifier: ^15.11.1
-        version: 15.11.1(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@7.1.4(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@4.47.0)
+        version: 15.11.1(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@7.1.4(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@4.47.0)
       vue-template-compiler:
         specifier: ^2.7.16
         version: 2.7.16
@@ -13710,10 +13710,10 @@ importers:
         version: 3.0.0(supports-color@10.2.2)
       ember-cli:
         specifier: ~7.1.0
-        version: 7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8)
+        version: 7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8)
       ember-cli-dependency-checker:
         specifier: ^3.4.0
-        version: 3.4.0(@babel/core@7.29.7(supports-color@10.2.2))(ember-cli@7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8))(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))
+        version: 3.4.0(@babel/core@7.29.7(supports-color@10.2.2))(ember-cli@7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8))(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))
       ember-cli-inject-live-reload:
         specifier: ^2.1.0
         version: 2.1.0
@@ -30362,6 +30362,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -32567,11 +32568,6 @@ packages:
     engines: {node: '>=0.4.7'}
     hasBin: true
 
-  handlebars@4.7.9:
-    resolution: {integrity: sha512-4E71E0rpOaQuJR2A3xDZ+GM1HyWYv1clR58tC8emQNeQe3RH7MAzSbat+V0wG78LQBo6m6bzSG/L4pBuCsgnUQ==}
-    engines: {node: '>=0.4.7'}
-    hasBin: true
-
   har-schema@2.0.0:
     resolution: {integrity: sha512-Oqluz6zhGX8cyRaTQlFMPw80bSJVG2x/cFb8ZPhUILGgHka9SsokCCOQgpveePerqidZOrT14ipqfJb7ILcW5Q==}
     engines: {node: '>=4'}
@@ -32835,6 +32831,7 @@ packages:
 
   html-minifier-next@6.2.11:
     resolution: {integrity: sha512-UvwXZq/9wJkfgHySATC8oEAHftjURGKJ00xAzTW2s6bITnEyjhiWWP+XNXwoJkloWYB/L3Ao0xC67/8Zuvc0qA==}
+    deprecated: Continued as html-minifier; see https://meiert.com/blog/html-minifier-next-to-html-minifier/
     hasBin: true
     peerDependencies:
       '@swc/core': ^1.15.7
@@ -36092,6 +36089,7 @@ packages:
   ng-packagr@22.2.5:
     resolution: {integrity: sha512-AlAruvF6HQa9TIMg17TyLRQ1gxIyTeJgF/KMABWdH0vCkzXE6PatQeTII0ukrkElSgahPRlZZwW/1bm3m7nJQA==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
+    deprecated: This package is deprecated. Use the Angular CLI library builder (@angular/build:library) instead.
     hasBin: true
     peerDependencies:
       '@angular/compiler-cli': ^22.0.0 || ^22.2.0-next || ^22.3.0-next
@@ -52464,12 +52462,12 @@ snapshots:
       - webpack-command
       - whiskers
 
-  '@nuxt/builder@2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)':
+  '@nuxt/builder@2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)':
     dependencies:
       '@nuxt/devalue': 2.0.2
       '@nuxt/utils': 2.18.1
       '@nuxt/vue-app': 2.18.1
-      '@nuxt/webpack': 2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)
+      '@nuxt/webpack': 2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)
       chalk: 4.1.2
       chokidar: 3.6.0
       consola: 3.4.2
@@ -54383,7 +54381,7 @@ snapshots:
       - webpack-command
       - whiskers
 
-  '@nuxt/webpack@2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)':
+  '@nuxt/webpack@2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)':
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@nuxt/babel-preset-app': 2.18.1(supports-color@10.2.2)(vue@2.7.16)
@@ -54423,7 +54421,7 @@ snapshots:
       ufo: 1.6.4
       upath: 2.0.1
       url-loader: 4.1.1(cssnano@9.9.0(postcss@8.5.26))(file-loader@6.2.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0)
-      vue-loader: 15.11.1(@vue/compiler-sfc@3.5.41)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@5.2.7(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@4.47.0)
+      vue-loader: 15.11.1(@vue/compiler-sfc@3.5.41)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@5.2.7(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@4.47.0)
       vue-style-loader: 4.1.3
       vue-template-compiler: 2.7.16
       watchpack: 2.5.2
@@ -59841,11 +59839,11 @@ snapshots:
 
   '@vue/cli-overlay@5.0.9': {}
 
-  '@vue/cli-plugin-babel@5.0.9(affc36b71317f52fe2bb25618739a4b8)':
+  '@vue/cli-plugin-babel@5.0.9(f79bde9ff0d2f4fc78c40a505b803d50)':
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@vue/babel-preset-app': 5.0.9(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)(vue@2.7.16)
-      '@vue/cli-service': 5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.9)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)
+      '@vue/cli-service': 5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.10)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)
       '@vue/cli-shared-utils': 5.0.9(encoding@0.1.13)
       babel-loader: 8.4.1(@babel/core@7.29.7(supports-color@10.2.2))(webpack@5.109.2)
       thread-loader: 3.0.4(webpack@5.109.2)
@@ -59869,18 +59867,18 @@ snapshots:
       - vue
       - webpack-cli
 
-  '@vue/cli-plugin-router@5.0.9(@vue/cli-service@5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.9)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1))(encoding@0.1.13)':
+  '@vue/cli-plugin-router@5.0.9(@vue/cli-service@5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.10)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1))(encoding@0.1.13)':
     dependencies:
-      '@vue/cli-service': 5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.9)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)
+      '@vue/cli-service': 5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.10)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)
       '@vue/cli-shared-utils': 5.0.9(encoding@0.1.13)
     transitivePeerDependencies:
       - encoding
 
-  '@vue/cli-plugin-typescript@5.0.9(32f025b3cbdb2f47c8edc8081007460a)':
+  '@vue/cli-plugin-typescript@5.0.9(f0b6a05602085199d368ff880bb7253e)':
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@types/webpack-env': 1.18.8
-      '@vue/cli-service': 5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.9)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)
+      '@vue/cli-service': 5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.10)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)
       '@vue/cli-shared-utils': 5.0.9(encoding@0.1.13)
       babel-loader: 8.4.1(@babel/core@7.29.7(supports-color@10.2.2))(webpack@5.109.2)
       fork-ts-checker-webpack-plugin: 6.5.3(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(typescript@6.0.3)(vue-template-compiler@2.7.16)(webpack@5.109.2)
@@ -59913,22 +59911,22 @@ snapshots:
       - uglify-js
       - webpack-cli
 
-  '@vue/cli-plugin-vuex@5.0.9(@vue/cli-service@5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.9)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1))':
+  '@vue/cli-plugin-vuex@5.0.9(@vue/cli-service@5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.10)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1))':
     dependencies:
-      '@vue/cli-service': 5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.9)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)
+      '@vue/cli-service': 5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.10)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)
 
-  '@vue/cli-service@5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.9)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)':
+  '@vue/cli-service@5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.10)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1)':
     dependencies:
       '@babel/helper-compilation-targets': 7.29.7
       '@soda/friendly-errors-webpack-plugin': 1.8.1(webpack@5.109.2)
       '@soda/get-current-script': 1.0.2
       '@types/minimist': 1.2.5
       '@vue/cli-overlay': 5.0.9
-      '@vue/cli-plugin-router': 5.0.9(@vue/cli-service@5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.9)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1))(encoding@0.1.13)
-      '@vue/cli-plugin-vuex': 5.0.9(@vue/cli-service@5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.9)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1))
+      '@vue/cli-plugin-router': 5.0.9(@vue/cli-service@5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.10)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1))(encoding@0.1.13)
+      '@vue/cli-plugin-vuex': 5.0.9(@vue/cli-service@5.0.9(@swc/core@1.16.22(@swc/helpers@0.5.23))(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.26))(csso@5.0.5)(ejs@3.1.10)(encoding@0.1.13)(esbuild@0.28.2)(hamljs@0.6.2)(handlebars@4.7.10)(html-minifier-terser@7.2.0)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(raw-loader@4.0.2(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(supports-color@10.2.2)(uglify-js@3.19.3)(underscore@1.13.8)(vue-template-compiler@2.7.16)(vue@2.7.16)(webpack-cli@7.3.1)(webpack-sources@3.5.1))
       '@vue/cli-shared-utils': 5.0.9(encoding@0.1.13)
-      '@vue/component-compiler-utils': 3.3.0(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)
-      '@vue/vue-loader-v15': vue-loader@15.11.1(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@6.11.0(webpack@5.109.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@5.109.2)
+      '@vue/component-compiler-utils': 3.3.0(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)
+      '@vue/vue-loader-v15': vue-loader@15.11.1(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@6.11.0(webpack@5.109.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@5.109.2)
       '@vue/web-component-wrapper': 1.3.0
       acorn: 8.17.0
       acorn-walk: 8.3.5
@@ -60175,73 +60173,6 @@ snapshots:
   '@vue/component-compiler-utils@3.3.0(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)':
     dependencies:
       consolidate: 0.15.1(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)
-      hash-sum: 1.0.2
-      lru-cache: 4.1.5
-      merge-source-map: 1.1.0
-      postcss: 7.0.39
-      postcss-selector-parser: 6.1.4
-      source-map: 0.6.1
-      vue-template-es2015-compiler: 1.9.1
-    optionalDependencies:
-      prettier: 2.8.8
-    transitivePeerDependencies:
-      - arc-templates
-      - atpl
-      - babel-core
-      - bracket-template
-      - coffee-script
-      - dot
-      - dust
-      - dustjs-helpers
-      - dustjs-linkedin
-      - eco
-      - ect
-      - ejs
-      - haml-coffee
-      - hamlet
-      - hamljs
-      - handlebars
-      - hogan.js
-      - htmling
-      - jade
-      - jazz
-      - jqtpl
-      - just
-      - liquid-node
-      - liquor
-      - lodash
-      - marko
-      - mote
-      - mustache
-      - nunjucks
-      - plates
-      - pug
-      - qejs
-      - ractive
-      - razor-tmpl
-      - react
-      - react-dom
-      - slm
-      - squirrelly
-      - swig
-      - swig-templates
-      - teacup
-      - templayed
-      - then-jade
-      - then-pug
-      - tinyliquid
-      - toffee
-      - twig
-      - twing
-      - underscore
-      - vash
-      - velocityjs
-      - walrus
-      - whiskers
-
-  '@vue/component-compiler-utils@3.3.0(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)':
-    dependencies:
-      consolidate: 0.15.1(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)
       hash-sum: 1.0.2
       lru-cache: 4.1.5
       merge-source-map: 1.1.0
@@ -63775,7 +63706,7 @@ snapshots:
   broccoli-middleware@2.1.2:
     dependencies:
       ansi-html: 0.0.9
-      handlebars: 4.7.9
+      handlebars: 4.7.10
       has-ansi: 3.0.0
       mime-types: 2.1.35
 
@@ -63940,7 +63871,7 @@ snapshots:
       connect: 3.7.0(supports-color@10.2.2)
       console-ui: 3.1.2
       findup-sync: 5.0.0
-      handlebars: 4.7.9
+      handlebars: 4.7.10
       heimdalljs: 0.2.6
       heimdalljs-logger: 0.1.10(supports-color@10.2.2)
       mime-types: 3.0.2
@@ -65131,25 +65062,12 @@ snapshots:
       pug: 3.0.4
       underscore: 1.13.8
 
-  consolidate@0.15.1(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8):
-    dependencies:
-      bluebird: 3.7.2
-    optionalDependencies:
-      ejs: 3.1.10
-      hamljs: 0.6.2
-      handlebars: 4.7.9
-      lodash: 4.18.1
-      mustache: 4.2.0
-      nunjucks: 3.2.4(chokidar@3.6.0)
-      pug: 3.0.4
-      underscore: 1.13.8
-
-  consolidate@1.0.4(@babel/core@7.29.7(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(underscore@1.13.8):
+  consolidate@1.0.4(@babel/core@7.29.7(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(underscore@1.13.8):
     optionalDependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       ejs: 3.1.10
       hamljs: 0.6.2
-      handlebars: 4.7.9
+      handlebars: 4.7.10
       lodash: 4.18.1
       mustache: 4.2.0
       nunjucks: 3.2.4(chokidar@3.6.0)
@@ -66892,7 +66810,7 @@ snapshots:
       debug: 4.4.3(supports-color@10.2.2)
       fs-extra: 10.1.0
       fs-tree-diff: 2.0.1(supports-color@10.2.2)
-      handlebars: 4.7.9
+      handlebars: 4.7.10
       is-subdir: 1.2.0
       js-string-escape: 1.0.1
       lodash: 4.18.1
@@ -66940,7 +66858,7 @@ snapshots:
       debug: 4.4.3(supports-color@10.2.2)
       fs-extra: 10.1.0
       fs-tree-diff: 2.0.1(supports-color@10.2.2)
-      handlebars: 4.7.9
+      handlebars: 4.7.10
       is-subdir: 1.2.0
       js-string-escape: 1.0.1
       lodash: 4.18.1
@@ -67033,11 +66951,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ember-cli-dependency-checker@3.4.0(@babel/core@7.29.7(supports-color@10.2.2))(ember-cli@7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8))(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2)):
+  ember-cli-dependency-checker@3.4.0(@babel/core@7.29.7(supports-color@10.2.2))(ember-cli@7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8))(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2)):
     dependencies:
       '@babel/eslint-parser': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))
       chalk: 4.1.2
-      ember-cli: 7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8)
+      ember-cli: 7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8)
       find-yarn-workspace-root: 2.0.0
       is-git-url: 1.0.0
       resolve: 1.22.12
@@ -67161,7 +67079,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ember-cli@7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8):
+  ember-cli@7.1.0(@babel/core@7.29.7(supports-color@10.2.2))(@types/node@26.6.6)(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8):
     dependencies:
       '@ember-tooling/blueprint-blueprint': 0.3.0
       '@ember-tooling/blueprint-model': 0.7.0(supports-color@10.2.2)
@@ -67241,7 +67159,7 @@ snapshots:
       silent-error: 1.1.1(supports-color@10.2.2)
       sort-package-json: 3.7.1
       symlink-or-copy: 1.3.1
-      testem: 3.20.1(@babel/core@7.29.7(supports-color@10.2.2))(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8)
+      testem: 3.20.1(@babel/core@7.29.7(supports-color@10.2.2))(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8)
       tiny-lr: 2.0.0(supports-color@10.2.2)
       tree-sync: 2.1.0(supports-color@10.2.2)
       walk-sync: 4.0.2
@@ -70694,15 +70612,6 @@ snapshots:
   handle-thing@2.0.1: {}
 
   handlebars@4.7.10:
-    dependencies:
-      minimist: 1.2.8
-      neo-async: 2.6.2
-      source-map: 0.6.1
-      wordwrap: 1.0.0
-    optionalDependencies:
-      uglify-js: 3.19.3
-
-  handlebars@4.7.9:
     dependencies:
       minimist: 1.2.8
       neo-async: 2.6.2
@@ -76265,10 +76174,10 @@ snapshots:
       - webpack-command
       - whiskers
 
-  nuxt@2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(buffer@6.0.3)(consola@3.4.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(encoding@0.1.13)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1):
+  nuxt@2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(buffer@6.0.3)(consola@3.4.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(encoding@0.1.13)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1):
     dependencies:
       '@nuxt/babel-preset-app': 2.18.1(supports-color@10.2.2)(vue@2.7.16)
-      '@nuxt/builder': 2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)
+      '@nuxt/builder': 2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)
       '@nuxt/cli': 2.18.1(buffer@6.0.3)(supports-color@10.2.2)
       '@nuxt/components': 2.2.1(consola@3.4.2)
       '@nuxt/config': 2.18.1
@@ -76281,7 +76190,7 @@ snapshots:
       '@nuxt/utils': 2.18.1
       '@nuxt/vue-app': 2.18.1
       '@nuxt/vue-renderer': 2.18.1
-      '@nuxt/webpack': 2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)
+      '@nuxt/webpack': 2.18.1(@vue/compiler-sfc@3.5.41)(bluebird@3.7.2)(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(supports-color@10.2.2)(tslib@2.9.1)(typescript@6.0.3)(underscore@1.13.8)(vue@2.7.16)(webpack-cli@7.3.1)
     transitivePeerDependencies:
       - '@vue/compiler-sfc'
       - arc-templates
@@ -84447,7 +84356,7 @@ snapshots:
       glob: 13.0.6
       minimatch: 10.2.6
 
-  testem@3.20.1(@babel/core@7.29.7(supports-color@10.2.2))(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8):
+  testem@3.20.1(@babel/core@7.29.7(supports-color@10.2.2))(debug@4.4.3(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(underscore@1.13.8):
     dependencies:
       '@xmldom/xmldom': 0.9.10
       backbone: 1.6.1
@@ -84455,7 +84364,7 @@ snapshots:
       chokidar: 5.0.0
       commander: 14.0.3
       compression: 1.8.1(supports-color@10.2.2)
-      consolidate: 1.0.4(@babel/core@7.29.7(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(underscore@1.13.8)
+      consolidate: 1.0.4(@babel/core@7.29.7(supports-color@10.2.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(underscore@1.13.8)
       execa: 9.6.1
       express: 5.3.0(supports-color@10.2.2)
       glob: 13.0.6
@@ -87366,9 +87275,9 @@ snapshots:
       - walrus
       - whiskers
 
-  vue-loader@15.11.1(@vue/compiler-sfc@3.5.41)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@5.2.7(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@4.47.0):
+  vue-loader@15.11.1(@vue/compiler-sfc@3.5.41)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@5.2.7(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@4.47.0):
     dependencies:
-      '@vue/component-compiler-utils': 3.3.0(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)
+      '@vue/component-compiler-utils': 3.3.0(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)
       css-loader: 5.2.7(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0)
       hash-sum: 1.0.2
       loader-utils: 1.4.2
@@ -87439,9 +87348,9 @@ snapshots:
       - walrus
       - whiskers
 
-  vue-loader@15.11.1(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@6.11.0(webpack@5.109.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@5.109.2):
+  vue-loader@15.11.1(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@6.11.0(webpack@5.109.2))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@5.109.2):
     dependencies:
-      '@vue/component-compiler-utils': 3.3.0(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)
+      '@vue/component-compiler-utils': 3.3.0(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)
       css-loader: 6.11.0(webpack@5.109.2)
       hash-sum: 1.0.2
       loader-utils: 1.4.2
@@ -87508,9 +87417,9 @@ snapshots:
       - walrus
       - whiskers
 
-  vue-loader@15.11.1(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@7.1.4(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@4.47.0):
+  vue-loader@15.11.1(@vue/compiler-sfc@3.5.44)(cache-loader@4.1.0(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(css-loader@7.1.4(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0))(cssnano@9.9.0(postcss@8.5.26))(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(js-yaml@4.3.0)(lightningcss@1.33.0)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(postcss@8.5.26)(prettier@3.10.1)(pug@3.0.4)(underscore@1.13.8)(vue-template-compiler@2.7.16)(webpack@4.47.0):
     dependencies:
-      '@vue/component-compiler-utils': 3.3.0(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.9)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)
+      '@vue/component-compiler-utils': 3.3.0(ejs@3.1.10)(hamljs@0.6.2)(handlebars@4.7.10)(lodash@4.18.1)(mustache@4.2.0)(nunjucks@3.2.4(chokidar@3.6.0))(pug@3.0.4)(underscore@1.13.8)
       css-loader: 7.1.4(cssnano@9.9.0(postcss@8.5.26))(js-yaml@4.3.0)(lightningcss@1.33.0)(postcss@8.5.26)(webpack@4.47.0)
       hash-sum: 1.0.2
       loader-utils: 1.4.2
