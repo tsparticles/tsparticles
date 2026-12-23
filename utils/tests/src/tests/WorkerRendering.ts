@@ -88,6 +88,295 @@ it("initializes worker text when an optional font fails to load", async () => {
   expect(load).toHaveBeenCalledWith("400 36px 'Example'");
 });
 
+it("forwards sounds preload, unmute and particle events to the host", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+
+  const posted: Record<string, unknown>[] = [],
+    registered = new Map<string, () => void>(),
+    mockContainer = {
+      actualOptions: {
+        sounds: {
+          enable: true,
+          volume: { value: 100 },
+          events: [
+            { event: "soundsUnmuted", audio: { source: "https://example.test/loop.mp3", loop: true } },
+            {
+              event: "particleRemoved",
+              audio: [
+                "https://example.test/explosion0.mp3",
+                "https://example.test/explosion1.mp3",
+                "https://example.test/explosion2.mp3",
+              ],
+            },
+            { event: "particleAdded", melodies: [{ notes: [{ duration: 100, value: ["C5"] }] }] },
+            { event: "particleDestroyed", notes: [{ duration: 100, value: ["E5"] }] },
+          ],
+        },
+      },
+      animationStatus: true,
+      canvas: {
+        renderCanvas: new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+        size: { width: workerSurfaceWidth, height: workerSurfaceHeight },
+      },
+      destroyed: false,
+      engine: {
+        addEventListener: vi.fn((eventName: string, callback: () => void) => {
+          registered.set(eventName, callback);
+        }),
+      },
+      interactionManager: {
+        interactivityData: {
+          mouse: { inside: false, clicking: false },
+        },
+        handleClickMode: vi.fn(),
+      },
+      particles: {
+        count: 0,
+        addParticle: vi.fn(),
+      },
+      retina: { pixelRatio: 1, reduceFactor: 1 },
+    };
+
+  vi.stubGlobal("postMessage", (message: Record<string, unknown>) => {
+    posted.push(message);
+  });
+
+  installWorkerRuntime({
+    register(engine) {
+      vi.spyOn(engine, "load").mockResolvedValue(
+        mockContainer as unknown as NonNullable<Awaited<ReturnType<typeof engine.load>>>,
+      );
+    },
+  });
+
+  window.onmessage?.(
+    new MessageEvent("message", {
+      data: {
+        type: "attach",
+        requestId: 1,
+        id: "sounds-worker",
+        element: new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+        options: mockContainer.actualOptions,
+      },
+    }),
+  );
+
+  await vi.waitFor(() => {
+    expect(posted).toContainEqual(
+      expect.objectContaining({
+        type: "worker-audio-preload",
+        sources: [
+          "https://example.test/loop.mp3",
+          "https://example.test/explosion0.mp3",
+          "https://example.test/explosion1.mp3",
+          "https://example.test/explosion2.mp3",
+        ],
+      }),
+    );
+  });
+
+  window.onmessage?.(
+    new MessageEvent("message", {
+      data: {
+        type: "pointer",
+        record: {
+          kind: "down",
+          layoutRevision: 1,
+          sequence: 1,
+          x: 10,
+          y: 10,
+          interactionId: 1,
+        },
+      },
+    }),
+  );
+
+  expect(posted).toContainEqual(
+    expect.objectContaining({
+      type: "worker-audio-cue",
+      eventName: "soundsUnmuted",
+      cues: [{ audio: { source: "https://example.test/loop.mp3", loop: true } }],
+    }),
+  );
+
+  registered.get("particleRemoved")?.();
+
+  expect(posted).toContainEqual(
+    expect.objectContaining({
+      type: "worker-audio-cue",
+      eventName: "particleRemoved",
+      cues: [
+        {
+          audio: [
+            "https://example.test/explosion0.mp3",
+            "https://example.test/explosion1.mp3",
+            "https://example.test/explosion2.mp3",
+          ],
+        },
+      ],
+    }),
+  );
+
+  registered.get("particleAdded")?.();
+  registered.get("particleDestroyed")?.();
+
+  expect(posted).toContainEqual(
+    expect.objectContaining({
+      type: "worker-audio-cue",
+      eventName: "particleAdded",
+      cues: [{ melodies: [{ notes: [{ duration: 100, value: ["C5"] }] }] }],
+    }),
+  );
+  expect(posted).toContainEqual(
+    expect.objectContaining({
+      type: "worker-audio-cue",
+      eventName: "particleDestroyed",
+      cues: [{ notes: [{ duration: 100, value: ["E5"] }] }],
+    }),
+  );
+});
+
+it("plays preloaded particleRemoved audio through the unlocked audio context", async () => {
+  const audioSources = [
+      "https://example.test/explosion0.mp3",
+      "https://example.test/explosion1.mp3",
+      "https://example.test/explosion2.mp3",
+    ],
+    audioPlay = vi.fn().mockResolvedValue(undefined),
+    sourceStart = vi.fn(),
+    decodeAudioData = vi.fn().mockResolvedValue({} as AudioBuffer);
+
+  class MockAudioContext {
+    readonly destination = {};
+    readonly resume = vi.fn().mockResolvedValue(undefined);
+
+    close(): Promise<void> {
+      return Promise.resolve();
+    }
+
+    createGain(): GainNode {
+      return { connect: vi.fn(), gain: { value: 0 } } as unknown as GainNode;
+    }
+
+    createBufferSource(): AudioBufferSourceNode {
+      return {
+        buffer: null,
+        connect: vi.fn(),
+        loop: false,
+        start: sourceStart,
+      } as unknown as AudioBufferSourceNode;
+    }
+
+    decodeAudioData(buffer: ArrayBuffer): Promise<AudioBuffer> {
+      return decodeAudioData(buffer);
+    }
+  }
+
+  class MockAudio {
+    currentTime = 0;
+    loop = false;
+    preload = "";
+    volume = 1;
+
+    play(): Promise<void> {
+      return audioPlay();
+    }
+
+    pause(): void {}
+  }
+
+  class AudioWorker {
+    readonly listeners = new Set<(event: MessageEvent<Record<string, unknown>>) => void>();
+
+    addEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.add(listener);
+    }
+
+    emit(data: Record<string, unknown>): void {
+      for (const listener of this.listeners) {
+        listener({ data } as MessageEvent<Record<string, unknown>>);
+      }
+    }
+
+    postMessage(message: Record<string, unknown>): void {
+      if (message["type"] === "attach") {
+        queueMicrotask(() => {
+          this.emit({ type: "ready", requestId: message["requestId"] });
+        });
+      } else if (message["type"] === "destroy") {
+        queueMicrotask(() => {
+          this.emit({ type: "destroyed", requestId: message["requestId"] });
+        });
+      }
+    }
+
+    removeEventListener(_type: string, listener: (event: MessageEvent<Record<string, unknown>>) => void): void {
+      this.listeners.delete(listener);
+    }
+
+    terminate(): void {
+      this.listeners.clear();
+    }
+  }
+
+  vi.stubGlobal("Audio", MockAudio);
+  vi.stubGlobal("AudioContext", MockAudioContext);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({
+      arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(8)),
+    }),
+  );
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("ResizeObserver", undefined);
+
+  const engine = createEngine(),
+    worker = new AudioWorker(),
+    host = createSceneHost({ engine, profile: { createWorker: () => worker as unknown as Worker } }),
+    scene = await host.load({
+      id: "sounds-audio-worker",
+      element: new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+      options: { worker: true, autoPlay: false, particles: { number: { value: 0 } } },
+    });
+
+  try {
+    expect(isWorkerSceneHandle(scene)).toBe(true);
+
+    worker.emit({ type: "worker-audio-preload", sources: audioSources });
+
+    await vi.waitFor(() => {
+      expect(decodeAudioData).toHaveBeenCalledTimes(audioSources.length);
+    });
+
+    if (!isWorkerSceneHandle(scene)) {
+      return;
+    }
+
+    await scene.updatePointer({
+      kind: "down",
+      layoutRevision: 1,
+      sequence: 1,
+      x: 10,
+      y: 10,
+    });
+    worker.emit({
+      type: "worker-audio-cue",
+      eventName: "particleRemoved",
+      cues: [{ audio: audioSources }],
+      volume: 100,
+    });
+
+    await vi.waitFor(() => {
+      expect(sourceStart).toHaveBeenCalledOnce();
+    });
+    expect(audioPlay).not.toHaveBeenCalled();
+  } finally {
+    if (isWorkerSceneHandle(scene)) {
+      await scene.destroy();
+    }
+  }
+});
+
 it("rejects non-finite transformed seeds and reopens the slot even when destroy throws", async () => {
   const addParticle = vi.fn(),
     destroy = vi.fn().mockImplementationOnce(() => {

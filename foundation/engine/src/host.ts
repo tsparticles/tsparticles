@@ -1051,22 +1051,6 @@ async function attachWorker(
             }),
           );
         }
-      } else if (type === "worker-audio-gesture") {
-        if (typeof AudioContext !== "undefined") {
-          workerAudioContext ??= new AudioContext();
-          void workerAudioContext.resume();
-        }
-        for (const audioElement of workerAudioElements.values()) {
-          audioElement.volume = 0;
-          void audioElement
-            .play()
-            .then(() => {
-              audioElement.pause();
-              audioElement.currentTime = 0;
-              audioElement.volume = 1;
-            })
-            .catch(() => undefined);
-        }
       } else if (type === "worker-audio-preload") {
         const sourcesValue: unknown = event.data["sources"];
 
@@ -1243,6 +1227,70 @@ async function attachWorker(
           await context.resume();
 
           for (const cue of cues) {
+            let directAudioSource: string | undefined,
+              directAudioLoop = false;
+
+            if (typeof cue === "string") {
+              directAudioSource = cue;
+            } else if (isRecord(cue) && typeof cue["source"] === "string") {
+              directAudioSource = cue["source"];
+              directAudioLoop = cue["loop"] === true;
+            }
+
+            if (directAudioSource) {
+              const cached = workerAudioBuffers.get(directAudioSource);
+
+              if (cached) {
+                const source = context.createBufferSource();
+
+                source.loop = directAudioLoop;
+                source.buffer = cached;
+                source.connect(gain);
+                source.start();
+              } else if (typeof Audio === "function") {
+                const audioElement = workerAudioElements.get(directAudioSource) ?? new Audio(directAudioSource);
+
+                audioElement.loop = directAudioLoop;
+                audioElement.volume = volumeValue;
+                audioElement.currentTime = 0;
+                workerAudioElements.set(directAudioSource, audioElement);
+                void audioElement.play().catch((error: unknown) => {
+                  if (typeof globalThis.CustomEvent === "function") {
+                    globalThis.dispatchEvent(
+                      new globalThis.CustomEvent("tsparticles-worker-audio-error", {
+                        detail: error instanceof Error ? error.message : String(error),
+                      }),
+                    );
+                  }
+                });
+              } else {
+                void fetch(directAudioSource)
+                  .then(response => response.arrayBuffer())
+                  .then(buffer => context.decodeAudioData(buffer))
+                  .then(decoded => {
+                    workerAudioBuffers.set(directAudioSource, decoded);
+
+                    const source = context.createBufferSource();
+
+                    source.loop = directAudioLoop;
+                    source.buffer = decoded;
+                    source.connect(gain);
+                    source.start();
+                  })
+                  .catch((error: unknown) => {
+                    if (typeof globalThis.CustomEvent === "function") {
+                      globalThis.dispatchEvent(
+                        new globalThis.CustomEvent("tsparticles-worker-audio-error", {
+                          detail: error instanceof Error ? error.message : String(error),
+                        }),
+                      );
+                    }
+                  });
+              }
+
+              continue;
+            }
+
             if (!isRecord(cue)) {
               continue;
             }
@@ -1352,6 +1400,12 @@ async function attachWorker(
               audioSources.push(audioValue);
             }
 
+            if (audioSources.length > 1) {
+              const selectedAudio = audioSources[Math.floor(Math.random() * audioSources.length)];
+
+              audioSources = selectedAudio === undefined ? [] : [selectedAudio];
+            }
+
             if (audioSources.length === 0 && workerAudioPreloadedSources.length > 0) {
               continue;
             }
@@ -1368,6 +1422,18 @@ async function attachWorker(
               }
 
               if (!sourceUrl) {
+                continue;
+              }
+
+              const cached = workerAudioBuffers.get(sourceUrl);
+
+              if (cached) {
+                const source = context.createBufferSource();
+
+                source.loop = loop;
+                source.buffer = cached;
+                source.connect(gain);
+                source.start();
                 continue;
               }
 
@@ -1401,39 +1467,28 @@ async function attachWorker(
                 continue;
               }
 
-              const cached = workerAudioBuffers.get(sourceUrl);
+              void fetch(sourceUrl)
+                .then(response => response.arrayBuffer())
+                .then(buffer => context.decodeAudioData(buffer))
+                .then(decoded => {
+                  workerAudioBuffers.set(sourceUrl, decoded);
 
-              if (cached) {
-                const source = context.createBufferSource();
+                  const source = context.createBufferSource();
 
-                source.loop = loop;
-                source.buffer = cached;
-                source.connect(gain);
-                source.start();
-              } else {
-                void fetch(sourceUrl)
-                  .then(response => response.arrayBuffer())
-                  .then(buffer => context.decodeAudioData(buffer))
-                  .then(decoded => {
-                    workerAudioBuffers.set(sourceUrl, decoded);
-
-                    const source = context.createBufferSource();
-
-                    source.loop = loop;
-                    source.buffer = decoded;
-                    source.connect(gain);
-                    source.start();
-                  })
-                  .catch((error: unknown) => {
-                    if (typeof globalThis.CustomEvent === "function") {
-                      globalThis.dispatchEvent(
-                        new globalThis.CustomEvent("tsparticles-worker-audio-error", {
-                          detail: error instanceof Error ? error.message : String(error),
-                        }),
-                      );
-                    }
-                  });
-              }
+                  source.loop = loop;
+                  source.buffer = decoded;
+                  source.connect(gain);
+                  source.start();
+                })
+                .catch((error: unknown) => {
+                  if (typeof globalThis.CustomEvent === "function") {
+                    globalThis.dispatchEvent(
+                      new globalThis.CustomEvent("tsparticles-worker-audio-error", {
+                        detail: error instanceof Error ? error.message : String(error),
+                      }),
+                    );
+                  }
+                });
             }
           }
         })();
@@ -1770,6 +1825,10 @@ async function attachWorker(
       updatePointer(record: WorkerPointerRecord): Promise<WorkerSceneSnapshot | undefined> {
         if (!active) {
           return Promise.resolve(undefined);
+        }
+
+        if (record.kind === "down" && workerAudioContext) {
+          void workerAudioContext.resume();
         }
 
         try {

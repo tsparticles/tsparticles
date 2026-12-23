@@ -385,7 +385,7 @@
     };
 
     if (workerMode) {
-      editor.update(transform(selectedOptions));
+      editor.update(transform(engine.pluginManager.configs[presetId]));
     } else {
       editor.update(transform(particles.options));
     }

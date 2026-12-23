@@ -104,60 +104,51 @@ self.onmessage = async event => {
           const audio = Array.isArray(event.audio) ? event.audio : [event.audio];
 
           for (const item of audio) {
-            if (item?.source) {
-              sources.push(item.source);
+            const source = typeof item === "string" ? item : item?.source;
+
+            if (typeof source === "string") {
+              sources.push(source);
             }
           }
         }
 
-        if (sources.length > 0) {
+        if (sounds.events.length > 0) {
           self.postMessage({
             type: "worker-audio-preload",
-            sources,
+            sources: [...new Set(sources)],
           });
         }
+
+        for (const event of sounds.events) {
+          const eventNames = Array.isArray(event.event) ? event.event : [event.event];
+
+          for (const eventName of eventNames) {
+            if (typeof eventName !== "string") {
+              continue;
+            }
+
+            engine.addEventListener(eventName, () => {
+              const audio = event.audio,
+                selectedAudio = Array.isArray(audio)
+                  ? audio[Math.floor(engine.getRandomFn()() * audio.length)]
+                  : audio;
+
+              self.postMessage({
+                type: "worker-audio-cue",
+                eventName,
+                volume: sounds.volume?.value ?? sounds.volume ?? 100,
+                cues: [
+                  {
+                    audio: selectedAudio,
+                    melodies: event.melodies,
+                    notes: event.notes,
+                  },
+                ],
+              });
+            });
+          }
+        }
       }
-
-      const originalDispatchEvent = engine.dispatchEvent.bind(engine);
-
-      engine.dispatchEvent = (eventName, args) => {
-        originalDispatchEvent(eventName, args);
-
-        if (!container) {
-          return;
-        }
-
-        const sounds = container.actualOptions.sounds;
-
-        if (!sounds?.enable) {
-          return;
-        }
-
-        const matchingEvents = sounds.events.filter(event => event.event === eventName);
-
-        if (matchingEvents.length === 0) {
-          return;
-        }
-
-        self.postMessage({
-          type: "worker-audio-cue",
-          eventName,
-          volume: sounds.volume?.value ?? sounds.volume ?? 100,
-          cues: matchingEvents.map(event => ({
-            audio: (() => {
-              const audio = event.audio;
-
-              if (Array.isArray(audio)) {
-                return audio[Math.floor(engine.getRandomFn() * audio.length)];
-              }
-
-              return audio;
-            })(),
-            melodies: event.melodies,
-            notes: event.notes,
-          })),
-        });
-      };
       attachReserved = false;
 
       self.postMessage({

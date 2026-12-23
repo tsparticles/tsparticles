@@ -212,7 +212,8 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
  * @param profile - optional worker-local plugin registration
  */
 export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
-  const scope = globalThis as WorkerScope,
+  const workerDefaultSoundVolume = 100,
+    scope = globalThis as WorkerScope,
     engine = createEngine();
 
   let container: Awaited<ReturnType<Engine["load"]>> | undefined,
@@ -227,7 +228,16 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
     pointerInside = false,
     pointerClicking = false,
     pointerInteractionId = 0,
-    pointerClickTime: number | undefined;
+    pointerClickTime: number | undefined,
+    workerSoundsCueSent = false,
+    workerSoundsCue:
+      | {
+          cues: unknown[];
+          eventName: string;
+          volume: number;
+        }
+      | undefined,
+    workerSoundSources: string[] = [];
   const callRequests = new Map<number, (value: unknown) => void>(),
     callErrors = new Map<number, (error: Error) => void>(),
     watchResolvers = new Map<
@@ -499,6 +509,96 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
             return;
           }
 
+          workerSoundsCueSent = false;
+          workerSoundSources = [];
+          workerSoundsCue = undefined;
+
+          const actualOptions = container.actualOptions as unknown as Record<string, unknown>,
+            sounds = isRecord(actualOptions["sounds"]) ? actualOptions["sounds"] : undefined,
+            soundEvents = sounds?.["enable"] === true && Array.isArray(sounds["events"]) ? sounds["events"] : [];
+
+          for (const soundEvent of soundEvents) {
+            if (!isRecord(soundEvent)) {
+              continue;
+            }
+
+            let eventNames: string[] = [];
+
+            if (Array.isArray(soundEvent["event"])) {
+              eventNames = soundEvent["event"].filter((item): item is string => typeof item === "string");
+            } else if (typeof soundEvent["event"] === "string") {
+              eventNames = [soundEvent["event"]];
+            }
+
+            const audio = soundEvent["audio"],
+              melodies = soundEvent["melodies"],
+              notes = soundEvent["notes"];
+
+            if (Array.isArray(audio)) {
+              for (const item of audio) {
+                if (typeof item === "string") {
+                  workerSoundSources.push(item);
+                } else if (isRecord(item) && typeof item["source"] === "string") {
+                  workerSoundSources.push(item["source"]);
+                }
+              }
+            } else if (typeof audio === "string") {
+              workerSoundSources.push(audio);
+            } else if (isRecord(audio) && typeof audio["source"] === "string") {
+              workerSoundSources.push(audio["source"]);
+            }
+
+            let cues: unknown[] = [];
+
+            if (Array.isArray(audio)) {
+              cues = [{ audio }];
+            } else if (audio !== undefined) {
+              cues = [{ audio }];
+            } else if (Array.isArray(melodies)) {
+              cues = [{ melodies }];
+            } else if (Array.isArray(notes)) {
+              cues = [{ notes }];
+            }
+
+            let volume = workerDefaultSoundVolume;
+
+            if (isRecord(sounds?.["volume"]) && typeof sounds["volume"]["value"] === "number") {
+              volume = sounds["volume"]["value"];
+            } else if (typeof sounds?.["volume"] === "number") {
+              volume = sounds["volume"];
+            }
+
+            if (eventNames.includes("soundsUnmuted") && sounds?.["autoPlay"] !== false) {
+              workerSoundsCue = {
+                cues,
+                eventName: "soundsUnmuted",
+                volume,
+              };
+            }
+
+            for (const eventName of eventNames) {
+              if (eventName === "soundsUnmuted") {
+                continue;
+              }
+
+              container.engine.addEventListener(eventName, () => {
+                scope.postMessage({
+                  type: "worker-audio-cue",
+                  eventName,
+                  cues,
+                  volume,
+                });
+              });
+            }
+          }
+
+          if (soundEvents.length > 0) {
+            scope.postMessage({
+              type: "worker-audio-preload",
+              sources: [...new Set(workerSoundSources)],
+            });
+          }
+
           if (message.initialPositions?.length) {
             const payloadOptions = message.options,
               optionsRecord = container.actualOptions as unknown as Record<string, unknown>,
@@ -685,6 +785,16 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
                   }
                 }
                 if (record.kind === "down") {
+                  if (!workerSoundsCueSent && workerSoundsCue) {
+                    workerSoundsCueSent = true;
+                    scope.postMessage({
+                      type: "worker-audio-cue",
+                      eventName: workerSoundsCue.eventName,
+                      cues: workerSoundsCue.cues,
+                      volume: workerSoundsCue.volume,
+                    });
+                  }
+
                   pointerClicking = true;
                   pointerDownPosition = { ...pointerPosition };
                   pointerInteractionId = record.interactionId ?? pointerInteractionId + 1;
