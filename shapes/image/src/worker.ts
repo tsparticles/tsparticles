@@ -1,8 +1,8 @@
-import type { Engine, ILoadParams } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import type { WorkerHostExtension } from "@tsparticles/worker/host";
 import { registerWorkerHostExtension } from "@tsparticles/worker/host";
 
-const registeredEngines = new WeakSet<Engine>(),
+const registeredEngines = new WeakSet<IEngine>(),
   imageProbeConcurrency = 4;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -120,12 +120,12 @@ async function prepareImages(options: unknown, signal?: AbortSignal): Promise<bo
 
 const imageWorkerExtension: WorkerHostExtension = {
   id: "shape-image",
-  async prepare(_params: ILoadParams, options: unknown, signal?: AbortSignal) {
+  async prepare(_params, options, signal) {
     return (await prepareImages(options, signal)) ? { options } : undefined;
   },
 };
 
-export function registerImageWorkerExtension(engine: Engine): void {
+export function registerImageWorkerExtension(engine: IEngine): void {
   if (registeredEngines.has(engine)) {
     return;
   }

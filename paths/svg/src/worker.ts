@@ -1,8 +1,8 @@
-import type { Engine, ILoadParams } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import type { WorkerHostExtension } from "@tsparticles/worker/host";
 import { registerWorkerHostExtension } from "@tsparticles/worker/host";
 
-const registeredEngines = new WeakSet<Engine>(),
+const registeredEngines = new WeakSet<IEngine>(),
   workerPointCount = 300;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -76,14 +76,14 @@ function prepareInlineSvgPath(options: unknown): unknown {
 
 const svgPathWorkerExtension: WorkerHostExtension = {
   id: "path-svg",
-  prepare(_params: ILoadParams, options: unknown) {
+  prepare(_params, options) {
     const prepared = prepareInlineSvgPath(options);
 
     return prepared === undefined ? undefined : { options: prepared };
   },
 };
 
-export function registerSvgPathWorkerExtension(engine: Engine): void {
+export function registerSvgPathWorkerExtension(engine: IEngine): void {
   if (registeredEngines.has(engine)) {
     return;
   }

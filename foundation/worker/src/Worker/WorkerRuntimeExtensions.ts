@@ -1,4 +1,5 @@
 import type { Container, Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import type { WorkerHostClient } from "../worker.js";
 
 export interface WorkerRuntimeExtensionContext {
@@ -16,9 +17,9 @@ export interface WorkerRuntimeExtension {
   snapshot?(context: WorkerRuntimeExtensionContext): unknown;
 }
 
-const extensions = new WeakMap<Engine, Map<string, WorkerRuntimeExtension>>();
+const extensions = new WeakMap<IEngine, Map<string, WorkerRuntimeExtension>>();
 
-export function registerWorkerRuntimeExtension(engine: Engine, extension: WorkerRuntimeExtension): void {
+export function registerWorkerRuntimeExtension(engine: IEngine, extension: WorkerRuntimeExtension): void {
   let engineExtensions = extensions.get(engine);
 
   if (!engineExtensions) {
@@ -35,6 +36,6 @@ export function registerWorkerRuntimeExtension(engine: Engine, extension: Worker
   engineExtensions.set(extension.id, extension);
 }
 
-export function getWorkerRuntimeExtensions(engine: Engine): readonly WorkerRuntimeExtension[] {
+export function getWorkerRuntimeExtensions(engine: IEngine): readonly WorkerRuntimeExtension[] {
   return [...(extensions.get(engine)?.values() ?? [])];
 }

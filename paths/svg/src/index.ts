@@ -1,5 +1,4 @@
 import { type MoveEngine, ensureBaseMoverLoaded } from "@tsparticles/plugin-move";
-import type { Engine } from "@tsparticles/engine";
 import type { IEngine } from "@tsparticles/core";
 
 import { SVGPathGenerator } from "./SVGPathGenerator.js";
@@ -14,7 +13,7 @@ export const svgPathName = "svgPathGenerator";
  */
 export async function loadSVGPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
-  registerSvgPathWorkerExtension(engine as Engine);
+  registerSvgPathWorkerExtension(engine);
 
   await engine.pluginManager.register(e => {
     const moveEngine = e as MoveEngine;

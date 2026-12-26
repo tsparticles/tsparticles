@@ -51,6 +51,9 @@
     "access": "public"
   },
   "type": "module",
+  "peerDependencies": {
+    "@tsparticles/core": "4.6.0"
+  },
   "dependencies": {
     "@tsparticles/engine": "4.6.0"
   }

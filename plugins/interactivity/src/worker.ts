@@ -1,12 +1,12 @@
 import type { WorkerHostExtension, WorkerPointerRecord } from "@tsparticles/worker/host";
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import type { InteractivityRuntimeContainer } from "./types.js";
 import { registerWorkerHostExtension } from "@tsparticles/worker/host";
 import { registerWorkerRuntimeExtension } from "@tsparticles/worker/worker";
 
-const registeredEngines = new WeakSet<Engine>();
+const registeredEngines = new WeakSet<IEngine>();
 
-export function registerInteractivityWorkerExtension(engine: Engine): void {
+export function registerInteractivityWorkerExtension(engine: IEngine): void {
   if (registeredEngines.has(engine)) {
     return;
   }

@@ -1,11 +1,11 @@
 import type { HostContractRegistry, WorkerHostExtension } from "@tsparticles/worker/host";
 import { defineContract, registerWorkerHostExtension } from "@tsparticles/worker/host";
-import type { Engine } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import type { WorkerRuntimeExtensionContext } from "@tsparticles/worker/worker";
 import { getNoteFrequency } from "./utils.js";
 import { registerWorkerRuntimeExtension } from "@tsparticles/worker/worker";
 
-const registeredEngines = new WeakSet<Engine>(),
+const registeredEngines = new WeakSet<IEngine>(),
   soundsContract = defineContract("@tsparticles/plugin-sounds", 1),
   defaultDuration = 0.25,
   maximumVolume = 100,
@@ -378,7 +378,7 @@ function sendSoundsCall(context: WorkerRuntimeExtensionContext, operation: strin
   });
 }
 
-export function registerSoundsWorkerExtension(engine: Engine): void {
+export function registerSoundsWorkerExtension(engine: IEngine): void {
   if (registeredEngines.has(engine)) {
     return;
   }

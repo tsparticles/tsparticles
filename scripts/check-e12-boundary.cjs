@@ -7,6 +7,7 @@ const intentionalEnginePackages = new Set(["utils/tests"]);
 const packageRoots = ["palettes", "plugins", "shapes", "paths", "effects", "interactions", "updaters", "utils"];
 const composerRoots = ["bundles", "wrappers", "demo", "presets", "templates", "websites"];
 const composerPackages = new Set(["utils/tests", "cli/commands/create-utils/files/empty-project"]);
+const engineIntegrationPackages = new Set(["foundation/worker"]);
 const explicitPackages = [
   "foundation/core",
   "foundation/engine",
@@ -304,8 +305,8 @@ function scanWorkspaceManifests(directory, directPackages = new Set()) {
 
     const isComposer = composerPackages.has(packageDirectory) || composerRoots.some(root => packageDirectory.startsWith(`${root}/`));
 
-    if (!isComposer) {
-      violations.push(`${path.relative(repositoryRoot, manifestPath)}: direct engine dependency outside an approved composer/test package`);
+    if (!isComposer && !engineIntegrationPackages.has(packageDirectory)) {
+      violations.push(`${path.relative(repositoryRoot, manifestPath)}: direct engine dependency outside an approved composer/integration/test package`);
     }
   }
 
@@ -381,5 +382,5 @@ if (violations.length) {
   process.stderr.write(`${uniqueViolations.map(violation => `- ${violation}`).join("\n")}\n`);
   process.exitCode = 1;
 } else {
-  process.stdout.write(`E12 engine boundary passed; ${directEnginePackages.size} direct engine packages are classified as composer/app/test consumers.\n`);
+  process.stdout.write(`E12 engine boundary passed; ${directEnginePackages.size} direct engine packages are classified as composer/app/integration/test consumers.\n`);
 }

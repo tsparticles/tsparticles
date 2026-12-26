@@ -66,13 +66,11 @@
   },
   "peerDependencies": {
     "@tsparticles/core": "workspace:*",
-    "@tsparticles/engine": "workspace:*",
     "@tsparticles/worker": "workspace:*"
   },
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
     "@tsparticles/core": "workspace:*",
-    "@tsparticles/engine": "workspace:*",
     "@tsparticles/worker": "workspace:*"
   },
   "publishConfig": {

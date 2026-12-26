@@ -1,4 +1,3 @@
-import type { Engine } from "@tsparticles/engine";
 import type { IEngine } from "@tsparticles/core";
 import type { SoundsEngine } from "./types.js";
 
@@ -16,7 +15,7 @@ export async function loadSoundsPlugin(engine: IEngine): Promise<void> {
       import("./worker.js"),
     ]);
 
-    registerSoundsWorkerExtension(e as Engine);
+    registerSoundsWorkerExtension(e);
     e.pluginManager.addPlugin(new SoundsPlugin(e as SoundsEngine));
   });
 }

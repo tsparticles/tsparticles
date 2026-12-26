@@ -1,5 +1,6 @@
-import type { Engine, ILoadParams } from "@tsparticles/engine";
 import type { HostContractRegistry } from "./HostContractRegistry.js";
+import type { IEngine } from "@tsparticles/core";
+import type { ILoadParams } from "@tsparticles/engine";
 import type { WorkerPointerRecord } from "../host.js";
 
 export interface WorkerHostPreparation {
@@ -19,9 +20,9 @@ export interface WorkerHostExtension {
   register?(registry: HostContractRegistry): void;
 }
 
-const extensions = new WeakMap<Engine, Map<string, WorkerHostExtension>>();
+const extensions = new WeakMap<IEngine, Map<string, WorkerHostExtension>>();
 
-export function registerWorkerHostExtension(engine: Engine, extension: WorkerHostExtension): void {
+export function registerWorkerHostExtension(engine: IEngine, extension: WorkerHostExtension): void {
   let engineExtensions = extensions.get(engine);
 
   if (!engineExtensions) {
@@ -38,6 +39,6 @@ export function registerWorkerHostExtension(engine: Engine, extension: WorkerHos
   engineExtensions.set(extension.id, extension);
 }
 
-export function getWorkerHostExtensions(engine: Engine): readonly WorkerHostExtension[] {
+export function getWorkerHostExtensions(engine: IEngine): readonly WorkerHostExtension[] {
   return [...(extensions.get(engine)?.values() ?? [])];
 }

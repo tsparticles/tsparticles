@@ -1,10 +1,10 @@
-import type { Engine, ILoadParams } from "@tsparticles/engine";
+import type { IEngine } from "@tsparticles/core";
 import type { WorkerHostExtension } from "@tsparticles/worker/host";
 import type { WorkerRuntimeExtensionContext } from "@tsparticles/worker/worker";
 import { registerWorkerHostExtension } from "@tsparticles/worker/host";
 import { registerWorkerRuntimeExtension } from "@tsparticles/worker/worker";
 
-const registeredEngines = new WeakSet<Engine>(),
+const registeredEngines = new WeakSet<IEngine>(),
   defaultSampleCount = 400,
   half = 0.5;
 
@@ -136,7 +136,7 @@ async function preparePolygon(options: unknown, signal?: AbortSignal): Promise<P
 
 const polygonWorkerExtension: WorkerHostExtension = {
   id: "polygon-mask",
-  async prepare(_params: ILoadParams, options: unknown, signal?: AbortSignal) {
+  async prepare(_params, options, signal) {
     try {
       const data = await preparePolygon(options, signal);
 
@@ -151,7 +151,7 @@ const polygonWorkerExtension: WorkerHostExtension = {
   },
 };
 
-export function registerPolygonMaskWorkerExtension(engine: Engine): void {
+export function registerPolygonMaskWorkerExtension(engine: IEngine): void {
   if (registeredEngines.has(engine)) {
     return;
   }

@@ -6581,6 +6581,9 @@ importers:
       '@tsparticles/cli-build':
         specifier: workspace:*
         version: link:../../cli/packages/cli-build
+      '@tsparticles/core':
+        specifier: workspace:*
+        version: link:../core/dist
       '@tsparticles/rolldown-plugin':
         specifier: workspace:*
         version: link:../../cli/utils/rolldown-plugin
@@ -9816,9 +9819,6 @@ importers:
       '@tsparticles/cli-build':
         specifier: workspace:*
         version: link:../../cli/packages/cli-build
-      '@tsparticles/engine':
-        specifier: workspace:*
-        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-move':
         specifier: workspace:*
         version: link:../../plugins/move/dist
@@ -10376,9 +10376,6 @@ importers:
       '@tsparticles/core':
         specifier: workspace:*
         version: link:../../foundation/core/dist
-      '@tsparticles/engine':
-        specifier: workspace:*
-        version: link:../../foundation/engine/dist
       '@tsparticles/worker':
         specifier: workspace:*
         version: link:../../foundation/worker/dist
@@ -10433,9 +10430,6 @@ importers:
       '@tsparticles/core':
         specifier: workspace:*
         version: link:../../foundation/core/dist
-      '@tsparticles/engine':
-        specifier: workspace:*
-        version: link:../../foundation/engine/dist
       '@tsparticles/worker':
         specifier: workspace:*
         version: link:../../foundation/worker/dist
@@ -10460,9 +10454,6 @@ importers:
       '@tsparticles/core':
         specifier: workspace:*
         version: link:../../foundation/core/dist
-      '@tsparticles/engine':
-        specifier: workspace:*
-        version: link:../../foundation/engine/dist
       '@tsparticles/worker':
         specifier: workspace:*
         version: link:../../foundation/worker/dist
@@ -10496,9 +10487,6 @@ importers:
       '@tsparticles/core':
         specifier: workspace:*
         version: link:../../foundation/core/dist
-      '@tsparticles/engine':
-        specifier: workspace:*
-        version: link:../../foundation/engine/dist
       '@tsparticles/worker':
         specifier: workspace:*
         version: link:../../foundation/worker/dist
@@ -11257,9 +11245,6 @@ importers:
       '@tsparticles/core':
         specifier: workspace:*
         version: link:../../foundation/core/dist
-      '@tsparticles/engine':
-        specifier: workspace:*
-        version: link:../../foundation/engine/dist
       '@tsparticles/worker':
         specifier: workspace:*
         version: link:../../foundation/worker/dist
