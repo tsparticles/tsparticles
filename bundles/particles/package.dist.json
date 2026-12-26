@@ -100,6 +100,7 @@
   "dependencies": {
     "@tsparticles/basic": "4.6.0",
     "@tsparticles/engine": "4.6.0",
+    "@tsparticles/worker": "4.6.0",
     "@tsparticles/interaction-particles-collisions": "4.6.0",
     "@tsparticles/interaction-particles-links": "4.6.0",
     "@tsparticles/plugin-interactivity": "4.6.0"

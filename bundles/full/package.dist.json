@@ -120,6 +120,7 @@
   },
   "dependencies": {
     "@tsparticles/engine": "4.6.0",
+    "@tsparticles/worker": "4.6.0",
     "@tsparticles/interaction-external-drag": "4.6.0",
     "@tsparticles/interaction-external-trail": "4.6.0",
     "@tsparticles/plugin-absorbers": "4.6.0",

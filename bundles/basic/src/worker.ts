@@ -1,4 +1,4 @@
-import { installWorkerRuntime } from "@tsparticles/engine/worker";
+import { installWorkerRuntime } from "@tsparticles/worker/worker";
 import { loadBasic } from "./index.js";
 
 installWorkerRuntime({

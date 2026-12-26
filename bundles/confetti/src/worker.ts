@@ -1,5 +1,5 @@
 import { createConfetti } from "./confetti.js";
-import { installWorkerRuntime } from "@tsparticles/engine/worker";
+import { installWorkerRuntime } from "@tsparticles/worker/worker";
 
 installWorkerRuntime({
   register: async engine => {

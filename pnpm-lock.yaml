@@ -566,6 +566,9 @@ importers:
       '@tsparticles/updater-orbit':
         specifier: workspace:*
         version: link:../../updaters/orbit/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       tsparticles:
         specifier: workspace:*
         version: link:../full/dist
@@ -613,6 +616,9 @@ importers:
       '@tsparticles/updater-size':
         specifier: workspace:*
         version: link:../../updaters/size/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -672,6 +678,9 @@ importers:
       '@tsparticles/updater-wobble':
         specifier: workspace:*
         version: link:../../updaters/wobble/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -716,6 +725,9 @@ importers:
       '@tsparticles/updater-rotate':
         specifier: workspace:*
         version: link:../../updaters/rotate/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -769,6 +781,9 @@ importers:
       '@tsparticles/updater-wobble':
         specifier: workspace:*
         version: link:../../updaters/wobble/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -795,6 +810,9 @@ importers:
       '@tsparticles/plugin-interactivity':
         specifier: workspace:*
         version: link:../../plugins/interactivity/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -847,6 +865,9 @@ importers:
       '@tsparticles/updater-life':
         specifier: workspace:*
         version: link:../../updaters/life/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -942,6 +963,9 @@ importers:
       '@tsparticles/updater-rotate':
         specifier: workspace:*
         version: link:../../updaters/rotate/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -3635,6 +3659,9 @@ importers:
       '@tsparticles/updater-wobble':
         specifier: workspace:*
         version: link:../../updaters/wobble/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       angular-confetti:
         specifier: workspace:*
         version: link:../../wrappers/angular-confetti/dist/ng-confetti
@@ -4309,6 +4336,9 @@ importers:
       '@tsparticles/updater-wobble':
         specifier: workspace:*
         version: link:../../updaters/wobble/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       ionicons:
         specifier: ^8.1.0
         version: 8.1.0
@@ -4597,6 +4627,9 @@ importers:
       '@tsparticles/slim':
         specifier: workspace:*
         version: link:../../bundles/slim/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -4752,6 +4785,9 @@ importers:
       '@tsparticles/preact':
         specifier: workspace:*
         version: link:../../wrappers/preact
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       preact:
         specifier: ^10.29.8
         version: 10.29.8(preact-render-to-string@6.7.0)
@@ -6202,6 +6238,9 @@ importers:
       '@tsparticles/updater-wobble':
         specifier: workspace:*
         version: link:../../updaters/wobble/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       tsparticles:
         specifier: workspace:*
         version: link:../../bundles/full/dist
@@ -6524,6 +6563,20 @@ importers:
       '@tsparticles/core':
         specifier: workspace:*
         version: link:../core/dist
+    devDependencies:
+      '@tsparticles/cli-build':
+        specifier: workspace:*
+        version: link:../../cli/packages/cli-build
+      '@tsparticles/rolldown-plugin':
+        specifier: workspace:*
+        version: link:../../cli/utils/rolldown-plugin
+    publishDirectory: dist
+
+  foundation/worker:
+    dependencies:
+      '@tsparticles/engine':
+        specifier: workspace:*
+        version: link:../engine/dist
     devDependencies:
       '@tsparticles/cli-build':
         specifier: workspace:*
@@ -9763,9 +9816,15 @@ importers:
       '@tsparticles/cli-build':
         specifier: workspace:*
         version: link:../../cli/packages/cli-build
+      '@tsparticles/engine':
+        specifier: workspace:*
+        version: link:../../foundation/engine/dist
       '@tsparticles/plugin-move':
         specifier: workspace:*
         version: link:../../plugins/move/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     publishDirectory: dist
 
   paths/zigzag:
@@ -10317,6 +10376,12 @@ importers:
       '@tsparticles/core':
         specifier: workspace:*
         version: link:../../foundation/core/dist
+      '@tsparticles/engine':
+        specifier: workspace:*
+        version: link:../../foundation/engine/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     publishDirectory: dist
 
   plugins/manualParticles:
@@ -10368,6 +10433,12 @@ importers:
       '@tsparticles/core':
         specifier: workspace:*
         version: link:../../foundation/core/dist
+      '@tsparticles/engine':
+        specifier: workspace:*
+        version: link:../../foundation/engine/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     publishDirectory: dist
 
   plugins/responsive:
@@ -10389,6 +10460,12 @@ importers:
       '@tsparticles/core':
         specifier: workspace:*
         version: link:../../foundation/core/dist
+      '@tsparticles/engine':
+        specifier: workspace:*
+        version: link:../../foundation/engine/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     publishDirectory: dist
 
   plugins/themes:
@@ -10419,6 +10496,12 @@ importers:
       '@tsparticles/core':
         specifier: workspace:*
         version: link:../../foundation/core/dist
+      '@tsparticles/engine':
+        specifier: workspace:*
+        version: link:../../foundation/engine/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     publishDirectory: dist
 
   presets/ambient:
@@ -11174,6 +11257,12 @@ importers:
       '@tsparticles/core':
         specifier: workspace:*
         version: link:../../foundation/core/dist
+      '@tsparticles/engine':
+        specifier: workspace:*
+        version: link:../../foundation/engine/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
     publishDirectory: dist
 
   shapes/infinity:
@@ -12279,6 +12368,9 @@ importers:
       '@tsparticles/updater-wobble':
         specifier: workspace:*
         version: link:../../updaters/wobble/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       '@types/jsdom':
         specifier: ^30.0.0
         version: 30.0.0
@@ -13125,6 +13217,9 @@ importers:
       '@tsparticles/engine':
         specifier: workspace:*
         version: link:../../foundation/engine/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       rxjs:
         specifier: ~7.8.2
         version: 7.8.2
@@ -13756,6 +13851,9 @@ importers:
       '@tsparticles/engine':
         specifier: workspace:*
         version: link:../../foundation/engine/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       lit:
         specifier: ^3.3.3
         version: 3.3.3
@@ -13893,6 +13991,9 @@ importers:
       '@tsparticles/prettier-config':
         specifier: workspace:*
         version: link:../../cli/utils/prettier-config
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -14007,6 +14108,9 @@ importers:
       '@tsparticles/engine':
         specifier: workspace:*
         version: link:../../foundation/engine/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.0
@@ -14133,6 +14237,9 @@ importers:
       '@tsparticles/prettier-config':
         specifier: workspace:*
         version: link:../../cli/utils/prettier-config
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -14224,6 +14331,9 @@ importers:
       '@tsparticles/engine':
         specifier: workspace:*
         version: link:../../foundation/engine/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       '@typescript-eslint/eslint-plugin':
         specifier: ^8.72.1
         version: 8.72.1(@typescript-eslint/parser@8.72.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
@@ -14288,6 +14398,9 @@ importers:
       '@tsparticles/prettier-config':
         specifier: workspace:*
         version: link:../../cli/utils/prettier-config
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -14364,6 +14477,9 @@ importers:
       '@tsparticles/prettier-config':
         specifier: workspace:*
         version: link:../../cli/utils/prettier-config
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12

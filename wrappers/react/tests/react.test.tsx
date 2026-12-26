@@ -32,7 +32,7 @@ vi.mock("@tsparticles/engine", () => ({
   },
 }));
 
-vi.mock("@tsparticles/engine/host", () => ({
+vi.mock("@tsparticles/worker/host", () => ({
   createSceneHost: sceneHostMock,
 }));
 

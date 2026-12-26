@@ -1,55 +1,27 @@
-import type { ICanvasMetrics, ILoadParams } from "./Core/Interfaces/ILoadParams.js";
-import type { Engine } from "./Core/Engine/Engine.js";
-import type { ISourceOptions } from "./Types/ISourceOptions.js";
-import { createEngine } from "./createEngine.js";
+import type { Engine, ICanvasMetrics, ILoadParams, ISourceOptions } from "@tsparticles/engine";
+import type {
+  HostContract,
+  WorkerClickHit,
+  WorkerClickSubscription,
+  WorkerPointerRecord,
+  WorkerWheelRecord,
+} from "./host.js";
+import type { WorkerRuntimeExtensionContext } from "./Worker/WorkerRuntimeExtensions.js";
+import { createEngine } from "@tsparticles/engine";
+import { getWorkerRuntimeExtensions } from "./Worker/WorkerRuntimeExtensions.js";
+export type { WorkerClickHit, WorkerClickSubscription, WorkerPointerRecord, WorkerWheelRecord } from "./host.js";
+export { registerWorkerRuntimeExtension } from "./Worker/WorkerRuntimeExtensions.js";
+export type { WorkerRuntimeExtension, WorkerRuntimeExtensionContext } from "./Worker/WorkerRuntimeExtensions.js";
 
 export interface WorkerRuntimeProfile {
   register?(engine: Engine, host: WorkerHostClient): void | Promise<void>;
 }
 
-export interface WorkerHostContract {
-  readonly id: string;
-  readonly major: number;
-}
+export type WorkerHostContract = HostContract;
 
 export interface WorkerHostWatchSubscription<T> {
   readonly current: T | undefined;
   close(): void;
-}
-
-export interface WorkerPointerRecord {
-  readonly clickTime?: number;
-  readonly interactionId?: number;
-  readonly kind: "move" | "down" | "up" | "leave";
-  readonly layoutRevision: number;
-  readonly pointerId: number | undefined;
-  readonly pointerType: string | undefined;
-  readonly sequence: number;
-  readonly tapDuration?: number;
-  readonly x: number | undefined;
-  readonly y: number | undefined;
-}
-
-export interface WorkerClickHit {
-  readonly id: number;
-  readonly x: number;
-  readonly y: number;
-}
-
-export interface WorkerClickSubscription {
-  readonly id: number;
-  close(): void;
-  query(record: WorkerPointerRecord): Promise<WorkerClickHit[]>;
-}
-
-export interface WorkerWheelRecord {
-  readonly ctrlKey: boolean;
-  readonly deltaY: number;
-  readonly layoutRevision: number;
-  readonly metaKey: boolean;
-  readonly sequence: number;
-  readonly x: number;
-  readonly y: number;
 }
 
 export interface WorkerHostClient {
@@ -66,8 +38,8 @@ export interface WorkerHostClient {
 interface AttachMessage {
   canvasMetrics?: ICanvasMetrics;
   element: OffscreenCanvas;
+  extensions?: Record<string, unknown>;
   id: string;
-  initialPositions?: { x: number; y: number }[];
   options?: ISourceOptions;
   requestId?: number;
   type: "attach";
@@ -89,8 +61,7 @@ type WorkerScope = typeof globalThis & {
   postMessage(message: unknown, transfer?: Transferable[]): void;
 };
 
-const hostOperationTimeout = 8000,
-  workerHalf = 0.5;
+const hostOperationTimeout = 8000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -125,10 +96,8 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
         ? {
             canvasMetrics: value["canvasMetrics"] as ICanvasMetrics | undefined,
             element: element as OffscreenCanvas,
+            extensions: isRecord(value["extensions"]) ? value["extensions"] : undefined,
             id,
-            initialPositions: Array.isArray(value["initialPositions"])
-              ? (value["initialPositions"] as { x: number; y: number }[])
-              : undefined,
             options: value["options"] as ISourceOptions | undefined,
             requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined,
             type,
@@ -207,50 +176,46 @@ function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
   }
 }
 
+function getWorkerExtensionSnapshots(engine: Engine, context: WorkerRuntimeExtensionContext): Record<string, unknown> {
+  const snapshots: Record<string, unknown> = {};
+
+  for (const extension of getWorkerRuntimeExtensions(engine)) {
+    const snapshot = extension.snapshot?.(context);
+
+    if (snapshot !== undefined) {
+      snapshots[extension.id] = snapshot;
+    }
+  }
+
+  return snapshots;
+}
+
 /**
  * Installs a minimal scene runtime in a dedicated module worker.
  * @param profile - optional worker-local plugin registration
  */
 export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
-  const workerDefaultSoundVolume = 100,
-    scope = globalThis as WorkerScope,
+  const scope = globalThis as WorkerScope,
     engine = createEngine();
 
   let container: Awaited<ReturnType<Engine["load"]>> | undefined,
+    extensionContext: WorkerRuntimeExtensionContext | undefined,
     attachReserved = false,
     nextHostRequestId = 0,
-    nextHostSubscriptionId = 0,
-    pointerSequence = 0,
-    pointerLayoutRevision = 0,
-    pointerPosition: { x: number; y: number } | undefined,
-    pointerDownPosition: { x: number; y: number } | undefined,
-    pointerClickPosition: { x: number; y: number } | undefined,
-    pointerInside = false,
-    pointerClicking = false,
-    pointerInteractionId = 0,
-    pointerClickTime: number | undefined,
-    workerSoundsCueSent = false,
-    workerSoundsCue:
-      | {
-          cues: unknown[];
-          eventName: string;
-          volume: number;
-        }
-      | undefined,
-    workerSoundSources: string[] = [];
+    nextHostSubscriptionId = 0;
   const callRequests = new Map<number, (value: unknown) => void>(),
     callErrors = new Map<number, (error: Error) => void>(),
     watchResolvers = new Map<
       number,
       {
         reject(error: Error): void;
-        resolve(subscription: WorkerHostWatchSubscription<unknown>): void;
+        resolve(): void;
       }
     >(),
     watchSubscriptions = new Map<
       number,
       {
-        close(): void;
+        subscription: WorkerHostWatchSubscription<unknown>;
         setCurrent(value: unknown): void;
       }
     >(),
@@ -305,12 +270,27 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
 
         return new Promise((resolve, reject) => {
           let current: T | undefined,
-            closed = false;
-          const timer = setTimeout(() => {
+            closed = false,
+            settled = false;
+          const rejectWatch = (error: Error): void => {
+              if (settled) {
+                return;
+              }
+
+              settled = true;
+              clearTimeout(timer);
+              signal?.removeEventListener("abort", onAbort);
               watchResolvers.delete(subscriptionId);
               watchSubscriptions.delete(subscriptionId);
-              reject(new Error("Host watch timed out"));
-            }, hostOperationTimeout),
+              reject(error);
+            },
+            onAbort = (): void => {
+              if (!settled) {
+                rejectWatch(new DOMException("Host watch was cancelled", "AbortError"));
+              }
+
+              subscription.close();
+            },
             subscription: WorkerHostWatchSubscription<T> = {
               get current(): T | undefined {
                 return current;
@@ -322,16 +302,18 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
 
                 closed = true;
                 clearTimeout(timer);
+                signal?.removeEventListener("abort", onAbort);
                 watchResolvers.delete(subscriptionId);
                 watchSubscriptions.delete(subscriptionId);
                 scope.postMessage({ type: "host-watch-close", subscriptionId });
               },
-            };
+            },
+            timer = setTimeout(() => {
+              rejectWatch(new Error("Host watch timed out"));
+            }, hostOperationTimeout);
 
           watchSubscriptions.set(subscriptionId, {
-            close(): void {
-              subscription.close();
-            },
+            subscription,
             setCurrent(value: unknown): void {
               if (!closed) {
                 current = value as T;
@@ -340,15 +322,20 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           });
           watchResolvers.set(subscriptionId, {
             reject: error => {
-              clearTimeout(timer);
-              watchSubscriptions.delete(subscriptionId);
-              reject(error);
+              rejectWatch(error);
             },
-            resolve: value => {
+            resolve: () => {
+              if (settled) {
+                return;
+              }
+
+              settled = true;
               clearTimeout(timer);
-              resolve(value as WorkerHostWatchSubscription<T>);
+              resolve(subscription);
             },
           });
+
+          signal?.addEventListener("abort", onAbort, { once: true });
 
           try {
             scope.postMessage({
@@ -359,18 +346,7 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
               subscriptionId,
             });
           } catch (error) {
-            watchResolvers.delete(subscriptionId);
-            watchSubscriptions.delete(subscriptionId);
-            reject(error instanceof Error ? error : new Error("Host watch could not be posted"));
-          }
-          if (signal) {
-            signal.addEventListener(
-              "abort",
-              () => {
-                subscription.close();
-              },
-              { once: true },
-            );
+            rejectWatch(error instanceof Error ? error : new Error("Host watch could not be posted"));
           }
         });
       },
@@ -432,10 +408,10 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
       }
 
       if (type === "host-watch-initial" && subscriptionId !== undefined) {
-        const subscription = watchSubscriptions.get(subscriptionId);
+        const watch = watchSubscriptions.get(subscriptionId);
 
-        subscription?.setCurrent(event.data["value"]);
-        watchResolvers.get(subscriptionId)?.resolve(subscription as unknown as WorkerHostWatchSubscription<unknown>);
+        watch?.setCurrent(event.data["value"]);
+        watchResolvers.get(subscriptionId)?.resolve();
         watchResolvers.delete(subscriptionId);
 
         return;
@@ -509,151 +485,17 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
             return;
           }
 
-          workerSoundsCueSent = false;
-          workerSoundSources = [];
-          workerSoundsCue = undefined;
+          extensionContext = {
+            container,
+            engine,
+            host,
+            postMessage(message: Record<string, unknown>): void {
+              scope.postMessage(message);
+            },
+          };
 
-          const actualOptions = container.actualOptions as unknown as Record<string, unknown>,
-            sounds = isRecord(actualOptions["sounds"]) ? actualOptions["sounds"] : undefined,
-            soundEvents = sounds?.["enable"] === true && Array.isArray(sounds["events"]) ? sounds["events"] : [];
-
-          for (const soundEvent of soundEvents) {
-            if (!isRecord(soundEvent)) {
-              continue;
-            }
-
-            let eventNames: string[] = [];
-
-            if (Array.isArray(soundEvent["event"])) {
-              eventNames = soundEvent["event"].filter((item): item is string => typeof item === "string");
-            } else if (typeof soundEvent["event"] === "string") {
-              eventNames = [soundEvent["event"]];
-            }
-
-            const audio = soundEvent["audio"],
-              melodies = soundEvent["melodies"],
-              notes = soundEvent["notes"];
-
-            if (Array.isArray(audio)) {
-              for (const item of audio) {
-                if (typeof item === "string") {
-                  workerSoundSources.push(item);
-                } else if (isRecord(item) && typeof item["source"] === "string") {
-                  workerSoundSources.push(item["source"]);
-                }
-              }
-            } else if (typeof audio === "string") {
-              workerSoundSources.push(audio);
-            } else if (isRecord(audio) && typeof audio["source"] === "string") {
-              workerSoundSources.push(audio["source"]);
-            }
-
-            let cues: unknown[] = [];
-
-            if (Array.isArray(audio)) {
-              cues = [{ audio }];
-            } else if (audio !== undefined) {
-              cues = [{ audio }];
-            } else if (Array.isArray(melodies)) {
-              cues = [{ melodies }];
-            } else if (Array.isArray(notes)) {
-              cues = [{ notes }];
-            }
-
-            let volume = workerDefaultSoundVolume;
-
-            if (isRecord(sounds?.["volume"]) && typeof sounds["volume"]["value"] === "number") {
-              volume = sounds["volume"]["value"];
-            } else if (typeof sounds?.["volume"] === "number") {
-              volume = sounds["volume"];
-            }
-
-            if (eventNames.includes("soundsUnmuted") && sounds?.["autoPlay"] !== false) {
-              workerSoundsCue = {
-                cues,
-                eventName: "soundsUnmuted",
-                volume,
-              };
-            }
-
-            for (const eventName of eventNames) {
-              if (eventName === "soundsUnmuted") {
-                continue;
-              }
-
-              container.engine.addEventListener(eventName, () => {
-                scope.postMessage({
-                  type: "worker-audio-cue",
-                  eventName,
-                  cues,
-                  volume,
-                });
-              });
-            }
-          }
-
-          if (soundEvents.length > 0) {
-            scope.postMessage({
-              type: "worker-audio-preload",
-              sources: [...new Set(workerSoundSources)],
-            });
-          }
-
-          if (message.initialPositions?.length) {
-            const payloadOptions = message.options,
-              optionsRecord = container.actualOptions as unknown as Record<string, unknown>,
-              polygon = isRecord(optionsRecord["polygon"]) ? optionsRecord["polygon"] : undefined;
-            let polygonScale = 1;
-
-            if (typeof payloadOptions?.["__workerPolygonScale"] === "number") {
-              polygonScale = payloadOptions["__workerPolygonScale"];
-            } else if (typeof polygon?.["scale"] === "number") {
-              polygonScale = polygon["scale"];
-            }
-
-            const scale = polygonScale * container.retina.pixelRatio,
-              payloadSize = isRecord(payloadOptions?.["__workerPolygonSize"])
-                ? payloadOptions["__workerPolygonSize"]
-                : undefined;
-            let dataWidth = 0,
-              dataHeight = 0;
-
-            if (typeof payloadSize?.["width"] === "number") {
-              dataWidth = payloadSize["width"];
-            } else if (isRecord(polygon?.["data"]) && isRecord(polygon["data"]["size"])) {
-              const size = polygon["data"]["size"];
-
-              if (typeof size["width"] === "number") {
-                dataWidth = size["width"];
-              }
-            }
-
-            if (typeof payloadSize?.["height"] === "number") {
-              dataHeight = payloadSize["height"];
-            } else if (isRecord(polygon?.["data"]) && isRecord(polygon["data"]["size"])) {
-              const size = polygon["data"]["size"];
-
-              if (typeof size["height"] === "number") {
-                dataHeight = size["height"];
-              }
-            }
-
-            const offsetX = (container.canvas.size.width - dataWidth * scale) * workerHalf,
-              offsetY = (container.canvas.size.height - dataHeight * scale) * workerHalf;
-
-            for (const position of message.initialPositions) {
-              if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) {
-                throw new TypeError("worker initial positions must contain finite x and y coordinates");
-              }
-              const x = position.x * scale + offsetX,
-                y = position.y * scale + offsetY;
-
-              if (!Number.isFinite(x) || !Number.isFinite(y)) {
-                throw new TypeError("worker transformed initial positions must contain finite x and y coordinates");
-              }
-
-              container.particles.addParticle({ x, y });
-            }
+          for (const extension of getWorkerRuntimeExtensions(engine)) {
+            await extension.attach?.(extensionContext, message.extensions?.[extension.id]);
           }
 
           const surface = container.canvas.renderCanvas;
@@ -709,145 +551,6 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           } else if (container.actualOptions.pauseOnBlur) {
             container.play(true);
           }
-        } else if (message.type === "pointer") {
-          const record = message.record;
-
-          if (record.sequence < pointerSequence || record.layoutRevision < pointerLayoutRevision) {
-            // Discard stale input without changing pointer state.
-          } else {
-            pointerSequence = record.sequence;
-            pointerLayoutRevision = record.layoutRevision;
-            if (record.kind === "leave") {
-              pointerInside = false;
-              pointerClicking = false;
-              pointerPosition = undefined;
-              pointerDownPosition = undefined;
-              pointerClickPosition = undefined;
-              const workerContainer = container as unknown as {
-                interactionManager?: {
-                  interactivityData: {
-                    mouse: {
-                      clicking?: boolean;
-                      downPosition?: { x: number; y: number };
-                      inside: boolean;
-                      position?: { x: number; y: number };
-                    };
-                    status?: string;
-                  };
-                };
-              };
-
-              if (workerContainer.interactionManager) {
-                const mouse = workerContainer.interactionManager.interactivityData.mouse;
-
-                mouse.inside = false;
-                mouse.position = undefined;
-                mouse.clicking = false;
-                mouse.downPosition = undefined;
-                workerContainer.interactionManager.interactivityData.status = "pointerleave";
-              }
-            } else {
-              const x = record.x,
-                y = record.y;
-
-              if (x === undefined || y === undefined) {
-                // Ignore move/down/up records without both coordinates.
-              } else {
-                pointerInside = true;
-                pointerPosition = { x, y };
-                const workerContainer = container as unknown as {
-                    interactionManager?: {
-                      interactivityData: {
-                        mouse: {
-                          clicking?: boolean;
-                          clickPosition?: { x: number; y: number };
-                          clickTime?: number;
-                          downPosition?: { x: number; y: number };
-                          inside: boolean;
-                          position?: { x: number; y: number };
-                        };
-                        status?: string;
-                      };
-                      handleClickMode(mode: string): void;
-                    };
-                  },
-                  interactionManager = workerContainer.interactionManager;
-
-                if (interactionManager) {
-                  interactionManager.interactivityData.mouse.position = { x, y };
-                  interactionManager.interactivityData.mouse.inside = true;
-                  if (record.kind === "move") {
-                    interactionManager.interactivityData.status = "pointermove";
-                  } else if (record.kind === "down") {
-                    interactionManager.interactivityData.status = "pointerdown";
-                  } else {
-                    interactionManager.interactivityData.status = "pointerup";
-                  }
-                }
-                if (record.kind === "down") {
-                  if (!workerSoundsCueSent && workerSoundsCue) {
-                    workerSoundsCueSent = true;
-                    scope.postMessage({
-                      type: "worker-audio-cue",
-                      eventName: workerSoundsCue.eventName,
-                      cues: workerSoundsCue.cues,
-                      volume: workerSoundsCue.volume,
-                    });
-                  }
-
-                  pointerClicking = true;
-                  pointerDownPosition = { ...pointerPosition };
-                  pointerInteractionId = record.interactionId ?? pointerInteractionId + 1;
-                  if (interactionManager) {
-                    const mouse = interactionManager.interactivityData.mouse;
-
-                    mouse.clicking = true;
-                    mouse.downPosition = { ...pointerPosition };
-                  }
-                } else if (record.kind === "up") {
-                  pointerClickPosition = { ...pointerPosition };
-                  pointerClicking = false;
-                  pointerClickTime = record.clickTime ?? performance.now();
-                  if (interactionManager) {
-                    const mouse = interactionManager.interactivityData.mouse;
-
-                    mouse.clicking = false;
-                    mouse.clickPosition = { ...pointerPosition };
-                    mouse.clickTime = pointerClickTime;
-
-                    const onClickMode = (
-                        container.actualOptions as unknown as {
-                          interactivity?: {
-                            events?: { onClick?: { enable?: boolean; mode?: string | string[] } };
-                          };
-                        }
-                      ).interactivity?.events?.onClick?.mode,
-                      onClickEnabled =
-                        (
-                          container.actualOptions as unknown as {
-                            interactivity?: { events?: { onClick?: { enable?: boolean } } };
-                          }
-                        ).interactivity?.events?.onClick?.enable !== false,
-                      clickModes: string[] = [];
-
-                    if (Array.isArray(onClickMode)) {
-                      clickModes.push(...onClickMode);
-                    } else if (onClickMode) {
-                      clickModes.push(onClickMode);
-                    }
-
-                    if (onClickEnabled) {
-                      for (const mode of clickModes) {
-                        interactionManager.handleClickMode(mode);
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        } else if (message.type === "wheel") {
-          // Wheel normalization and zoom min/max stay host/worker-local until plugin replay is extracted.
         } else if (message.type === "export") {
           const blob = await container.export(message.exportType, message.options);
 
@@ -863,13 +566,25 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           return;
         } else if (message.type === "resize") {
           await container.canvas.updateMetrics(message.metrics);
-        } else {
+        } else if (message.type === "destroy") {
+          if (extensionContext) {
+            for (const extension of getWorkerRuntimeExtensions(engine)) {
+              await extension.destroy?.(extensionContext);
+            }
+          }
           container.destroy();
           container = undefined;
+          extensionContext = undefined;
           attachReserved = false;
           scope.postMessage({ type: "destroyed", remaining: engine.items.length, requestId: message.requestId });
 
           return;
+        }
+
+        if (extensionContext) {
+          for (const extension of getWorkerRuntimeExtensions(engine)) {
+            await extension.message?.(extensionContext, message.type, message);
+          }
         }
 
         const surface = container.canvas.renderCanvas;
@@ -882,17 +597,7 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           height: surface?.height,
           ratio: container.retina.pixelRatio,
           playing: container.animationStatus,
-          pointer: {
-            clicking: pointerClicking,
-            clickTime: pointerClickTime,
-            clickPosition: pointerClickPosition,
-            downPosition: pointerDownPosition,
-            inside: pointerInside,
-            interactionId: pointerInteractionId,
-            position: pointerPosition,
-            layoutRevision: pointerLayoutRevision,
-            sequence: pointerSequence,
-          },
+          extensions: extensionContext ? getWorkerExtensionSnapshots(engine, extensionContext) : undefined,
           requestId: message.requestId,
         });
       } catch (error) {

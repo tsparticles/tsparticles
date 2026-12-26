@@ -12,6 +12,7 @@
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "@tsparticles/engine": "^4.6.0",
+    "@tsparticles/worker": "^4.6.0",
     "@tsparticles/react": "^4.6.0",
     "@tsparticles/slim": "^4.6.0"
   },

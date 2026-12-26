@@ -2,6 +2,12 @@
 
 Managed worker scenes move the particle engine and simulation into a dedicated module worker. Direct `Engine.load(...)` calls remain local and DOM-rendered.
 
+Install `@tsparticles/worker` in addition to the bundle you use:
+
+```shell
+npm install @tsparticles/worker
+```
+
 ## Basic managed scene
 
 The `?worker&url` import below is Vite-specific and produces a bundled module-worker URL.
@@ -10,7 +16,7 @@ same bundled worker URL and pass it to `createBasicWorkerProfile`.
 
 ```ts
 import { createEngine } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
+import { createSceneHost } from "@tsparticles/worker/host";
 import { loadBasic } from "@tsparticles/basic";
 import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
 // Vite-specific: ?worker&url emits a bundled module-worker URL.
@@ -55,7 +61,7 @@ For teardown, call `await scene.destroy()` from a page-unload or framework compo
 
 ```ts
 // particles.worker.ts
-import { installWorkerRuntime } from "@tsparticles/engine/worker";
+import { installWorkerRuntime } from "@tsparticles/worker/worker";
 import { loadBasic } from "@tsparticles/basic";
 
 installWorkerRuntime({

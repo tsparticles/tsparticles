@@ -31,6 +31,7 @@
     "@tsparticles/core": "workspace:*",
     "@tsparticles/effect-trail": "workspace:*",
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "@tsparticles/fireworks": "workspace:*",
     "@tsparticles/interaction-external-attract": "workspace:*",
     "@tsparticles/interaction-external-bounce": "workspace:*",

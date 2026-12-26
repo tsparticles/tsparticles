@@ -1,5 +1,6 @@
 import { type IImage, shapeTypes } from "./Utils.js";
 import type { ILogger, ImageContainer, ImageEngine } from "./types.js";
+import type { Engine } from "@tsparticles/engine";
 import { ErrorCodes } from "./ErrorCodes.js";
 import type { IPreload } from "./Options/Interfaces/IPreload.js";
 import { getErrorMessage } from "./ErrorUtils.js";
@@ -86,12 +87,14 @@ export async function loadImageShape(engine: ImageEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(async e => {
-    const [{ ImageDrawer }, { ImagePreloaderPlugin }] = await Promise.all([
+    const [{ ImageDrawer }, { ImagePreloaderPlugin }, { registerImageWorkerExtension }] = await Promise.all([
         import("./ImageDrawer.js"),
         import("./ImagePreloader.js"),
+        import("./worker.js"),
       ]),
       imageEngine = e as ImageEngine;
 
+    registerImageWorkerExtension(e as Engine);
     addLoadImageToEngine(imageEngine);
 
     e.pluginManager.addPlugin(new ImagePreloaderPlugin(imageEngine));

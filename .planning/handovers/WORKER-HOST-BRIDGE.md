@@ -21,7 +21,7 @@ A provider contains normal, locally imported browser code. Wire payloads contain
 
 ## 2. Package layout and dependency direction
 
-Use the planned engine/host, engine/worker, core/host-contract and bundle worker-profile entries specified in section 12 of the [implementation plan](WORKER-SUPPORT-PLAN.md). Lock their behavior with packed-consumer tests. The adapter names in the third-party example describe its own package.
+Use `@tsparticles/worker/host`, `@tsparticles/worker/worker`, the plugin-owned host contracts, and bundle worker-profile entries specified in section 12 of the [implementation plan](WORKER-SUPPORT-PLAN.md). Lock their behavior with packed-consumer tests. The adapter names in the third-party example describe its own package.
 
 | Component                                  | Owner                         | Imports and responsibilities                                                                                                                                                                                                                                                          |
 | ------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

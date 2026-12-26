@@ -3,8 +3,7 @@
 <script lang="ts">
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import type { Engine, Container, ISourceOptions } from '@tsparticles/engine';
-	import { createSceneHost } from '@tsparticles/engine/host';
-	import type { WorkerProfile, WorkerSceneHandle } from '@tsparticles/engine/host';
+	import type { WorkerProfile, WorkerSceneHandle } from '@tsparticles/worker/host';
 	import * as particlesEngineInitialization from './utils.js';
 
 	let cssClass = '';
@@ -88,22 +87,26 @@
 					});
 				};
 
-				const container =
-					worker && canvasElement
-						? await createSceneHost({
-								engine,
-								...(workerProfile && { profile: workerProfile })
-							}).load({
-								id,
-								options: { ...options, worker: true },
-								url,
-								element: canvasElement
-							})
-						: await engine.load({
-								id,
-								options,
-								url
-							});
+				let container: Container | WorkerSceneHandle | undefined;
+				if (worker && canvasElement) {
+					const { createSceneHost } = await import('@tsparticles/worker/host');
+
+					container = await createSceneHost({
+						engine,
+						...(workerProfile && { profile: workerProfile })
+					}).load({
+						id,
+						options: { ...options, worker: true },
+						url,
+						element: canvasElement
+					});
+				} else {
+					container = await engine.load({
+						id,
+						options,
+						url
+					});
+				}
 
 				if (generation !== loadGeneration) {
 					container?.destroy();

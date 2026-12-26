@@ -130,12 +130,14 @@
   },
   "peerDependencies": {
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "solid-js": ">=1.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@testing-library/jest-dom": "^6.9.1",
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "@tsparticles/prettier-config": "workspace:*",
     "@types/node": "^26.6.12",
     "@typescript-eslint/eslint-plugin": "^8.72.1",

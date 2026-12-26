@@ -1,0 +1,57 @@
+{
+  "name": "@tsparticles/worker",
+  "version": "4.6.0",
+  "description": "Optional managed worker host and runtime for tsParticles",
+  "homepage": "https://particles.js.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tsparticles/tsparticles.git",
+    "directory": "foundation/worker"
+  },
+  "keywords": [
+    "tsparticles",
+    "worker",
+    "offscreen-canvas"
+  ],
+  "author": "Matteo Bruni <matteo.bruni@me.com>",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "browser": "esm/index.js",
+  "main": "cjs/index.js",
+  "module": "esm/index.js",
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "browser": "./esm/index.js",
+      "import": "./esm/index.js",
+      "require": "./cjs/index.js",
+      "default": "./esm/index.js"
+    },
+    "./host": {
+      "types": "./types/host.d.ts",
+      "browser": "./esm/host.js",
+      "import": "./esm/host.js",
+      "require": "./cjs/host.js",
+      "default": "./esm/host.js"
+    },
+    "./worker": {
+      "types": "./types/worker.d.ts",
+      "browser": "./esm/worker.js",
+      "import": "./esm/worker.js",
+      "require": "./cjs/worker.js",
+      "default": "./esm/worker.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "dependencies": {
+    "@tsparticles/engine": "4.6.0"
+  }
+}

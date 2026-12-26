@@ -1,4 +1,4 @@
-import type { WorkerProfile } from "@tsparticles/engine/host";
+import type { WorkerProfile } from "@tsparticles/worker/host";
 
 /** Creates a Basic profile with an optional module-worker URL. */
 export function createBasicWorkerProfile(workerUrl: string | URL): WorkerProfile {

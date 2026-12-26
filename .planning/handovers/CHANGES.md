@@ -20,9 +20,9 @@ Checkpoint verification: 67 Vitest files and 1,043 tests passed, the engine buil
 
 ## Minimal managed Basic transport
 
-The core options now include `worker?: boolean`. `createSceneHost` at `@tsparticles/engine/host` admits `Engine.prepareLoad` requests, routes `worker:true` to a profile, transfers the HTML canvas, and exposes `pause`, `play`, `updateMetrics` and `destroy` through `WorkerSceneHandle`. `worker:false` and absent profiles continue through `Engine.continueLoad` locally.
+The core options now include `worker?: boolean`. `createSceneHost` at `@tsparticles/worker/host` admits `Engine.prepareLoad` requests, routes `worker:true` to a profile, transfers the HTML canvas, and exposes `pause`, `play`, `updateMetrics` and `destroy` through `WorkerSceneHandle`. `worker:false` and absent profiles continue through `Engine.continueLoad` locally.
 
-`@tsparticles/engine/worker` provides `installWorkerRuntime`, and `@tsparticles/basic/worker-profile` exports the Basic profile plus a configurable URL factory. The Basic worker entry registers `loadBasic` inside the dedicated runtime.
+`@tsparticles/worker/worker` provides `installWorkerRuntime`, and `@tsparticles/basic/worker-profile` exports the Basic profile plus a configurable URL factory. The Basic worker entry registers `loadBasic` inside the dedicated runtime.
 
 The Chrome/158.0.8127.108 fixture now passes with the real managed Basic worker and host metrics. Page and worker Retina-off traces match backing and visible pixels; the Retina-on worker matches the page baseline. The host metrics fixture observes two scenes, coalesces writes and retains only the survivor after teardown.
 
@@ -54,11 +54,11 @@ G1 defines cloneable audio cue/state types and cancels a locked queued cue throu
 
 G1 export now exposes `WorkerSceneHandle.export(type, options)`; worker runtime runs `container.export`, returns a cloneable Blob and rejects unsupported formats through the same ack/error boundary. Transfer failure cleanup remains page-owned.
 
-H1 packed consumer checks now cover `@tsparticles/engine/host` and `@tsparticles/engine/worker` in ESM/CommonJS/SSR and TypeScript callers. Basic package export maps require both `./worker-profile` and `./worker`.
+H1 packed consumer checks now cover `@tsparticles/worker/host` and `@tsparticles/worker/worker` in ESM/CommonJS/SSR and TypeScript callers. Basic package export maps require both `./worker-profile` and `./worker`.
 
 D-BR capability evidence is collected before visible canvas transfer: Worker, dynamic module import, MessageChannel, OffscreenCanvas, transferControlToOffscreen, worker 2D context and rAF are reported together.
 
-The packed worker-only TypeScript caller compiles with `ES2022,WebWorker` and imports `WorkerHostClient`/`WorkerRuntimeProfile` from `@tsparticles/engine/worker` without DOM declarations.
+The packed worker-only TypeScript caller compiles with `ES2022,WebWorker` and imports `WorkerHostClient`/`WorkerRuntimeProfile` from `@tsparticles/worker/worker` without DOM declarations.
 
 F4 adds an immutable click-hit subscription primitive: each subscription has an ID, idempotent close and bounded `query(record)` returning cloneable hit summaries. The host answers zero-hit/unsupported queries explicitly; no native Event or live Particle crosses realms.
 
@@ -66,7 +66,7 @@ F4 adds an immutable click-hit subscription primitive: each subscription has an 
 
 ## Page-owned canvas measurements
 
-Import `observeCanvasMetrics` from `@tsparticles/engine/host`. Pass the page canvas, its resize policy (`enable` and `delay` in seconds), and a callback bound to that scene. Use `subscription.initialMetrics` in the initial load and call `subscription.disconnect()` before replacing or destroying the scene. The callback receives subsequent snapshots. A disabled subscription still supplies initial metrics.
+Import `observeCanvasMetrics` from `@tsparticles/worker/host`. Pass the page canvas, its resize policy (`enable` and `delay` in seconds), and a callback bound to that scene. Use `subscription.initialMetrics` in the initial load and call `subscription.disconnect()` before replacing or destroying the scene. The callback receives subsequent snapshots. A disabled subscription still supplies initial metrics.
 
 The helper measures layout in the canvas’s owning window, watches its border box, and rearms a resolution media query after each DPR change. Window resize provides a fallback when a watcher is unavailable. Notifications share a debounce timer and identical measurements produce no delivery. The host owns CSS sizing of the visible placeholder.
 
@@ -80,7 +80,7 @@ node .planning/handovers/evidence/tools/check-worker-basic.mjs
 node .planning/handovers/evidence/tools/check-packed-host.mjs
 ```
 
-At `eb929a1a38`, all 1,035 Vitest cases passed, as did the packed consumer and downstream builds. All 30 audit controls passed. The package-level release gate reports 1,286 unwaived findings, up from 1,258 at B2. All 28 additional findings are in the page-only `foundation/engine/src/host.ts` entry. Verify isolation against the emitted worker-entry dependency graph when implementing the worker profile. [Host compiler gate](evidence/worker-basic/host-observation-compiler-gate.json)
+At `eb929a1a38`, all 1,035 Vitest cases passed, as did the packed consumer and downstream builds. All 30 audit controls passed. The package-level release gate reports 1,286 unwaived findings, up from 1,258 at B2. All 28 additional findings are in the page-only host entry. Verify isolation against the emitted worker-entry dependency graph when implementing the worker profile. [Host compiler gate](evidence/worker-basic/host-observation-compiler-gate.json)
 
 The next integration point is the managed attach handshake. Buffer the latest measurement until the worker has accepted the scene, tag subsequent updates with the session and generation, and dispose the subscription on attach failure. The browser fixture currently owns the worker and serializes its requests.
 
@@ -140,7 +140,7 @@ Slim, Full and All now publish `./worker-profile` and `./worker` subpaths with t
 
 Chrome `158.0.8127.108` qualified all four official bundles with a real dedicated worker, a 96 x 64 OffscreenCanvas, five deterministic red circles and teardown. Basic rendered 427 red pixels, Slim 397, Full 316 and All 316. Every run returned five particles, a 96 x 64 surface, zero remaining engine items and worker bitmap ownership. [Bundle profile](evidence/worker-bundles/bundle-profile.json) · [Browser fixture](evidence/tools/check-worker-bundles.mjs)
 
-Bundle raw sizes: Basic 128,358 bytes, Slim 199,063 bytes, Full 247,345 bytes and All 483,881 bytes. Packed consumer checks validate the worker subpath export maps for Basic, Slim, Full and All in addition to engine/host/worker ESM, CommonJS, SSR and TypeScript imports.
+Bundle raw sizes: Basic 128,358 bytes, Slim 199,063 bytes, Full 247,345 bytes and All 483,881 bytes. Packed consumer checks validate the worker subpath export maps for Basic, Slim, Full and All in addition to `@tsparticles/worker` host/runtime ESM, CommonJS, SSR and TypeScript imports.
 
 ## K preset and plugin completion
 
@@ -213,7 +213,7 @@ Revision: `953cdbdc47`. Branch: `v5-worker`. Draft PR: #6035. GitHub read/edit a
 Final verification on branch `v5-worker`:
 
 - 67 Vitest files and 1058 tests passed.
-- Packed engine/host consumer passed ESM, CommonJS, SSR and WebWorker/DOM TypeScript checks.
+- Packed `@tsparticles/worker` consumer passed ESM, CommonJS, SSR and WebWorker/DOM TypeScript checks.
 - Chrome `158.0.8127.108` passed Basic DOM/worker parity and all bundle/preset fixture paths.
 - Engine, Basic, official bundle, React/Preact/Vue/Svelte/Solid/Lit/Web Components/Angular wrapper builds and tests passed.
 - Affected build/lint set passed 485 tasks.

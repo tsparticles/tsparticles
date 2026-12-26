@@ -93,6 +93,7 @@
     "@angular/platform-browser": "~22.2.4",
     "@angular/router": "~22.2.4",
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "rxjs": "~7.8.2",
     "tslib": "^2.9.1",
     "zone.js": "~0.16.3"
@@ -147,6 +148,7 @@
     }
   },
   "peerDependencies": {
-    "@tsparticles/engine": "workspace:*"
+    "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*"
   }
 }

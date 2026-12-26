@@ -131,6 +131,7 @@
   "dependencies": {
     "@tsparticles/basic": "workspace:*",
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "@tsparticles/interaction-external-attract": "workspace:*",
     "@tsparticles/interaction-external-bounce": "workspace:*",
     "@tsparticles/interaction-external-bubble": "workspace:*",

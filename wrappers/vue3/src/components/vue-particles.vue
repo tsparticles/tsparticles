@@ -5,8 +5,7 @@
 
 <script setup lang="ts">
 import type { Container, ISourceOptions } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
-import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/engine/host";
+import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/worker/host";
 import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useParticlesProvider } from "./particles-provider";
 
@@ -36,22 +35,26 @@ const props = defineProps<{
     container = undefined;
 
     try {
-      const newContainer =
-        props.worker && canvasElement.value
-          ? await createSceneHost({
-              engine,
-              ...(props.workerProfile && { profile: props.workerProfile }),
-            }).load({
-              id: props.id,
-              url: props.url,
-              element: canvasElement.value,
-              options: { ...props.options, worker: true },
-            })
-          : await engine.load({
-              id: props.id,
-              url: props.url,
-              options: props.options,
-            });
+      let newContainer: Container | WorkerSceneHandle | undefined;
+      if (props.worker && canvasElement.value) {
+        const { createSceneHost } = await import("@tsparticles/worker/host");
+
+        newContainer = await createSceneHost({
+          engine,
+          ...(props.workerProfile && { profile: props.workerProfile }),
+        }).load({
+          id: props.id,
+          url: props.url,
+          element: canvasElement.value,
+          options: { ...props.options, worker: true },
+        });
+      } else {
+        newContainer = await engine.load({
+          id: props.id,
+          url: props.url,
+          options: props.options,
+        });
+      }
 
       if (currentLoadId !== loadId) {
         newContainer?.destroy();

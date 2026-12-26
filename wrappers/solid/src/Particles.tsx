@@ -1,6 +1,5 @@
 import type { Container } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
-import type { WorkerSceneHandle } from "@tsparticles/engine/host";
+import type { WorkerSceneHandle } from "@tsparticles/worker/host";
 import { For, JSX, createEffect, createMemo, createSignal, mergeProps, onCleanup, untrack } from "solid-js";
 import { isParticlesEngineInitialized, waitForParticlesEngineInitialization } from "./initParticlesEngine";
 import type { IParticlesProps } from "./IParticlesProps";
@@ -37,18 +36,21 @@ const Particles = (props: IParticlesProps): JSX.Element => {
           throw new Error("initParticlesEngine(...) must be called once before rendering <Particles /> components.");
         }
 
-        newContainer =
-          worker && canvasElement
-            ? await createSceneHost({
-                engine,
-                ...(workerProfile && { profile: workerProfile }),
-              }).load({
-                id,
-                options: { ...options, worker: true },
-                url,
-                element: canvasElement,
-              })
-            : await engine.load({ id, options, url });
+        if (worker && canvasElement) {
+          const { createSceneHost } = await import("@tsparticles/worker/host");
+
+          newContainer = await createSceneHost({
+            engine,
+            ...(workerProfile && { profile: workerProfile }),
+          }).load({
+            id,
+            options: { ...options, worker: true },
+            url,
+            element: canvasElement,
+          });
+        } else {
+          newContainer = await engine.load({ id, options, url });
+        }
       } catch (error: unknown) {
         if (currentLoadId === loadId) {
           engine.getLogger().error("Particles: error loading particles", error);

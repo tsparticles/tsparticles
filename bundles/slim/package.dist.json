@@ -121,6 +121,7 @@
   "dependencies": {
     "@tsparticles/basic": "4.6.0",
     "@tsparticles/engine": "4.6.0",
+    "@tsparticles/worker": "4.6.0",
     "@tsparticles/interaction-external-attract": "4.6.0",
     "@tsparticles/interaction-external-bounce": "4.6.0",
     "@tsparticles/interaction-external-bubble": "4.6.0",

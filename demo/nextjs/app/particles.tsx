@@ -2,7 +2,7 @@
 
 import { NextParticles } from "@tsparticles/nextjs";
 import type { Container } from "@tsparticles/engine";
-import type { WorkerSceneHandle } from "@tsparticles/engine/host";
+import type { WorkerSceneHandle } from "@tsparticles/worker/host";
 import { useCallback, useMemo, useRef } from "react";
 
 export default function ParticlesComponent(props: { id: string }) {

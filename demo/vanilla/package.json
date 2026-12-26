@@ -63,6 +63,7 @@
     "@tsparticles/effect-shadow": "workspace:*",
     "@tsparticles/effect-trail": "workspace:*",
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "@tsparticles/fireworks": "workspace:*",
     "@tsparticles/fractal-noise": "workspace:*",
     "@tsparticles/interaction-external-attract": "workspace:*",

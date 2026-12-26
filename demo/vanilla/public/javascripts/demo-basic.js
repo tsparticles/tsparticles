@@ -54,7 +54,7 @@
 
   if (workerMode) {
     try {
-      const { createSceneHost } = await import("/tsparticles-engine/esm/host.js");
+      const { createSceneHost } = await import("/tsparticles-worker/esm/host.js");
       const host = createSceneHost({
         engine,
         profile: {

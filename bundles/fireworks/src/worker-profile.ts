@@ -1,5 +1,5 @@
 import type { ILoadParams, ISourceOptions } from "@tsparticles/engine";
-import type { WorkerProfile } from "@tsparticles/engine/host";
+import type { WorkerProfile } from "@tsparticles/worker/host";
 
 function soundsEnabled(options: ISourceOptions): boolean {
   const sounds = options["sounds"];

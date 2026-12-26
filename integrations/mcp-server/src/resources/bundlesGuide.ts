@@ -25,7 +25,7 @@ export function getBundlesGuideResource(): string {
     "",
     "## Managed Workers",
     "",
-    "Use `createSceneHost` with `@tsparticles/engine/host` and an application-owned profile.",
+    "Use `createSceneHost` with `@tsparticles/worker/host` and an application-owned profile.",
     "Basic, Slim, Full and All publish `./worker-profile` and `./worker` subpaths.",
     "The worker entry registers the matching bundle with `installWorkerRuntime`.",
     "Direct `engine.load(...)` is local; `options.worker: true` requires a supplied profile to opt into managed transfer.",

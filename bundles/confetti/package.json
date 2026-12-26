@@ -128,6 +128,7 @@
   "dependencies": {
     "@tsparticles/basic": "workspace:*",
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "@tsparticles/plugin-emitters": "workspace:*",
     "@tsparticles/plugin-motion": "workspace:*",
     "@tsparticles/shape-cards": "workspace:*",

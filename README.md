@@ -183,9 +183,15 @@ Useful docs for the next step:
 
 Direct `Engine.load(...)` remains the DOM/local mode. For an opt-in dedicated worker, use `createSceneHost` and a published profile:
 
+Install `@tsparticles/worker` in addition to the selected bundle:
+
+```shell
+npm install @tsparticles/worker
+```
+
 ```typescript
 import { createEngine } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
+import { createSceneHost } from "@tsparticles/worker/host";
 import { loadBasic } from "@tsparticles/basic";
 import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
 
@@ -213,7 +219,7 @@ await host.load({
 The worker entry installs the runtime and registers the same bundle:
 
 ```typescript
-import { installWorkerRuntime } from "@tsparticles/engine/worker";
+import { installWorkerRuntime } from "@tsparticles/worker/worker";
 import { loadBasic } from "@tsparticles/basic";
 
 installWorkerRuntime({

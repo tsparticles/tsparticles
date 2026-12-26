@@ -117,6 +117,7 @@
   },
   "peerDependencies": {
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "vue": "^3"
   },
   "devDependencies": {
@@ -124,6 +125,7 @@
     "@rushstack/eslint-patch": "^1.16.1",
     "@tsconfig/node18": "^18.2.7",
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "@tsparticles/prettier-config": "workspace:*",
     "@types/node": "^26.6.12",
     "@typescript-eslint/parser": "^8.72.1",

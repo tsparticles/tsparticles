@@ -5,13 +5,13 @@ import { join, resolve } from "node:path";
 
 const consumer = mkdtempSync(join(tmpdir(), "tsparticles-host-"));
 try {
-  for (const name of ["core", "engine", "basic", "slim", "full", "all", "confetti", "fireworks", "particles", "ribbons"]) {
+  for (const name of ["core", "engine", "worker", "basic", "slim", "full", "all", "confetti", "fireworks", "particles", "ribbons"]) {
     const packageDirectory =
-      name === "core" || name === "engine"
+      name === "core" || name === "engine" || name === "worker"
         ? join("foundation", name)
         : join("bundles", name);
     const packageName =
-      name === "full" ? "tsparticles" : name === "core" || name === "engine" ? `@tsparticles/${name}` : `@tsparticles/${name}`;
+      name === "full" ? "tsparticles" : `@tsparticles/${name}`;
     const packed = JSON.parse(
       execFileSync(
         "npm",
@@ -32,8 +32,8 @@ try {
     execFileSync("tar", ["-xzf", join(consumer, archive.filename), "--strip-components=1", "-C", destination]);
   }
   for (const [mode, load] of [
-    ["module", 'const { observeCanvasMetrics } = await import("@tsparticles/engine/host");'],
-    ["commonjs", 'const { observeCanvasMetrics } = require("@tsparticles/engine/host");'],
+    ["module", 'const { observeCanvasMetrics } = await import("@tsparticles/worker/host");'],
+    ["commonjs", 'const { observeCanvasMetrics } = require("@tsparticles/worker/host");'],
   ]) {
     execFileSync(
       process.execPath,
@@ -50,16 +50,16 @@ try {
     [
       "--input-type=module",
       "-e",
-      'const { installWorkerRuntime } = await import("@tsparticles/engine/worker"); if (typeof installWorkerRuntime !== "function") throw Error("missing worker export");',
+      'const { installWorkerRuntime } = await import("@tsparticles/worker/worker"); if (typeof installWorkerRuntime !== "function") throw Error("missing worker export");',
     ],
     { cwd: consumer, stdio: "inherit" },
   );
   const fixture = join(consumer, "consumer.mts");
   writeFileSync(
     fixture,
-    `import { observeCanvasMetrics } from "@tsparticles/engine/host";
+    `import { observeCanvasMetrics } from "@tsparticles/worker/host";
 import type { ICanvasMetrics } from "@tsparticles/engine";
-import type { WorkerHostClient, WorkerRuntimeProfile } from "@tsparticles/engine/worker";
+import type { WorkerHostClient, WorkerRuntimeProfile } from "@tsparticles/worker/worker";
 declare const canvas: HTMLCanvasElement;
 declare function send(metrics: ICanvasMetrics): void;
 const sub = observeCanvasMetrics(canvas, { enable: true, delay: 0.1 }, send);
@@ -79,7 +79,7 @@ void profile;
   const workerFixture = join(consumer, "worker-consumer.mts");
   writeFileSync(
     workerFixture,
-    `import type { WorkerHostClient, WorkerRuntimeProfile } from "@tsparticles/engine/worker";
+    `import type { WorkerHostClient, WorkerRuntimeProfile } from "@tsparticles/worker/worker";
 declare const host: WorkerHostClient;
 declare const profile: WorkerRuntimeProfile;
 void host;
@@ -101,7 +101,7 @@ void profile;
       throw Error(`${name} worker export maps are incomplete`);
     }
   }
-  console.log("Packed engine/host passed ESM, CommonJS, SSR import and TypeScript consumer checks.");
+  console.log("Packed worker host/runtime passed ESM, CommonJS, SSR import and TypeScript consumer checks.");
 } finally {
   rmSync(consumer, { recursive: true, force: true });
 }

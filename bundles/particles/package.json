@@ -125,6 +125,7 @@
   "dependencies": {
     "@tsparticles/basic": "workspace:*",
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "@tsparticles/interaction-particles-collisions": "workspace:*",
     "@tsparticles/interaction-particles-links": "workspace:*",
     "@tsparticles/plugin-interactivity": "workspace:*"

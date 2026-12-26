@@ -94,6 +94,7 @@
     "@tsparticles/updater-tilt": "workspace:*",
     "@tsparticles/updater-twinkle": "workspace:*",
     "@tsparticles/updater-wobble": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "ionicons": "^8.1.0",
     "rxjs": "~7.8.2",
     "tslib": "^2.9.1",

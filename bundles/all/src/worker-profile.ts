@@ -1,4 +1,4 @@
-import type { WorkerProfile } from "@tsparticles/engine/host";
+import type { WorkerProfile } from "@tsparticles/worker/host";
 
 export function createAllWorkerProfile(workerUrl: string | URL): WorkerProfile {
   return {

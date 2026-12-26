@@ -11,7 +11,7 @@ const { sceneHostLoadMock, sceneHostMock } = vi.hoisted(() => {
   };
 });
 
-vi.mock("@tsparticles/engine/host", () => ({
+vi.mock("@tsparticles/worker/host", () => ({
   createSceneHost: sceneHostMock,
 }));
 

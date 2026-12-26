@@ -1,5 +1,5 @@
 import type { Container, Engine, ISourceOptions } from "@tsparticles/engine";
-import type { WorkerSceneHandle } from "@tsparticles/engine/host";
+import type { WorkerSceneHandle } from "@tsparticles/worker/host";
 import { NgParticlesService, NgxParticlesModule } from "@tsparticles/angular";
 import { CommonModule } from "@angular/common";
 import { Component } from "@angular/core";

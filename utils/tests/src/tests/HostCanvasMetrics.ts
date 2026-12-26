@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 import { afterEach, expect, it, vi } from "vitest";
-import { observeCanvasMetrics } from "../../../../foundation/engine/src/host.js";
+import { observeCanvasMetrics } from "../../../../foundation/worker/src/host.js";
 
 afterEach(() => {
   vi.useRealTimers();

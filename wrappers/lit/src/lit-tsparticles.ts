@@ -1,6 +1,5 @@
 import { Container, Engine, ISourceOptions } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
-import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/engine/host";
+import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/worker/host";
 import { LitElement, PropertyValues, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
@@ -187,6 +186,8 @@ export class LitParticles extends LitElement {
       if (!(canvas instanceof HTMLCanvasElement)) {
         throw new Error("Managed worker canvas is unavailable");
       }
+      const { createSceneHost } = await import("@tsparticles/worker/host");
+
       container = await createSceneHost({
         engine,
         ...(this.workerProfile && { profile: this.workerProfile }),

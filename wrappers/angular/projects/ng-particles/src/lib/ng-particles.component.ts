@@ -13,8 +13,7 @@ import {
   ElementRef,
 } from "@angular/core";
 import type { Container } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
-import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/engine/host";
+import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/worker/host";
 import { IParticlesProps } from "./ng-particles.module";
 import { NgParticlesService } from "./ng-particles.service";
 import { isPlatformServer } from "@angular/common";
@@ -107,18 +106,22 @@ export class NgxParticlesComponent implements AfterViewInit, OnChanges, OnDestro
 
       const engine = this.#particlesService.engine;
       const canvas = this.canvasElement?.nativeElement;
-      const container =
-        this.worker && canvas
-          ? await createSceneHost({
-              engine,
-              ...(this.workerProfile && { profile: this.workerProfile }),
-            }).load({
-              id: this.id,
-              element: canvas,
-              options: { ...this.options, worker: true },
-              url: this.url,
-            })
-          : await engine.load({ id: this.id, options: this.options, url: this.url });
+      let container: Container | WorkerSceneHandle | undefined;
+      if (this.worker && canvas) {
+        const { createSceneHost } = await import("@tsparticles/worker/host");
+
+        container = await createSceneHost({
+          engine,
+          ...(this.workerProfile && { profile: this.workerProfile }),
+        }).load({
+          id: this.id,
+          element: canvas,
+          options: { ...this.options, worker: true },
+          url: this.url,
+        });
+      } else {
+        container = await engine.load({ id: this.id, options: this.options, url: this.url });
+      }
 
       if (loadId !== this.#loadId) {
         /* a newer load has been requested with the latest inputs, so this container is not the current one */

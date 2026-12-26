@@ -88,7 +88,8 @@
     "@angular/common": ">=12.0.0",
     "@angular/core": ">=12.0.0",
     "rxjs": ">=7.0.0",
-    "@tsparticles/engine": "^4.6.0"
+    "@tsparticles/engine": "^4.6.0",
+    "@tsparticles/worker": "^4.6.0"
   },
   "dependencies": {
     "tslib": "^2.9.1"

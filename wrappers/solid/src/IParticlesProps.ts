@@ -1,5 +1,5 @@
 import type { Container, Engine, ISourceOptions } from "@tsparticles/engine";
-import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/engine/host";
+import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/worker/host";
 
 import { JSX } from "solid-js";
 

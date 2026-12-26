@@ -18,7 +18,7 @@ vi.mock("@tsparticles/engine", () => ({
   tsParticles: { load: loadMock },
 }));
 
-vi.mock("@tsparticles/engine/host", () => ({
+vi.mock("@tsparticles/worker/host", () => ({
   createSceneHost: sceneHostMock,
 }));
 

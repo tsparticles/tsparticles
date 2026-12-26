@@ -1,6 +1,5 @@
 import type { Container, Engine, ISourceOptions } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
-import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/engine/host";
+import type { WorkerProfile, WorkerSceneHandle } from "@tsparticles/worker/host";
 
 export type ParticlesPluginRegistrar = (engine: Engine) => Promise<void> | void;
 
@@ -248,6 +247,8 @@ export class Particles extends HTMLElement {
           this.append(canvas);
         }
         const common = { id: this.id, element: canvas };
+        const { createSceneHost } = await import("@tsparticles/worker/host");
+
         if (this.#url) {
           let urlParam = this.#url;
           try {

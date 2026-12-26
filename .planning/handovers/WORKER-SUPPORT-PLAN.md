@@ -17,7 +17,7 @@ Before editing loaders/hooks, apply [§12](#12-implementation-decisions-and-fail
 
 Start with the [ledger](WORKER-WORKSPACE-LEDGER.md) and [runtime audit](WORKER-PACKAGE-AUDIT.md). Apply the [closing states](#8-feature-inventory-and-completion-accounting) to every feature and consumer; Basic is an internal milestone. For final sign-off, require native or host-assisted coverage for every supported runtime feature except an inherently local §8 contract with an explicit §10 product decision and a passing compatibility test. A whole-scene fallback leaves the worker feature open even when its local routing test passes.
 
-**Implementation checkpoint for the next contributor.** Initial and live direct-canvas metrics (B1/B2) and the page measurement helper are implemented. The [two-worker fixture](CHANGES.md#page-owned-canvas-measurements) connects the built `@tsparticles/engine/host` module to the engine. Its request/reply transport is fixture code. The local loader now uses `selectLoadOptions` before canvas acquisition. Continue with the load-generation boundary below.
+**Implementation checkpoint for the next contributor.** Initial and live direct-canvas metrics (B1/B2) and the page measurement helper are implemented. The [two-worker fixture](CHANGES.md#page-owned-canvas-measurements) connects the built `@tsparticles/worker/host` module to the engine. Its request/reply transport is fixture code. The local loader now uses `selectLoadOptions` before canvas acquisition. Continue with the load-generation boundary below.
 
 | Next change                                   | Start in                                                                                                      | Acceptance example                                                                                                                                                                                                                                       |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -54,7 +54,7 @@ Default implementation for the page routing API (new exports are planned). Use t
 ```ts
 // page.ts
 import { createEngine } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
+import { createSceneHost } from "@tsparticles/worker/host";
 import { basicWorkerProfile } from "@tsparticles/basic/worker-profile";
 import { loadBasic } from "@tsparticles/basic";
 
@@ -67,7 +67,7 @@ await scene?.play();
 await scene?.destroy();
 ```
 
-The standard profile supplies the worker entry for Basic. A custom profile supplies a page-side provider registry and a factory such as `new Worker(new URL("./particles.worker.ts", import.meta.url), { type: "module" })`. In that application-owned worker entry call `installWorkerRuntime({ register: engine => loadBasic(engine) })` from the planned `@tsparticles/engine/worker` subpath, composing additional plugin loaders as needed. SSR import and profile construction must defer browser side effects until load. See the [provider registration recipe](WORKER-HOST-BRIDGE.md).
+The standard profile supplies the worker entry for Basic. A custom profile supplies a page-side provider registry and a factory such as `new Worker(new URL("./particles.worker.ts", import.meta.url), { type: "module" })`. In that application-owned worker entry call `installWorkerRuntime({ register: engine => loadBasic(engine) })` from `@tsparticles/worker/worker`, composing additional plugin loaders as needed. SSR import and profile construction must defer browser side effects until load. See the [provider registration recipe](WORKER-HOST-BRIDGE.md).
 
 ## 4. Dispatch order and merge gates
 
@@ -409,7 +409,7 @@ A1: page Engine.load ignores worker and yields its local Container (or undefined
 
 1. Narrow explicit-false calls with URL/array sources excluded. Use a union for dynamic inputs, preset inheritance and true. Preserve supersession and the host-owned isWorkerSceneHandle type guard. Reject malformed flags before side effects.
 2. Keep Engine.items/item() and engine-local events scoped to the engines that own real Containers. Add host.get(id) for scenes routed by this host, returning either a local Container or a managed handle. Keep per-engine ownership shared between facades created for that engine. Reserve an actual HTML canvas by identity across engines as well. A second facade cannot transfer or rename an already leased element. Ownership conflicts remain errors, never fallback.
-3. Put host implementation and types under the planned engine/host subpath, worker bootstrap under engine/worker, and DOM-free, plugin-author contract definitions under a planned core/host-contract subpath. Profiles live in consuming bundles (e.g. basic/worker-profile); the engine package cannot import Basic. Emit separate declarations and synchronize workspace and dist export maps. The module-worker entry is an emitted JS asset resolved relative to its published profile module. Test ESM, SSR and server-rendered-to-client hydration with the packed files served below a URL prefix. Only advertise classic/CDN or CommonJS routes with a tested worker asset resolver; those routes are separate coverage obligations.
+3. Put host implementation and worker bootstrap in the optional `@tsparticles/worker` package, with public `./host` and `./worker` subpaths. Keep DOM-free, plugin-author contract definitions separate from the engine package. Profiles live in consuming bundles (e.g. basic/worker-profile); the engine package cannot import Basic. Emit separate declarations and synchronize workspace and dist export maps. The module-worker entry is an emitted JS asset resolved relative to its published profile module. Test ESM, SSR and server-rendered-to-client hydration with the packed files served below a URL prefix. Only advertise classic/CDN or CommonJS routes with a tested worker asset resolver; those routes are separate coverage obligations.
 4. Strict packed type fixtures: explicit false and unconditional local defaults allow local.particles. Literal true, widened options, preset, array and URL fallback require narrowing before particles or snapshot(); assert wrong-branch compile errors. Compile existing direct-engine consumers unchanged.
 
 #### Decision record R1 — realm selection

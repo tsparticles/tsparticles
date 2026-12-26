@@ -1,6 +1,5 @@
 import { Container } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
-import type { WorkerSceneHandle } from "@tsparticles/engine/host";
+import type { WorkerSceneHandle } from "@tsparticles/worker/host";
 import { isParticlesEngineInitialized, waitForParticlesEngineInitialization } from "./initParticlesEngine";
 import { Component } from "preact/compat";
 import { ComponentChild } from "preact";
@@ -184,6 +183,8 @@ export default class Particles extends Component<IParticlesProps, IParticlesStat
         : undefined;
 
       if (this.props.worker && workerCanvas) {
+        const { createSceneHost } = await import("@tsparticles/worker/host");
+
         container = await createSceneHost({
           engine,
           ...(this.props.workerProfile && { profile: this.props.workerProfile }),

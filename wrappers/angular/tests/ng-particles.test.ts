@@ -17,7 +17,7 @@ const { containerMock, errorMock, loadMock, sceneHostLoadMock, sceneHostMock } =
   };
 });
 
-vi.mock("@tsparticles/engine/host", () => ({
+vi.mock("@tsparticles/worker/host", () => ({
   createSceneHost: sceneHostMock,
 }));
 

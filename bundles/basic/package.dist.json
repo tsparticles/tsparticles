@@ -120,6 +120,7 @@
   },
   "dependencies": {
     "@tsparticles/engine": "4.6.0",
+    "@tsparticles/worker": "4.6.0",
     "@tsparticles/plugin-blend": "4.6.0",
     "@tsparticles/plugin-hex-color": "4.6.0",
     "@tsparticles/plugin-hsl-color": "4.6.0",

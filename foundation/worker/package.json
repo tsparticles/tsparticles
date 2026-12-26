@@ -1,0 +1,66 @@
+{
+  "name": "@tsparticles/worker",
+  "version": "4.6.0",
+  "description": "Optional managed worker host and runtime for tsParticles",
+  "homepage": "https://particles.js.org",
+  "scripts": {
+    "build": "tsparticles-build",
+    "version": "tsparticles-build -d && git add package.dist.json && tsparticles-build -p -l && git add .",
+    "postversion": "git push && git push --tags",
+    "prepack": "pnpm run build",
+    "release:alpha": "pnpm run version --prerelease --preid alpha",
+    "release:beta": "pnpm run version --prerelease --preid beta"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tsparticles/tsparticles.git",
+    "directory": "foundation/worker"
+  },
+  "keywords": ["tsparticles", "worker", "offscreen-canvas"],
+  "author": "Matteo Bruni <matteo.bruni@me.com>",
+  "license": "MIT",
+  "prettier": "@tsparticles/prettier-config",
+  "files": ["dist"],
+  "sideEffects": false,
+  "browser": "dist/esm/index.js",
+  "main": "dist/cjs/index.js",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "browser": "./dist/esm/index.js",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js",
+      "default": "./dist/esm/index.js"
+    },
+    "./host": {
+      "types": "./dist/types/host.d.ts",
+      "browser": "./dist/esm/host.js",
+      "import": "./dist/esm/host.js",
+      "require": "./dist/cjs/host.js",
+      "default": "./dist/esm/host.js"
+    },
+    "./worker": {
+      "types": "./dist/types/worker.d.ts",
+      "browser": "./dist/esm/worker.js",
+      "import": "./dist/esm/worker.js",
+      "require": "./dist/cjs/worker.js",
+      "default": "./dist/esm/worker.js"
+    },
+    "./package.json": "./dist/package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "directory": "dist",
+    "linkDirectory": true
+  },
+  "type": "module",
+  "dependencies": {
+    "@tsparticles/engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@tsparticles/cli-build": "workspace:*",
+    "@tsparticles/rolldown-plugin": "workspace:*"
+  }
+}

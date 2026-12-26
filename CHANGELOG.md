@@ -7,6 +7,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 ### Breaking changes
 
+- Move the managed scene host and worker runtime out of `@tsparticles/engine` into the opt-in `@tsparticles/worker` package. Import host APIs from `@tsparticles/worker/host` and runtime APIs from `@tsparticles/worker/worker`.
 - Reject zero, negative and nonfinite `zLayers` with `RangeError` before allocating render layers; positive fractional depth ranges remain supported.
 
 - Reject nonfinite or nonpositive `SpatialHashGrid` cell sizes with `RangeError`, including deferred size assignments.
@@ -27,7 +28,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Add host preflight support for managed worker profiles; a failed or unavailable profile stays local before canvas transfer.
 
-- Add a root `worker` option and the first managed scene host/worker transport for Basic bundles. `@tsparticles/engine/host` exposes scene handles and metrics, while `@tsparticles/engine/worker` and `@tsparticles/basic/worker-profile` provide the module-worker runtime entry.
+- Add a root `worker` option and the first managed scene host/worker transport for Basic bundles. `@tsparticles/worker/host` exposes scene handles and metrics, while `@tsparticles/worker/worker` and `@tsparticles/basic/worker-profile` provide the module-worker runtime entry.
 
 - Add a managed-worker toggle to the vanilla Basic demo, with separate DOM and worker routes and a worker entry served by the demo.
 
@@ -63,7 +64,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 - Add `worker` and `workerProfile` inputs to the Angular wrapper, with scene-host canvas routing and WorkerSceneHandle event typing.
 
-- Add `observeCanvasMetrics` to `@tsparticles/engine/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.
+- Add `observeCanvasMetrics` to `@tsparticles/worker/host` for page-side canvas layout and display scale observation, with debounced delivery and explicit teardown.
 
 - Update a running OffscreenCanvas scene with `container.canvas.updateMetrics({ width, height, pixelRatio })`. Layout changes compose between frames. Effective DPR changes rebuild scale-dependent state and preserve playback.
 

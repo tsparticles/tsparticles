@@ -1,5 +1,5 @@
 import type { Container } from "@tsparticles/engine";
-import type { WorkerSceneHandle } from "@tsparticles/engine/host";
+import type { WorkerSceneHandle } from "@tsparticles/worker/host";
 
 export interface IParticlesState {
   init: boolean;

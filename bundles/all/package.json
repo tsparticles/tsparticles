@@ -135,6 +135,7 @@
     "@tsparticles/effect-shadow": "workspace:*",
     "@tsparticles/effect-trail": "workspace:*",
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "@tsparticles/interaction-external-cannon": "workspace:*",
     "@tsparticles/interaction-external-particle": "workspace:*",
     "@tsparticles/interaction-external-pop": "workspace:*",

@@ -5,9 +5,8 @@ import {
   hostContractRegistry,
   isWorkerSceneHandle,
   normalizeCanvasPointer,
-  normalizeWheelZoom,
   normalizeWindowPointer,
-} from "../../../../foundation/engine/src/host.js";
+} from "@tsparticles/worker/host";
 import { afterEach, expect, it, vi } from "vitest";
 import { InteractionManager } from "../../../../plugins/interactivity/src/InteractionManager.js";
 import type { InteractivityContainer } from "../../../../plugins/interactivity/src/types.js";
@@ -15,7 +14,11 @@ import { TestOffscreenCanvas } from "../Fixture/OffscreenCanvas.js";
 import { TextDrawer } from "../../../../shapes/text/src/TextDrawer.js";
 import { TrailPluginInstance } from "../../../../plugins/trail/src/TrailPluginInstance.js";
 import { createEngine } from "@tsparticles/engine";
-import { installWorkerRuntime } from "../../../../foundation/engine/src/worker.js";
+import { installWorkerRuntime } from "@tsparticles/worker/worker";
+import { normalizeWheelZoom } from "../../../../plugins/zoom/src/worker.js";
+import { registerImageWorkerExtension } from "../../../../shapes/image/src/worker.js";
+import { registerPolygonMaskWorkerExtension } from "../../../../plugins/polygonMask/src/worker.js";
+import { registerSoundsWorkerExtension } from "../../../../plugins/sounds/src/worker.js";
 
 const workerSurfaceWidth = 96,
   workerSurfaceHeight = 64,
@@ -91,62 +94,72 @@ it("initializes worker text when an optional font fails to load", async () => {
 
 it("forwards sounds preload, unmute and particle events to the host", async () => {
   vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("onmessage", null);
 
-  const posted: Record<string, unknown>[] = [],
-    registered = new Map<string, () => void>(),
-    mockContainer = {
-      actualOptions: {
-        sounds: {
-          enable: true,
-          volume: { value: 100 },
-          events: [
-            { event: "soundsUnmuted", audio: { source: "https://example.test/loop.mp3", loop: true } },
-            {
-              event: "particleRemoved",
-              audio: [
-                "https://example.test/explosion0.mp3",
-                "https://example.test/explosion1.mp3",
-                "https://example.test/explosion2.mp3",
-              ],
-            },
-            { event: "particleAdded", melodies: [{ notes: [{ duration: 100, value: ["C5"] }] }] },
-            { event: "particleDestroyed", notes: [{ duration: 100, value: ["E5"] }] },
-          ],
-        },
+  const posted: Record<string, unknown>[] = [];
+  let workerEngine: ReturnType<typeof createEngine> | undefined;
+  const mockContainer = {
+    id: { description: "sounds-worker" },
+    actualOptions: {
+      sounds: {
+        enable: true,
+        volume: { value: 100 },
+        events: [
+          { event: "soundsUnmuted", audio: { source: "https://example.test/loop.mp3", loop: true } },
+          {
+            event: "particleRemoved",
+            audio: [
+              "https://example.test/explosion0.mp3",
+              "https://example.test/explosion1.mp3",
+              "https://example.test/explosion2.mp3",
+            ],
+          },
+          { event: "particleAdded", melodies: [{ notes: [{ duration: 100, value: ["C5"] }] }] },
+          { event: "particleDestroyed", notes: [{ duration: 100, value: ["E5"] }] },
+        ],
       },
-      animationStatus: true,
-      canvas: {
-        renderCanvas: new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
-        size: { width: workerSurfaceWidth, height: workerSurfaceHeight },
+    },
+    animationStatus: true,
+    canvas: {
+      renderCanvas: new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+      size: { width: workerSurfaceWidth, height: workerSurfaceHeight },
+    },
+    destroyed: false,
+    engine: {
+      addEventListener: vi.fn(),
+    },
+    interactionManager: {
+      interactivityData: {
+        mouse: { inside: false, clicking: false },
       },
-      destroyed: false,
-      engine: {
-        addEventListener: vi.fn((eventName: string, callback: () => void) => {
-          registered.set(eventName, callback);
-        }),
-      },
-      interactionManager: {
-        interactivityData: {
-          mouse: { inside: false, clicking: false },
-        },
-        handleClickMode: vi.fn(),
-      },
-      particles: {
-        count: 0,
-        addParticle: vi.fn(),
-      },
-      retina: { pixelRatio: 1, reduceFactor: 1 },
-    };
+      handleClickMode: vi.fn(),
+    },
+    particles: {
+      count: 0,
+      addParticle: vi.fn(),
+    },
+    retina: { pixelRatio: 1, reduceFactor: 1 },
+  };
 
   vi.stubGlobal("postMessage", (message: Record<string, unknown>) => {
     posted.push(message);
+
+    if (message.type === "host-call") {
+      queueMicrotask(() => {
+        window.onmessage?.(
+          new MessageEvent("message", {
+            data: { type: "host-call-result", requestId: message.requestId, result: true },
+          }),
+        );
+      });
+    }
   });
 
   installWorkerRuntime({
     register(engine) {
-      vi.spyOn(engine, "load").mockResolvedValue(
-        mockContainer as unknown as NonNullable<Awaited<ReturnType<typeof engine.load>>>,
-      );
+      workerEngine = engine;
+      registerSoundsWorkerExtension(engine);
+      vi.spyOn(engine, "load").mockResolvedValue(mockContainer);
     },
   });
 
@@ -165,13 +178,16 @@ it("forwards sounds preload, unmute and particle events to the host", async () =
   await vi.waitFor(() => {
     expect(posted).toContainEqual(
       expect.objectContaining({
-        type: "worker-audio-preload",
-        sources: [
-          "https://example.test/loop.mp3",
-          "https://example.test/explosion0.mp3",
-          "https://example.test/explosion1.mp3",
-          "https://example.test/explosion2.mp3",
-        ],
+        type: "host-call",
+        operation: "preload",
+        input: expect.objectContaining({
+          sources: [
+            "https://example.test/loop.mp3",
+            "https://example.test/explosion0.mp3",
+            "https://example.test/explosion1.mp3",
+            "https://example.test/explosion2.mp3",
+          ],
+        }) as unknown,
       }),
     );
   });
@@ -194,45 +210,61 @@ it("forwards sounds preload, unmute and particle events to the host", async () =
 
   expect(posted).toContainEqual(
     expect.objectContaining({
-      type: "worker-audio-cue",
-      eventName: "soundsUnmuted",
-      cues: [{ audio: { source: "https://example.test/loop.mp3", loop: true } }],
+      type: "host-call",
+      operation: "play",
+      input: expect.objectContaining({
+        eventName: "soundsUnmuted",
+        cues: [{ audio: { source: "https://example.test/loop.mp3", loop: true } }],
+      }) as unknown,
     }),
   );
 
-  registered.get("particleRemoved")?.();
+  if (!workerEngine) {
+    throw new Error("Worker engine was not initialized");
+  }
+
+  workerEngine.dispatchEvent("particleRemoved");
 
   expect(posted).toContainEqual(
     expect.objectContaining({
-      type: "worker-audio-cue",
-      eventName: "particleRemoved",
-      cues: [
-        {
-          audio: [
-            "https://example.test/explosion0.mp3",
-            "https://example.test/explosion1.mp3",
-            "https://example.test/explosion2.mp3",
-          ],
-        },
-      ],
+      type: "host-call",
+      operation: "play",
+      input: expect.objectContaining({
+        eventName: "particleRemoved",
+        cues: [
+          {
+            audio: [
+              "https://example.test/explosion0.mp3",
+              "https://example.test/explosion1.mp3",
+              "https://example.test/explosion2.mp3",
+            ],
+          },
+        ],
+      }) as unknown,
     }),
   );
 
-  registered.get("particleAdded")?.();
-  registered.get("particleDestroyed")?.();
+  workerEngine.dispatchEvent("particleAdded");
+  workerEngine.dispatchEvent("particleDestroyed");
 
   expect(posted).toContainEqual(
     expect.objectContaining({
-      type: "worker-audio-cue",
-      eventName: "particleAdded",
-      cues: [{ melodies: [{ notes: [{ duration: 100, value: ["C5"] }] }] }],
+      type: "host-call",
+      operation: "play",
+      input: expect.objectContaining({
+        eventName: "particleAdded",
+        cues: [{ melodies: [{ notes: [{ duration: 100, value: ["C5"] }] }] }],
+      }) as unknown,
     }),
   );
   expect(posted).toContainEqual(
     expect.objectContaining({
-      type: "worker-audio-cue",
-      eventName: "particleDestroyed",
-      cues: [{ notes: [{ duration: 100, value: ["E5"] }] }],
+      type: "host-call",
+      operation: "play",
+      input: expect.objectContaining({
+        eventName: "particleDestroyed",
+        cues: [{ notes: [{ duration: 100, value: ["E5"] }] }],
+      }) as unknown,
     }),
   );
 });
@@ -265,7 +297,7 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
     }
 
     createGain(): GainNode {
-      return { connect: vi.fn(), gain: { value: 0 } } as unknown as GainNode;
+      return { connect: vi.fn(), disconnect: vi.fn(), gain: { value: 0 } } as unknown as GainNode;
     }
 
     decodeAudioData(buffer: ArrayBuffer): Promise<AudioBuffer> {
@@ -324,6 +356,7 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValue({
+      ok: true,
       arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(audioBufferByteLength)),
     }),
   );
@@ -331,8 +364,17 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
   vi.stubGlobal("ResizeObserver", undefined);
 
   const engine = createEngine(),
+    registry = new HostContractRegistry(),
     worker = new AudioWorker(),
-    host = createSceneHost({ engine, profile: { createWorker: () => worker as unknown as Worker } }),
+    contract = defineContract("@tsparticles/plugin-sounds", 1);
+
+  registerSoundsWorkerExtension(engine);
+
+  const host = createSceneHost({
+      engine,
+      registry,
+      profile: { createWorker: () => worker as unknown as Worker },
+    }),
     scene = await host.load({
       id: "sounds-audio-worker",
       element: new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
@@ -342,7 +384,7 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
   try {
     expect(isWorkerSceneHandle(scene)).toBe(true);
 
-    worker.emit({ type: "worker-audio-preload", sources: audioSources });
+    await registry.call(contract, "preload", { sceneId: "sounds-audio-worker", sources: audioSources });
 
     await vi.waitFor(() => {
       expect(decodeAudioData).toHaveBeenCalledTimes(audioSources.length);
@@ -359,8 +401,8 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
       x: 10,
       y: 10,
     });
-    worker.emit({
-      type: "worker-audio-cue",
+    await registry.call(contract, "play", {
+      sceneId: "sounds-audio-worker",
       eventName: "particleRemoved",
       cues: [{ audio: audioSources }],
       volume: 100,
@@ -374,7 +416,86 @@ it("plays preloaded particleRemoved audio through the unlocked audio context", a
     if (isWorkerSceneHandle(scene)) {
       await scene.destroy();
     }
+    await registry.call(contract, "release", { sceneId: "sounds-audio-worker" });
   }
+});
+
+it("returns current worker watch values and rejects an aborted pending watch", async () => {
+  vi.stubGlobal("OffscreenCanvas", TestOffscreenCanvas);
+  vi.stubGlobal("onmessage", null);
+
+  const contract = defineContract("@example/worker-watch", 1),
+    posted: Record<string, unknown>[] = [],
+    abortController = new AbortController(),
+    container = {
+      actualOptions: {},
+      canvas: { renderCanvas: { height: workerSurfaceHeight, width: workerSurfaceWidth } },
+      particles: { count: 0 },
+      retina: { pixelRatio: 1 },
+    };
+
+  interface TestWatchSubscription {
+    current: { width: number } | undefined;
+    close(): void;
+  }
+
+  let watchPromise: Promise<TestWatchSubscription> | undefined,
+    abortedWatchPromise: Promise<TestWatchSubscription> | undefined;
+
+  vi.stubGlobal("postMessage", (message: Record<string, unknown>) => {
+    posted.push(message);
+  });
+
+  installWorkerRuntime({
+    register(engine, host) {
+      watchPromise = host.watch<{ width: number }>(contract, "size", { target: "panel" });
+      abortedWatchPromise = host.watch<{ width: number }>(contract, "cancelled", {}, abortController.signal);
+      vi.spyOn(engine, "load").mockResolvedValue(container);
+    },
+  });
+
+  window.onmessage?.(
+    new MessageEvent("message", {
+      data: {
+        element: new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+        id: "worker-watch",
+        requestId: 1,
+        type: "attach",
+      },
+    }),
+  );
+
+  await vi.waitFor(() => {
+    expect(posted.filter(message => message.type === "host-watch")).toHaveLength(2);
+  });
+
+  if (!watchPromise || !abortedWatchPromise) {
+    throw new Error("Worker watch requests were not initialized");
+  }
+
+  abortController.abort();
+  await expect(abortedWatchPromise).rejects.toMatchObject({ name: "AbortError" });
+  expect(posted).toContainEqual({ type: "host-watch-close", subscriptionId: 2 });
+
+  window.onmessage?.(
+    new MessageEvent("message", {
+      data: { type: "host-watch-initial", subscriptionId: 1, value: { width: 42 } },
+    }),
+  );
+
+  const subscription = await watchPromise;
+
+  expect(subscription.current).toEqual({ width: 42 });
+
+  window.onmessage?.(
+    new MessageEvent("message", {
+      data: { type: "host-watch-update", subscriptionId: 1, value: { width: 64 } },
+    }),
+  );
+
+  expect(subscription.current).toEqual({ width: 64 });
+  subscription.close();
+  expect(posted).toContainEqual({ type: "host-watch-close", subscriptionId: 1 });
 });
 
 it("rejects non-finite transformed seeds and reopens the slot even when destroy throws", async () => {
@@ -401,17 +522,22 @@ it("rejects non-finite transformed seeds and reopens the slot even when destroy 
   vi.stubGlobal("onmessage", null);
   installWorkerRuntime({
     register(engine) {
-      vi.spyOn(engine, "load").mockResolvedValue(
-        failedContainer as unknown as NonNullable<Awaited<ReturnType<typeof engine.load>>>,
-      );
+      registerPolygonMaskWorkerExtension(engine);
+      vi.spyOn(engine, "load").mockResolvedValue(failedContainer);
       vi.spyOn(engine, "getLogger").mockReturnValue({ ...engine.getLogger(), error: cleanupError });
     },
   });
 
   const attach = {
     element: new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    extensions: {
+      "polygon-mask": {
+        positions: [{ x: 2, y: 3 }],
+        scale: Number.MAX_VALUE,
+        size: { height: 0, width: 0 },
+      },
+    },
     id: "seed-validation",
-    initialPositions: [{ x: 2, y: 3 }],
     type: "attach",
   };
 
@@ -424,9 +550,7 @@ it("rejects non-finite transformed seeds and reopens the slot even when destroy 
     return reply.promise;
   }
 
-  await expect(
-    send({ ...attach, options: { __workerPolygonScale: Number.MAX_VALUE }, requestId: 1 }),
-  ).resolves.toMatchObject({
+  await expect(send({ ...attach, requestId: 1 })).resolves.toMatchObject({
     type: "error",
     requestId: 1,
     error: "worker transformed initial positions must contain finite x and y coordinates",
@@ -434,7 +558,13 @@ it("rejects non-finite transformed seeds and reopens the slot even when destroy 
   expect(addParticle).not.toHaveBeenCalled();
   expect(cleanupError).toHaveBeenCalledWith("Error rolling back worker attach", expect.any(Error));
 
-  await expect(send({ ...attach, requestId: 2 })).resolves.toMatchObject({ type: "ready", requestId: 2 });
+  await expect(
+    send({
+      ...attach,
+      extensions: { "polygon-mask": { positions: [{ x: 2, y: 3 }], scale: 1, size: { height: 0, width: 0 } } },
+      requestId: 2,
+    }),
+  ).resolves.toMatchObject({ type: "ready", requestId: 2 });
   expect(addParticle).toHaveBeenCalledWith({ x: 50, y: 35 });
   await expect(send({ type: "destroy", requestId: 3 })).resolves.toMatchObject({ type: "destroyed", requestId: 3 });
 });
@@ -447,7 +577,11 @@ it("cancels a superseded polygon fetch before transferring its canvas", async ()
     transfer = vi.fn(),
     createWorker = vi.fn(),
     started = Promise.withResolvers<AbortSignal>(),
-    host = createSceneHost({ engine, profile: { createWorker } });
+    hostOptions = { engine, profile: { createWorker } };
+
+  registerPolygonMaskWorkerExtension(engine);
+
+  const host = createSceneHost(hostOptions);
 
   Object.defineProperty(canvas, "transferControlToOffscreen", { value: transfer });
   vi.stubGlobal("fetch", (_url: string, { signal }: { signal: AbortSignal }) => {
@@ -504,8 +638,12 @@ it("attaches before the preparation deadline with many raster preloads", async (
         );
       }),
       terminate: vi.fn(),
-    }),
-    host = createSceneHost({ engine, profile: { createWorker: () => worker as unknown as Worker } });
+    });
+
+  registerImageWorkerExtension(engine);
+
+  const host = createSceneHost({ engine, profile: { createWorker: () => worker as unknown as Worker } });
+
   let inFlight = 0,
     peakInFlight = 0;
 
@@ -567,8 +705,11 @@ it.each([
     canvas = document.createElement("canvas"),
     transfer = vi.fn(),
     createWorker = vi.fn(),
-    fetchImage = vi.fn(),
-    host = createSceneHost({ engine, profile: { createWorker } });
+    fetchImage = vi.fn();
+
+  registerImageWorkerExtension(engine);
+
+  const host = createSceneHost({ engine, profile: { createWorker } });
 
   Object.defineProperty(canvas, "transferControlToOffscreen", { value: transfer });
   if (kind === "an extensionless SVG") {

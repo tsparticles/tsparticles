@@ -1,6 +1,5 @@
 import type { Container } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
-import type { WorkerSceneHandle } from "@tsparticles/engine/host";
+import type { WorkerSceneHandle } from "@tsparticles/worker/host";
 import { FC, useEffect, useRef } from "react";
 import type { IParticlesProps } from "./IParticlesProps";
 import { useParticlesProvider } from "./ParticlesProvider";
@@ -22,12 +21,14 @@ const Particles: FC<IParticlesProps> = props => {
     const canvas = worker ? (document.getElementById(particleId) as HTMLCanvasElement | null) : undefined;
     const loading =
       worker && canvas
-        ? createSceneHost({ engine, ...(workerProfile && { profile: workerProfile }) }).load({
-            id: particleId,
-            element: canvas,
-            url,
-            options: { ...options, worker: true },
-          })
+        ? import("@tsparticles/worker/host").then(({ createSceneHost }) =>
+            createSceneHost({ engine, ...(workerProfile && { profile: workerProfile }) }).load({
+              id: particleId,
+              element: canvas,
+              url,
+              options: { ...options, worker: true },
+            }),
+          )
         : engine.load({ id: particleId, url, options });
 
     void loading

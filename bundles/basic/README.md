@@ -111,7 +111,7 @@ projects using another bundler should use that bundler's supported worker-bundli
 
 ```typescript
 import { createEngine } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
+import { createSceneHost } from "@tsparticles/worker/host";
 import { loadBasic } from "@tsparticles/basic";
 import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
 // Vite: import a bundled module-worker URL with ?worker&url.
@@ -146,7 +146,7 @@ The application worker entry registers Basic locally in the worker:
 
 ```typescript
 // particles.worker.ts
-import { installWorkerRuntime } from "@tsparticles/engine/worker";
+import { installWorkerRuntime } from "@tsparticles/worker/worker";
 import { loadBasic } from "@tsparticles/basic";
 
 installWorkerRuntime({

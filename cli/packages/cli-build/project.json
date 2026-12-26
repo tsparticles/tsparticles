@@ -10,14 +10,14 @@
         "commands": ["pnpm run build"],
         "cwd": "cli/packages/cli-build"
       },
-      "dependsOn": []
+      "dependsOn": ["^build"]
     },
     "build:ci": {
       "executor": "nx:run-script",
       "options": {
         "script": "build:ci"
       },
-      "dependsOn": []
+      "dependsOn": ["^build:ci"]
     }
   }
 }

@@ -121,6 +121,7 @@
   "dependencies": {
     "@tsparticles/basic": "4.6.0",
     "@tsparticles/engine": "4.6.0",
+    "@tsparticles/worker": "4.6.0",
     "@tsparticles/plugin-emitters": "4.6.0",
     "@tsparticles/plugin-emitters-shape-square": "4.6.0",
     "@tsparticles/plugin-motion": "4.6.0",

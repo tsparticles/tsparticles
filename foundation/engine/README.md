@@ -63,9 +63,15 @@ await tsParticles.load({
 
 Direct `Engine.load(...)` calls remain on the main thread. To create a dedicated-worker scene, use the host facade and an application-owned worker profile:
 
+Install `@tsparticles/worker` in addition to the selected bundle:
+
+```shell
+npm install @tsparticles/worker
+```
+
 ```javascript
 import { createEngine } from "@tsparticles/engine";
-import { createSceneHost } from "@tsparticles/engine/host";
+import { createSceneHost } from "@tsparticles/worker/host";
 import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
 
 const engine = createEngine();
@@ -93,7 +99,7 @@ The worker entry must register its plugins inside the worker. For Basic, install
 
 ```typescript
 // particles.worker.ts
-import { installWorkerRuntime } from "@tsparticles/engine/worker";
+import { installWorkerRuntime } from "@tsparticles/worker/worker";
 import { loadBasic } from "@tsparticles/basic";
 
 installWorkerRuntime({
