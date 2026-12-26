@@ -96,6 +96,7 @@ const defaultLifeDelay = 0,
   defaultLifeCount = -1,
   defaultColorAnimationFactor = 1,
   colorFactor = 3.6,
+  oklchLightnessFactor = 0.01,
   defaultOpacity = 1,
   defaultStrokeWidth = 1;
 
@@ -714,7 +715,12 @@ export class EmitterInstance {
             colorFactor,
           );
           this.spawnFillColor.c = this.#setColorAnimation(fillOklchAnimation.c, this.spawnFillColor.c, maxValues.c);
-          this.spawnFillColor.l = this.#setColorAnimation(fillOklchAnimation.l, this.spawnFillColor.l, maxValues.l);
+          this.spawnFillColor.l = this.#setColorAnimation(
+            fillOklchAnimation.l,
+            this.spawnFillColor.l,
+            maxValues.l,
+            oklchLightnessFactor,
+          );
         }
 
         setParticlesOptionsFillColor(
@@ -742,6 +748,7 @@ export class EmitterInstance {
             strokeOklchAnimation.l,
             this.spawnStrokeColor.l,
             maxValues.l,
+            oklchLightnessFactor,
           );
         }
 
@@ -807,19 +814,25 @@ export class EmitterInstance {
     maxValue: number,
     factor: number = defaultColorAnimationFactor,
   ): number {
-    const container = this.#container;
-
     if (!animation.enable) {
       return initValue;
     }
 
     const colorOffset = randomInRangeValue(animation.offset, this.#container.engine.getRandomFn()),
-      delay = getRangeValue(this.options.rate.delay, this.#container.engine.getRandomFn()),
-      emitFactor = container.retina.reduceFactor
-        ? (delay * millisecondsToSeconds) / container.retina.reduceFactor
-        : Infinity,
-      colorSpeed = getRangeValue(animation.speed, this.#container.engine.getRandomFn());
+      colorSpeed = getRangeValue(animation.speed, this.#container.engine.getRandomFn()),
+      reduceFactor = this.#container.retina.reduceFactor;
 
-    return (initValue + (colorSpeed * container.fpsLimit) / emitFactor + colorOffset * factor) % maxValue;
+    let normalizedOffset = colorOffset,
+      normalizedSpeed = colorSpeed * reduceFactor;
+
+    if (factor === colorFactor) {
+      normalizedOffset = colorOffset * factor;
+      normalizedSpeed = (colorSpeed * reduceFactor) / percentDenominator;
+    } else if (factor === oklchLightnessFactor) {
+      normalizedOffset = colorOffset * factor;
+      normalizedSpeed = (colorSpeed * reduceFactor) / percentDenominator;
+    }
+
+    return (initValue + normalizedSpeed + normalizedOffset) % maxValue;
   }
 }

@@ -1,0 +1,66 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+  "results": [
+    {
+      "kind": "svg",
+      "pass": false,
+      "width": null,
+      "height": null,
+      "rgba": null,
+      "alpha": null,
+      "error": "InvalidStateError",
+      "message": "Cannot decode the data in the argument to createImageBitmap"
+    },
+    {
+      "kind": "imageData",
+      "width": 2,
+      "height": 1,
+      "rgba": [
+        255,
+        0,
+        0,
+        255,
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha": [
+        255,
+        0
+      ],
+      "error": null,
+      "message": null,
+      "pass": true
+    },
+    {
+      "kind": "page",
+      "width": 2,
+      "height": 1,
+      "rgba": [
+        255,
+        0,
+        0,
+        255,
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha": [
+        255,
+        0
+      ],
+      "error": null,
+      "message": null,
+      "pass": true
+    }
+  ],
+  "browser": "webkit",
+  "version": "22625.2.8.11.9",
+  "executed": true,
+  "os": "27.2.1",
+  "osBuild": "26B131",
+  "architecture": "arm64",
+  "runner": "system WebKit framework via Swift WKWebView"
+}

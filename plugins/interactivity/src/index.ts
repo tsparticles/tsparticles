@@ -1,8 +1,10 @@
 import type { InteractivityEngine, InteractorInitializer, Particle } from "./types.js";
+import type { Engine } from "@tsparticles/engine";
 import { ErrorCodes } from "./ErrorCodes.js";
 import { ErrorMessages } from "./ErrorMessages.js";
 import type { IEngine } from "@tsparticles/core";
 import { InteractivityPlugin } from "./InteractivityPlugin.js";
+import { registerInteractivityWorkerExtension } from "./worker.js";
 
 function getErrorMessage(code: string): string {
   return ErrorMessages[code] ?? code;
@@ -15,6 +17,7 @@ declare const __VERSION__: string;
  */
 export async function loadInteractivityPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
+  registerInteractivityWorkerExtension(engine as Engine);
 
   await engine.pluginManager.register(e => {
     const interactivityEngine = e as InteractivityEngine,

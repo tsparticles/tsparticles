@@ -17,6 +17,6 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "typescript": "~5.8.0"
+    "typescript": "^6.0.3"
   }
 }

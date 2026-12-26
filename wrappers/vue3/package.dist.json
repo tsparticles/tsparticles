@@ -93,6 +93,7 @@
   },
   "peerDependencies": {
     "@tsparticles/engine": "__VERSION__",
+    "@tsparticles/worker": "__VERSION__",
     "vue": "^3"
   },
   "publishConfig": {

@@ -1,5 +1,7 @@
+import type { Engine } from "@tsparticles/engine";
 import type { PolygonMaskEngine } from "./types.js";
 import { PolygonMaskPlugin } from "./PolygonMaskPlugin.js";
+import { registerPolygonMaskWorkerExtension } from "./worker.js";
 
 declare const __VERSION__: string;
 
@@ -8,6 +10,7 @@ declare const __VERSION__: string;
  */
 export async function loadPolygonMaskPlugin(engine: PolygonMaskEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
+  registerPolygonMaskWorkerExtension(engine as Engine);
 
   await engine.pluginManager.register(e => {
     const pluginManager = (e as PolygonMaskEngine).pluginManager;

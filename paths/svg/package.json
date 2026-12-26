@@ -79,11 +79,15 @@
     "./package.json": "./dist/package.json"
   },
   "peerDependencies": {
-    "@tsparticles/plugin-move": "workspace:*"
+    "@tsparticles/engine": "workspace:*",
+    "@tsparticles/plugin-move": "workspace:*",
+    "@tsparticles/worker": "workspace:*"
   },
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/plugin-move": "workspace:*"
+    "@tsparticles/engine": "workspace:*",
+    "@tsparticles/plugin-move": "workspace:*",
+    "@tsparticles/worker": "workspace:*"
   },
   "publishConfig": {
     "access": "public",

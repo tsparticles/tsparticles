@@ -73,7 +73,8 @@
   },
   "peerDependencies": {
     "svelte": "^4 || ^5",
-    "@tsparticles/engine": "__VERSION__"
+    "@tsparticles/engine": "__VERSION__",
+    "@tsparticles/worker": "__VERSION__"
   },
   "publishConfig": {
     "access": "public"

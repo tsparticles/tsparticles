@@ -455,6 +455,7 @@ app.use("/tsparticles-all", express.static("./node_modules/@tsparticles/all"));
 app.use("/tsparticles-basic", express.static("./node_modules/@tsparticles/basic"));
 app.use("/tsparticles-core", express.static(path.join(workspaceRoot, "foundation", "core", "dist")));
 app.use("/tsparticles-engine", express.static("./node_modules/@tsparticles/engine"));
+app.use("/tsparticles-worker", express.static("./node_modules/@tsparticles/worker"));
 app.use("/tsparticles-pjs", express.static("./node_modules/@tsparticles/pjs"));
 app.use("/tsparticles-slim", express.static("./node_modules/@tsparticles/slim"));
 app.use("/tsparticles-confetti", express.static("./node_modules/@tsparticles/confetti"));
@@ -516,6 +517,7 @@ app.use("/interaction-external-particle", express.static("./node_modules/@tspart
 app.use("/interaction-external-pop", express.static("./node_modules/@tsparticles/interaction-external-pop"));
 app.use("/interaction-light", express.static("./node_modules/@tsparticles/interaction-light"));
 app.use("/interaction-particles-repulse", express.static("./node_modules/@tsparticles/interaction-particles-repulse"));
+app.use("/updater-color-transitions", express.static("./node_modules/@tsparticles/updater-color-transitions"));
 app.use("/updater-gradient", express.static("./node_modules/@tsparticles/updater-gradient"));
 app.use("/updater-orbit", express.static("./node_modules/@tsparticles/updater-orbit"));
 app.use("/plugin-move", express.static("./node_modules/@tsparticles/plugin-move"));

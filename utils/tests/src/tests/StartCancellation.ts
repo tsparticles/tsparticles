@@ -138,6 +138,40 @@ describe("delayed container start cancellation", () => {
     }
   });
 
+  it("honors playback requests made while refresh is restarting", async () => {
+    const container = await loadStoppedContainer();
+
+    vi.useFakeTimers();
+    try {
+      const firstStart = container.start(true);
+
+      await vi.advanceTimersByTimeAsync(20);
+      await firstStart;
+      container.play(true);
+      expect(container.animationStatus).toBe(true);
+
+      const pausedRefresh = container.refresh(true);
+
+      await vi.advanceTimersByTimeAsync(0);
+      container.pause();
+      expect(container.animationStatus).toBe(false);
+      await vi.advanceTimersByTimeAsync(20);
+      await pausedRefresh;
+      expect(container.animationStatus).toBe(false);
+
+      const resumedRefresh = container.refresh(true);
+
+      await vi.advanceTimersByTimeAsync(0);
+      container.play(true);
+      await vi.advanceTimersByTimeAsync(20);
+      await resumedRefresh;
+      expect(container.animationStatus).toBe(true);
+    } finally {
+      container.destroy();
+      vi.useRealTimers();
+    }
+  });
+
   it("waits for an uncancelled delay and emits one start event", async () => {
     const container = await loadStoppedContainer(),
       started = vi.fn();

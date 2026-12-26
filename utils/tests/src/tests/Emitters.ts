@@ -139,6 +139,36 @@ describe("Emitters tests", () => {
     }
   });
 
+  it("loads legacy emitter spawn hue animation on the hue channel", async () => {
+    const container = await loadEmitterContainer("emitters-legacy-spawn-color-animation", {
+      autoPlay: false,
+      emitters: {
+        ...defaultEmitterOptions,
+        spawn: {
+          fill: {
+            color: {
+              value: "#ff0000",
+              animation: {
+                enable: true,
+                speed: 10,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    try {
+      const emitter = container.getEmitter?.(),
+        animation = emitter?.options.spawn.fill?.color?.animation;
+
+      expect(animation?.h.enable).to.be.true;
+      expect(animation?.h.speed).to.equal(10);
+    } finally {
+      container.destroy();
+    }
+  });
+
   it("should not draw the emitter when the draw option is false", async () => {
     const container = await loadEmitterContainer("emitters-draw-off", {
       autoPlay: false,

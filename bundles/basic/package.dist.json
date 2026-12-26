@@ -102,10 +102,25 @@
       "require": "./cjs/index.lazy.js",
       "default": "./esm/index.lazy.js"
     },
+    "./worker-profile": {
+      "types": "./types/worker-profile.d.ts",
+      "browser": "./esm/worker-profile.js",
+      "import": "./esm/worker-profile.js",
+      "require": "./cjs/worker-profile.js",
+      "default": "./esm/worker-profile.js"
+    },
+    "./worker": {
+      "types": "./types/worker.d.ts",
+      "browser": "./esm/worker.js",
+      "import": "./esm/worker.js",
+      "require": "./cjs/worker.js",
+      "default": "./esm/worker.js"
+    },
     "./package.json": "./package.json"
   },
   "dependencies": {
     "@tsparticles/engine": "4.6.0",
+    "@tsparticles/worker": "4.6.0",
     "@tsparticles/plugin-blend": "4.6.0",
     "@tsparticles/plugin-hex-color": "4.6.0",
     "@tsparticles/plugin-hsl-color": "4.6.0",

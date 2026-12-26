@@ -1,0 +1,41 @@
+{
+  "commit": "67a17a3a52827f13d2da9c79a7a794b3819592da",
+  "typescript": "6.0.3",
+  "packages": 360,
+  "manifests": 625,
+  "diagnostics": 311,
+  "hSites": 563,
+  "pSites": 267,
+  "controlsPassed": 30,
+  "profileRoots": [
+    "bundles/all",
+    "bundles/basic",
+    "bundles/full",
+    "bundles/slim"
+  ],
+  "graphPackages": 139,
+  "waiverGate": {
+    "inGraph": 1263,
+    "confirmed": 0,
+    "proposed": 1,
+    "unwaived": 1263,
+    "stale": 0,
+    "outsideGraph": 105
+  },
+  "invalidWaiverEvidence": [],
+  "reconciliation": {
+    "gitManifests": 625,
+    "pnpmProjects": 460,
+    "missing": 0,
+    "extra": 0
+  },
+  "control": {
+    "file": "foundation/engine/src/Core/Container/Retina.ts",
+    "line": 28,
+    "column": 84,
+    "code": 7017,
+    "label": "unguarded",
+    "name": "devicePixelRatio",
+    "message": "Element implicitly has an 'any' type because type 'typeof globalThis' has no index signature."
+  }
+}

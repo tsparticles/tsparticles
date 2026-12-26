@@ -24,6 +24,10 @@ function processDestroy(container: DestroyContainer, area: Circle | Rectangle): 
  * @param div - The div
  */
 function singleSelectorDestroy(container: DestroyContainer, selector: string, div: DivEvent): void {
+  if (typeof document === "undefined") {
+    return;
+  }
+
   const query = safeDocument().querySelectorAll(selector);
 
   if (!query.length) {

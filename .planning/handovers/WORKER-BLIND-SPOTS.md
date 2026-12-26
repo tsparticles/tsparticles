@@ -1,0 +1,12 @@
+# Worker audit blind spots
+
+Awaiting owner run; R identifies inherited service classes.
+
+| Case                             | Baseline source                                                                                                                                   | Required observation                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| shape-text and shape-emoji fonts | `shapes/text/src/TextDrawer.ts:44`, `shapes/emoji/src/EmojiDrawer.ts:72`, `utils/canvasUtils/src/Utils.ts:270`                                    | Font loading catches failures. Compare known and missing fonts, glyph pixels, metrics, cache disposal and reset at two DPRs. Verify the font installed in the rendering realm.   |
+| CSS layout                       | `plugins/emitters/src/EmitterInstance.ts:596`                                                                                                     | Move, scroll, transform and remove a DOM target. Compare page geometry revision and particle origin across resize.                                                               |
+| Missing media streams            | `plugins/motion/src/MotionPluginInstance.ts:41`, `plugins/themes/src/ThemesPluginInstance.ts:19`, `plugins/responsive/src/ResponsivePlugin.ts:32` | Enable reduced motion and dark mode before attach, change both, then cross a viewport breakpoint. Assert motion factor, selected theme and responsive options after each change. |
+| interaction-light                | `interactions/light/src/ExternalLighter.ts:42`                                                                                                    | R=input cannot establish pointer delivery. Compare gradient/shadow during hover and reset after leave.                                                                           |
+
+Static analysis follows resolved symbols and calls. Computed keys with unknown values, external implementations, runtime callback dispatch and conditional activation still need the package fixture. A possible call path does not establish that its branch ran.

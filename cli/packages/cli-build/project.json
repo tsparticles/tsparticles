@@ -11,6 +11,13 @@
         "cwd": "cli/packages/cli-build"
       },
       "dependsOn": ["^build"]
+    },
+    "build:ci": {
+      "executor": "nx:run-script",
+      "options": {
+        "script": "build:ci"
+      },
+      "dependsOn": ["^build:ci"]
     }
   }
 }

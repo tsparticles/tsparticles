@@ -151,7 +151,10 @@ export class EmojiDrawer implements IShapeDrawer<EmojiParticle> {
 
     context.fillText(value, fullSize, fullSize);
 
-    const image = cacheCanvas instanceof HTMLCanvasElement ? cacheCanvas : cacheCanvas.transferToImageBitmap();
+    const image =
+      typeof HTMLCanvasElement !== "undefined" && cacheCanvas instanceof HTMLCanvasElement
+        ? cacheCanvas
+        : cacheCanvas.transferToImageBitmap();
 
     this.#emojiShapeDict.set(cacheKey, image);
 

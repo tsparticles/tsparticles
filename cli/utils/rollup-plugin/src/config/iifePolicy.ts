@@ -234,7 +234,12 @@ export const getIifeGlobalForExternal = (id: string): string | undefined => {
     return undefined;
   }
 
-  return getScopedGlobalForLeaf(id.slice("@tsparticles/".length));
+  const packagePath = id.slice("@tsparticles/".length),
+    pathSeparator = packagePath.indexOf("/"),
+    packageName = pathSeparator === -1 ? packagePath : packagePath.slice(0, pathSeparator);
+
+  // IIFE outputs are emitted per package, so package subpath imports share the package namespace.
+  return getScopedGlobalForLeaf(packageName);
 };
 
 export const getIifeGlobalsBootstrap = (scope: string, imports: readonly string[]): string => {

@@ -38,6 +38,12 @@ export class MotionPluginInstance {
       return;
     }
 
+    if (typeof document === "undefined") {
+      container.retina.reduceFactor = defaultFactor;
+
+      return;
+    }
+
     const mediaQuery = safeMatchMedia("(prefers-reduced-motion: reduce)");
 
     if (!mediaQuery) {

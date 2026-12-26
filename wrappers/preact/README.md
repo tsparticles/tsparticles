@@ -213,6 +213,8 @@ class App extends Component {
 | container       | object   | The instance of the [particles container](https://particles.js.org/docs/modules/Core_Container.html)                                        |
 | particlesLoaded | function | This function is called when particles are correctly loaded in canvas, the current container is the parameter and you can customize it here |
 | theme           | string   | The theme name to apply. Requires `@tsparticles/plugin-themes` to be installed and loaded via `initParticlesEngine`                         |
+| worker          | boolean  | Enables managed dedicated-worker rendering. Defaults to local DOM rendering                                                                 |
+| workerProfile   | object   | Application-owned `WorkerProfile` used to construct the dedicated worker                                                                    |
 
 > **Note**: The `theme` prop requires the optional [`@tsparticles/plugin-themes`](https://www.npmjs.com/package/@tsparticles/plugin-themes) package. Without it, the `loadTheme()` method is not available on the container and the prop is silently ignored.
 

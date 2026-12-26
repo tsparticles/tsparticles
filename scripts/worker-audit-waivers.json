@@ -1,0 +1,30 @@
+[
+  {
+    "package": "plugins/motion",
+    "symbol": "safeMatchMedia",
+    "file": "plugins/motion/src/MotionPluginInstance.ts",
+    "line": 41,
+    "column": 24,
+    "pass": "DOM",
+    "class": "P",
+    "state": "host-assisted",
+    "reference": "BRIDGE \u00a76",
+    "owner": "motion",
+    "reason": "A bounded page media stream can supply the reduced-motion preference.",
+    "status": "proposed"
+  },
+  {
+    "package": "bundles/pjs",
+    "symbol": "init",
+    "file": "bundles/pjs/src/index.ts",
+    "line": 37,
+    "column": 47,
+    "pass": "DOM",
+    "class": "P",
+    "state": "main-thread-by-design",
+    "reference": "D-MT-PJS",
+    "owner": "pjs",
+    "reason": "The public legacy initializer returns a synchronous mutable instance (MarcBruederlin/particles.ts:128); pJSDom exposes engine.items (VincentGarreau/particles.ts:333).",
+    "status": "proposed"
+  }
+]

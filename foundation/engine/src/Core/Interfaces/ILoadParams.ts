@@ -1,10 +1,20 @@
+import type { IDimension } from "./IDimension.js";
 import type { ISourceOptions } from "../../Types/ISourceOptions.js";
 import type { SingleOrMultiple } from "../../Types/SingleOrMultiple.js";
+
+/** Layout dimensions in logical pixels and the display scale supplied by the canvas host. */
+export interface ICanvasMetrics extends IDimension {
+  /** Finite positive display scale, applied when detectRetina is enabled. */
+  pixelRatio: number;
+}
 
 /**
  * Loader params for options local object
  */
 export interface ILoadParams {
+  /** Initial layout for an explicit OffscreenCanvas. Omit to use its bitmap dimensions at scale one. */
+  canvasMetrics?: ICanvasMetrics;
+
   /**
    * The source element for loading.
    *

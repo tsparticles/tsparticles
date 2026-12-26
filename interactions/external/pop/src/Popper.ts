@@ -6,7 +6,8 @@ import {
 } from "@tsparticles/plugin-interactivity";
 import { isInArray } from "@tsparticles/core";
 
-const popMode = "pop";
+const popMode = "pop",
+  popSearchRadius = 100;
 
 /**
  * Particle attract manager
@@ -32,14 +33,21 @@ export class Popper extends ExternalInteractorBase<InteractivityRuntimeContainer
         return;
       }
 
-      const poppedParticles = container.particles.grid.queryCircle(clickPos, container.retina.pixelRatio);
+      const pixelRatio = container.retina.pixelRatio,
+        poppedParticles = container.particles.grid.queryCircle(clickPos, popSearchRadius * pixelRatio);
 
       if (!poppedParticles.length) {
         return;
       }
 
       for (const particle of poppedParticles) {
-        particle.destroy();
+        const dx = particle.position.x - clickPos.x,
+          dy = particle.position.y - clickPos.y,
+          radius = particle.getRadius();
+
+        if (dx * dx + dy * dy <= radius * radius) {
+          particle.destroy();
+        }
       }
     };
   }
