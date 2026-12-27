@@ -1,9 +1,12 @@
-import type { Container, Engine, ICanvasMetrics, ILoadParams, ILoadRequest } from "@tsparticles/engine";
-import { type HostContract, type HostContractRegistry, hostContractRegistry } from "./Host/HostContractRegistry.js";
-import { type WorkerHostExtension, getWorkerHostExtensions } from "./Host/WorkerHostExtensions.js";
+import type { Container, Engine, ICanvasMetrics, ILoadRequest } from "@tsparticles/engine";
+import { type CanvasMetricsSubscription, observeCanvasMetrics } from "./Host/CanvasMetrics.js";
+import type { SceneHostOptions, WorkerPointerRecord, WorkerProfile, WorkerSceneHandle, WorkerSceneSnapshot, WorkerWheelRecord } from "./Host/WorkerSceneTypes.js";
+import { createWorkerHostBridge } from "./Host/WorkerHostBridge.js";
+import { getManagedCanvas, snapshot } from "./Host/WorkerSerialization.js";
+import type { HostContractRegistry } from "./Host/HostContractRegistry.js";
+import type { WorkerHostExtension } from "./Host/WorkerHostExtensions.js";
+import { createSceneHostFacade } from "./Host/SceneHost.js";
 export { defineContract, HostContractRegistry, hostContractRegistry } from "./Host/HostContractRegistry.js";
-import type { CanvasMetricsSubscription } from "./Host/CanvasMetrics.js";
-import { observeCanvasMetrics } from "./Host/CanvasMetrics.js";
 export type {
   HostCallHandler,
   HostContract,
@@ -11,433 +14,40 @@ export type {
   HostContractWatchSink,
   HostWatchHandler,
 } from "./Host/HostContractRegistry.js";
-export { observeCanvasMetrics } from "./Host/CanvasMetrics.js";
-export type { CanvasMetricsSubscription } from "./Host/CanvasMetrics.js";
+export { observeCanvasMetrics };
+export type { CanvasMetricsSubscription };
 export { registerWorkerHostExtension } from "./Host/WorkerHostExtensions.js";
-export type { WorkerHostExtension } from "./Host/WorkerHostExtensions.js";
-
-const workerReplyTimeout = 8000,
-  workerPreparationTimeout = 8000;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function stripWorkerUnsupportedValues(value: unknown): unknown {
-  if (typeof value === "function" || value === undefined) {
-    return undefined;
-  }
-
-  if (Array.isArray(value)) {
-    return value.map(stripWorkerUnsupportedValues).filter(item => item !== undefined);
-  }
-
-  if (
-    !isRecord(value) ||
-    (typeof Blob !== "undefined" && value instanceof Blob) ||
-    (typeof OffscreenCanvas !== "undefined" && value instanceof OffscreenCanvas)
-  ) {
-    return value;
-  }
-
-  const result: Record<string, unknown> = {};
-
-  for (const [key, item] of Object.entries(value)) {
-    const sanitized = stripWorkerUnsupportedValues(item);
-
-    if (sanitized !== undefined) {
-      result[key] = sanitized;
-    }
-  }
-
-  return result;
-}
-
-function getManagedCanvas(element: ILoadParams["element"], id: string): HTMLCanvasElement {
-  if (typeof HTMLElement === "undefined") {
-    throw new TypeError("Managed worker scenes require an HTML canvas");
-  }
-
-  if (element instanceof HTMLCanvasElement) {
-    return element;
-  }
-
-  if (
-    element !== undefined &&
-    "ownerDocument" in element &&
-    "tagName" in element &&
-    typeof element.tagName === "string" &&
-    element.tagName.toLowerCase() === "canvas"
-  ) {
-    return element as HTMLCanvasElement;
-  }
-
-  if (element instanceof HTMLElement) {
-    const existing = element.getElementsByTagName("canvas").item(0);
-
-    if (existing) {
-      return existing;
-    }
-
-    const canvas = element.ownerDocument.createElement("canvas");
-
-    element.appendChild(canvas);
-
-    return canvas;
-  }
-
-  const documentElement = typeof document === "undefined" ? undefined : document;
-
-  if (!documentElement) {
-    throw new TypeError("Managed worker scenes require a document");
-  }
-
-  const existing = documentElement.getElementById(id);
-
-  if (existing instanceof HTMLCanvasElement) {
-    return existing;
-  }
-
-  if (existing instanceof HTMLElement) {
-    const found = existing.getElementsByTagName("canvas").item(0);
-
-    if (found) {
-      return found;
-    }
-
-    const canvas = documentElement.createElement("canvas");
-
-    existing.appendChild(canvas);
-
-    return canvas;
-  }
-
-  const canvas = documentElement.createElement("canvas");
-
-  canvas.id = id;
-  documentElement.body.append(canvas);
-
-  return canvas;
-}
-
-/** Snapshot returned by a managed worker scene. */
-export interface WorkerSceneSnapshot {
-  readonly blob?: Blob;
-  readonly count: number;
-  readonly extensions?: Readonly<Record<string, unknown>>;
-  readonly height: number | undefined;
-  readonly ratio: number;
-  readonly width: number | undefined;
-}
-
-export interface WorkerPointerRecord {
-  readonly clickTime?: number;
-  readonly interactionId?: number;
-  readonly kind: "move" | "down" | "up" | "leave";
-  readonly layoutRevision: number;
-  readonly pointerId: number | undefined;
-  readonly pointerType: string | undefined;
-  readonly sequence: number;
-  readonly tapDuration?: number;
-  readonly x: number | undefined;
-  readonly y: number | undefined;
-}
-
-export interface WorkerClickHit {
-  readonly id: number;
-  readonly x: number;
-  readonly y: number;
-}
-
-export interface WorkerClickSubscription {
-  readonly id: number;
-  close(): void;
-  query(record: WorkerPointerRecord): Promise<WorkerClickHit[]>;
-}
-
-export interface WorkerWheelRecord {
-  readonly ctrlKey: boolean;
-  readonly deltaY: number;
-  readonly layoutRevision: number;
-  readonly metaKey: boolean;
-  readonly sequence: number;
-  readonly x: number;
-  readonly y: number;
-}
-
-export interface WorkerWheelResult {
-  readonly factor: number;
-  readonly x: number;
-  readonly y: number;
-  readonly zoom: number;
-}
-
-export function normalizeCanvasPointer(
-  canvas: HTMLCanvasElement,
-  clientX: number,
-  clientY: number,
-  pixelRatio: number,
-): { x: number; y: number } {
-  if (!Number.isFinite(clientX) || !Number.isFinite(clientY) || !Number.isFinite(pixelRatio) || pixelRatio <= 0) {
-    throw new RangeError("Pointer coordinates and pixel ratio must be finite");
-  }
-
-  const rect = canvas.getBoundingClientRect();
-
-  return {
-    x: (clientX - rect.left) * pixelRatio,
-    y: (clientY - rect.top) * pixelRatio,
-  };
-}
-
-export function normalizeWindowPointer(
-  canvas: HTMLCanvasElement,
-  clientX: number,
-  clientY: number,
-  pixelRatio: number,
-): { x: number; y: number } {
-  if (!Number.isFinite(clientX) || !Number.isFinite(clientY) || !Number.isFinite(pixelRatio) || pixelRatio <= 0) {
-    throw new RangeError("Pointer coordinates and pixel ratio must be finite");
-  }
-
-  return normalizeCanvasPointer(canvas, clientX, clientY, pixelRatio);
-}
-
-/** A managed scene attached to a dedicated worker. */
-export interface WorkerSceneHandle {
-  readonly generation: number;
-  readonly id: string;
-  readonly isWorkerScene: true;
-  destroy(): Promise<WorkerSceneSnapshot | undefined>;
-  export(type: string, options?: Record<string, unknown>): Promise<Blob | undefined>;
-  pause(): Promise<WorkerSceneSnapshot | undefined>;
-  play(): Promise<WorkerSceneSnapshot | undefined>;
-  updateMetrics(metrics: ICanvasMetrics): Promise<WorkerSceneSnapshot | undefined>;
-  updatePointer(record: WorkerPointerRecord): Promise<WorkerSceneSnapshot | undefined>;
-  updateWheel(record: WorkerWheelRecord): Promise<WorkerSceneSnapshot | undefined>;
-}
-
-/** Creates the dedicated worker used by a managed profile. */
-export interface WorkerProfile {
-  requirements?: readonly HostContractRequirement[];
-  createWorker(): Worker;
-  prepare?(params: ILoadParams): Promise<boolean>;
-}
-
-/** A provider requirement declared by a worker profile or plugin package. */
-export interface HostContractRequirement {
-  readonly contract: HostContract;
-  readonly optionPath: string;
-  readonly required: boolean;
-}
-
-export interface WorkerAudioCue {
-  readonly cueId: string;
-  readonly generation: number;
-  readonly volume: number;
-}
-
-export interface WorkerAudioState {
-  readonly muted: boolean;
-  readonly ready: boolean;
-  readonly state: "locked" | "muted" | "ready";
-}
-
-export interface SceneHostOptions {
-  readonly engine: Engine;
-  readonly profile?: WorkerProfile;
-  readonly registry?: HostContractRegistry;
-}
-
-/** Returns true for a managed worker scene handle. */
-export function isWorkerSceneHandle(scene: Container | WorkerSceneHandle | undefined): scene is WorkerSceneHandle {
-  return scene !== undefined && "isWorkerScene" in scene && scene.isWorkerScene;
-}
+export type { WorkerHostExtension };
+export {
+  isWorkerSceneHandle,
+  normalizeCanvasPointer,
+  normalizeWindowPointer,
+} from "./Host/WorkerSceneTypes.js";
+export type {
+  HostContractRequirement,
+  SceneHostOptions,
+  WorkerAudioCue,
+  WorkerAudioState,
+  WorkerClickHit,
+  WorkerClickSubscription,
+  WorkerPointerRecord,
+  WorkerProfile,
+  WorkerSceneHandle,
+  WorkerSceneSnapshot,
+  WorkerWheelRecord,
+  WorkerWheelResult,
+} from "./Host/WorkerSceneTypes.js";
 
 /**
  * Creates a page facade that routes explicitly selected worker loads.
  * @param options - engine and optional worker profile
  * @returns a scene host
  */
-export function createSceneHost(options: SceneHostOptions): {
-  get(id: string): Container | WorkerSceneHandle | undefined;
-  load(params: ILoadParams): Promise<Container | WorkerSceneHandle | undefined>;
-} {
-  const engine = options.engine,
-    workers = new Map<string, WorkerSceneHandle>(),
-    workerHostExtensions = getWorkerHostExtensions(engine),
-    continueLocal = async (request: ILoadRequest): Promise<Container | WorkerSceneHandle | undefined> => {
-      const previous = workers.get(request.id),
-        local = await engine.continueLoad(request);
-
-      if (!local) {
-        return local;
-      }
-
-      if (previous && workers.get(request.id) === previous) {
-        try {
-          await previous.destroy();
-        } catch (error: unknown) {
-          engine.getLogger().warning("Error retiring replaced worker scene", error);
-        }
-      }
-
-      if (workers.get(request.id) === previous) {
-        workers.delete(request.id);
-      }
-
-      return local;
-    },
-    registry = options.registry ?? hostContractRegistry;
-
-  for (const extension of workerHostExtensions) {
-    extension.register?.(registry);
-  }
-
-  return {
-    get(id: string): Container | WorkerSceneHandle | undefined {
-      return workers.get(id) ?? engine.items.find(item => item.id.description === id);
-    },
-    async load(params: ILoadParams): Promise<Container | WorkerSceneHandle | undefined> {
-      const request = await engine.prepareLoad(params);
-
-      if (!request) {
-        return undefined;
-      }
-
-      if (request.selectedOptions?.worker !== true || !options.profile) {
-        return continueLocal(request);
-      }
-
-      const missingRequirements = options.profile.requirements?.filter(
-        requirement => requirement.required && !registry.isProvided(requirement.contract),
-      );
-
-      if (missingRequirements && missingRequirements.length > 0) {
-        const requirement = missingRequirements.at(0);
-
-        if (!requirement) {
-          return continueLocal(request);
-        }
-
-        const key = `${requirement.contract.id}@${requirement.contract.major.toString()}`;
-
-        engine
-          .getLogger()
-          .warning(
-            `Managed worker provider ${key} is unavailable for ${requirement.optionPath}; using local rendering`,
-          );
-
-        return continueLocal({ ...request, allowCanvasTransfer: false });
-      }
-
-      if (options.profile.prepare) {
-        let prepared: boolean;
-
-        try {
-          prepared = await options.profile.prepare(params);
-        } catch (error) {
-          engine.getLogger().warning("Managed worker preflight failed", error);
-
-          return continueLocal(request);
-        }
-
-        if (!prepared) {
-          return continueLocal(request);
-        }
-      }
-
-      if (!request.isCurrent()) {
-        return undefined;
-      }
-
-      const preparation = typeof AbortController === "undefined" ? undefined : new AbortController(),
-        abortPreparation = (): void => preparation?.abort(),
-        timer = preparation ? globalThis.setTimeout(abortPreparation, workerPreparationTimeout) : undefined,
-        signal = preparation?.signal;
-
-      request.signal?.addEventListener("abort", abortPreparation, { once: true });
-      let workerOptions: { extensions: Record<string, unknown>; options: unknown } | undefined;
-
-      try {
-        let pluginOptions: unknown = stripWorkerUnsupportedValues(request.selectedOptions);
-        const extensionData: Record<string, unknown> = {};
-
-        for (const extension of workerHostExtensions) {
-          if (!extension.prepare) {
-            continue;
-          }
-
-          const extensionResult = await extension.prepare(params, pluginOptions, signal);
-
-          if (extensionResult === undefined || signal?.aborted) {
-            pluginOptions = undefined;
-
-            break;
-          }
-
-          pluginOptions = extensionResult.options;
-
-          if (extensionResult.data !== undefined) {
-            extensionData[extension.id] = extensionResult.data;
-          }
-        }
-
-        if (pluginOptions !== undefined && !signal?.aborted) {
-          workerOptions = { extensions: extensionData, options: pluginOptions };
-        }
-      } catch (error) {
-        if (request.isCurrent()) {
-          engine.getLogger().warning("Error preparing managed worker resources", error);
-        }
-      } finally {
-        if (!workerOptions) {
-          abortPreparation();
-        }
-        globalThis.clearTimeout(timer);
-        request.signal?.removeEventListener("abort", abortPreparation);
-      }
-
-      if (!request.isCurrent()) {
-        return undefined;
-      }
-
-      if (!workerOptions) {
-        return continueLocal({ ...request, allowCanvasTransfer: false });
-      }
-
-      const handle = await attachWorker(
-        engine,
-        options.profile,
-        registry,
-        request,
-        workerOptions,
-        workerHostExtensions,
-        scene => {
-          if (workers.get(scene.id) === scene) {
-            workers.delete(scene.id);
-          }
-        },
-      );
-
-      if (isWorkerSceneHandle(handle)) {
-        const previous = workers.get(handle.id);
-
-        workers.set(handle.id, handle);
-
-        if (previous && previous !== handle) {
-          try {
-            await previous.destroy();
-          } catch (error: unknown) {
-            engine.getLogger().warning("Error retiring replaced worker scene", error);
-          }
-        }
-      }
-
-      return handle;
-    },
-  };
+export function createSceneHost(options: SceneHostOptions) {
+  return createSceneHostFacade(options, attachWorker);
 }
+
+const workerReplyTimeout = 8000;
 
 async function attachWorker(
   engine: Engine,
@@ -460,146 +70,7 @@ async function attachWorker(
     return engine.continueLoad(request);
   }
 
-  let hostBridgeActive = true;
-  const hostWatches = new Map<
-      number,
-      {
-        close(): void;
-      }
-    >(),
-    hostCalls = new Map<number, AbortController>(),
-    hostListener = (event: MessageEvent<unknown>): void => {
-      if (!hostBridgeActive || !isRecord(event.data)) {
-        return;
-      }
-
-      for (const extension of workerHostExtensions) {
-        extension.message?.(event.data, request.id);
-      }
-
-      const type = event.data["type"];
-
-      if (type === "host-call") {
-        const requestId = event.data["requestId"],
-          contract = event.data["contract"],
-          operation = event.data["operation"],
-          input = event.data["input"];
-
-        if (
-          typeof requestId !== "number" ||
-          !isRecord(contract) ||
-          typeof contract["id"] !== "string" ||
-          typeof contract["major"] !== "number" ||
-          typeof operation !== "string"
-        ) {
-          return;
-        }
-
-        const controller = new AbortController();
-
-        hostCalls.set(requestId, controller);
-        void registry
-          .call({ id: contract["id"], major: contract["major"] }, operation, input, controller.signal)
-          .then(result => {
-            hostCalls.delete(requestId);
-            if (hostBridgeActive) {
-              worker.postMessage({ type: "host-call-result", requestId, result });
-            }
-          })
-          .catch((error: unknown) => {
-            hostCalls.delete(requestId);
-            if (hostBridgeActive) {
-              worker.postMessage({
-                type: "host-call-error",
-                requestId,
-                error: error instanceof Error ? error.message : String(error),
-              });
-            }
-          });
-      } else if (type === "host-watch") {
-        const subscriptionId = event.data["subscriptionId"],
-          contract = event.data["contract"],
-          stream = event.data["stream"],
-          input = event.data["input"];
-
-        if (
-          typeof subscriptionId !== "number" ||
-          !isRecord(contract) ||
-          typeof contract["id"] !== "string" ||
-          typeof contract["major"] !== "number" ||
-          typeof stream !== "string"
-        ) {
-          return;
-        }
-
-        try {
-          const subscription = registry.watch(
-            { id: contract["id"], major: contract["major"] },
-            stream,
-            input,
-            new AbortController().signal,
-            value => {
-              if (hostBridgeActive) {
-                worker.postMessage({ type: "host-watch-initial", subscriptionId, value });
-              }
-            },
-            value => {
-              if (hostBridgeActive) {
-                worker.postMessage({ type: "host-watch-update", subscriptionId, value });
-              }
-            },
-          );
-
-          hostWatches.set(subscriptionId, subscription);
-        } catch (error) {
-          worker.postMessage({
-            type: "host-watch-error",
-            subscriptionId,
-            error: error instanceof Error ? error.message : String(error),
-          });
-        }
-      } else if (type === "host-watch-close") {
-        const subscriptionId = event.data["subscriptionId"];
-
-        if (typeof subscriptionId === "number") {
-          hostWatches.get(subscriptionId)?.close();
-          hostWatches.delete(subscriptionId);
-        }
-      } else if (type === "host-click-query") {
-        const requestId = event.data["requestId"];
-
-        if (typeof requestId === "number") {
-          worker.postMessage({ type: "host-click-result", requestId, result: [] });
-        }
-      }
-    };
-
-  worker.addEventListener("message", hostListener);
-  const closeHostBridge = (): void => {
-    hostBridgeActive = false;
-    worker.removeEventListener("message", hostListener);
-    for (const [requestId, controller] of hostCalls) {
-      controller.abort();
-      try {
-        worker.postMessage({
-          type: "host-call-error",
-          requestId,
-          error: "Host bridge closed",
-        });
-      } catch {
-        // The worker may already be closed; its pending call is rejected by teardown locally.
-      }
-    }
-    hostCalls.clear();
-    for (const subscription of hostWatches.values()) {
-      try {
-        subscription.close();
-      } catch (error) {
-        engine.getLogger().warning("Error closing host watch", error);
-      }
-    }
-    hostWatches.clear();
-  };
+  const closeHostBridge = createWorkerHostBridge(worker, engine, registry, workerHostExtensions, request.id);
 
   let active = true,
     observation: CanvasMetricsSubscription,
@@ -949,25 +420,4 @@ async function attachWorker(
       return undefined;
     },
   );
-}
-
-function snapshot(message: unknown): WorkerSceneSnapshot | undefined {
-  if (!message || typeof message !== "object") {
-    return undefined;
-  }
-
-  const record = message as Record<string, unknown>;
-
-  if (typeof record["count"] !== "number" || typeof record["ratio"] !== "number") {
-    return undefined;
-  }
-
-  return {
-    blob: record["blob"] instanceof Blob ? record["blob"] : undefined,
-    count: record["count"],
-    extensions: isRecord(record["extensions"]) ? record["extensions"] : undefined,
-    height: typeof record["height"] === "number" ? record["height"] : undefined,
-    ratio: record["ratio"],
-    width: typeof record["width"] === "number" ? record["width"] : undefined,
-  };
 }

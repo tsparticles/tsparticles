@@ -1,10 +1,10 @@
-import type { Container, Engine } from "@tsparticles/engine";
+import type { Container } from "@tsparticles/engine";
 import type { IEngine } from "@tsparticles/core";
-import type { WorkerHostClient } from "../worker.js";
+import type { WorkerHostClient } from "./WorkerTypes.js";
 
 export interface WorkerRuntimeExtensionContext {
   readonly container: Container;
-  readonly engine: Engine;
+  readonly engine: IEngine;
   readonly host: WorkerHostClient;
   postMessage(message: Record<string, unknown>): void;
 }
