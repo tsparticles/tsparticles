@@ -128,25 +128,27 @@ export function areBoundsInside(
   offset: ICoordinates,
   direction?: OutModeDirection,
 ): boolean {
-  let inside = true;
-
-  if (!direction || direction === OutModeDirection.bottom) {
-    inside = bounds.top < size.height + offset.x;
+  if (!direction) {
+    return (
+      bounds.top < size.height + offset.x &&
+      bounds.right > offset.x &&
+      bounds.left < size.width + offset.y &&
+      bounds.bottom > offset.y
+    );
   }
 
-  if (inside && (!direction || direction === OutModeDirection.left)) {
-    inside = bounds.right > offset.x;
+  switch (direction) {
+    case OutModeDirection.bottom:
+      return bounds.top < size.height + offset.x;
+    case OutModeDirection.left:
+      return bounds.right > offset.x;
+    case OutModeDirection.right:
+      return bounds.left < size.width + offset.y;
+    case OutModeDirection.top:
+      return bounds.bottom > offset.y;
+    default:
+      return true;
   }
-
-  if (inside && (!direction || direction === OutModeDirection.right)) {
-    inside = bounds.left < size.width + offset.y;
-  }
-
-  if (inside && (!direction || direction === OutModeDirection.top)) {
-    inside = bounds.bottom > offset.y;
-  }
-
-  return inside;
 }
 
 /**
