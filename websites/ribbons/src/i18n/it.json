@@ -69,6 +69,23 @@
     "intro": "Aggiungi nastri a qualsiasi sito in meno di un minuto. Includi lo script e chiama una funzione:",
     "outroHtml": "Fatto! I nastri cadranno da punti casuali nella parte superiore della pagina. Vuoi personalizzarli? Guarda gli esempi interattivi o leggi la <a href=\"/blog/customization-guide.html\">guida alla personalizzazione</a>."
   },
+  "workerDemo": {
+    "title": "Prova il worker per i nastri",
+    "description": "Avvia una scena di nastri in un worker dedicato. Se il browser non lo supporta, la demo usa il rendering locale.",
+    "workerSupport": "L’API <code>ribbons()</code> usa di default il worker incluso; imposta <code>worker: false</code> per forzare il rendering locale. Se il browser non supporta i worker, viene usato il rendering locale. Consulta la <a href=\"https://particles.js.org/guide/worker-support\">guida ai worker</a>.",
+    "start": "Avvia demo worker",
+    "stop": "Ferma demo",
+    "useWorker": "Usa worker",
+    "statusIdle": "Demo fermata.",
+    "statusStarting": "Avvio della scena worker…",
+    "statusWorker": "In esecuzione in un worker dedicato.",
+    "statusLocal": "Rendering locale.",
+    "statusFallback": "Worker non disponibile; rendering locale attivo.",
+    "statusUnavailable": "Impossibile avviare la scena.",
+    "statusError": "Errore della demo:",
+    "statusStopped": "Demo fermata.",
+    "canvasLabel": "Canvas demo worker nastri"
+  },
   "share": {
     "shareThisPage": "Condividi questa pagina",
     "share": "Condividi",

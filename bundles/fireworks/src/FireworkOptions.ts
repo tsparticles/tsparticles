@@ -32,6 +32,8 @@ export class FireworkOptions implements IFireworkOptions, IOptionLoader<IFirewor
   speed: RangeValue;
   /** Number of split particles per explosion */
   splitCount: RangeValue;
+  /** Enables managed worker rendering when available */
+  worker: boolean;
 
   /** Creates a new FireworkOptions instance with default values */
   constructor() {
@@ -91,6 +93,7 @@ export class FireworkOptions implements IFireworkOptions, IOptionLoader<IFirewor
     this.sounds = true;
     this.speed = { min: 20, max: 40 };
     this.splitCount = 100;
+    this.worker = true;
   }
 
   /**
@@ -117,6 +120,7 @@ export class FireworkOptions implements IFireworkOptions, IOptionLoader<IFirewor
     loadRangeProperty(this, "rate", data.rate);
     loadRangeProperty(this, "chroma", data.chroma);
     loadProperty(this, "sounds", data.sounds);
+    loadProperty(this, "worker", data.worker);
     loadRangeProperty(this, "speed", data.speed);
     loadRangeProperty(this, "splitCount", data.splitCount);
   }

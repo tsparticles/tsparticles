@@ -254,6 +254,7 @@
         "@tsparticles/ribbons": "workspace:*",
         "@tsparticles/shape-ribbon": "workspace:*",
         "@tsparticles/slim": "workspace:*",
+        "@tsparticles/worker": "workspace:*",
         "tsparticles": "workspace:*"
     },
     "devDependencies": {

@@ -1,9 +1,10 @@
 import type { WorkerProfile } from "@tsparticles/worker/host";
 
-export function createConfettiWorkerProfile(workerUrl: string | URL): WorkerProfile {
+export function createConfettiWorkerProfile(workerUrl?: string | URL): WorkerProfile {
   return {
-    createWorker: (): Worker => {
-      const resolved = typeof document === "undefined" ? workerUrl : new URL(workerUrl.toString(), document.baseURI);
+    createWorker: async (): Promise<Worker> => {
+      const url = workerUrl ?? (await import("./worker-url.mjs")).workerUrl,
+        resolved = typeof document === "undefined" ? url : new URL(url.toString(), document.baseURI);
 
       return new Worker(resolved, { type: "module" });
     },

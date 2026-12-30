@@ -6,7 +6,7 @@ export function getOptionsGuideResource(): string {
     "# tsParticles Options Guide",
     "",
     "Complete structural guide to tsParticles `ISourceOptions` configuration.",
-    "Options are specified as a JSON object passed to `tsParticles.load()`.",
+    "Options are specified as a JSON object passed to `engine.load()`.",
     "",
     "## Top-Level Options",
     "",

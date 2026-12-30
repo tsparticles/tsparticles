@@ -12,14 +12,14 @@ import { loadPaintUpdater } from "@tsparticles/updater-paint";
 import { loadRotateUpdater } from "@tsparticles/updater-rotate";
 import { loadSizeUpdater } from "@tsparticles/updater-size";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 let containerId = 0;
 
 async function loadContainer(options: ISourceOptions): Promise<Container> {
   containerId += 1;
 
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: `updaters-${containerId.toString()}`,
     options,
     autoPlay: false,
@@ -48,14 +48,14 @@ describe("Updaters", async () => {
   globalThis.window = TestWindow;
 
   beforeAll(async () => {
-    await loadHexColorPlugin(tsParticles);
-    await loadRotateUpdater(tsParticles);
-    await loadSizeUpdater(tsParticles);
-    await loadOpacityUpdater(tsParticles);
-    await loadOutModesUpdater(tsParticles);
-    await loadLifeUpdater(tsParticles);
-    await loadDestroyUpdater(tsParticles);
-    await loadPaintUpdater(tsParticles);
+    await loadHexColorPlugin(engine);
+    await loadRotateUpdater(engine);
+    await loadSizeUpdater(engine);
+    await loadOpacityUpdater(engine);
+    await loadOutModesUpdater(engine);
+    await loadLifeUpdater(engine);
+    await loadDestroyUpdater(engine);
+    await loadPaintUpdater(engine);
 
     const boot = await loadContainer({});
 

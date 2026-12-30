@@ -1,4 +1,5 @@
 import { type Container, type Engine, type ISourceOptions, defaultFps, percentDenominator } from "@tsparticles/engine";
+import { type WorkerSceneHandle, type createSceneHost, isWorkerSceneHandle } from "@tsparticles/worker/host";
 import { ConfettiOptions } from "./ConfettiOptions.js";
 import type { ConfettiParams } from "./ConfettiParams.js";
 import type { EmitterContainer } from "@tsparticles/plugin-emitters";
@@ -10,7 +11,10 @@ const defaultGravity = 9.81,
   disableRotate = 0,
   disableTilt = 0,
   noOpacityChange = 0,
-  ids = new Map<string, Container | Promise<Container | undefined> | undefined>(),
+  ids = new Map<
+    string,
+    Container | WorkerSceneHandle | Promise<Container | WorkerSceneHandle | undefined> | undefined
+  >(),
   minTicks = 0;
 
 /**
@@ -20,11 +24,11 @@ const defaultGravity = 9.81,
  * @param opacitySpeed - The opacitySpeed
  */
 export async function addEmitter(
-  container: Pick<EmitterContainer, "addEmitter">,
+  container: Container | WorkerSceneHandle,
   actualOptions: ConfettiOptions,
   opacitySpeed: number,
 ): Promise<void> {
-  await container.addEmitter?.({
+  const emitterOptions = {
     startCount: actualOptions.count,
     position: actualOptions.position,
     size: {
@@ -132,10 +136,18 @@ export async function addEmitter(
         },
       },
     },
-  });
+  };
+
+  if (isWorkerSceneHandle(container)) {
+    await container.addEmitter(emitterOptions);
+  } else if (isEmitterContainer(container)) {
+    await container.addEmitter(emitterOptions);
+  }
 }
 
-function isEmitterContainer(container: Container): container is Container & Pick<EmitterContainer, "addEmitter"> {
+function isEmitterContainer(
+  container: Container,
+): container is Container & { addEmitter: NonNullable<EmitterContainer["addEmitter"]> } {
   return "addEmitter" in container && typeof container.addEmitter === "function";
 }
 
@@ -152,6 +164,7 @@ export function convertOptions(
   opacitySpeed: number,
 ): ISourceOptions {
   return {
+    worker: actualOptions.worker,
     fullScreen: {
       enable: !params.canvas,
       zIndex: actualOptions.zIndex,
@@ -292,7 +305,11 @@ export function convertOptions(
  * @param params - the parameters object used for the confetti animation
  * @returns the tsParticles Container for more customizations
  */
-export async function setConfetti(engine: Engine, params: ConfettiParams): Promise<Container | undefined> {
+export async function setConfetti(
+  engine: Engine,
+  params: ConfettiParams,
+  workerHost?: ReturnType<typeof createSceneHost>,
+): Promise<Container | WorkerSceneHandle | undefined> {
   const actualOptions = new ConfettiOptions();
 
   actualOptions.load(params.options);
@@ -312,11 +329,15 @@ export async function setConfetti(engine: Engine, params: ConfettiParams): Promi
     containerOrPromise = ids.get(params.id);
   }
 
-  const container = containerOrPromise as Container | undefined;
+  const container = containerOrPromise as Container | WorkerSceneHandle | undefined;
 
   /* If the container exists and is active, we just add a new emitter (fast path) */
   if (container && !container.destroyed) {
-    if (isEmitterContainer(container)) {
+    if (isWorkerSceneHandle(container)) {
+      await addEmitter(container, actualOptions, opacitySpeed);
+
+      return container;
+    } else if (isEmitterContainer(container)) {
       await addEmitter(container, actualOptions, opacitySpeed);
 
       return container;
@@ -324,13 +345,15 @@ export async function setConfetti(engine: Engine, params: ConfettiParams): Promi
   }
 
   /* If no container exists, we create a initialization promise to lock other calls */
-  const create = async (): Promise<Container | undefined> => {
+  const create = async (): Promise<Container | WorkerSceneHandle | undefined> => {
       const particlesOptions = convertOptions(actualOptions, params, opacitySpeed),
-        newContainer = await engine.load({
+        loadParams = {
           id: params.id,
           element: params.canvas,
           options: particlesOptions,
-        });
+        },
+        newContainer =
+          actualOptions.worker && workerHost ? await workerHost.load(loadParams) : await engine.load(loadParams);
 
       /* Replace the promise with the actual container in the map */
       ids.set(params.id, newContainer);

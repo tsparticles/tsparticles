@@ -69,6 +69,23 @@
     "intro": "不到一分钟即可为网站添加飘带。引入脚本并调用一个函数：",
     "outroHtml": "完成！飘带会从页面顶部的随机位置落下。可查看下方交互示例，或阅读<a href=\"/blog/customization-guide.html\">自定义指南</a>进行调整。"
   },
+  "workerDemo": {
+    "title": "试用彩带 Worker",
+    "description": "在专用 Worker 中启动彩带场景。如果浏览器不支持，演示会回退到本地渲染。",
+    "workerSupport": "<code>ribbons()</code> API 默认使用内置 Worker；设置 <code>worker: false</code> 可强制本地渲染。如果浏览器不支持 Worker，则回退到本地渲染。详情请参阅<a href=\"https://particles.js.org/guide/worker-support\">Worker 指南</a>。",
+    "start": "启动 Worker 演示",
+    "stop": "停止演示",
+    "useWorker": "使用 Worker",
+    "statusIdle": "演示已停止。",
+    "statusStarting": "正在启动 Worker 场景…",
+    "statusWorker": "正在专用 Worker 中运行。",
+    "statusLocal": "正在本地渲染。",
+    "statusFallback": "Worker 不可用；正在本地运行。",
+    "statusUnavailable": "无法启动场景。",
+    "statusError": "演示错误：",
+    "statusStopped": "演示已停止。",
+    "canvasLabel": "彩带 Worker 演示画布"
+  },
   "share": {
     "shareThisPage": "分享此页面",
     "share": "分享",

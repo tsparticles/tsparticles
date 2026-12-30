@@ -196,6 +196,7 @@ const baseSidebar: DefaultTheme.Sidebar = {
         { text: "Presets Catalog", link: "/demos/presets" },
         { text: "Palettes Catalog", link: "/demos/palettes" },
         { text: "Shapes Catalog", link: "/demos/shapes" },
+        { text: "Worker Demo", link: "/demos/worker" },
         { text: "Ambient", link: "/demos/recipes/ambient" },
         { text: "Big Circles", link: "/demos/recipes/big-circles" },
         { text: "Bubbles", link: "/demos/recipes/bubbles" },
@@ -560,6 +561,9 @@ export default defineConfig({
   },
   vite: {
     envDir: "..",
+    worker: {
+      format: "es",
+    },
     build: {
       sourcemap: false,
     },

@@ -12,14 +12,14 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine(),
+const engine = createEngine(),
   width = 1920,
   height = 1080;
 
 describe("Particle", async () => {
   globalThis.window = TestWindow;
 
-  const pluginManager = tsParticles.pluginManager,
+  const pluginManager = engine.pluginManager,
     defaultOptions = {
       particles: {
         effect: {
@@ -117,7 +117,7 @@ describe("Particle", async () => {
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment,@typescript-eslint/no-explicit-any
   const canvas = createCustomCanvas(width, height) as any,
-    container = await tsParticles.load({
+    container = await engine.load({
       id: "test-particle",
       options: {
         autoPlay: false,

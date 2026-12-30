@@ -6,7 +6,7 @@ import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 import { createEngine } from "@tsparticles/engine";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 afterEach(() => {
   vi.useRealTimers();
@@ -113,7 +113,7 @@ describe("stopped container resize", () => {
   it("does not process a resize queued before stop", async () => {
     globalThis.window = TestWindow;
     vi.stubGlobal("ResizeObserver", undefined);
-    const container = await tsParticles.load({
+    const container = await engine.load({
       id: "pending-resize-stop",
       element: createCustomCanvas(800, 600) as unknown as HTMLCanvasElement,
       options: { autoPlay: false, resize: { enable: true, delay: 0.5 }, particles: { number: { value: 0 } } },

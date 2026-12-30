@@ -22,7 +22,7 @@ import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 import { loadInteractivityPlugin } from "@tsparticles/plugin-interactivity";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 globalThis.window = TestWindow;
 
@@ -66,7 +66,7 @@ async function loadAbsorberContainer(
   id: string,
   options: RecursivePartial<ISourceOptions>,
 ): Promise<AbsorbersSplitTestContainer> {
-  const container = (await tsParticles.load({
+  const container = (await engine.load({
     id,
     options,
 
@@ -112,7 +112,7 @@ function placeAbsorber(absorber: AbsorberInstance | undefined, x: number, y: num
  * @returns the absorbers instances manager
  */
 function getInstancesManager(): Promise<AbsorbersInstancesManager> {
-  return getAbsorbersInstancesManager(tsParticles);
+  return getAbsorbersInstancesManager(engine);
 }
 
 /**
@@ -123,8 +123,8 @@ let pluginsLoaded: Promise<void> | undefined;
 
 function loadPlugins(): Promise<void> {
   pluginsLoaded ??= (async (): Promise<void> => {
-    await loadInteractivityPlugin(tsParticles);
-    await loadAbsorbersPlugin(tsParticles);
+    await loadInteractivityPlugin(engine);
+    await loadAbsorbersPlugin(engine);
   })();
 
   return pluginsLoaded;
@@ -654,7 +654,7 @@ describe("AbsorbersPluginInstance.update tests", () => {
   it("should not multiply the particles out of control when an absorber splits", async () => {
     const W = 1920,
       H = 1080;
-    const container = (await tsParticles.load({
+    const container = (await engine.load({
       id: "probe-split-mult",
       options: {
         autoPlay: false,
@@ -718,7 +718,7 @@ describe("AbsorbersPluginInstance.update tests", () => {
   it("should recycle the particles absorbed by a non orbiting absorber", async () => {
     const W = 1920,
       H = 1080,
-      container = (await tsParticles.load({
+      container = (await engine.load({
         id: "absorbers-split-non-orbit-recycle",
         options: {
           autoPlay: false,

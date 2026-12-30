@@ -16,7 +16,7 @@ import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 import { loadEmittersShapeSquare } from "@tsparticles/plugin-emitters-shape-square";
 import { loadInteractivityPlugin } from "@tsparticles/plugin-interactivity";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 /**
  * Minimally overrides the abstract {@link EmitterShapeBase} members.
@@ -78,7 +78,7 @@ const defaultEmitterOptions = {
  * @returns the loaded container
  */
 async function loadEmitterContainer(id: string, options: ISourceOptions): Promise<EmitterContainer> {
-  const container = (await tsParticles.load({
+  const container = (await engine.load({
     id,
     options,
 
@@ -96,9 +96,9 @@ describe("Emitters tests", () => {
   globalThis.window = TestWindow;
 
   beforeAll(async () => {
-    await loadInteractivityPlugin(tsParticles);
-    await loadEmittersPlugin(tsParticles);
-    await loadEmittersShapeSquare(tsParticles);
+    await loadInteractivityPlugin(engine);
+    await loadEmittersPlugin(engine);
+    await loadEmittersShapeSquare(engine);
   });
 
   it("should load the emitter default draw and draggable options", async () => {

@@ -12,9 +12,11 @@ import { ConfettiOptions, createConfetti } from "@tsparticles/confetti";
 import type { Container, Engine } from "@tsparticles/engine";
 import { isPlatformServer } from "@angular/common";
 
-const containerOwners = new WeakMap<Container, number>();
+type ConfettiScene = NonNullable<Awaited<ReturnType<ReturnType<typeof createConfetti>>>>;
+
+const containerOwners = new WeakMap<ConfettiScene, number>();
 const pendingContainerRequests = new Map<object, number>();
-const pendingContainerDestructions = new Map<object, Set<Container>>();
+const pendingContainerDestructions = new Map<object, Set<ConfettiScene>>();
 
 const requestKeys = new WeakMap<Engine, Map<string, object>>();
 
@@ -36,7 +38,7 @@ function getRequestKey(api: Engine, id: string): object {
  * Adds an owner reference for a shared container.
  * @param container - The container being retained
  */
-function retainContainer(container: Container): void {
+function retainContainer(container: ConfettiScene): void {
   containerOwners.set(container, (containerOwners.get(container) ?? 0) + 1);
 }
 
@@ -63,7 +65,7 @@ function releasePendingContainerRequest(id: object): void {
     if (containers) {
       for (const container of containers) {
         if (!containerOwners.has(container) && !container.destroyed) {
-          container.destroy();
+          destroyContainer(container);
         }
       }
 
@@ -79,7 +81,7 @@ function releasePendingContainerRequest(id: object): void {
  * @param id - The container identifier associated with the request
  * @param container - The container to destroy or defer
  */
-function deferContainerDestruction(id: object, container: Container): void {
+function deferContainerDestruction(id: object, container: ConfettiScene): void {
   if (containerOwners.has(container)) {
     return;
   }
@@ -93,7 +95,17 @@ function deferContainerDestruction(id: object, container: Container): void {
 
     containers.add(container);
   } else if (!container.destroyed) {
-    container.destroy();
+    destroyContainer(container);
+  }
+}
+
+function destroyContainer(container: ConfettiScene): void {
+  const result = container.destroy();
+
+  if (result instanceof Promise) {
+    void result.catch(error => {
+      console.error("Could not destroy confetti scene", error);
+    });
   }
 }
 
@@ -102,7 +114,7 @@ function deferContainerDestruction(id: object, container: Container): void {
  * @param container - The container being released
  * @param id - The container identifier
  */
-function releaseContainer(container: Container, id: object): void {
+function releaseContainer(container: ConfettiScene, id: object): void {
   const owners = containerOwners.get(container);
 
   if (owners === undefined) {
@@ -139,7 +151,7 @@ export class NgxConfettiComponent implements AfterViewInit, OnChanges, OnDestroy
     return this.#api;
   }
 
-  #container?: Container;
+  #container?: ConfettiScene;
   #containerId?: object;
   #renderId = 0;
   #viewReady = false;

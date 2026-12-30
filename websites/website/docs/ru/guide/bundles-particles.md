@@ -12,6 +12,10 @@
 
 **API:** `particles(options)` or `particles(canvasId, options)`
 
+## Управляемые worker-сцены
+
+В упрощённых опциях есть `worker?: boolean` (по умолчанию `true`). Пакет автоматически использует встроенный worker и переключается на локальный рендеринг, если worker недоступен; задайте `worker: false`, чтобы принудительно включить локальный режим. Точки входа worker остаются доступны для расширенного использования. См. [руководство по worker](/guide/worker-support).
+
 ## When to use
 
 - Particle background for a website

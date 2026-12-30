@@ -23,6 +23,9 @@ export interface IRibbonsOptions {
   /** Ribbons size scalar */
   scalar: number;
 
+  /** Enables managed worker rendering when available */
+  worker?: boolean;
+
   /** Ribbons z-index */
   zIndex: number;
 }

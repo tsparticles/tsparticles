@@ -1,6 +1,7 @@
 import type { Engine, ISourceOptions, RecursivePartial } from "@tsparticles/engine";
 import type { IParticlesOptions } from "./IParticlesOptions.js";
 import type { ParticlesInstance } from "./ParticlesInstance.js";
+import type { createSceneHost } from "@tsparticles/worker/host";
 
 const instances = new Map<string, ParticlesInstance | Promise<ParticlesInstance | undefined>>();
 
@@ -34,6 +35,7 @@ const defaultCount = 80,
  */
 function getDefaultOptions(options: RecursivePartial<IParticlesOptions>, canvas?: HTMLCanvasElement): ISourceOptions {
   return {
+    worker: options.worker ?? true,
     fullScreen: {
       enable: !canvas,
     },
@@ -82,6 +84,7 @@ export async function getParticlesInstance(
   id: string,
   sourceOptions: RecursivePartial<IParticlesOptions>,
   canvas?: HTMLCanvasElement,
+  workerHost?: ReturnType<typeof createSceneHost>,
 ): Promise<ParticlesInstance | undefined> {
   const existing = instances.get(id);
 
@@ -99,7 +102,11 @@ export async function getParticlesInstance(
 
   const create = async (): Promise<ParticlesInstance | undefined> => {
       const particlesOptions = getDefaultOptions(sourceOptions, canvas),
-        container = await engine.load({ id, element: canvas, options: particlesOptions });
+        loadParams = { id, element: canvas, options: particlesOptions },
+        container =
+          (sourceOptions.worker ?? true) && workerHost
+            ? await workerHost.load(loadParams)
+            : await engine.load(loadParams);
 
       if (!container) {
         instances.delete(id);

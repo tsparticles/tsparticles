@@ -6,7 +6,7 @@ import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 import { loadInteractivityPlugin } from "@tsparticles/plugin-interactivity";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 globalThis.window = TestWindow;
 
@@ -35,7 +35,7 @@ const defaultAbsorberOptions = {
  * @returns the loaded container
  */
 async function loadAbsorberContainer(id: string, options: ISourceOptions): Promise<AbsorberContainer> {
-  const container = (await tsParticles.load({
+  const container = (await engine.load({
     id,
     options,
 
@@ -51,8 +51,8 @@ async function loadAbsorberContainer(id: string, options: ISourceOptions): Promi
 
 describe("Absorbers tests", () => {
   beforeAll(async () => {
-    await loadInteractivityPlugin(tsParticles);
-    await loadAbsorbersPlugin(tsParticles);
+    await loadInteractivityPlugin(engine);
+    await loadAbsorbersPlugin(engine);
   });
 
   it("should drag the absorber when a mouse down happens inside its bounds without the click mode", async () => {

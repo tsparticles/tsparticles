@@ -1,6 +1,5 @@
-import type { Container, ICanvasMetrics, ILoadParams } from "@tsparticles/engine";
+import type { Container, Engine, ICanvasMetrics, ILoadParams } from "@tsparticles/engine";
 import type { HostContract, HostContractRegistry } from "./HostContractRegistry.js";
-import type { IEngine } from "@tsparticles/core";
 
 /** Snapshot returned by a managed worker scene. */
 export interface WorkerSceneSnapshot {
@@ -87,13 +86,16 @@ export function normalizeWindowPointer(
 
 /** A managed scene attached to a dedicated worker. */
 export interface WorkerSceneHandle {
+  readonly destroyed: boolean;
   readonly generation: number;
   readonly id: string;
   readonly isWorkerScene: true;
+  addEmitter(options: unknown): Promise<WorkerSceneSnapshot | undefined>;
   destroy(): Promise<WorkerSceneSnapshot | undefined>;
   export(type: string, options?: Record<string, unknown>): Promise<Blob | undefined>;
   pause(): Promise<WorkerSceneSnapshot | undefined>;
   play(): Promise<WorkerSceneSnapshot | undefined>;
+  stop(): Promise<WorkerSceneSnapshot | undefined>;
   updateMetrics(metrics: ICanvasMetrics): Promise<WorkerSceneSnapshot | undefined>;
   updatePointer(record: WorkerPointerRecord): Promise<WorkerSceneSnapshot | undefined>;
   updateWheel(record: WorkerWheelRecord): Promise<WorkerSceneSnapshot | undefined>;
@@ -102,7 +104,7 @@ export interface WorkerSceneHandle {
 /** Creates the dedicated worker used by a managed profile. */
 export interface WorkerProfile {
   requirements?: readonly HostContractRequirement[];
-  createWorker(): Worker;
+  createWorker(): Worker | Promise<Worker>;
   prepare?(params: ILoadParams): Promise<boolean>;
 }
 
@@ -126,7 +128,7 @@ export interface WorkerAudioState {
 }
 
 export interface SceneHostOptions {
-  readonly engine: IEngine;
+  readonly engine: Engine;
   readonly profile?: WorkerProfile;
   readonly registry?: HostContractRegistry;
 }

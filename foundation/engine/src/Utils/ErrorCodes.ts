@@ -18,7 +18,7 @@ export const ErrorCodes = {
   engineVersionMismatch: "TSP-1001",
   /** A valid particle position cannot be found (`Particle`) */
   particlePositionNotFound: "TSP-1002",
-  /** Plugins can only be registered before `tsParticles.load()` (`PluginManager`) */
+  /** Plugins can only be registered before `engine.load()` (`PluginManager`) */
   pluginRegisterAfterLoad: "TSP-1003",
   /** The browser does not support `OffscreenCanvas` (`CanvasManager`) */
   offscreenCanvasUnsupported: "TSP-1101",

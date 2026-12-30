@@ -12,6 +12,10 @@
 
 **API:** `particles(options)` or `particles(canvasId, options)`
 
+## Verwaltete Worker-Szenen
+
+Die vereinfachten Optionen bieten `worker?: boolean` (Standard: `true`). Das Bundle verwendet automatisch seinen Worker und rendert lokal, wenn er nicht verfügbar ist; setze `worker: false`, um lokales Rendering zu erzwingen. Die Worker-Einstiegspunkte bleiben für die erweiterte Nutzung verfügbar. Siehe den [Worker-Leitfaden](/guide/worker-support).
+
 ## When to use
 
 - Particle background for a website

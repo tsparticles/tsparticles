@@ -382,7 +382,7 @@ export function diagnoseIssues(
     issues.push({
       severity: "info",
       title: "Using a preset",
-      description: `You're using the ${sanitizeReflection(preset)} preset. Make sure the corresponding preset package is installed and loaded before initializing tsParticles.`,
+      description: `You're using the ${sanitizeReflection(preset)} preset. Make sure the corresponding preset package is installed and loaded before initializing a tsParticles engine.`,
     });
   }
 

@@ -12,6 +12,13 @@
 
 **API:** `fireworks(options)` — returns a controllable instance
 
+## Managed worker scenes
+
+The simplified options include `worker?: boolean`, which defaults to `true`. Fireworks automatically uses its bundled
+worker when available and falls back to local rendering otherwise; set `worker: false` to force local rendering. The
+package also publishes `@tsparticles/fireworks/worker` and `@tsparticles/fireworks/worker-profile` for advanced use with
+`@tsparticles/worker`'s `createSceneHost`. See the [managed worker guide](/guide/worker-support) for details.
+
 ## When to use
 
 - New Year or celebration effect

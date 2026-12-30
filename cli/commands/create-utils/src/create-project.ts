@@ -210,10 +210,10 @@ npm install ${config.packageSuffix}
 \`\`\`ts
 import { createEngine } from "@tsparticles/engine";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 import { ${config.loadFunction} } from "${config.packageSuffix}";
 
-await ${config.loadFunction}(tsParticles);
+await ${config.loadFunction}(engine);
 \`\`\`
 `;
 }

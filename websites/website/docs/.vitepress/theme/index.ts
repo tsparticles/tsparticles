@@ -10,6 +10,7 @@ const MyHome = defineAsyncComponent(() => import("./components/MyHome.vue"));
 const PlaygroundBundlesPanel = defineAsyncComponent(() => import("./components/PlaygroundBundlesPanel.vue"));
 const PlaygroundPanel = defineAsyncComponent(() => import("./components/PlaygroundPanel.vue"));
 const RandomDemo = defineAsyncComponent(() => import("./components/RandomDemo.vue"));
+const WorkerDemo = defineAsyncComponent(() => import("./components/WorkerDemo.vue"));
 
 const theme: Theme = {
   extends: DefaultTheme,
@@ -19,6 +20,7 @@ const theme: Theme = {
     app.component("PlaygroundBundlesPanel", PlaygroundBundlesPanel);
     app.component("PlaygroundPanel", PlaygroundPanel);
     app.component("RandomDemo", RandomDemo);
+    app.component("WorkerDemo", WorkerDemo);
     app.component("WebsiteVersionInfo", WebsiteVersionInfo);
   },
 };

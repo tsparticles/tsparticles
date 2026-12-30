@@ -69,6 +69,23 @@
     "intro": "Add ribbons to any website in under a minute. Include the script and call one function:",
     "outroHtml": "That's it! Ribbons will fall from random positions across the top of your page. Want to customize? Check out the interactive examples below, or read the <a href=\"/blog/customization-guide.html\">customization guide</a>."
   },
+  "workerDemo": {
+    "title": "Try the ribbons worker",
+    "description": "Start a ribbons scene on a dedicated worker. If the browser cannot run it, the demo falls back to local rendering.",
+    "workerSupport": "The <code>ribbons()</code> API uses its bundled worker by default; set <code>worker: false</code> to force local rendering. It falls back locally when workers are unavailable. See <a href=\"https://particles.js.org/guide/worker-support\">managed worker support</a> for details.",
+    "start": "Start worker demo",
+    "stop": "Stop demo",
+    "useWorker": "Use worker",
+    "statusIdle": "Demo stopped.",
+    "statusStarting": "Starting worker scene…",
+    "statusWorker": "Running in a dedicated worker.",
+    "statusLocal": "Rendering locally.",
+    "statusFallback": "Workers are unavailable here; running locally.",
+    "statusUnavailable": "The scene could not be started.",
+    "statusError": "Demo error:",
+    "statusStopped": "Demo stopped.",
+    "canvasLabel": "Ribbons worker demo canvas"
+  },
   "share": {
     "shareThisPage": "Share this page",
     "share": "Share",

@@ -8,7 +8,7 @@ import { loadAll } from "@tsparticles/all";
 import { loadBasic } from "@tsparticles/basic";
 import { loadSlim } from "@tsparticles/slim";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 const bundleOptions = {
   fullScreen: {
@@ -25,14 +25,14 @@ describe("Bundles sweep", async () => {
   globalThis.window = TestWindow;
 
   it("registers basic, slim, all and pjs bundles, then loads containers", async () => {
-    await loadBasic(tsParticles);
-    await loadSlim(tsParticles);
-    await loadAll(tsParticles);
-    const compatibility = await initPjs(tsParticles);
+    await loadBasic(engine);
+    await loadSlim(engine);
+    await loadAll(engine);
+    const compatibility = await initPjs(engine);
     expect(compatibility.particlesJS).toBeDefined();
-    expect(compatibility.pJSDom).toBe(tsParticles.items);
+    expect(compatibility.pJSDom).toBe(engine.items);
 
-    const boot = (await tsParticles.load({
+    const boot = (await engine.load({
       id: "bundles-boot",
       options: {},
       autoPlay: false,
@@ -42,7 +42,7 @@ describe("Bundles sweep", async () => {
     boot?.destroy(false);
 
     for (const prefix of ["basic", "slim", "all"]) {
-      const container = (await tsParticles.load({
+      const container = (await engine.load({
         id: `bundle-${prefix}`,
         options: bundleOptions,
         autoPlay: false,

@@ -1,11 +1,19 @@
-import type { Container, Engine, ICanvasMetrics, ILoadRequest } from "@tsparticles/engine";
 import { type CanvasMetricsSubscription, observeCanvasMetrics } from "./Host/CanvasMetrics.js";
-import type { SceneHostOptions, WorkerPointerRecord, WorkerProfile, WorkerSceneHandle, WorkerSceneSnapshot, WorkerWheelRecord } from "./Host/WorkerSceneTypes.js";
-import { createWorkerHostBridge } from "./Host/WorkerHostBridge.js";
+import type { Container, Engine, ICanvasMetrics, ILoadRequest } from "@tsparticles/engine";
+
+import type {
+  SceneHostOptions,
+  WorkerPointerRecord,
+  WorkerProfile,
+  WorkerSceneHandle,
+  WorkerSceneSnapshot,
+  WorkerWheelRecord,
+} from "./Host/WorkerSceneTypes.js";
 import { getManagedCanvas, snapshot } from "./Host/WorkerSerialization.js";
 import type { HostContractRegistry } from "./Host/HostContractRegistry.js";
 import type { WorkerHostExtension } from "./Host/WorkerHostExtensions.js";
 import { createSceneHostFacade } from "./Host/SceneHost.js";
+import { createWorkerHostBridge } from "./Host/WorkerHostBridge.js";
 export { defineContract, HostContractRegistry, hostContractRegistry } from "./Host/HostContractRegistry.js";
 export type {
   HostCallHandler,
@@ -18,11 +26,7 @@ export { observeCanvasMetrics };
 export type { CanvasMetricsSubscription };
 export { registerWorkerHostExtension } from "./Host/WorkerHostExtensions.js";
 export type { WorkerHostExtension };
-export {
-  isWorkerSceneHandle,
-  normalizeCanvasPointer,
-  normalizeWindowPointer,
-} from "./Host/WorkerSceneTypes.js";
+export { isWorkerSceneHandle, normalizeCanvasPointer, normalizeWindowPointer } from "./Host/WorkerSceneTypes.js";
 export type {
   HostContractRequirement,
   SceneHostOptions,
@@ -43,7 +47,7 @@ export type {
  * @param options - engine and optional worker profile
  * @returns a scene host
  */
-export function createSceneHost(options: SceneHostOptions) {
+export function createSceneHost(options: SceneHostOptions): ReturnType<typeof createSceneHostFacade> {
   return createSceneHostFacade(options, attachWorker);
 }
 
@@ -65,9 +69,15 @@ async function attachWorker(
   let worker: Worker;
 
   try {
-    worker = profile.createWorker();
+    worker = await profile.createWorker();
   } catch {
     return engine.continueLoad(request);
+  }
+
+  if (!request.isCurrent()) {
+    worker.terminate();
+
+    return undefined;
   }
 
   const closeHostBridge = createWorkerHostBridge(worker, engine, registry, workerHostExtensions, request.id);
@@ -175,7 +185,8 @@ async function attachWorker(
   let commandQueue: Promise<void> = Promise.resolve();
 
   const executeSend = (
-      type: "pause" | "play" | "resize" | "destroy" | "visibility" | "pointer" | "wheel" | "export",
+      type:
+        "addEmitter" | "pause" | "play" | "resize" | "destroy" | "stop" | "visibility" | "pointer" | "wheel" | "export",
       extra: Record<string, unknown>,
       requestId: number,
     ): Promise<WorkerSceneSnapshot | undefined> =>
@@ -218,7 +229,8 @@ async function attachWorker(
         }
       }),
     send = (
-      type: "pause" | "play" | "resize" | "destroy" | "visibility" | "pointer" | "wheel" | "export",
+      type:
+        "addEmitter" | "pause" | "play" | "resize" | "destroy" | "stop" | "visibility" | "pointer" | "wheel" | "export",
       extra: Record<string, unknown> = {},
     ): Promise<WorkerSceneSnapshot | undefined> => {
       const requestId = ++nextRequestId,
@@ -235,6 +247,16 @@ async function attachWorker(
       id: request.id,
       generation: request.generation,
       isWorkerScene: true,
+      get destroyed(): boolean {
+        return !active;
+      },
+      async addEmitter(options: unknown): Promise<WorkerSceneSnapshot | undefined> {
+        if (typeof options !== "object" || options === null || Array.isArray(options)) {
+          throw new TypeError("Worker emitter options must be an object");
+        }
+
+        return send("addEmitter", { options });
+      },
       async destroy(): Promise<WorkerSceneSnapshot | undefined> {
         if (!active) {
           return undefined;
@@ -260,6 +282,9 @@ async function attachWorker(
       },
       async play(): Promise<WorkerSceneSnapshot | undefined> {
         return send("play");
+      },
+      async stop(): Promise<WorkerSceneSnapshot | undefined> {
+        return send("stop");
       },
       async updateMetrics(nextMetrics: ICanvasMetrics): Promise<WorkerSceneSnapshot | undefined> {
         return send("resize", { metrics: nextMetrics });

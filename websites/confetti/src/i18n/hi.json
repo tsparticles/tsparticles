@@ -36,6 +36,23 @@
     "title": "उपयोग",
     "description": "plain HTML/JS का उपयोग करने पर पेज में स्क्रिप्ट शामिल करें:"
   },
+  "workerDemo": {
+    "title": "कंफ़ेटी वर्कर आज़माएँ",
+    "description": "समर्पित worker में कंफ़ेटी दृश्य शुरू करें। यदि ब्राउज़र इसका समर्थन नहीं करता, तो demo स्थानीय रेंडरिंग पर वापस जाएगी।",
+    "workerSupport": "<code>confetti()</code> API डिफ़ॉल्ट रूप से अपना bundled worker इस्तेमाल करती है; स्थानीय रेंडरिंग के लिए <code>worker: false</code> सेट करें। यदि ब्राउज़र worker समर्थित नहीं करता, तो स्थानीय रेंडरिंग का उपयोग होता है। विवरण के लिए <a href=\"https://particles.js.org/guide/worker-support\">worker मार्गदर्शिका</a> देखें।",
+    "start": "Worker demo शुरू करें",
+    "stop": "Demo रोकें",
+    "useWorker": "Worker का उपयोग करें",
+    "statusIdle": "Demo रुकी हुई है।",
+    "statusStarting": "Worker दृश्य शुरू हो रहा है…",
+    "statusWorker": "समर्पित worker में चल रहा है।",
+    "statusLocal": "स्थानीय रूप से रेंडर हो रहा है।",
+    "statusFallback": "Worker उपलब्ध नहीं; स्थानीय रेंडरिंग चल रही है।",
+    "statusUnavailable": "दृश्य शुरू नहीं हो सका।",
+    "statusError": "Demo त्रुटि:",
+    "statusStopped": "Demo रुक गई।",
+    "canvasLabel": "कंफ़ेटी worker demo canvas"
+  },
   "run": "चलाएँ",
   "copied": "कॉपी हो गया",
   "footer": {

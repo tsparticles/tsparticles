@@ -22,4 +22,6 @@ export interface IFireworkOptions {
   speed: RangeValue;
   /** Number of split particles per explosion */
   splitCount: RangeValue;
+  /** Enables managed worker rendering when available */
+  worker?: boolean;
 }

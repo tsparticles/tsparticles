@@ -7,8 +7,8 @@ import { createEngine as createLazyEngine } from "@tsparticles/engine/lazy";
 import { createRibbons as createLazyRibbons } from "@tsparticles/ribbons/lazy";
 import { createRibbons } from "@tsparticles/ribbons";
 
-const tsParticles = createEngine();
-const ribbons = createRibbons(tsParticles);
+const engine = createEngine();
+const ribbons = createRibbons(engine);
 const lazyTsParticles = createLazyEngine();
 const lazyRibbons = createLazyRibbons(lazyTsParticles);
 
@@ -38,7 +38,7 @@ describe("ribbons bundle", async () => {
     const container = (await ribbons({})) as Container | undefined;
 
     expect(container).to.not.be.undefined;
-    expect(tsParticles.items).to.include(container);
+    expect(engine.items).to.include(container);
 
     container?.stop();
     container?.destroy(false);
@@ -47,16 +47,16 @@ describe("ribbons bundle", async () => {
   it("creates a separate container for each canvas without an ID", async () => {
     const firstCanvas = createRibbonCanvas(),
       secondCanvas = createRibbonCanvas(),
-      previousContainers = new Set(tsParticles.items);
+      previousContainers = new Set(engine.items);
 
     try {
       await ribbons.create(firstCanvas, { autoPlay: false });
       await ribbons.create(secondCanvas, { autoPlay: false });
 
       expect(firstCanvas.getAttribute("id")).to.not.equal(secondCanvas.getAttribute("id"));
-      expect([...tsParticles.items].filter(container => !previousContainers.has(container))).to.have.length(2);
+      expect([...engine.items].filter(container => !previousContainers.has(container))).to.have.length(2);
     } finally {
-      for (const container of tsParticles.items) {
+      for (const container of engine.items) {
         if (!previousContainers.has(container)) {
           container.stop();
           container.destroy(false);

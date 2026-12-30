@@ -19,7 +19,7 @@ const canvasSize = 600,
   testTimeout = 30000;
 
 let nextId = 0;
-const tsParticles = createEngine();
+const engine = createEngine();
 
 /**
  * Creates a tall, narrow div (100x400 at 100,100) and a particle placed relative to it.
@@ -35,7 +35,7 @@ async function bounceAgainstDiv(
   width = divWidth,
   height = divHeight,
 ): Promise<{ vx: number }> {
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: `bounce-div-${nextId++}`,
     element: createCustomCanvas(canvasSize, canvasSize) as unknown as HTMLCanvasElement,
     options: {
@@ -87,7 +87,7 @@ async function bounceAgainstDiv(
 
 describe("bounce on a rectangle div", () => {
   beforeAll(async () => {
-    await loadInteractivityPlugin(tsParticles);
+    await loadInteractivityPlugin(engine);
   });
 
   it(

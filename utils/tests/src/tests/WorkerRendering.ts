@@ -1044,10 +1044,11 @@ it("stores F3 down up leave state and rejects stale pointer cleanup", async () =
   }
 });
 
-it("routes worker:true through the scene host and exposes lifecycle acknowledgements", async () => {
+it("routes worker:true through the scene host and exposes lifecycle operations", async () => {
   const engine = createEngine(),
     canvas = document.createElement("canvas"),
-    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight);
+    surface = new TestOffscreenCanvas(workerSurfaceWidth, workerSurfaceHeight),
+    postedMessages: { type: string }[] = [];
 
   Object.defineProperty(canvas, "offsetWidth", { configurable: true, value: workerSurfaceWidth });
   Object.defineProperty(canvas, "offsetHeight", { configurable: true, value: workerSurfaceHeight });
@@ -1064,6 +1065,8 @@ it("routes worker:true through the scene host and exposes lifecycle acknowledgem
     }
 
     postMessage(message: { metrics?: unknown; requestId?: number; type: string }): void {
+      postedMessages.push(message);
+
       if (message.type === "attach") {
         queueMicrotask(() => {
           this.emit({ type: "ready", requestId: message.requestId });
@@ -1119,7 +1122,11 @@ it("routes worker:true through the scene host and exposes lifecycle acknowledgem
 
   const host = createSceneHost({
       engine,
-      profile: { createWorker: (): Worker => new MockWorker() as unknown as Worker },
+      profile: {
+        createWorker(): Promise<Worker> {
+          return Promise.resolve(new MockWorker() as unknown as Worker);
+        },
+      },
     }),
     scene = await host.load({
       id: "worker-scene",
@@ -1140,10 +1147,15 @@ it("routes worker:true through the scene host and exposes lifecycle acknowledgem
     }
 
     expect(await scene.pause()).toMatchObject({ count: 5, ratio: 1 });
+    expect(await scene.stop()).toMatchObject({ count: 5, ratio: 1 });
+    expect(await scene.addEmitter({ id: "worker-emitter" })).toMatchObject({ count: 5, ratio: 1 });
     expect(await scene.updateMetrics({ width: 96, height: 64, pixelRatio: 1 })).toMatchObject({
       width: 96,
       height: 64,
     });
+    expect(postedMessages.map(message => message.type)).toEqual(
+      expect.arrayContaining(["pause", "stop", "addEmitter", "resize"]),
+    );
   } finally {
     if (isWorkerSceneHandle(scene)) {
       await scene.destroy();
@@ -1152,6 +1164,7 @@ it("routes worker:true through the scene host and exposes lifecycle acknowledgem
     }
   }
 
+  expect(isWorkerSceneHandle(scene) && scene.destroyed).toBe(true);
   expect(host.get("worker-scene")).toBeUndefined();
 });
 

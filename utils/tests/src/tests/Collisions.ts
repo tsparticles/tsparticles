@@ -16,7 +16,7 @@ import { loadMovePlugin } from "@tsparticles/plugin-move";
 import { loadParticlesCollisionsInteraction } from "@tsparticles/interaction-particles-collisions";
 import { loadSizeUpdater } from "@tsparticles/updater-size";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 globalThis.window = TestWindow;
 
@@ -93,7 +93,7 @@ let containerId = 0;
  */
 async function loadCollisionsContainer(options: ISourceOptions): Promise<TestContainer> {
   const id = `collisions-${(containerId += 1).toString()}`,
-    container = (await tsParticles.load({
+    container = (await engine.load({
       id,
       options,
       autoPlay: false,
@@ -147,11 +147,11 @@ async function loadFluidContainer(
 
 describe("Collisions tests", () => {
   beforeAll(async () => {
-    await loadInteractivityPlugin(tsParticles);
-    await loadMovePlugin(tsParticles);
-    await loadCircleShape(tsParticles);
-    await loadSizeUpdater(tsParticles);
-    await loadParticlesCollisionsInteraction(tsParticles);
+    await loadInteractivityPlugin(engine);
+    await loadMovePlugin(engine);
+    await loadCircleShape(engine);
+    await loadSizeUpdater(engine);
+    await loadParticlesCollisionsInteraction(engine);
   });
 
   it("should load the fluid options with their default values", async () => {

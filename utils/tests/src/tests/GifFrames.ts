@@ -6,7 +6,7 @@ import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 import { loadGifShape } from "@tsparticles/shape-gif";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 const gifSrc = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH/C05FVFNDQVBFMi4wAwEAAAAsAAAAAAEAAQAAAgJEAQA7";
 const flushRounds = 12;
@@ -41,9 +41,9 @@ async function flush(): Promise<void> {
 describe("Gif shape frames", async () => {
   globalThis.window = TestWindow;
 
-  await loadGifShape(tsParticles);
+  await loadGifShape(engine);
 
-  const boot = (await tsParticles.load({
+  const boot = (await engine.load({
     id: "gif-boot",
     options: {},
     autoPlay: false,
@@ -57,7 +57,7 @@ describe("Gif shape frames", async () => {
   const loadGifContainer = async (): Promise<Container> => {
     containerId += 1;
 
-    const container = (await tsParticles.load({
+    const container = (await engine.load({
       id: `gif-frames-${containerId.toString()}`,
       options: {
         particles: {

@@ -36,6 +36,23 @@
     "title": "Utilisation",
     "description": "Incluez le script dans la page si vous utilisez HTML/JS sans framework :"
   },
+  "workerDemo": {
+    "title": "Tester le worker de confettis",
+    "description": "Lancez une scène de confettis dans un worker dédié. Si le navigateur ne le prend pas en charge, le rendu local est utilisé.",
+    "workerSupport": "L’API <code>confetti()</code> utilise son worker intégré par défaut ; définissez <code>worker: false</code> pour forcer le rendu local. Si le navigateur ne prend pas en charge les workers, le rendu local est utilisé. Consultez le <a href=\"https://particles.js.org/guide/worker-support\">guide des workers</a>.",
+    "start": "Démarrer la démo worker",
+    "stop": "Arrêter la démo",
+    "useWorker": "Utiliser le worker",
+    "statusIdle": "Démo arrêtée.",
+    "statusStarting": "Démarrage de la scène worker…",
+    "statusWorker": "Exécution dans un worker dédié.",
+    "statusLocal": "Rendu local.",
+    "statusFallback": "Worker indisponible ; rendu local actif.",
+    "statusUnavailable": "Impossible de démarrer la scène.",
+    "statusError": "Erreur de démo :",
+    "statusStopped": "Démo arrêtée.",
+    "canvasLabel": "Canvas de démo du worker de confettis"
+  },
   "run": "Lancer",
   "copied": "Copié",
   "footer": {

@@ -13,9 +13,11 @@ export interface AttachMessage {
 
 export type RuntimeMessage =
   | AttachMessage
+  | { options: Record<string, unknown>; requestId?: number; type: "addEmitter" }
   | { requestId?: number; type: "destroy" }
   | { requestId?: number; type: "pause" }
   | { requestId?: number; type: "play" }
+  | { requestId?: number; type: "stop" }
   | { record: WorkerPointerRecord; requestId?: number; type: "pointer" }
   | { exportType: string; options: Record<string, unknown>; requestId?: number; type: "export" }
   | { record: WorkerWheelRecord; requestId?: number; type: "wheel" }
@@ -71,7 +73,16 @@ export function toRuntimeMessage(value: unknown): RuntimeMessage | undefined {
     case "destroy":
     case "pause":
     case "play":
+    case "stop":
       return { requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined, type };
+    case "addEmitter":
+      return isRecord(value["options"])
+        ? {
+            options: value["options"],
+            requestId: typeof value["requestId"] === "number" ? value["requestId"] : undefined,
+            type,
+          }
+        : undefined;
     case "visibility":
       return typeof value["hidden"] === "boolean"
         ? {

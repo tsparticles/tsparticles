@@ -1,5 +1,8 @@
 import type { Container, RecursivePartial } from "@tsparticles/engine";
 import type { IConfettiOptions } from "./IConfettiOptions.js";
+import type { WorkerSceneHandle } from "@tsparticles/worker/host";
+
+export type ConfettiScene = Container | WorkerSceneHandle;
 
 /** Confetti function first parameter type */
 export type ConfettiFirstParam = string | RecursivePartial<IConfettiOptions>;
@@ -8,7 +11,7 @@ export type ConfettiFirstParam = string | RecursivePartial<IConfettiOptions>;
 export type ConfettiFunc = (
   idOrOptions: ConfettiFirstParam,
   confettiOptions?: RecursivePartial<IConfettiOptions>,
-) => Promise<Container | undefined>;
+) => Promise<ConfettiScene | undefined>;
 
 /** Animation API bound to an application-owned engine. */
 export type ConfettiApi = ConfettiFunc & {

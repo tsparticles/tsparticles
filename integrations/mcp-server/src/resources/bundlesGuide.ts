@@ -79,16 +79,16 @@ export function getBundlesGuideResource(): string {
       "**Usage:**",
       "  ```typescript",
       `  import { createEngine } from "@tsparticles/engine";`,
-      `  const tsParticles = createEngine();`,
+      `  const engine = createEngine();`,
       `  ${imp}`,
       "",
     );
 
     if (bundle.loadFunction) {
       if (bundle.loadFunction.startsWith("create")) {
-        lines.push(`  const effect = ${bundle.loadFunction}(tsParticles);`, "  await effect({});");
+        lines.push(`  const effect = ${bundle.loadFunction}(engine);`, "  await effect({});");
       } else {
-        lines.push(`  await ${bundle.loadFunction}(tsParticles);`);
+        lines.push(`  await ${bundle.loadFunction}(engine);`);
       }
     }
 

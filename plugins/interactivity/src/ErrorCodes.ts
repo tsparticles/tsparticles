@@ -11,6 +11,6 @@
 export const ErrorCodes = {
   /** The interactivity plugin is not loaded */
   interactivityPluginNotLoaded: "TSP-3201",
-  /** Click handlers can only be set after `tsParticles.load()` */
+  /** Click handlers can only be set after `engine.load()` */
   interactivityClickHandlerNotSet: "TSP-3202",
 } as const;

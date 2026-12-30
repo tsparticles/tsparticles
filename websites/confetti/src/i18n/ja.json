@@ -36,6 +36,23 @@
     "title": "使い方",
     "description": "素の HTML/JS を使う場合は、ページにスクリプトを読み込みます。"
   },
+  "workerDemo": {
+    "title": "紙吹雪のWorkerを試す",
+    "description": "専用Workerで紙吹雪シーンを開始します。ブラウザーが対応していない場合は、ローカル描画にフォールバックします。",
+    "workerSupport": "<code>confetti()</code> APIはデフォルトで同梱Workerを使用します。ローカル描画を強制するには<code>worker: false</code>を指定してください。ブラウザーがWorkerに対応していない場合はローカル描画にフォールバックします。詳しくは<a href=\"https://particles.js.org/guide/worker-support\">Workerガイド</a>をご覧ください。",
+    "start": "Workerデモを開始",
+    "stop": "デモを停止",
+    "useWorker": "Workerを使用",
+    "statusIdle": "デモは停止中です。",
+    "statusStarting": "Workerシーンを開始しています…",
+    "statusWorker": "専用Workerで実行中です。",
+    "statusLocal": "ローカルで実行中です。",
+    "statusFallback": "Workerを利用できないため、ローカルで実行しています。",
+    "statusUnavailable": "シーンを開始できませんでした。",
+    "statusError": "デモエラー:",
+    "statusStopped": "デモを停止しました。",
+    "canvasLabel": "紙吹雪WorkerデモのCanvas"
+  },
   "run": "実行",
   "copied": "コピーしました",
   "footer": {

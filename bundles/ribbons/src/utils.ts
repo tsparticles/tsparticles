@@ -1,11 +1,15 @@
 import type { Container, Engine, ISourceOptions } from "@tsparticles/engine";
+import { type WorkerSceneHandle, type createSceneHost, isWorkerSceneHandle } from "@tsparticles/worker/host";
 import type { EmitterContainer } from "@tsparticles/plugin-emitters";
 import { RibbonsOptions } from "./RibbonsOptions.js";
 import type { RibbonsParams } from "./RibbonsParams.js";
 
 const sizeFactor = 8,
   emitterTop = 0,
-  ids = new Map<string, Container | Promise<Container | undefined> | undefined>();
+  ids = new Map<
+    string,
+    Container | WorkerSceneHandle | Promise<Container | WorkerSceneHandle | undefined> | undefined
+  >();
 
 let nextCanvasId = 0;
 
@@ -45,10 +49,10 @@ export function getRibbonsId(engine: Engine, canvas?: HTMLCanvasElement | null):
  * @param actualOptions - The actualOptions
  */
 export async function addEmitter(
-  container: Pick<EmitterContainer, "addEmitter">,
+  container: Container | WorkerSceneHandle,
   actualOptions: RibbonsOptions,
 ): Promise<void> {
-  await container.addEmitter?.({
+  const emitterOptions = {
     startCount: actualOptions.count,
     position: {
       x: actualOptions.positionX,
@@ -119,10 +123,18 @@ export async function addEmitter(
         enable: false,
       },
     },
-  });
+  };
+
+  if (isWorkerSceneHandle(container)) {
+    await container.addEmitter(emitterOptions);
+  } else if (isEmitterContainer(container)) {
+    await container.addEmitter(emitterOptions);
+  }
 }
 
-function isEmitterContainer(container: Container): container is Container & Pick<EmitterContainer, "addEmitter"> {
+function isEmitterContainer(
+  container: Container,
+): container is Container & { addEmitter: NonNullable<EmitterContainer["addEmitter"]> } {
   return "addEmitter" in container && typeof container.addEmitter === "function";
 }
 
@@ -134,6 +146,7 @@ function isEmitterContainer(container: Container): container is Container & Pick
  */
 export function convertOptions(actualOptions: RibbonsOptions, params: RibbonsParams): ISourceOptions {
   return {
+    worker: actualOptions.worker,
     fullScreen: {
       enable: !params.canvas,
       zIndex: actualOptions.zIndex,
@@ -229,7 +242,11 @@ export function convertOptions(actualOptions: RibbonsOptions, params: RibbonsPar
  * @param params - the parameters object used for the ribbons animation
  * @returns the tsParticles Container for more customizations
  */
-export async function setRibbons(engine: Engine, params: RibbonsParams): Promise<Container | undefined> {
+export async function setRibbons(
+  engine: Engine,
+  params: RibbonsParams,
+  workerHost?: ReturnType<typeof createSceneHost>,
+): Promise<Container | WorkerSceneHandle | undefined> {
   const actualOptions = new RibbonsOptions();
 
   actualOptions.load(params.options);
@@ -241,23 +258,29 @@ export async function setRibbons(engine: Engine, params: RibbonsParams): Promise
     containerOrPromise = ids.get(params.id);
   }
 
-  const container = containerOrPromise as Container | undefined;
+  const container = containerOrPromise as Container | WorkerSceneHandle | undefined;
 
   if (container && !container.destroyed) {
-    if (isEmitterContainer(container)) {
+    if (isWorkerSceneHandle(container)) {
+      await addEmitter(container, actualOptions);
+
+      return container;
+    } else if (isEmitterContainer(container)) {
       await addEmitter(container, actualOptions);
 
       return container;
     }
   }
 
-  const create = async (): Promise<Container | undefined> => {
+  const create = async (): Promise<Container | WorkerSceneHandle | undefined> => {
       const particlesOptions = convertOptions(actualOptions, params),
-        newContainer = await engine.load({
+        loadParams = {
           id: params.id,
           element: params.canvas,
           options: particlesOptions,
-        });
+        },
+        newContainer =
+          actualOptions.worker && workerHost ? await workerHost.load(loadParams) : await engine.load(loadParams);
 
       ids.set(params.id, newContainer);
 

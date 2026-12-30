@@ -1,10 +1,4 @@
-import type {
-  BundleMatch,
-  Framework,
-  GenerateCodeInput,
-  GenerateCodeOutput,
-  PackageImport,
-} from "../types.js";
+import type { BundleMatch, Framework, GenerateCodeInput, GenerateCodeOutput, PackageImport } from "../types.js";
 import { bundles } from "../registry/bundles.js";
 import { packageCatalog } from "../registry/packages.js";
 import { suggestPlugins } from "./suggestPlugins.js";
@@ -58,9 +52,7 @@ const CONFETTI_TEMPLATE: Record<string, unknown> = {
   // Bounded suffix covering the longest year/count context phrase and its word boundary.
   YEAR_CONTEXT_SUFFIX_LENGTH = 32,
   GROUPED_INTEGER_PATTERN = String.raw`(?:\d{1,3}(?:,\d{3})+|\d+)`,
-  GROUPED_INTEGER_COUNT_PATTERN = new RegExp(
-    String.raw`^(${GROUPED_INTEGER_PATTERN})\b`,
-  ),
+  GROUPED_INTEGER_COUNT_PATTERN = new RegExp(String.raw`^(${GROUPED_INTEGER_PATTERN})\b`),
   GENERIC_TEMPLATE: Record<string, unknown> = {
     particles: {
       number: { value: 80, density: { enable: true } },
@@ -510,7 +502,7 @@ function matchesKeyword(text: string, keyword: string): boolean {
  * @param keywords - The keywords parameter.
  */
 function matchesAny(text: string, keywords: string[]): boolean {
-  return keywords.some((keyword) => matchesKeyword(text, keyword));
+  return keywords.some(keyword => matchesKeyword(text, keyword));
 }
 
 /**
@@ -520,9 +512,7 @@ function matchesAny(text: string, keywords: string[]): boolean {
  * @param terms - The terms parameter.
  */
 function mentions(keywords: string[], text: string, terms: string[]): boolean {
-  return terms.some(
-    (term) => matchesKeyword(text, term) || keywords.includes(term),
-  );
+  return terms.some(term => matchesKeyword(text, term) || keywords.includes(term));
 }
 
 /**
@@ -545,7 +535,7 @@ export function extractKeywords(description: string): string[] {
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
 
-  return [...new Set(tokens)].filter((token) => !STOPWORDS.has(token));
+  return [...new Set(tokens)].filter(token => !STOPWORDS.has(token));
 }
 
 // ── Bundle matching ───────────────────────────────────────────────
@@ -556,12 +546,8 @@ export function extractKeywords(description: string): string[] {
  * @param loadFunction - The loadFunction parameter.
  * @param opts - The opts parameter.
  */
-function makeBundleMatch(
-  bundleName: string,
-  loadFunction: string,
-  opts?: Partial<BundleMatch>,
-): BundleMatch {
-  const bundle = bundles.find((b) => b.name === bundleName);
+function makeBundleMatch(bundleName: string, loadFunction: string, opts?: Partial<BundleMatch>): BundleMatch {
+  const bundle = bundles.find(b => b.name === bundleName);
 
   return {
     bundleName,
@@ -598,7 +584,7 @@ function isSimpleRequest(keywords: string[], text: string): boolean {
     return false;
   }
 
-  return MOVEMENT_WORDS.some((word) => matchesKeyword(text, word));
+  return MOVEMENT_WORDS.some(word => matchesKeyword(text, word));
 }
 
 /**
@@ -606,10 +592,7 @@ function isSimpleRequest(keywords: string[], text: string): boolean {
  * @param keywords - The keywords parameter.
  * @param description - The description parameter.
  */
-export function matchBundle(
-  keywords: string[],
-  description: string,
-): BundleMatch {
+export function matchBundle(keywords: string[], description: string): BundleMatch {
   const text = description.toLowerCase();
 
   for (const rule of SPECIALIZED_RULES) {
@@ -660,15 +643,9 @@ function extractCount(text: string): number | undefined {
     return parseSafeCount(labeledCount);
   }
 
-  const numberPattern = new RegExp(
-    String.raw`\b(${GROUPED_INTEGER_PATTERN})\b`,
-    "g",
-  );
+  const numberPattern = new RegExp(String.raw`\b(${GROUPED_INTEGER_PATTERN})\b`, "g");
 
-  for (const { match, precedingText } of getMatchesWithNormalizedPrefix(
-    text,
-    numberPattern,
-  )) {
+  for (const { match, precedingText } of getMatchesWithNormalizedPrefix(text, numberPattern)) {
     if (!isAmbiguousYearReference(precedingText, match[1])) {
       return parseSafeCount(match[1]);
     }
@@ -725,24 +702,14 @@ function* getMatchesWithNormalizedPrefix(
  * @param precedingText - The normalized text before the numeric candidate.
  * @param count - The numeric candidate to inspect.
  */
-function isAmbiguousYearReference(
-  precedingText: string,
-  count: string,
-): boolean {
+function isAmbiguousYearReference(precedingText: string, count: string): boolean {
   if (count.length !== FIREWORKS_YEAR_LENGTH) {
     return false;
   }
 
-  const normalizedPrecedingText = precedingText
-      .trimEnd()
-      .replace(/[:=]$/, "")
-      .trimEnd(),
-    hasYearContext = /(?:^|\s)(?:new year|year(?: of)?|for|in)(?: the)?$/i.test(
-      normalizedPrecedingText,
-    ),
-    isExplicitCount = /(?:^|\s)(?:count|number)(?: of)?$/i.test(
-      normalizedPrecedingText,
-    );
+  const normalizedPrecedingText = precedingText.trimEnd().replace(/[:=]$/, "").trimEnd(),
+    hasYearContext = /(?:^|\s)(?:new year|year(?: of)?|for|in)(?: the)?$/i.test(normalizedPrecedingText),
+    isExplicitCount = /(?:^|\s)(?:count|number)(?: of)?$/i.test(normalizedPrecedingText);
 
   return hasYearContext && !isExplicitCount;
 }
@@ -753,10 +720,7 @@ function isAmbiguousYearReference(
  * @param text - The normalized particle description.
  */
 function extractAmbiguousYearCount(text: string): string | undefined {
-  for (const { match, precedingText } of getMatchesWithNormalizedPrefix(
-    text,
-    /\b(\d{4})\b/g,
-  )) {
+  for (const { match, precedingText } of getMatchesWithNormalizedPrefix(text, /\b(\d{4})\b/g)) {
     if (isAmbiguousYearReference(precedingText, match[1])) {
       return match[1];
     }
@@ -772,15 +736,13 @@ function extractAmbiguousYearCount(text: string): string | undefined {
  */
 function getYearContextCountIndexes(text: string): Set<number> {
   const indexes = new Set<number>(),
-    yearContextPattern =
-      /(?:^|\s)(new\s+year|year(?:\s+of)?|for|in)(?:\s+the)?(?:\s*[:=]\s*|\s+)(\d{4})\b/gi;
+    yearContextPattern = /(?:^|\s)(new\s+year|year(?:\s+of)?|for|in)(?:\s+the)?(?:\s*[:=]\s*|\s+)(\d{4})\b/gi;
 
   for (const match of text.matchAll(yearContextPattern)) {
     const count = match[2],
       value = Number(count),
       hasExplicitYearLabel = /year/i.test(match[1]),
-      isPlausibleImplicitYear =
-        value >= MIN_IMPLICIT_YEAR && value <= MAX_IMPLICIT_YEAR;
+      isPlausibleImplicitYear = value >= MIN_IMPLICIT_YEAR && value <= MAX_IMPLICIT_YEAR;
 
     if (hasExplicitYearLabel || isPlausibleImplicitYear) {
       indexes.add(match.index + match[0].length - count.length);
@@ -795,10 +757,7 @@ function getYearContextCountIndexes(text: string): Set<number> {
  *
  * @param text - The normalized fireworks description.
  */
-function getEventYearCountIndexes(
-  text: string,
-  explicitSparkCountIndexes: Set<number>,
-): Set<number> {
+function getEventYearCountIndexes(text: string, explicitSparkCountIndexes: Set<number>): Set<number> {
   const indexes = new Set<number>(),
     eventYearPattern =
       /\b(?:christmas|easter|halloween|thanksgiving|new year(?:'s)?(?: (?:day|eve))?|valentine(?:'s)?(?: day)?|independence day|memorial day|labor day|canada day|diwali|hanukkah|ramadan|eid(?: al-(?:fitr|adha))?)(?:\s*[:=]\s*|\s+(?:of\s+)?)(\d{4})\b/gi;
@@ -810,12 +769,9 @@ function getEventYearCountIndexes(
   }
 
   const eventContextWords = ["for", "in", "during", "at", "on"],
-    isWhitespace = (char: string | undefined): boolean =>
-      char !== undefined && /\s/.test(char),
-    isWordCharacter = (char: string | undefined): boolean =>
-      char !== undefined && /[a-z0-9_]/i.test(char),
-    isPhraseWordCharacter = (char: string | undefined): boolean =>
-      char !== undefined && /[a-z0-9'-]/i.test(char);
+    isWhitespace = (char: string | undefined): boolean => char !== undefined && /\s/.test(char),
+    isWordCharacter = (char: string | undefined): boolean => char !== undefined && /[a-z0-9_]/i.test(char),
+    isPhraseWordCharacter = (char: string | undefined): boolean => char !== undefined && /[a-z0-9'-]/i.test(char);
 
   // Consume each context phrase once so repeated prefixes cannot rescan the remaining text.
   for (let index = 0; index < text.length;) {
@@ -825,9 +781,7 @@ function getEventYearCountIndexes(
     }
 
     const contextWord = eventContextWords.find(
-      (word) =>
-        text.slice(index, index + word.length).toLowerCase() === word &&
-        isWhitespace(text[index + word.length]),
+      word => text.slice(index, index + word.length).toLowerCase() === word && isWhitespace(text[index + word.length]),
     );
 
     if (!contextWord) {
@@ -850,47 +804,32 @@ function getEventYearCountIndexes(
       previousPhraseWordEnd = -1;
 
     const isFourDigitYearAt = (yearIndex: number): boolean =>
-        /^\d{4}$/.test(
-          text.slice(yearIndex, yearIndex + FIREWORKS_YEAR_LENGTH),
-        ) && !isWordCharacter(text[yearIndex + FIREWORKS_YEAR_LENGTH]),
-      addPhraseWord = (
-        phraseWordStart: number,
-        phraseWordEnd: number,
-      ): void => {
-        const phraseWord = text
-          .slice(phraseWordStart, phraseWordEnd)
-          .toLowerCase();
+        /^\d{4}$/.test(text.slice(yearIndex, yearIndex + FIREWORKS_YEAR_LENGTH)) &&
+        !isWordCharacter(text[yearIndex + FIREWORKS_YEAR_LENGTH]),
+      addPhraseWord = (phraseWordStart: number, phraseWordEnd: number): void => {
+        const phraseWord = text.slice(phraseWordStart, phraseWordEnd).toLowerCase();
 
         if (phraseWordCount === 0) {
           firstPhraseWord = phraseWord;
         } else if (phraseWordCount === 1) {
           secondPhraseWord = phraseWord;
           firstPhraseGapIsSingleSpace =
-            phraseWordStart - previousPhraseWordEnd === 1 &&
-            text[previousPhraseWordEnd] === " ";
+            phraseWordStart - previousPhraseWordEnd === 1 && text[previousPhraseWordEnd] === " ";
         } else if (phraseWordCount === 2) {
           thirdPhraseWord = phraseWord;
           secondPhraseGapIsSingleSpace =
-            phraseWordStart - previousPhraseWordEnd === 1 &&
-            text[previousPhraseWordEnd] === " ";
+            phraseWordStart - previousPhraseWordEnd === 1 && text[previousPhraseWordEnd] === " ";
         }
 
         phraseWordCount++;
         previousPhraseWordEnd = phraseWordEnd;
       },
       addEventYearCandidate = (yearIndex: number): void => {
-        const skipsArticle =
-            phraseWordCount > 1 && /^(?:the|a|an)$/i.test(firstPhraseWord),
+        const skipsArticle = phraseWordCount > 1 && /^(?:the|a|an)$/i.test(firstPhraseWord),
           eventContextWordCount = phraseWordCount - (skipsArticle ? 1 : 0),
-          firstEventContextWord = skipsArticle
-            ? secondPhraseWord
-            : firstPhraseWord,
-          secondEventContextWord = skipsArticle
-            ? thirdPhraseWord
-            : secondPhraseWord,
-          eventContextGapIsSingleSpace = skipsArticle
-            ? secondPhraseGapIsSingleSpace
-            : firstPhraseGapIsSingleSpace,
+          firstEventContextWord = skipsArticle ? secondPhraseWord : firstPhraseWord,
+          secondEventContextWord = skipsArticle ? thirdPhraseWord : secondPhraseWord,
+          eventContextGapIsSingleSpace = skipsArticle ? secondPhraseGapIsSingleSpace : firstPhraseGapIsSingleSpace,
           isYearContext =
             eventContextWordCount === 1
               ? firstEventContextWord === "year"
@@ -898,9 +837,7 @@ function getEventYearCountIndexes(
                 firstEventContextWord === "year" &&
                 secondEventContextWord === "of" &&
                 eventContextGapIsSingleSpace,
-          value = Number(
-            text.slice(yearIndex, yearIndex + FIREWORKS_YEAR_LENGTH),
-          );
+          value = Number(text.slice(yearIndex, yearIndex + FIREWORKS_YEAR_LENGTH));
 
         if (
           !isYearContext &&
@@ -939,11 +876,7 @@ function getEventYearCountIndexes(
 
       let yearIndex = position;
 
-      while (
-        yearIndex < text.length &&
-        !isWhitespace(text[yearIndex]) &&
-        !isWordCharacter(text[yearIndex])
-      ) {
+      while (yearIndex < text.length && !isWhitespace(text[yearIndex]) && !isWordCharacter(text[yearIndex])) {
         yearIndex++;
       }
 
@@ -1003,10 +936,7 @@ function getExplicitSparkCountIndexes(text: string): Set<number> {
   }
 
   for (const match of text.matchAll(
-    new RegExp(
-      String.raw`\b(?:exactly|precisely)\s+(${GROUPED_INTEGER_PATTERN})\s+(?:sparks|particles)\b`,
-      "gi",
-    ),
+    new RegExp(String.raw`\b(?:exactly|precisely)\s+(${GROUPED_INTEGER_PATTERN})\s+(?:sparks|particles)\b`, "gi"),
   )) {
     indexes.add(match.index + match[0].indexOf(match[1]));
   }
@@ -1043,9 +973,7 @@ function extractLabeledCount(
       continue;
     }
 
-    let suffix = text
-      .slice(labelIndex + labelMatch[0].length)
-      .replace(/^\s+/, "");
+    let suffix = text.slice(labelIndex + labelMatch[0].length).replace(/^\s+/, "");
 
     if (/^of\b/i.test(suffix)) {
       suffix = suffix.slice(2).replace(/^\s+/, "");
@@ -1078,9 +1006,7 @@ function isAmbiguousFireworksYear(count: string): boolean {
  *
  * @param text - The normalized fireworks description.
  */
-function extractFireworksSplitCount(
-  text: string,
-): { ambiguous: boolean; raw: string; value: number } | undefined {
+function extractFireworksSplitCount(text: string): { ambiguous: boolean; raw: string; value: number } | undefined {
   const splitCount = extractLabeledCount(text, /\bsplit\s*count\b/gi, false);
 
   if (splitCount !== undefined) {
@@ -1122,10 +1048,7 @@ function extractFireworksSplitCount(
 
   const explicitSparkCountIndexes = getExplicitSparkCountIndexes(text),
     yearContextCountIndexes = getYearContextCountIndexes(text),
-    eventYearCountIndexes = getEventYearCountIndexes(
-      text,
-      explicitSparkCountIndexes,
-    ),
+    eventYearCountIndexes = getEventYearCountIndexes(text, explicitSparkCountIndexes),
     withCounts = [
       ...text.matchAll(
         new RegExp(
@@ -1135,39 +1058,21 @@ function extractFireworksSplitCount(
       ),
     ],
     bareSparkCounts = [
-      ...text.matchAll(
-        new RegExp(
-          String.raw`\b(${GROUPED_INTEGER_PATTERN})\s+(?:sparks|particles)\b`,
-          "gi",
-        ),
-      ),
+      ...text.matchAll(new RegExp(String.raw`\b(${GROUPED_INTEGER_PATTERN})\s+(?:sparks|particles)\b`, "gi")),
     ],
     bareFireworksCounts = [
-      ...text.matchAll(
-        new RegExp(
-          String.raw`\b(${GROUPED_INTEGER_PATTERN})\s+fireworks\b`,
-          "gi",
-        ),
-      ),
+      ...text.matchAll(new RegExp(String.raw`\b(${GROUPED_INTEGER_PATTERN})\s+fireworks\b`, "gi")),
     ],
-    unambiguousFireworksCount = bareFireworksCounts.find(
-      (match) => !isAmbiguousFireworksYear(match[1]),
-    )?.[1],
+    unambiguousFireworksCount = bareFireworksCounts.find(match => !isAmbiguousFireworksYear(match[1]))?.[1],
     standaloneWithCount = withCounts.find(
-      (match) =>
-        !isAmbiguousFireworksYear(match[1]) &&
-        /^\s*(?:[,.;!?]|$)/.test(text.slice(match.index + match[0].length)),
+      match =>
+        !isAmbiguousFireworksYear(match[1]) && /^\s*(?:[,.;!?]|$)/.test(text.slice(match.index + match[0].length)),
     ),
     isYearLabeledSparkCount = (match: RegExpExecArray): boolean =>
-      yearContextCountIndexes.has(match.index) &&
-      !explicitSparkCountIndexes.has(match.index),
+      yearContextCountIndexes.has(match.index) && !explicitSparkCountIndexes.has(match.index),
     isEventYearSparkCount = (match: RegExpExecArray): boolean =>
-      eventYearCountIndexes.has(match.index) &&
-      !explicitSparkCountIndexes.has(match.index),
-    bareSparkCount = bareSparkCounts.find(
-      (match) =>
-        !isYearLabeledSparkCount(match) && !isEventYearSparkCount(match),
-    );
+      eventYearCountIndexes.has(match.index) && !explicitSparkCountIndexes.has(match.index),
+    bareSparkCount = bareSparkCounts.find(match => !isYearLabeledSparkCount(match) && !isEventYearSparkCount(match));
 
   if (bareSparkCount) {
     const raw = normalizeCountString(bareSparkCount[1]);
@@ -1203,9 +1108,7 @@ function extractFireworksSplitCount(
     return { ambiguous: true, raw, value: Number(raw) };
   }
 
-  const ambiguousWithCount = withCounts.find((match) =>
-    isAmbiguousFireworksYear(match[1]),
-  );
+  const ambiguousWithCount = withCounts.find(match => isAmbiguousFireworksYear(match[1]));
 
   if (ambiguousWithCount) {
     const raw = normalizeCountString(ambiguousWithCount[1]);
@@ -1249,18 +1152,10 @@ function findShape(text: string): string | undefined {
  * @param text - The text parameter.
  */
 function findDirection(text: string): string | undefined {
-  if (
-    matchesKeyword(text, "up") ||
-    matchesKeyword(text, "top") ||
-    matchesKeyword(text, "sopra")
-  ) {
+  if (matchesKeyword(text, "up") || matchesKeyword(text, "top") || matchesKeyword(text, "sopra")) {
     return "top";
   }
-  if (
-    matchesKeyword(text, "down") ||
-    matchesKeyword(text, "bottom") ||
-    matchesKeyword(text, "sotto")
-  ) {
+  if (matchesKeyword(text, "down") || matchesKeyword(text, "bottom") || matchesKeyword(text, "sotto")) {
     return "bottom";
   }
   if (matchesKeyword(text, "left") || matchesKeyword(text, "sinistra")) {
@@ -1287,8 +1182,7 @@ function applySpecializedOverrides(
   const result = structuredClone(template);
 
   if (count !== undefined) {
-    result[countProperty] =
-      maxCount === undefined ? count : Math.min(count, maxCount);
+    result[countProperty] = maxCount === undefined ? count : Math.min(count, maxCount);
   }
 
   return result;
@@ -1299,10 +1193,7 @@ function applySpecializedOverrides(
  * @param keywords - The keywords parameter.
  * @param lower - The lower parameter.
  */
-function generateGenericOptions(
-  keywords: string[],
-  lower: string,
-): Record<string, unknown> {
+function generateGenericOptions(keywords: string[], lower: string): Record<string, unknown> {
   const options = structuredClone(GENERIC_TEMPLATE),
     particles = options.particles as Record<string, unknown>,
     move = particles.move as Record<string, unknown>,
@@ -1368,10 +1259,7 @@ function generateGenericOptions(
     move.speed = 2;
   }
 
-  if (
-    color !== undefined &&
-    mentions(keywords, lower, ["background", "sfondo"])
-  ) {
+  if (color !== undefined && mentions(keywords, lower, ["background", "sfondo"])) {
     (options.background as Record<string, unknown>).color = color;
   }
 
@@ -1384,11 +1272,7 @@ function generateGenericOptions(
  * @param keywords - The keywords parameter.
  * @param lower - The lower parameter.
  */
-export function generateOptions(
-  bundle: BundleMatch,
-  keywords: string[],
-  lower: string,
-): Record<string, unknown> {
+export function generateOptions(bundle: BundleMatch, keywords: string[], lower: string): Record<string, unknown> {
   if (bundle.isPreset && bundle.presetName) {
     return { preset: bundle.presetName };
   }
@@ -1405,10 +1289,7 @@ export function generateOptions(
  * @param bundle - The matched bundle configuration.
  * @param lower - The normalized description.
  */
-function generateAutoInitializedOptions(
-  bundle: BundleMatch,
-  lower: string,
-): Record<string, unknown> {
+function generateAutoInitializedOptions(bundle: BundleMatch, lower: string): Record<string, unknown> {
   let template: Record<string, unknown>;
 
   if (bundle.bundleName === "@tsparticles/fireworks") {
@@ -1420,9 +1301,7 @@ function generateAutoInitializedOptions(
   }
 
   const isFireworks = bundle.bundleName === "@tsparticles/fireworks",
-    fireworksSplitCount = isFireworks
-      ? extractFireworksSplitCount(lower)
-      : undefined;
+    fireworksSplitCount = isFireworks ? extractFireworksSplitCount(lower) : undefined;
 
   let requestedCount: number | undefined;
 
@@ -1461,9 +1340,7 @@ function buildLoadImports(bundle: BundleMatch): string[] {
 
   if (bundle.isPreset && bundle.presetPackage) {
     const presetInfo = packageCatalog.byName[bundle.presetPackage],
-      presetLoad =
-        presetInfo.loadFunction ??
-        `load${capitalize(bundle.presetName ?? "")}Preset`;
+      presetLoad = presetInfo.loadFunction ?? `load${capitalize(bundle.presetName ?? "")}Preset`;
 
     return [
       mainLoad,
@@ -1480,18 +1357,12 @@ function buildLoadImports(bundle: BundleMatch): string[] {
  * @param indent - The indent parameter.
  * @param engineVar - The engineVar parameter.
  */
-function buildLoadCalls(
-  bundle: BundleMatch,
-  indent: string,
-  engineVar: string,
-): string {
+function buildLoadCalls(bundle: BundleMatch, indent: string, engineVar: string): string {
   const calls = [`${indent}await ${bundle.loadFunction}(${engineVar});`];
 
   if (bundle.isPreset && bundle.presetPackage) {
     const presetInfo = packageCatalog.byName[bundle.presetPackage],
-      presetLoad =
-        presetInfo.loadFunction ??
-        `load${capitalize(bundle.presetName ?? "")}Preset`;
+      presetLoad = presetInfo.loadFunction ?? `load${capitalize(bundle.presetName ?? "")}Preset`;
 
     calls.push(`${indent}await ${presetLoad}(${engineVar});`);
   }
@@ -1504,10 +1375,7 @@ function buildLoadCalls(
  * @param loaders - The loaders parameter.
  */
 function buildLoaderImports(loaders: PackageImport[]): string[] {
-  return loaders.map(
-    ({ function: loadFunction, from }) =>
-      `import { ${loadFunction} } from "${from}";`,
-  );
+  return loaders.map(({ function: loadFunction, from }) => `import { ${loadFunction} } from "${from}";`);
 }
 
 /**
@@ -1516,17 +1384,8 @@ function buildLoaderImports(loaders: PackageImport[]): string[] {
  * @param indent - The indent parameter.
  * @param engineVar - The engineVar parameter.
  */
-function buildLoaderCalls(
-  loaders: PackageImport[],
-  indent: string,
-  engineVar: string,
-): string {
-  return loaders
-    .map(
-      ({ function: loadFunction }) =>
-        `${indent}await ${loadFunction}(${engineVar});`,
-    )
-    .join("\n");
+function buildLoaderCalls(loaders: PackageImport[], indent: string, engineVar: string): string {
+  return loaders.map(({ function: loadFunction }) => `${indent}await ${loadFunction}(${engineVar});`).join("\n");
 }
 
 /**
@@ -1534,10 +1393,7 @@ function buildLoaderCalls(
  * @param bundle - The bundle parameter.
  * @param options - The options parameter.
  */
-function autoInitCode(
-  bundle: BundleMatch,
-  options: Record<string, unknown>,
-): string {
+function autoInitCode(bundle: BundleMatch, options: Record<string, unknown>): string {
   const factory = `create${bundle.loadFunction.charAt(0).toUpperCase()}${bundle.loadFunction.slice(1)}`;
 
   return `import { createEngine } from "@tsparticles/engine";
@@ -1571,14 +1427,14 @@ function vanillaCode(
       buildLoaderCalls(extraLoaders, "  ", "tsParticles"),
     ]
 
-      .filter((call) => call.length > 0)
+      .filter(call => call.length > 0)
       .join("\n");
 
   if (typescript) {
     return `${imports.join("\n")}
 import { createEngine } from "@tsparticles/engine";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 import type { ISourceOptions } from "@tsparticles/engine";
 
 const options: ISourceOptions = ${serializeOptions(options)};
@@ -1586,7 +1442,7 @@ const options: ISourceOptions = ${serializeOptions(options)};
 async function init(): Promise<void> {
 ${calls}
 
-  await tsParticles.load({
+  await engine.load({
     id: "tsparticles",
     options,
   });
@@ -1599,12 +1455,12 @@ void init();
   return `${imports.join("\n")}
 import { createEngine } from "@tsparticles/engine";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 async function init() {
 ${calls}
 
-  await tsParticles.load({
+  await engine.load({
     id: "tsparticles",
     options: ${serializeOptions(options)},
   });
@@ -1627,9 +1483,7 @@ function reactCode(
   typescript: boolean,
   extraLoaders: PackageImport[],
 ): string {
-  const engineTypeImport = typescript
-      ? 'import type { Engine } from "@tsparticles/engine";\n'
-      : "",
+  const engineTypeImport = typescript ? 'import type { Engine } from "@tsparticles/engine";\n' : "",
     initParam = typescript ? "(engine: Engine)" : "(engine)",
     imports = [
       ...buildLoadImports(bundle),
@@ -1640,7 +1494,7 @@ function reactCode(
       buildLoaderCalls(extraLoaders, "    ", "engine"),
     ]
 
-      .filter((call) => call.length > 0)
+      .filter(call => call.length > 0)
       .join("\n");
 
   return `import { useCallback, useState } from "react";
@@ -1679,9 +1533,7 @@ function vueCode(
   typescript: boolean,
   extraLoaders: PackageImport[],
 ): string {
-  const engineTypeImport = typescript
-      ? 'import type { Engine } from "@tsparticles/engine";\n'
-      : "",
+  const engineTypeImport = typescript ? 'import type { Engine } from "@tsparticles/engine";\n' : "",
     registerSignature = typescript
       ? "async function registerParticles(engine: Engine): Promise<void> {"
       : "async function registerParticles(engine) {",
@@ -1696,7 +1548,7 @@ function vueCode(
       buildLoaderCalls(extraLoaders, "  ", "engine"),
     ]
 
-      .filter((call) => call.length > 0)
+      .filter(call => call.length > 0)
       .join("\n");
 
   return `// main.ts
@@ -1761,7 +1613,7 @@ function svelteCode(
       buildLoaderCalls(extraLoaders, "    ", "engine"),
     ]
 
-      .filter((call) => call.length > 0)
+      .filter(call => call.length > 0)
       .join("\n");
 
   if (typescript) {
@@ -1838,7 +1690,7 @@ function angularCode(
       buildLoaderCalls(extraLoaders, "      ", "engine"),
     ]
 
-      .filter((call) => call.length > 0)
+      .filter(call => call.length > 0)
       .join("\n");
 
   if (typescript) {
@@ -1942,10 +1794,7 @@ function generateFrameworkCode(
  * @param framework - The framework parameter.
  * @param bundle - The bundle parameter.
  */
-export function generateHtml(
-  framework: Framework,
-  _bundle: BundleMatch,
-): string {
+export function generateHtml(framework: Framework, _bundle: BundleMatch): string {
   if (framework === "vanilla") {
     return '<div id="tsparticles"></div>';
   }
@@ -2008,9 +1857,7 @@ function buildNotes(
 
   const hasInteractivity = mentions(keywords, lower, INTERACTIVITY_WORDS),
     hasLinks = mentions(keywords, lower, LINK_WORDS),
-    isAmbiguousFallback =
-      bundle.bundleName === "@tsparticles/slim" &&
-      !(hasInteractivity && hasLinks);
+    isAmbiguousFallback = bundle.bundleName === "@tsparticles/slim" && !(hasInteractivity && hasLinks);
 
   if (isAmbiguousFallback) {
     notes.push(
@@ -2025,9 +1872,7 @@ function buildNotes(
   }
 
   if (extraPackages.length > 0) {
-    notes.push(
-      `Additional packages beyond the selected bundle: ${extraPackages.join(", ")}.`,
-    );
+    notes.push(`Additional packages beyond the selected bundle: ${extraPackages.join(", ")}.`);
   }
 
   return notes;
@@ -2047,7 +1892,7 @@ function collectBundlePackages(bundleName: string): Set<string> {
         return;
       }
       seen.add(name);
-      const bundle = bundles.find((b) => b.name === name);
+      const bundle = bundles.find(b => b.name === name);
 
       if (!bundle) {
         return;
@@ -2079,7 +1924,7 @@ export function generateCode(input: GenerateCodeInput): GenerateCodeOutput {
     options = generateOptions(bundleMatch, keywords, lower),
     suggestion = suggestPlugins(options),
     covered = collectBundlePackages(bundleMatch.bundleName),
-    extraPackages = suggestion.npmPackages.filter((p) => !covered.has(p)),
+    extraPackages = suggestion.npmPackages.filter(p => !covered.has(p)),
     extraLoaders = suggestion.imports.filter(({ from }) => !covered.has(from)),
     installPackages: string[] = [];
 
@@ -2104,25 +1949,10 @@ export function generateCode(input: GenerateCodeInput): GenerateCodeOutput {
   }
 
   const installCommand = generateInstallCommand(installPackages),
-    code = generateFrameworkCode(
-      framework,
-      options,
-      bundleMatch,
-      typescript,
-      extraLoaders,
-    ),
+    code = generateFrameworkCode(framework, options, bundleMatch, typescript, extraLoaders),
     html = generateHtml(framework, bundleMatch),
-    matchedRuleCount = SPECIALIZED_RULES.filter((rule) =>
-      matchesAny(lower, rule.keywords),
-    ).length,
-    notes = buildNotes(
-      bundleMatch,
-      framework,
-      lower,
-      keywords,
-      extraPackages,
-      matchedRuleCount > CONFLICT_THRESHOLD,
-    );
+    matchedRuleCount = SPECIALIZED_RULES.filter(rule => matchesAny(lower, rule.keywords)).length,
+    notes = buildNotes(bundleMatch, framework, lower, keywords, extraPackages, matchedRuleCount > CONFLICT_THRESHOLD);
 
   if (bundleMatch.bundleName === "@tsparticles/fireworks") {
     const requestedSplitCount = extractFireworksSplitCount(lower);
@@ -2131,10 +1961,7 @@ export function generateCode(input: GenerateCodeInput): GenerateCodeOutput {
       notes.push(
         `The fireworks value "${requestedSplitCount.raw}" could be a year or a requested splitCount. Please clarify with a labeled count, such as "split count: ${requestedSplitCount.raw}".`,
       );
-    } else if (
-      requestedSplitCount &&
-      requestedSplitCount.value > MAX_FIREWORKS_SPLIT_COUNT
-    ) {
+    } else if (requestedSplitCount && requestedSplitCount.value > MAX_FIREWORKS_SPLIT_COUNT) {
       notes.push(
         `Requested fireworks splitCount of ${requestedSplitCount.raw} exceeds the maximum of ${MAX_FIREWORKS_SPLIT_COUNT}; using ${MAX_FIREWORKS_SPLIT_COUNT}.`,
       );

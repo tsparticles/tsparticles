@@ -4,7 +4,7 @@ import { Engine } from "../../../../foundation/engine/src/Core/Engine/Engine.js"
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine(),
+const engine = createEngine(),
   canvasWidth = 400,
   canvasHeight = 300,
   noParticles = 0,
@@ -19,7 +19,7 @@ let containerId = 0;
  * @returns The load promise
  */
 function loadContainer(id: string): Promise<Container | undefined> {
-  return tsParticles.load({
+  return engine.load({
     id,
     element: createCustomCanvas(canvasWidth, canvasHeight) as unknown as HTMLCanvasElement,
     options: { autoPlay: false, particles: { number: { value: noParticles } } },
@@ -322,7 +322,7 @@ describe("container load ordering", () => {
           autoPlay: false,
           particles: { number: { value: noParticles } },
         },
-        firstContainer = await tsParticles.load({
+        firstContainer = await engine.load({
           element: firstElement,
           options,
         });
@@ -331,7 +331,7 @@ describe("container load ordering", () => {
         containers.push(firstContainer);
       }
 
-      const secondContainer = await tsParticles.load({
+      const secondContainer = await engine.load({
         element: secondElement,
         options,
       });
@@ -346,7 +346,7 @@ describe("container load ordering", () => {
       expect(firstElement.id).toBe("");
       expect(secondElement.id).toBe("");
 
-      const reloaded = await tsParticles.load({
+      const reloaded = await engine.load({
         element: firstElement,
         options,
       });
@@ -698,7 +698,7 @@ describe("container load ordering", () => {
       expect(olderContainer).toBeUndefined();
       expect(newerContainer).toBeDefined();
 
-      const items = tsParticles.items.filter(item => item.id.description === id);
+      const items = engine.items.filter(item => item.id.description === id);
 
       expect(items).toHaveLength(one);
       expect(items[firstIndex]).toBe(newerContainer);
@@ -707,7 +707,7 @@ describe("container load ordering", () => {
       /* both loads must settle, so a rejected one cannot install a container after the cleanup */
       await Promise.allSettled([older, newer]);
 
-      for (const item of tsParticles.items.filter(item => item.id.description === id)) {
+      for (const item of engine.items.filter(item => item.id.description === id)) {
         item.destroy();
       }
     }
@@ -727,7 +727,7 @@ describe("container load ordering", () => {
 
     try {
       expect(secondContainer).toBeDefined();
-      expect(tsParticles.items.filter(item => item.id.description === id)).toEqual([secondContainer]);
+      expect(engine.items.filter(item => item.id.description === id)).toEqual([secondContainer]);
     } finally {
       secondContainer?.destroy();
     }

@@ -1,15 +1,26 @@
-import type { Engine, ILoadParams } from "@tsparticles/engine";
-import type { WorkerRuntimeExtensionContext } from "./Worker/WorkerRuntimeExtensions.js";
-import type { WorkerScope } from "./Worker/WorkerProtocol.js";
-import { createWorkerHostClient } from "./Worker/WorkerHostClient.js";
+import type { Container, Engine, ILoadParams } from "@tsparticles/engine";
 import { isRecord, toRuntimeMessage } from "./Worker/WorkerProtocol.js";
-import { getWorkerRuntimeExtensions } from "./Worker/WorkerRuntimeExtensions.js";
+import type { WorkerRuntimeExtensionContext } from "./Worker/WorkerRuntimeExtensions.js";
 import type { WorkerRuntimeProfile } from "./Worker/WorkerTypes.js";
+import type { WorkerScope } from "./Worker/WorkerProtocol.js";
 import { createEngine } from "@tsparticles/engine";
+import { createWorkerHostClient } from "./Worker/WorkerHostClient.js";
+import { getWorkerRuntimeExtensions } from "./Worker/WorkerRuntimeExtensions.js";
 export type { WorkerClickHit, WorkerClickSubscription, WorkerPointerRecord, WorkerWheelRecord } from "./host.js";
 export { registerWorkerRuntimeExtension } from "./Worker/WorkerRuntimeExtensions.js";
 export type { WorkerRuntimeExtension, WorkerRuntimeExtensionContext } from "./Worker/WorkerRuntimeExtensions.js";
-export type { WorkerHostClient, WorkerHostContract, WorkerHostWatchSubscription, WorkerRuntimeProfile } from "./Worker/WorkerTypes.js";
+export type {
+  WorkerHostClient,
+  WorkerHostContract,
+  WorkerHostWatchSubscription,
+  WorkerRuntimeProfile,
+} from "./Worker/WorkerTypes.js";
+
+type EmitterAdder = (this: Container, options: Record<string, unknown>) => unknown;
+
+function isEmitterAdder(value: unknown): value is EmitterAdder {
+  return typeof value === "function";
+}
 
 function getWorkerExtensionSnapshots(engine: Engine, context: WorkerRuntimeExtensionContext): Record<string, unknown> {
   const snapshots: Record<string, unknown> = {};
@@ -36,10 +47,11 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
   let container: Awaited<ReturnType<Engine["load"]>> | undefined,
     extensionContext: WorkerRuntimeExtensionContext | undefined,
     attachReserved = false;
-  const { host, handleMessage: handleHostMessage } = createWorkerHostClient(scope);
+  const workerHostClient = createWorkerHostClient(scope),
+    { host } = workerHostClient;
 
   scope.onmessage = event => {
-    if (handleHostMessage(event.data)) {
+    if (workerHostClient.handleMessage(event.data)) {
       return;
     }
 
@@ -153,6 +165,16 @@ export function installWorkerRuntime(profile: WorkerRuntimeProfile = {}): void {
           container.pause();
         } else if (message.type === "play") {
           container.play();
+        } else if (message.type === "stop") {
+          container.stop();
+        } else if (message.type === "addEmitter") {
+          const addEmitter: unknown = Reflect.get(container, "addEmitter");
+
+          if (!isEmitterAdder(addEmitter)) {
+            throw new Error("worker scene does not support emitters");
+          }
+
+          await addEmitter.call(container, message.options);
         } else if (message.type === "visibility") {
           container.pageHidden = message.hidden;
           if (message.hidden) {

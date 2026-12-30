@@ -1,6 +1,9 @@
 import { createEngine } from '@tsparticles/engine';
 import { createConfetti } from '@tsparticles/confetti';
+import { createConfettiWorkerProfile } from '@tsparticles/confetti/worker-profile';
 import { createRibbons } from '@tsparticles/ribbons';
+import { createSceneHost, isWorkerSceneHandle } from '@tsparticles/worker/host';
+import confettiWorkerUrl from './confetti.worker.ts?worker&url';
 import './style.css';
 import './cookie-consent.js';
 import ace from 'ace-builds';
@@ -28,11 +31,16 @@ ace.config.setModuleUrl('ace/mode/css_worker', cssWorkerUrl);
 const engine = createEngine();
 const confetti = createConfetti(engine);
 const ribbons = createRibbons(engine);
+const confettiWorkerHost = createSceneHost({
+  engine,
+  profile: createConfettiWorkerProfile(confettiWorkerUrl),
+});
 
 window.confetti = confetti;
 window.ribbons = ribbons;
 
 const editors = [];
+let workerDemoScene;
 
 let activeIntervals = [];
 let activeTimeouts = [];
@@ -42,6 +50,110 @@ function cleanupActiveEffects() {
   activeIntervals = [];
   activeTimeouts.forEach(clearTimeout);
   activeTimeouts = [];
+}
+
+async function stopWorkerDemo() {
+  const status = document.getElementById('workerDemoStatus');
+
+  try {
+    if (workerDemoScene) {
+      await workerDemoScene.destroy();
+      workerDemoScene = undefined;
+    }
+
+    document.getElementById('workerDemoCanvas').replaceChildren();
+    status.textContent = t('workerDemo.statusStopped');
+    document.getElementById('workerDemoStart').disabled = false;
+    document.getElementById('workerDemoStop').disabled = true;
+  } catch (error) {
+    console.error('Could not stop confetti worker demo', error);
+    status.textContent = `${t('workerDemo.statusError')} ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
+async function startWorkerDemo() {
+  const startButton = document.getElementById('workerDemoStart'),
+    stopButton = document.getElementById('workerDemoStop'),
+    canvasContainer = document.getElementById('workerDemoCanvas'),
+    status = document.getElementById('workerDemoStatus');
+
+  startButton.disabled = true;
+  stopButton.disabled = true;
+  status.textContent = t('workerDemo.statusStarting');
+
+  try {
+    if (workerDemoScene) {
+      await workerDemoScene.destroy();
+      workerDemoScene = undefined;
+    }
+
+    const canvas = document.createElement('canvas');
+    const useWorker = document.getElementById('workerDemoUseWorker').checked;
+
+    canvas.className = 'worker-demo-canvas';
+    canvas.width = 900;
+    canvas.height = 260;
+    canvas.setAttribute('aria-label', t('workerDemo.canvasLabel'));
+    canvasContainer.replaceChildren(canvas);
+
+    const params = {
+      id: 'confetti-worker-preview',
+      element: canvas,
+      options: {
+        worker: useWorker,
+        fullScreen: false,
+        detectRetina: false,
+        fpsLimit: 60,
+        particles: {
+          number: { value: 0 },
+          color: { value: ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0'] },
+          move: {
+            enable: true,
+            direction: 'bottom',
+            gravity: { enable: true, acceleration: 5 },
+            outModes: { default: 'destroy' },
+            speed: { min: 8, max: 14 },
+          },
+          rotate: {
+            value: { min: 0, max: 360 },
+            animation: { enable: true, speed: 30 },
+          },
+          shape: { type: ['circle', 'square'] },
+          size: { value: { min: 4, max: 9 } },
+        },
+        emitters: {
+          life: { count: 1, duration: 0.1 },
+          position: { x: 50, y: 0 },
+          rate: { delay: 0, quantity: 0 },
+          size: { width: 100, height: 0 },
+          startCount: 80,
+        },
+      },
+    };
+    const scene = useWorker ? await confettiWorkerHost.load(params) : await engine.load(params);
+
+    if (!scene) {
+      canvasContainer.replaceChildren();
+      status.textContent = t('workerDemo.statusUnavailable');
+
+      return;
+    }
+
+    workerDemoScene = scene;
+    status.textContent = useWorker
+      ? isWorkerSceneHandle(scene)
+        ? t('workerDemo.statusWorker')
+        : t('workerDemo.statusFallback')
+      : t('workerDemo.statusLocal');
+    stopButton.disabled = false;
+  } catch (error) {
+    console.error('Confetti worker demo failed', error);
+    status.textContent = `${t('workerDemo.statusError')} ${error instanceof Error ? error.message : String(error)}`;
+    canvasContainer.replaceChildren();
+  } finally {
+    startButton.disabled = false;
+    stopButton.disabled = !workerDemoScene;
+  }
 }
 
 const sharePlatformTemplates = {
@@ -974,6 +1086,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // We register both confetti and ribbons upfront to guarantee all plugins are
   // available regardless of which demo the user runs first.
   await Promise.all([confetti.init(), ribbons.init()]);
+
+  document.getElementById('workerDemoStart').addEventListener('click', startWorkerDemo);
+  document.getElementById('workerDemoStop').addEventListener('click', stopWorkerDemo);
 
   updateShareLinks();
   updateShareOrder();

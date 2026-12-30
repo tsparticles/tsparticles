@@ -36,6 +36,23 @@
     "title": "Usage",
     "description": "First of all include the script in your page, only if using in plain HTML/JS pages:"
   },
+  "workerDemo": {
+    "title": "Try the confetti worker",
+    "description": "Start a confetti scene on a dedicated worker. If the browser cannot run it, the demo falls back to local rendering.",
+    "workerSupport": "The <code>confetti()</code> API uses its bundled worker by default; set <code>worker: false</code> to force local rendering. It falls back locally when workers are unavailable. See <a href=\"https://particles.js.org/guide/worker-support\">managed worker support</a> for details.",
+    "start": "Start worker demo",
+    "stop": "Stop demo",
+    "useWorker": "Use worker",
+    "statusIdle": "Demo stopped.",
+    "statusStarting": "Starting worker scene…",
+    "statusWorker": "Running in a dedicated worker.",
+    "statusLocal": "Rendering locally.",
+    "statusFallback": "Workers are unavailable here; running locally.",
+    "statusUnavailable": "The scene could not be started.",
+    "statusError": "Demo error:",
+    "statusStopped": "Demo stopped.",
+    "canvasLabel": "Confetti worker demo canvas"
+  },
   "run": "Run",
   "copied": "Copied",
   "footer": {

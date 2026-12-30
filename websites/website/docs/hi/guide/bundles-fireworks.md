@@ -12,6 +12,10 @@
 
 **API:** `fireworks(options)` — returns a controllable instance
 
+## Managed worker दृश्य
+
+सरल options में `worker?: boolean` शामिल है (डिफ़ॉल्ट: `true`)। पैकेज उपलब्ध होने पर अपने worker का उपयोग करता है और अनुपलब्ध होने पर स्थानीय rendering पर लौटता है; स्थानीय rendering के लिए `worker: false` सेट करें। उन्नत उपयोग के लिए worker entry points भी उपलब्ध हैं। [Worker मार्गदर्शिका](/guide/worker-support) देखें।
+
 ## When to use
 
 - New Year or celebration effect

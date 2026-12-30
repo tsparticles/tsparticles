@@ -12386,6 +12386,9 @@ importers:
       '@tsparticles/ribbons':
         specifier: workspace:*
         version: link:../../bundles/ribbons/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       ace-builds:
         specifier: ^1.45.2
         version: 1.45.2
@@ -12432,6 +12435,9 @@ importers:
       '@tsparticles/ribbons':
         specifier: workspace:*
         version: link:../../bundles/ribbons/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       ace-builds:
         specifier: ^1.45.2
         version: 1.45.2
@@ -13141,6 +13147,9 @@ importers:
       '@tsparticles/slim':
         specifier: workspace:*
         version: link:../../bundles/slim/dist
+      '@tsparticles/worker':
+        specifier: workspace:*
+        version: link:../../foundation/worker/dist
       tsparticles:
         specifier: workspace:*
         version: link:../../bundles/full/dist

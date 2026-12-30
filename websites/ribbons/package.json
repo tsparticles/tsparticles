@@ -33,6 +33,7 @@
     "@tsparticles/confetti": "workspace:*",
     "@tsparticles/engine": "workspace:*",
     "@tsparticles/ribbons": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "ace-builds": "^1.45.2",
     "dompurify": "^3.4.17",
     "js-beautify": "^2.0.3"

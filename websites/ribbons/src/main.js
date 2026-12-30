@@ -1,6 +1,9 @@
 import { createEngine } from '@tsparticles/engine';
 import { createRibbons } from '@tsparticles/ribbons';
+import { createRibbonsWorkerProfile } from '@tsparticles/ribbons/worker-profile';
 import { createConfetti } from '@tsparticles/confetti';
+import { createSceneHost, isWorkerSceneHandle } from '@tsparticles/worker/host';
+import ribbonsWorkerUrl from './ribbons.worker.ts?worker&url';
 import './style.css';
 import './cookie-consent.js';
 import ace from 'ace-builds';
@@ -28,11 +31,16 @@ ace.config.setModuleUrl('ace/mode/css_worker', cssWorkerUrl);
 const engine = createEngine();
 const ribbons = createRibbons(engine);
 const confetti = createConfetti(engine);
+const ribbonsWorkerHost = createSceneHost({
+  engine,
+  profile: createRibbonsWorkerProfile(ribbonsWorkerUrl),
+});
 
 window.ribbons = ribbons;
 window.confetti = confetti;
 
 const editors = [];
+let workerDemoScene;
 
 const sharePlatformTemplates = {
   facebook: (url) => `https://www.facebook.com/sharer/sharer.php?u=${url}`,
@@ -56,6 +64,121 @@ function cleanupActiveEffects() {
   activeIntervals = [];
   activeTimeouts.forEach(clearTimeout);
   activeTimeouts = [];
+}
+
+async function stopWorkerDemo() {
+  const status = document.getElementById('workerDemoStatus');
+
+  try {
+    if (workerDemoScene) {
+      await workerDemoScene.destroy();
+      workerDemoScene = undefined;
+    }
+
+    document.getElementById('workerDemoCanvas').replaceChildren();
+    status.textContent = t('workerDemo.statusStopped');
+    document.getElementById('workerDemoStart').disabled = false;
+    document.getElementById('workerDemoStop').disabled = true;
+  } catch (error) {
+    console.error('Could not stop ribbons worker demo', error);
+    status.textContent = `${t('workerDemo.statusError')} ${error instanceof Error ? error.message : String(error)}`;
+  }
+}
+
+async function startWorkerDemo() {
+  const startButton = document.getElementById('workerDemoStart'),
+    stopButton = document.getElementById('workerDemoStop'),
+    canvasContainer = document.getElementById('workerDemoCanvas'),
+    status = document.getElementById('workerDemoStatus');
+
+  startButton.disabled = true;
+  stopButton.disabled = true;
+  status.textContent = t('workerDemo.statusStarting');
+
+  try {
+    if (workerDemoScene) {
+      await workerDemoScene.destroy();
+      workerDemoScene = undefined;
+    }
+
+    const canvas = document.createElement('canvas');
+    const useWorker = document.getElementById('workerDemoUseWorker').checked;
+
+    canvas.className = 'worker-demo-canvas';
+    canvas.width = 900;
+    canvas.height = 260;
+    canvas.setAttribute('aria-label', t('workerDemo.canvasLabel'));
+    canvasContainer.replaceChildren(canvas);
+
+    const params = {
+      id: 'ribbons-worker-preview',
+      element: canvas,
+      options: {
+        worker: useWorker,
+        fullScreen: false,
+        detectRetina: false,
+        fpsLimit: 60,
+        particles: {
+          number: { value: 0 },
+          color: { value: ['#ff0055', '#00d1ff', '#ffd23f', '#61ff7e', '#b284ff'] },
+          move: {
+            enable: true,
+            direction: 'bottom',
+            outModes: { default: 'destroy', top: 'none' },
+            speed: { min: 4, max: 6 },
+          },
+          shape: {
+            type: 'ribbon',
+            options: {
+              ribbon: {
+                angle: 45,
+                darken: { enable: true, value: 30 },
+                count: 60,
+                drag: 0.02,
+                mass: 1,
+                oscillationDistance: { min: 100, max: 140 },
+                oscillationSpeed: { min: 3, max: 5 },
+                particleDist: 8,
+                velocityInherit: { min: 4, max: 6 },
+              },
+            },
+          },
+          size: { value: 8 },
+        },
+        emitters: {
+          life: { count: 1, duration: 0.1 },
+          position: { x: 50, y: 0 },
+          rate: { delay: 0, quantity: 0 },
+          shape: { type: 'square' },
+          size: { width: 100, height: 0 },
+          startCount: 8,
+        },
+      },
+    };
+    const scene = useWorker ? await ribbonsWorkerHost.load(params) : await engine.load(params);
+
+    if (!scene) {
+      canvasContainer.replaceChildren();
+      status.textContent = t('workerDemo.statusUnavailable');
+
+      return;
+    }
+
+    workerDemoScene = scene;
+    status.textContent = useWorker
+      ? isWorkerSceneHandle(scene)
+        ? t('workerDemo.statusWorker')
+        : t('workerDemo.statusFallback')
+      : t('workerDemo.statusLocal');
+    stopButton.disabled = false;
+  } catch (error) {
+    console.error('Ribbons worker demo failed', error);
+    status.textContent = `${t('workerDemo.statusError')} ${error instanceof Error ? error.message : String(error)}`;
+    canvasContainer.replaceChildren();
+  } finally {
+    startButton.disabled = false;
+    stopButton.disabled = !workerDemoScene;
+  }
 }
 
 const prefersLightTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
@@ -546,6 +669,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // We register both ribbons and confetti upfront to guarantee all plugins are
   // available regardless of which demo the user runs first.
   await Promise.all([ribbons.init(), confetti.init()]);
+
+  document.getElementById('workerDemoStart').addEventListener('click', startWorkerDemo);
+  document.getElementById('workerDemoStop').addEventListener('click', stopWorkerDemo);
 
   updateShareLinks();
   updateShareOrder();

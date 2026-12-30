@@ -49,14 +49,14 @@ interface ColorTransitionsFixture {
 }
 
 globalThis.window = TestWindow;
-const tsParticles = createEngine();
+const engine = createEngine();
 let id = 0;
 
 beforeAll(async () => {
-  vi.stubGlobal("__VERSION__", tsParticles.version);
-  await loadBasic(tsParticles);
-  await loadColorTransitionsUpdater(tsParticles);
-  await loadLifeUpdater(tsParticles);
+  vi.stubGlobal("__VERSION__", engine.version);
+  await loadBasic(engine);
+  await loadColorTransitionsUpdater(engine);
+  await loadLifeUpdater(engine);
 });
 
 afterAll(() => {
@@ -69,7 +69,7 @@ afterAll(() => {
  * @returns The container, particle, and color transitions updater.
  */
 async function fixture(lifetime: RecursivePartial<ILifetimeColorTransitions>): Promise<ColorTransitionsFixture> {
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: `color-transitions-${id++}`,
     element: createCustomCanvas(800, 200) as unknown as HTMLCanvasElement,
     options: { autoPlay: false, particles: { number: { value: 0 } } },
@@ -412,7 +412,7 @@ describe("ColorTransitionsUpdater", () => {
 
     try {
       expect(particle.colorTransitions?.lifetime.fill?.stops[0]?.color).toEqual(
-        rangeColorToOklch(tsParticles.pluginManager, "#ff0000"),
+        rangeColorToOklch(engine.pluginManager, "#ff0000"),
       );
       expect(particle.colorTransitions?.lifetime.stroke?.stops[0]?.color).toEqual({ a: 1, c: 0, h: 0, l: 100 });
 
@@ -680,7 +680,7 @@ describe("ColorTransitionsUpdater", () => {
   });
 
   it("clears stale state when a pooled particle is reused without the feature", async () => {
-    const container = await tsParticles.load({
+    const container = await engine.load({
       id: `color-transitions-pool-${id++}`,
       element: createCustomCanvas(800, 200) as unknown as HTMLCanvasElement,
       options: { autoPlay: false, particles: { number: { value: 0 } } },
@@ -969,7 +969,7 @@ describe("ColorTransitions integration", () => {
       throw new Error("Missing colorTransitions preset");
     }
 
-    const container = await tsParticles.load({
+    const container = await engine.load({
       id: `color-transitions-draw-${id++}`,
       element: createCustomCanvas(800, 200) as unknown as HTMLCanvasElement,
       options: {
@@ -1018,8 +1018,8 @@ describe("ColorTransitions integration", () => {
       particle.strokeOpacity = 0.5;
 
       // Shared stops red -> green -> blue at half life: the fill is green.
-      const green = rangeColorToOklch(tsParticles.pluginManager, "#00ff00"),
-        magenta = rangeColorToOklch(tsParticles.pluginManager, "#ff00ff");
+      const green = rangeColorToOklch(engine.pluginManager, "#00ff00"),
+        magenta = rangeColorToOklch(engine.pluginManager, "#ff00ff");
 
       expect(particle.colorTransitions?.lifetime.fill?.current).toEqual(green);
       // Stroke override white -> magenta at half life.
@@ -1197,7 +1197,7 @@ describe("ColorTransitions real Bubbler frames", () => {
 
       interactor.init();
       interactor.interact(data, { factor: 1, value: 16 });
-      const green = rangeColorToOklch(tsParticles.pluginManager, "#00ff00");
+      const green = rangeColorToOklch(engine.pluginManager, "#00ff00");
 
       if (!green) {
         throw new Error("Missing bubble color");

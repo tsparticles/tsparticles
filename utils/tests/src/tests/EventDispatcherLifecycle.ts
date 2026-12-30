@@ -5,12 +5,12 @@ import { EventDispatcher } from "../../../../foundation/engine/src/Utils/EventDi
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 describe("event listener removal during dispatch", () => {
   it("notifies remaining listeners when a one-shot listener removes itself", async () => {
     globalThis.window = TestWindow;
-    const container = await tsParticles.load({
+    const container = await engine.load({
       id: "self-removing-container-listener",
       element: createCustomCanvas(800, 600) as unknown as HTMLCanvasElement,
       options: { autoPlay: false, particles: { number: { value: 0 } } },
@@ -25,7 +25,7 @@ describe("event listener removal during dispatch", () => {
           return;
         }
         received.push("first");
-        tsParticles.removeEventListener(EventType.containerPaused, first);
+        engine.removeEventListener(EventType.containerPaused, first);
       },
       second = (args?: CustomEventArgs): void => {
         if (args?.container === container) {
@@ -33,8 +33,8 @@ describe("event listener removal during dispatch", () => {
         }
       };
 
-    tsParticles.addEventListener(EventType.containerPaused, first);
-    tsParticles.addEventListener(EventType.containerPaused, second);
+    engine.addEventListener(EventType.containerPaused, first);
+    engine.addEventListener(EventType.containerPaused, second);
     try {
       container.play();
       container.pause();
@@ -43,8 +43,8 @@ describe("event listener removal during dispatch", () => {
       container.pause();
       expect(received).toEqual(["first", "second", "second"]);
     } finally {
-      tsParticles.removeEventListener(EventType.containerPaused, first);
-      tsParticles.removeEventListener(EventType.containerPaused, second);
+      engine.removeEventListener(EventType.containerPaused, first);
+      engine.removeEventListener(EventType.containerPaused, second);
       container.destroy();
     }
   });

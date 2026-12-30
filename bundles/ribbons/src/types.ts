@@ -1,5 +1,8 @@
 import type { Container, RecursivePartial } from "@tsparticles/engine";
 import type { IRibbonsOptions } from "./IRibbonsOptions.js";
+import type { WorkerSceneHandle } from "@tsparticles/worker/host";
+
+export type RibbonsScene = Container | WorkerSceneHandle;
 
 /** Ribbons function first parameter type */
 export type RibbonsFirstParam = string | RecursivePartial<IRibbonsOptions>;
@@ -8,7 +11,7 @@ export type RibbonsFirstParam = string | RecursivePartial<IRibbonsOptions>;
 export type RibbonsFunc = (
   idOrOptions?: RibbonsFirstParam,
   ribbonsOptions?: RecursivePartial<IRibbonsOptions>,
-) => Promise<Container | undefined>;
+) => Promise<RibbonsScene | undefined>;
 
 /** Animation API bound to an application-owned engine. */
 export type RibbonsApi = RibbonsFunc & {

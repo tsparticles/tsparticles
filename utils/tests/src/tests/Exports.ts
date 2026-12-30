@@ -8,7 +8,7 @@ import { loadExportJSONPlugin } from "@tsparticles/plugin-export-json";
 import { loadExportVideoPlugin } from "@tsparticles/plugin-export-video";
 import { ExportVideoPluginInstance } from "../../../../plugins/exports/video/src/ExportVideoPluginInstance.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 const exporterIds = ["export-json", "export-image", "export-video"],
   bootParticles = {
@@ -84,7 +84,7 @@ function installCaptureStream(container: Container) {
 async function loadContainer(options: ISourceOptions): Promise<Container> {
   containerId += 1;
 
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: `exports-${containerId.toString()}`,
     options,
     autoPlay: false,
@@ -121,16 +121,16 @@ describe("Exports", async () => {
   });
 
   beforeAll(async () => {
-    await loadExportJSONPlugin(tsParticles);
-    await loadExportImagePlugin(tsParticles);
-    await loadExportVideoPlugin(tsParticles);
+    await loadExportJSONPlugin(engine);
+    await loadExportImagePlugin(engine);
+    await loadExportVideoPlugin(engine);
   });
 
   it("registers the three export plugins on the engine", async () => {
     const container = await loadContainer(bootParticles);
 
     for (const id of exporterIds) {
-      expect(tsParticles.pluginManager.getPlugin(id), `plugin ${id} not registered`).to.not.be.undefined;
+      expect(engine.pluginManager.getPlugin(id), `plugin ${id} not registered`).to.not.be.undefined;
     }
 
     container.destroy(false);
@@ -174,7 +174,7 @@ describe("Exports", async () => {
   it("Video export does not throw when MediaRecorder reports no support", async () => {
     const container = await loadContainer(bootParticles);
 
-    expect(tsParticles.pluginManager.getPlugin("export-video")).to.not.be.undefined;
+    expect(engine.pluginManager.getPlugin("export-video")).to.not.be.undefined;
     expect(MediaRecorder.isTypeSupported("video/webm"), "MediaRecorder stub changed").to.be.false;
 
     let syncThrew = false,

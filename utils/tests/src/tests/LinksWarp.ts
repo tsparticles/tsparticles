@@ -8,7 +8,7 @@ import { Links } from "../../../../interactions/particles/links/src/Options/Clas
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 type TestLinkContainer = Container & LinkContainer;
 
@@ -34,7 +34,7 @@ async function checkLinks(
   expected: boolean,
   expectedWarp = expected,
 ): Promise<void> {
-  const container = (await tsParticles.load({
+  const container = (await engine.load({
     id: `links-warp-${++id}`,
     element: createCustomCanvas(width, height) as unknown as HTMLCanvasElement,
     options: {
@@ -64,7 +64,7 @@ async function checkLinks(
         }) as unknown as LinkParticle & Particle,
       p1 = particle(p1Position),
       p2 = particle(p2Position),
-      linker = new Linker(tsParticles.pluginManager, container);
+      linker = new Linker(engine.pluginManager, container);
 
     links.enable = true;
     links.warp = warp;

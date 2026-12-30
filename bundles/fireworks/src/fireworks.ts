@@ -2,6 +2,8 @@ import { type Engine, type RecursivePartial, isString } from "@tsparticles/engin
 import type { FireworksApi } from "./types.js";
 import type { FireworksInstance } from "./FireworksInstance.js";
 import type { IFireworkOptions } from "./IFireworkOptions.js";
+import { createFireworksWorkerProfile } from "./worker-profile.js";
+import { createSceneHost } from "@tsparticles/worker/host";
 import { getFireworksInstance } from "./utils.js";
 import { loadBasic } from "@tsparticles/basic";
 import { loadBlendPlugin } from "@tsparticles/plugin-blend";
@@ -17,11 +19,15 @@ import { loadSoundsPlugin } from "@tsparticles/plugin-sounds";
 declare const __VERSION__: string;
 
 /** Creates an animation API bound to the supplied engine.
- * @param tsParticles - the application-owned engine
+ * @param engine - the application-owned engine
  * @returns the animation API
  */
-export function createFireworks(tsParticles: Engine): FireworksApi {
+export function createFireworks(engine: Engine): FireworksApi {
   let initPromise: Promise<void> | null = null;
+  const workerHost = createSceneHost({
+    engine: engine,
+    profile: createFireworksWorkerProfile(),
+  });
 
   /**
    * Initializes all required plugins for the fireworks bundle
@@ -81,7 +87,7 @@ export function createFireworks(tsParticles: Engine): FireworksApi {
     idOrOptions?: string | RecursivePartial<IFireworkOptions>,
     sourceOptions?: RecursivePartial<IFireworkOptions>,
   ): Promise<FireworksInstance | undefined> {
-    await initPlugins(tsParticles);
+    await initPlugins(engine);
 
     let id: string, options: RecursivePartial<IFireworkOptions>;
 
@@ -93,7 +99,7 @@ export function createFireworks(tsParticles: Engine): FireworksApi {
       options = idOrOptions ?? {};
     }
 
-    return getFireworksInstance(tsParticles, id, options);
+    return getFireworksInstance(engine, id, options, undefined, workerHost);
   }
 
   /**
@@ -106,16 +112,16 @@ export function createFireworks(tsParticles: Engine): FireworksApi {
     canvas?: HTMLCanvasElement | null,
     options?: RecursivePartial<IFireworkOptions>,
   ): Promise<FireworksInstance | undefined> => {
-    await initPlugins(tsParticles);
+    await initPlugins(engine);
 
     const id = canvas?.id ?? "fireworks";
 
-    return getFireworksInstance(tsParticles, id, options ?? {}, canvas ?? undefined);
+    return getFireworksInstance(engine, id, options ?? {}, canvas ?? undefined, workerHost);
   };
 
   /** Initializes the fireworks plugins without creating an animation */
   fireworks.init = async (): Promise<void> => {
-    await initPlugins(tsParticles);
+    await initPlugins(engine);
   };
 
   /** The fireworks bundle version */

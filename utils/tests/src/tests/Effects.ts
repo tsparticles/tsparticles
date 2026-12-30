@@ -23,7 +23,7 @@ import { loadParticlesEffect } from "@tsparticles/effect-particles";
 import { loadShadowEffect } from "@tsparticles/effect-shadow";
 import { loadTrailEffect } from "@tsparticles/effect-trail";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 let containerId = 0;
 
@@ -35,7 +35,7 @@ let containerId = 0;
 async function loadContainer(options: ISourceOptions): Promise<Container> {
   containerId += 1;
 
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: `effects-${containerId.toString()}`,
     options: { autoPlay: false, ...options },
     element: createCustomCanvas(800, 600) as unknown as HTMLCanvasElement,
@@ -221,12 +221,12 @@ describe("Effects", async () => {
   globalThis.window = TestWindow;
 
   beforeAll(async () => {
-    await loadHexColorPlugin(tsParticles);
-    await loadBubbleEffect(tsParticles);
-    await loadFilterEffect(tsParticles);
-    await loadShadowEffect(tsParticles);
-    await loadTrailEffect(tsParticles);
-    await loadParticlesEffect(tsParticles);
+    await loadHexColorPlugin(engine);
+    await loadBubbleEffect(engine);
+    await loadFilterEffect(engine);
+    await loadShadowEffect(engine);
+    await loadTrailEffect(engine);
+    await loadParticlesEffect(engine);
   });
 
   it("effect packages expose their loader functions", () => {
@@ -239,7 +239,7 @@ describe("Effects", async () => {
 
   it("registers all five effect loaders during the first engine boot", async () => {
     const container = await loadContainer({}),
-      registered = tsParticles.pluginManager.initializers.effects,
+      registered = engine.pluginManager.initializers.effects,
       names = ["bubble", "filter", "shadow", "trail", "particles"];
 
     for (const name of names) {

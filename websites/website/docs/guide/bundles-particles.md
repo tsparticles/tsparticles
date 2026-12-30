@@ -12,6 +12,13 @@
 
 **API:** `particles(options)` or `particles(canvasId, options)`
 
+## Managed worker scenes
+
+The simplified options include `worker?: boolean`, which defaults to `true`. Particles automatically uses its bundled
+worker when available and falls back to local rendering otherwise; set `worker: false` to force local rendering. The
+package also publishes `@tsparticles/particles/worker` and `@tsparticles/particles/worker-profile` for advanced use with
+`@tsparticles/worker`'s `createSceneHost`. See the [managed worker guide](/guide/worker-support) for details.
+
 ## When to use
 
 - Particle background for a website

@@ -71,8 +71,23 @@ installWorkerRuntime({
 });
 ```
 
-Slim, Full and All publish equivalent `./worker-profile` and `./worker` subpaths. Application-owned profiles can supply a custom worker URL and requirements registry.
+Basic, Slim, Full, All, Confetti, Fireworks, Particles and Ribbons publish `./worker-profile` and `./worker` subpaths. The
+profile factories are `createBasicWorkerProfile`, `createSlimWorkerProfile`, `createFullWorkerProfile`,
+`createAllWorkerProfile`, `createConfettiWorkerProfile`, `createFireworksWorkerProfile`,
+`createParticlesWorkerProfile` and `createRibbonsWorkerProfile`, respectively. Pass a worker URL when your bundler needs
+to emit the worker as a separate asset; the bundle convenience APIs resolve their own worker entry automatically.
+Application-owned profiles can instead supply a custom worker URL and requirements registry.
+
+The root `worker` option on `ISourceOptions` remains opt-in and defaults to `false`. Setting `worker: true` there
+requests worker routing only when loading through `createSceneHost`; direct `Engine.load(...)` calls stay local. The
+simplified `@tsparticles/confetti`, `@tsparticles/fireworks`, `@tsparticles/particles` and `@tsparticles/ribbons` APIs
+also expose `worker?: boolean` in their own options, default it to `true`, and automatically use their bundled worker
+profile. Set `worker: false` to force local rendering. If the browser cannot create or run a worker, these APIs fall back
+to local rendering. The Basic, Slim, Full and All bundles keep the lower-level engine behavior unchanged.
 
 ## Capability and fallback
 
-The host verifies worker capabilities before transferring the visible canvas. Unsupported preflight or missing providers fall back to local rendering before transfer. Callback functions and live DOM instances cannot cross realms; serialize options and route page services through host contracts.
+The host verifies worker capabilities before transferring the visible canvas. A missing Worker implementation,
+unsupported preflight, or missing providers falls back to local rendering. Some failures after canvas transfer cannot
+safely fall back; those loads can resolve to `undefined`. Callback functions and live DOM instances cannot cross realms;
+serialize options and route page services through host contracts.

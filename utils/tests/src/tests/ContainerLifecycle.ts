@@ -5,7 +5,7 @@ import { TestOffscreenCanvas } from "../Fixture/OffscreenCanvas.js";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 describe("Container lifecycle", () => {
   globalThis.window = TestWindow;
@@ -22,7 +22,7 @@ describe("Container lifecycle", () => {
    */
   async function loadContainer(options: ISourceOptions, element?: HTMLCanvasElement): Promise<Container> {
     const id = `container-lifecycle-${(containerId += 1).toString()}`,
-      container = await tsParticles.load({
+      container = await engine.load({
         id,
         options: { autoPlay: false, ...options },
         autoPlay: false,

@@ -12,6 +12,10 @@
 
 **API:** `confetti(options)` or `confetti(canvasId, options)`
 
+## Scene gestite con worker
+
+Le opzioni semplificate includono `worker?: boolean` (predefinito: `true`). Il bundle usa automaticamente il proprio worker e passa al rendering locale se non è disponibile; imposta `worker: false` per forzare il rendering locale. Gli entry point worker restano disponibili per usi avanzati. Consulta la [guida ai worker](/guide/worker-support).
+
 ## When to use
 
 - "Congratulations!" or "Happy Birthday!" button

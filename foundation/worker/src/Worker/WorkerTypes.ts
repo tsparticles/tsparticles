@@ -1,9 +1,9 @@
 import type { WorkerClickHit, WorkerClickSubscription, WorkerPointerRecord } from "../Host/WorkerSceneTypes.js";
+import type { Engine } from "@tsparticles/engine";
 import type { HostContract } from "../Host/HostContractRegistry.js";
-import type { IEngine } from "@tsparticles/core";
 
 export interface WorkerRuntimeProfile {
-  register?(engine: IEngine, host: WorkerHostClient): void | Promise<void>;
+  register?(engine: Engine, host: WorkerHostClient): void | Promise<void>;
 }
 
 export type WorkerHostContract = HostContract;

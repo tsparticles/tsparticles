@@ -59,6 +59,9 @@ export class ConfettiOptions implements IConfettiOptions, IOptionLoader<IConfett
   /** Confetti animation ticks */
   ticks: number;
 
+  /** Enables managed worker rendering when available */
+  worker: boolean;
+
   /** Confetti z-index */
   zIndex: number;
 
@@ -88,6 +91,7 @@ export class ConfettiOptions implements IConfettiOptions, IOptionLoader<IConfett
     this.shapes = ["square", "circle"];
     this.scalar = 1;
     this.zIndex = 100;
+    this.worker = true;
     this.disableForReducedMotion = true;
     this.flat = false;
     this.shapeOptions = {};
@@ -156,6 +160,7 @@ export class ConfettiOptions implements IConfettiOptions, IOptionLoader<IConfett
 
     loadProperty(this, "scalar", data.scalar);
     loadProperty(this, "zIndex", data.zIndex);
+    loadProperty(this, "worker", data.worker);
     loadProperty(this, "disableForReducedMotion", data.disableForReducedMotion);
   }
 }
