@@ -64,21 +64,7 @@ const options: ISourceOptions = {
     spawn: {
       fill: {
         color: {
-          value: "#ff0000",
-          animation: {
-            h: {
-              enable: true,
-              speed: 5,
-            },
-            l: {
-              enable: true,
-              speed: 0,
-              offset: {
-                min: 20,
-                max: 80,
-              },
-            },
-          },
+          value: "#f0f0f0",
         },
       },
     },

@@ -17,7 +17,7 @@
     "inferno-create-element": "^9.1.0"
   },
   "devDependencies": {
-    "typescript": "~5.8.0",
+    "typescript": "^6.0.3",
     "vite": "^8.3.5"
   }
 }

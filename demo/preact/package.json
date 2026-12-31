@@ -19,8 +19,8 @@
     ]
   },
   "scripts": {
-    "build": "pnpm --filter @tsparticles/preact build && env NODE_OPTIONS=--openssl-legacy-provider preact build --no-prerender",
-    "build:ci": "pnpm --filter @tsparticles/preact build:ci && env NODE_OPTIONS=--openssl-legacy-provider preact build --no-prerender",
+    "build": "pnpm --filter @tsparticles/preact build && env NODE_OPTIONS=--openssl-legacy-provider preact build --no-prerender --config preact.config.cjs",
+    "build:ci": "pnpm --filter @tsparticles/preact build:ci && env NODE_OPTIONS=--openssl-legacy-provider preact build --no-prerender --config preact.config.cjs",
     "start": "sirv build --cors --single --host",
     "dev": "preact watch",
     "lint": "echo eslint src"
@@ -34,13 +34,13 @@
     "copyfiles": "^2.4.1",
     "enzyme": "^3.11.0",
     "enzyme-adapter-preact-pure": "^4.1.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "eslint-config-preact": "^2.0.0",
-    "eslint-config-prettier": "^10.1.9",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "identity-obj-proxy": "^3.0.0",
     "preact-cli": "^3.5.1",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "sirv-cli": "^3.0.1",
     "typescript": "^6.0.3"
   },
@@ -48,6 +48,7 @@
     "@tsparticles/configs": "workspace:*",
     "@tsparticles/engine": "workspace:*",
     "@tsparticles/preact": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "preact": "^10.29.8",
     "preact-render-to-string": "^6.7.0",
     "preact-router": "^4.1.2",

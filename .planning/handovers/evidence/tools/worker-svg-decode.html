@@ -1,0 +1,100 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>SVG-1 dedicated worker decode controls</title>
+<pre id="result">running</pre>
+<script>
+  async function runWorker() {
+    self.onmessage = async ({ data }) => {
+      let bitmap;
+      try {
+        bitmap = data.kind === "page" ? data.source : await createImageBitmap(data.source);
+        const canvas = new OffscreenCanvas(2, 1);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(bitmap, 0, 0);
+        const rgba = [...ctx.getImageData(0, 0, 2, 1).data];
+        postMessage({
+          kind: data.kind,
+          width: bitmap.width,
+          height: bitmap.height,
+          rgba,
+          alpha: [rgba[3], rgba[7]],
+          error: null,
+          message: null,
+          pass: bitmap.width === 2 && bitmap.height === 1 && rgba.join() === "255,0,0,255,0,0,0,0",
+        });
+      } catch (error) {
+        postMessage({
+          kind: data.kind,
+          pass: false,
+          width: null,
+          height: null,
+          rgba: null,
+          alpha: null,
+          error: error.name,
+          message: error.message,
+        });
+      } finally {
+        bitmap?.close();
+      }
+    };
+  }
+  async function probe() {
+    const blob = new Blob(
+      ['<svg xmlns="http://www.w3.org/2000/svg" width="2" height="1"><rect width="1" height="1" fill="red"/></svg>'],
+      { type: "image/svg+xml" },
+    );
+    const script = URL.createObjectURL(new Blob(["(" + runWorker.toString() + ")()"], { type: "text/javascript" }));
+    const results = [];
+    try {
+      for (const kind of ["svg", "imageData", "page"]) {
+        let worker, pageBitmap, imageUrl, timeout;
+        try {
+          worker = new Worker(script);
+          let source = blob;
+          if (kind === "imageData") source = new ImageData(new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 0, 0]), 2, 1);
+          if (kind === "page") {
+            imageUrl = URL.createObjectURL(blob);
+            const img = new Image();
+            img.src = imageUrl;
+            await img.decode();
+            const canvas = document.createElement("canvas");
+            canvas.width = 2;
+            canvas.height = 1;
+            canvas.getContext("2d").drawImage(img, 0, 0);
+            pageBitmap = source = await createImageBitmap(canvas);
+          }
+          results.push(
+            await new Promise((resolve, reject) => {
+              timeout = setTimeout(() => reject(new Error("worker timeout")), 10000);
+              worker.onmessage = e => resolve(e.data);
+              worker.onerror = e => reject(new Error(e.message));
+              worker.postMessage({ kind, source }, pageBitmap ? [pageBitmap] : []);
+              pageBitmap = undefined;
+            }),
+          );
+        } catch (error) {
+          results.push({
+            kind,
+            pass: false,
+            width: null,
+            height: null,
+            rgba: null,
+            alpha: null,
+            error: error.name,
+            message: error.message,
+          });
+        } finally {
+          clearTimeout(timeout);
+          worker?.terminate();
+          pageBitmap?.close();
+          if (imageUrl) URL.revokeObjectURL(imageUrl);
+        }
+      }
+    } finally {
+      URL.revokeObjectURL(script);
+    }
+    return { userAgent: navigator.userAgent, results };
+  }
+  window.fixtureResult = probe();
+  window.fixtureResult.then(data => (document.getElementById("result").textContent = JSON.stringify(data, null, 2)));
+</script>

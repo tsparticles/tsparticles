@@ -5,6 +5,7 @@ import type { IPreload } from "./Options/Interfaces/IPreload.js";
 import { ImageDrawer } from "./ImageDrawer.js";
 import { ImagePreloaderPlugin } from "./ImagePreloader.js";
 import { getErrorMessage } from "./ErrorUtils.js";
+import { registerImageWorkerExtension } from "./worker.js";
 
 const extLength = 3;
 
@@ -82,6 +83,7 @@ declare const __VERSION__: string;
  */
 export async function loadImageShape(engine: ImageEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
+  registerImageWorkerExtension(engine);
 
   await engine.pluginManager.register(e => {
     const imageEngine = e as ImageEngine;

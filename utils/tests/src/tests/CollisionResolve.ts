@@ -16,7 +16,7 @@ import { loadMovePlugin } from "@tsparticles/plugin-move";
 import { loadParticlesCollisionsInteraction } from "@tsparticles/interaction-particles-collisions";
 import { loadSizeUpdater } from "@tsparticles/updater-size";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 const testDelta: IDelta = { value: 16, factor: 0.5 },
   canvasWidth = 800,
@@ -30,7 +30,7 @@ let containerId = 0;
 
 async function loadCollisionContainer(options: ISourceOptions): Promise<Container> {
   const id = `collision-resolve-${(containerId += 1).toString()}`,
-    container = (await tsParticles.load({
+    container = (await engine.load({
       id,
       options,
       autoPlay: false,
@@ -78,11 +78,11 @@ describe("CollisionResolve tests", () => {
   globalThis.window = TestWindow;
 
   beforeAll(async () => {
-    await loadInteractivityPlugin(tsParticles);
-    await loadMovePlugin(tsParticles);
-    await loadCircleShape(tsParticles);
-    await loadSizeUpdater(tsParticles);
-    await loadParticlesCollisionsInteraction(tsParticles);
+    await loadInteractivityPlugin(engine);
+    await loadMovePlugin(engine);
+    await loadCircleShape(engine);
+    await loadSizeUpdater(engine);
+    await loadParticlesCollisionsInteraction(engine);
   });
 
   it("should detect the overlap of two particles when their distance is below the radius sum", async () => {

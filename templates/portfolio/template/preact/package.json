@@ -17,6 +17,6 @@
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.1",
-    "typescript": "~5.8.0"
+    "typescript": "^6.0.3"
   }
 }

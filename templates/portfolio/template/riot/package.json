@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "rollup-plugin-riot": "^9.0.0",
-    "typescript": "~5.8.0",
+    "typescript": "^6.0.3",
     "vite": "^8.3.5",
     "@riotjs/compiler": "^10.0.4"
   }

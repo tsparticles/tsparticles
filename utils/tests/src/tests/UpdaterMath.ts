@@ -11,7 +11,7 @@ import { loadTiltUpdater } from "@tsparticles/updater-tilt";
 import { loadTwinkleUpdater } from "@tsparticles/updater-twinkle";
 import { loadWobbleUpdater } from "@tsparticles/updater-wobble";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 let containerId = 0;
 
@@ -23,7 +23,7 @@ let containerId = 0;
 async function loadContainer(options: ISourceOptions): Promise<Container> {
   containerId += 1;
 
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: `updater-math-${containerId.toString()}`,
     options,
     autoPlay: false,
@@ -58,13 +58,13 @@ describe("UpdaterMath", async () => {
   globalThis.window = TestWindow;
 
   beforeAll(async () => {
-    await loadHexColorPlugin(tsParticles);
-    await loadRollUpdater(tsParticles);
-    await loadTiltUpdater(tsParticles);
-    await loadOrbitUpdater(tsParticles);
-    await loadWobbleUpdater(tsParticles);
-    await loadGradientUpdater(tsParticles);
-    await loadTwinkleUpdater(tsParticles);
+    await loadHexColorPlugin(engine);
+    await loadRollUpdater(engine);
+    await loadTiltUpdater(engine);
+    await loadOrbitUpdater(engine);
+    await loadWobbleUpdater(engine);
+    await loadGradientUpdater(engine);
+    await loadTwinkleUpdater(engine);
   });
 
   it("RollUpdater initializes enabled roll state with normalized speed", async () => {

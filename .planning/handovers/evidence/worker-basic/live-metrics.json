@@ -1,0 +1,300 @@
+{
+  "browser": "Chrome/158.0.8127.89",
+  "bundleSha256": "5f61922379baacb9f7420aff549be65c5599a9c4321b0a69b9b7d411388acb08",
+  "traces": [
+    {
+      "realm": "page",
+      "detectRetina": false,
+      "result": {
+        "count": 5,
+        "bitmapSha256": "4bc79b362d0d8c66123b5a13208a7c9cc1d4b651f52259dbafa8d725ca9f08b2",
+        "red": 323,
+        "width": 96,
+        "height": 64,
+        "ratio": 1,
+        "ownsCanvas": true,
+        "startupRandomCalls": 25,
+        "visibleRed": 1173,
+        "screenshotSha256": "a213f3ba92c5016e3b55ae1e79365b299678d0684fb7153cd477488c26066d2b",
+        "remaining": 0,
+        "events": [
+          "containerBuilt",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerDestroyed"
+        ]
+      }
+    },
+    {
+      "realm": "worker",
+      "detectRetina": false,
+      "result": {
+        "count": 5,
+        "bitmapSha256": "4bc79b362d0d8c66123b5a13208a7c9cc1d4b651f52259dbafa8d725ca9f08b2",
+        "red": 323,
+        "width": 96,
+        "height": 64,
+        "ratio": 1,
+        "ownsCanvas": true,
+        "startupRandomCalls": 25,
+        "visibleRed": 1173,
+        "screenshotSha256": "a213f3ba92c5016e3b55ae1e79365b299678d0684fb7153cd477488c26066d2b",
+        "remaining": 0,
+        "events": [
+          "containerBuilt",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerDestroyed"
+        ]
+      }
+    },
+    {
+      "realm": "worker",
+      "detectRetina": "default",
+      "result": {
+        "count": 5,
+        "bitmapSha256": "4bc79b362d0d8c66123b5a13208a7c9cc1d4b651f52259dbafa8d725ca9f08b2",
+        "red": 323,
+        "width": 96,
+        "height": 64,
+        "ratio": 1,
+        "ownsCanvas": true,
+        "startupRandomCalls": 25,
+        "visibleRed": 1173,
+        "screenshotSha256": "a213f3ba92c5016e3b55ae1e79365b299678d0684fb7153cd477488c26066d2b",
+        "remaining": 0,
+        "events": [
+          "containerBuilt",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerDestroyed"
+        ]
+      }
+    },
+    {
+      "realm": "page",
+      "detectRetina": "default",
+      "result": {
+        "count": 5,
+        "bitmapSha256": "7370eaa4c8b93879e1620bf6891dbfecd867aa1314a29154f81b6c9bab23606c",
+        "red": 1355,
+        "width": 192,
+        "height": 128,
+        "ratio": 2,
+        "ownsCanvas": true,
+        "startupRandomCalls": 25,
+        "visibleRed": 1351,
+        "screenshotSha256": "1b4f27073689a0413988107e1ebb3a1c9ebee7ee8ecb4a693afac747d9d21b80",
+        "remaining": 0,
+        "events": [
+          "containerBuilt",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerDestroyed"
+        ]
+      }
+    },
+    {
+      "realm": "worker",
+      "detectRetina": false,
+      "hostMetrics": true,
+      "result": {
+        "count": 5,
+        "bitmapSha256": "4bc79b362d0d8c66123b5a13208a7c9cc1d4b651f52259dbafa8d725ca9f08b2",
+        "red": 323,
+        "width": 96,
+        "height": 64,
+        "ratio": 1,
+        "ownsCanvas": true,
+        "startupRandomCalls": 25,
+        "visibleRed": 1173,
+        "screenshotSha256": "a213f3ba92c5016e3b55ae1e79365b299678d0684fb7153cd477488c26066d2b",
+        "refreshes": [
+          {
+            "width": 96,
+            "height": 64,
+            "ratio": 1,
+            "sameSurface": true
+          },
+          {
+            "width": 96,
+            "height": 64,
+            "ratio": 1,
+            "sameSurface": true
+          }
+        ],
+        "resizes": [
+          {
+            "width": 96,
+            "height": 64,
+            "ratio": 1,
+            "count": 5,
+            "playing": false,
+            "sameSurface": true
+          },
+          {
+            "width": 96,
+            "height": 64,
+            "ratio": 1,
+            "count": 5,
+            "playing": false,
+            "sameSurface": true
+          },
+          {
+            "width": 0,
+            "height": 64,
+            "ratio": 1,
+            "count": 5,
+            "playing": false,
+            "sameSurface": true
+          },
+          {
+            "width": 120,
+            "height": 64,
+            "ratio": 1,
+            "count": 5,
+            "playing": false,
+            "sameSurface": true
+          }
+        ],
+        "visibleRedAfterResize": 909,
+        "remaining": 0,
+        "events": [
+          "containerBuilt",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerDestroyed"
+        ]
+      }
+    },
+    {
+      "realm": "worker",
+      "detectRetina": "default",
+      "hostMetrics": true,
+      "result": {
+        "count": 5,
+        "bitmapSha256": "7370eaa4c8b93879e1620bf6891dbfecd867aa1314a29154f81b6c9bab23606c",
+        "red": 1355,
+        "width": 192,
+        "height": 128,
+        "ratio": 2,
+        "ownsCanvas": true,
+        "startupRandomCalls": 25,
+        "visibleRed": 1351,
+        "screenshotSha256": "1b4f27073689a0413988107e1ebb3a1c9ebee7ee8ecb4a693afac747d9d21b80",
+        "refreshes": [
+          {
+            "width": 192,
+            "height": 128,
+            "ratio": 2,
+            "sameSurface": true
+          },
+          {
+            "width": 192,
+            "height": 128,
+            "ratio": 2,
+            "sameSurface": true
+          }
+        ],
+        "resizes": [
+          {
+            "width": 144,
+            "height": 96,
+            "ratio": 1.5,
+            "count": 5,
+            "playing": false,
+            "sameSurface": true
+          },
+          {
+            "width": 144,
+            "height": 96,
+            "ratio": 1.5,
+            "count": 5,
+            "playing": false,
+            "sameSurface": true
+          },
+          {
+            "width": 0,
+            "height": 96,
+            "ratio": 1.5,
+            "count": 5,
+            "playing": false,
+            "sameSurface": true
+          },
+          {
+            "width": 180,
+            "height": 96,
+            "ratio": 1.5,
+            "count": 5,
+            "playing": false,
+            "sameSurface": true
+          }
+        ],
+        "visibleRedAfterResize": 1103,
+        "remaining": 0,
+        "events": [
+          "containerBuilt",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerInit",
+          "particlesSetup",
+          "containerStarted",
+          "containerPlay",
+          "containerPaused",
+          "containerStopped",
+          "containerDestroyed"
+        ]
+      }
+    }
+  ]
+}

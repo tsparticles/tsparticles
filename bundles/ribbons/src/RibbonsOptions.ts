@@ -34,6 +34,9 @@ export class RibbonsOptions implements IRibbonsOptions, IOptionLoader<IRibbonsOp
   /** Ribbons size scalar */
   scalar: number;
 
+  /** Enables managed worker rendering when available */
+  worker: boolean;
+
   /** Ribbons z-index */
   zIndex: number;
 
@@ -71,6 +74,7 @@ export class RibbonsOptions implements IRibbonsOptions, IOptionLoader<IRibbonsOp
     };
     this.scalar = 1;
     this.zIndex = 100;
+    this.worker = true;
     this.disableForReducedMotion = true;
   }
 
@@ -111,6 +115,7 @@ export class RibbonsOptions implements IRibbonsOptions, IOptionLoader<IRibbonsOp
 
     loadProperty(this, "scalar", data.scalar);
     loadProperty(this, "zIndex", data.zIndex);
+    loadProperty(this, "worker", data.worker);
     loadProperty(this, "disableForReducedMotion", data.disableForReducedMotion);
   }
 }

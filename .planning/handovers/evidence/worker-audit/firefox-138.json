@@ -1,0 +1,6 @@
+{
+  "runnerError": "*** You are running in headless mode.\nsandbox_extension_issue_file_to_process failed for /Applications/Firefox.app/Contents/MacOS/plugin-container.app: 1 (Operation not permitted)\n[GFX1-]: RenderCompositorSWGL failed mapping default framebuffer, no dt\n",
+  "browser": "firefox",
+  "version": "138.0.1",
+  "executed": false
+}

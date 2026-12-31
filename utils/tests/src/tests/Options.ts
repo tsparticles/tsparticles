@@ -14,7 +14,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { TestWindow } from "../Fixture/Window.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 /**
  * Returns the first paint entry configured for particles, if available.
@@ -29,7 +29,7 @@ describe("Options tests", () => {
   globalThis.window = TestWindow;
 
   it("checking default options", async () => {
-    const container = await tsParticles.load({
+    const container = await engine.load({
       id: "test",
       options: {
         autoPlay: false,
@@ -212,7 +212,7 @@ describe("Options tests", () => {
         },
         detectRetina: true,
       },
-      container = await tsParticles.load({
+      container = await engine.load({
         id: "test",
         options: preset,
       });
@@ -364,7 +364,7 @@ describe("Options tests", () => {
         },
         detectRetina: true,
       },
-      container = await tsParticles.load({ id: "test", options: preset });
+      container = await engine.load({ id: "test", options: preset });
 
     expect(container).to.be.not.undefined;
 
@@ -490,7 +490,7 @@ describe("Options tests", () => {
           outModes: OutMode.out,
         },
       },
-      container = await tsParticles.load({
+      container = await engine.load({
         id: "test",
         options: {
           autoPlay: false,

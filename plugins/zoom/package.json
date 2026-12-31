@@ -65,11 +65,13 @@
     "./package.json": "./dist/package.json"
   },
   "peerDependencies": {
-    "@tsparticles/core": "workspace:*"
+    "@tsparticles/core": "workspace:*",
+    "@tsparticles/worker": "workspace:*"
   },
   "devDependencies": {
     "@tsparticles/cli-build": "workspace:*",
-    "@tsparticles/core": "workspace:*"
+    "@tsparticles/core": "workspace:*",
+    "@tsparticles/worker": "workspace:*"
   },
   "publishConfig": {
     "access": "public",

@@ -19,7 +19,7 @@ import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 import { loadMovePlugin } from "@tsparticles/plugin-move";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 type PathGen = {
   generate: (...args: unknown[]) => Vector;
@@ -53,9 +53,9 @@ async function loadPathContainer(
   options: unknown,
   size = 200,
   particlesNumber = 1,
-  engine = tsParticles,
+  e = engine,
 ): Promise<Container> {
-  const container = await engine.load({
+  const container = await e.load({
     id: `path-${(containerId++).toString()}`,
     options: {
       particles: {
@@ -103,23 +103,23 @@ describe("PathGenerators", async () => {
   globalThis.window = TestWindow;
 
   beforeAll(async () => {
-    await loadMovePlugin(tsParticles);
-    await loadBranchesPath(tsParticles);
-    await loadBrownianPath(tsParticles);
-    await loadCurlNoisePath(tsParticles);
-    await loadCurvesPath(tsParticles);
-    await loadFractalNoisePath(tsParticles);
-    await loadGridPath(tsParticles);
-    await loadLevyPath(tsParticles);
-    await loadPerlinNoisePath(tsParticles);
-    await loadPolygonPath(tsParticles);
-    await loadRandomPath(tsParticles);
-    await loadSimplexNoisePath(tsParticles);
-    await loadSpiralPath(tsParticles);
-    await loadSVGPath(tsParticles);
-    await loadZigZagPath(tsParticles);
+    await loadMovePlugin(engine);
+    await loadBranchesPath(engine);
+    await loadBrownianPath(engine);
+    await loadCurlNoisePath(engine);
+    await loadCurvesPath(engine);
+    await loadFractalNoisePath(engine);
+    await loadGridPath(engine);
+    await loadLevyPath(engine);
+    await loadPerlinNoisePath(engine);
+    await loadPolygonPath(engine);
+    await loadRandomPath(engine);
+    await loadSimplexNoisePath(engine);
+    await loadSpiralPath(engine);
+    await loadSVGPath(engine);
+    await loadZigZagPath(engine);
 
-    const boot = await tsParticles.load({
+    const boot = await engine.load({
       id: "path-boot",
       options: {},
       autoPlay: false,

@@ -131,6 +131,10 @@ function singleSelectorBounce(
   div: DivEvent,
   bounceCb: (position: ICoordinates, radius: number, range: BaseRange, divBounds?: IBounds) => void,
 ): void {
+  if (typeof document === "undefined") {
+    return;
+  }
+
   const query = safeDocument().querySelectorAll(selector);
 
   if (!query.length) {

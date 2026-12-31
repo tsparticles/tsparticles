@@ -16,12 +16,12 @@ const canvasWidth = 200,
   stepFactor = 0.5;
 
 let containerId = 0;
-const tsParticles = createEngine();
+const engine = createEngine();
 
 async function loadContainer(options: ISourceOptions): Promise<Container> {
   containerId += 1;
 
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: `out-modes-none-${containerId.toString()}`,
     options,
     autoPlay: false,
@@ -52,7 +52,7 @@ describe("OutMode.none with move distance", () => {
   globalThis.window = TestWindow;
 
   beforeAll(async () => {
-    await loadOutModesUpdater(tsParticles);
+    await loadOutModesUpdater(engine);
 
     const boot = await loadContainer({});
 

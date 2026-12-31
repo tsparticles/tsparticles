@@ -69,6 +69,23 @@
     "intro": "Añade cintas a cualquier web en menos de un minuto. Incluye el script y llama a una función:",
     "outroHtml": "¡Listo! Las cintas caerán desde posiciones aleatorias en la parte superior. Para personalizarlas, consulta los ejemplos interactivos o la <a href=\"/blog/customization-guide.html\">guía de personalización</a>."
   },
+  "workerDemo": {
+    "title": "Prueba el worker de cintas",
+    "description": "Inicia una escena de cintas en un worker dedicado. Si el navegador no lo admite, la demo usa el renderizado local.",
+    "workerSupport": "La API <code>ribbons()</code> usa su worker incluido de forma predeterminada; establece <code>worker: false</code> para forzar el renderizado local. Si el navegador no admite workers, se usa el renderizado local. Consulta la <a href=\"https://particles.js.org/guide/worker-support\">guía de workers</a>.",
+    "start": "Iniciar demo worker",
+    "stop": "Detener demo",
+    "useWorker": "Usar worker",
+    "statusIdle": "Demo detenida.",
+    "statusStarting": "Iniciando escena worker…",
+    "statusWorker": "Ejecutándose en un worker dedicado.",
+    "statusLocal": "Renderizando localmente.",
+    "statusFallback": "Worker no disponible; se está ejecutando localmente.",
+    "statusUnavailable": "No se pudo iniciar la escena.",
+    "statusError": "Error en la demo:",
+    "statusStopped": "Demo detenida.",
+    "canvasLabel": "Lienzo de demo del worker de cintas"
+  },
   "share": {
     "shareThisPage": "Compartir esta página",
     "share": "Compartir",

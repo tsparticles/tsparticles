@@ -45,6 +45,7 @@
   },
   "dependencies": {
     "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*",
     "lit": "^3.3.3"
   },
   "devDependencies": {
@@ -74,6 +75,7 @@
     }
   },
   "peerDependencies": {
-    "@tsparticles/engine": "workspace:*"
+    "@tsparticles/engine": "workspace:*",
+    "@tsparticles/worker": "workspace:*"
   }
 }

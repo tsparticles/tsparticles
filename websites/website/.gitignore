@@ -369,7 +369,6 @@ docs/.vitepress/.temp/
 
 # Split per-language build intermediate outputs
 .vitepress-build/
-.vitepress/
 
 # TypeDoc generated API docs (HTML output)
 typedoc-dist/

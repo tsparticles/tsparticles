@@ -28,7 +28,7 @@ import { loadSoundsPlugin } from "@tsparticles/plugin-sounds";
 import { loadThemesPlugin } from "@tsparticles/plugin-themes";
 import { loadTrailPlugin } from "@tsparticles/plugin-trail";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 type AnyOptions = Record<string, any>;
 
@@ -37,7 +37,7 @@ let containerId = 0;
 async function loadContainer(options: Record<string, unknown>): Promise<Container> {
   containerId += 1;
 
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: `plugin-options-${containerId.toString()}`,
     options,
     autoPlay: false,
@@ -59,23 +59,23 @@ describe("Plugin options tests", async () => {
   globalThis.window = TestWindow;
 
   beforeAll(async () => {
-    await loadInteractivityPlugin(tsParticles);
-    await loadAbsorbersPlugin(tsParticles);
-    await loadEmittersPlugin(tsParticles);
-    await loadEmittersShapeSquare(tsParticles);
-    await loadInfectionPlugin(tsParticles);
-    await loadMovePlugin(tsParticles);
-    await loadZoomPlugin(tsParticles);
-    await loadTrailPlugin(tsParticles);
-    await loadResponsivePlugin(tsParticles);
-    await loadBlendPlugin(tsParticles);
-    await loadMotionPlugin(tsParticles);
-    await loadPolygonMaskPlugin(tsParticles);
-    await loadCanvasMaskPlugin(tsParticles);
-    await loadManualParticlesPlugin(tsParticles);
-    await loadSoundsPlugin(tsParticles);
-    await loadThemesPlugin(tsParticles);
-    await loadPoissonDiscPlugin(tsParticles);
+    await loadInteractivityPlugin(engine);
+    await loadAbsorbersPlugin(engine);
+    await loadEmittersPlugin(engine);
+    await loadEmittersShapeSquare(engine);
+    await loadInfectionPlugin(engine);
+    await loadMovePlugin(engine);
+    await loadZoomPlugin(engine);
+    await loadTrailPlugin(engine);
+    await loadResponsivePlugin(engine);
+    await loadBlendPlugin(engine);
+    await loadMotionPlugin(engine);
+    await loadPolygonMaskPlugin(engine);
+    await loadCanvasMaskPlugin(engine);
+    await loadManualParticlesPlugin(engine);
+    await loadSoundsPlugin(engine);
+    await loadThemesPlugin(engine);
+    await loadPoissonDiscPlugin(engine);
 
     const boot = await loadContainer({ autoPlay: false });
 

@@ -36,6 +36,23 @@
     "title": "Использование",
     "description": "Подключите скрипт на странице, если используете обычные HTML/JS без фреймворка:"
   },
+  "workerDemo": {
+    "title": "Попробовать worker для конфетти",
+    "description": "Запустите сцену конфетти в отдельном worker. Если браузер не поддерживает его, демонстрация перейдёт на локальную отрисовку.",
+    "workerSupport": "API <code>confetti()</code> по умолчанию использует встроенный worker; укажите <code>worker: false</code>, чтобы принудительно включить локальный рендеринг. Если браузер не поддерживает worker, используется локальный рендеринг. Подробнее — в <a href=\"https://particles.js.org/guide/worker-support\">руководстве по worker</a>.",
+    "start": "Запустить worker-демо",
+    "stop": "Остановить демо",
+    "useWorker": "Использовать worker",
+    "statusIdle": "Демо остановлено.",
+    "statusStarting": "Запуск worker-сцены…",
+    "statusWorker": "Выполняется в отдельном worker.",
+    "statusLocal": "Рендеринг выполняется локально.",
+    "statusFallback": "Worker недоступен; используется локальная отрисовка.",
+    "statusUnavailable": "Не удалось запустить сцену.",
+    "statusError": "Ошибка демо:",
+    "statusStopped": "Демо остановлено.",
+    "canvasLabel": "Canvas worker-демо конфетти"
+  },
   "run": "Запустить",
   "copied": "Скопировано",
   "footer": {

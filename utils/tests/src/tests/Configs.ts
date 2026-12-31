@@ -5,7 +5,7 @@ import { TestWindow } from "../Fixture/Window.js";
 import configs from "@tsparticles/configs";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 const configKeys = Object.keys(configs as Record<string, ISourceOptions>);
 
@@ -82,7 +82,7 @@ describe("Configs sweep", async () => {
         continue;
       }
 
-      const container = (await tsParticles.load({
+      const container = (await engine.load({
         id: `config-${String(index)}`,
         options: config,
         autoPlay: false,

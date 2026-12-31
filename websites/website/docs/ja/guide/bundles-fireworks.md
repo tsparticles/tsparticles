@@ -12,6 +12,10 @@
 
 **API:** `fireworks(options)` — returns a controllable instance
 
+## Worker管理シーン
+
+簡易オプションには`worker?: boolean`（デフォルト: `true`）が含まれます。利用可能な場合は同梱Workerを自動的に使用し、利用できない場合はローカル描画にフォールバックします。ローカル描画を強制するには`worker: false`を指定してください。高度な利用向けにWorkerエントリーポイントも公開されています。[Workerガイド](/guide/worker-support)をご覧ください。
+
 ## When to use
 
 - New Year or celebration effect

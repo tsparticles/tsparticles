@@ -49,6 +49,7 @@
   },
   "peerDependencies": {
     "@tsparticles/engine": "__VERSION__",
+    "@tsparticles/worker": "__VERSION__",
     "solid-js": ">=1.0.0"
   },
   "publishConfig": {

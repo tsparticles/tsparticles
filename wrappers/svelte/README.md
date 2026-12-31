@@ -92,17 +92,32 @@ yarn add @tsparticles/svelte @tsparticles/engine @tsparticles/slim
 
 ## Component props
 
-| Prop      | Type             | Default         | Description                                                                 |
-| --------- | ---------------- | --------------- | --------------------------------------------------------------------------- |
-| `engine`  | `Engine`         | required        | Explicit engine used to register plugins and create the particle container. |
-| `id`      | `string`         | `"tsparticles"` | The DOM element id used for the particles container.                        |
-| `options` | `ISourceOptions` | `{}`            | Particle configuration object. Reactive: changing replaces particles.       |
-| `url`     | `string`         | `""`            | Remote JSON config URL. Reactive: changing reloads from URL.                |
-| `theme`   | `string`         | —               | Theme name to apply (requires `@tsparticles/plugin-themes`).                |
+| Prop            | Type             | Default         | Description                                                                 |
+| --------------- | ---------------- | --------------- | --------------------------------------------------------------------------- |
+| `engine`        | `Engine`         | required        | Explicit engine used to register plugins and create the particle container. |
+| `id`            | `string`         | `"tsparticles"` | The DOM element id used for the particles container.                        |
+| `options`       | `ISourceOptions` | `{}`            | Particle configuration object. Reactive: changing replaces particles.       |
+| `url`           | `string`         | `""`            | Remote JSON config URL. Reactive: changing reloads from URL.                |
+| `theme`         | `string`         | —               | Theme name to apply (requires `@tsparticles/plugin-themes`).                |
+| `worker`        | `boolean`        | `false`         | Use managed dedicated-worker rendering instead of DOM rendering.            |
+| `workerProfile` | `WorkerProfile`  | —               | Application-owned worker factory/capability profile.                        |
+
+### Managed worker
+
+```svelte
+<script lang="ts">
+	import Particles from '@tsparticles/svelte';
+	import { createBasicWorkerProfile } from '@tsparticles/basic/worker-profile';
+
+	const workerProfile = createBasicWorkerProfile(new URL('./particles.worker.ts', import.meta.url));
+</script>
+
+<Particles {engine} id="tsparticles" worker={true} {workerProfile} {particlesConfig} />
+```
 
 ## Reactive behavior
 
-All reactive props (`id`, `options`, `url`) trigger a **destroy + reload** cycle when changed at runtime:
+All reactive props (`id`, `options`, `url`, `worker`, `workerProfile`) trigger a **destroy + reload** cycle when changed at runtime:
 
 - `id` change → old container destroyed, new one created with the new id
 - `options` change → particles are reloaded with the new config

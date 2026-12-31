@@ -11,7 +11,7 @@ import { loadEmittersShapePolygon } from "@tsparticles/plugin-emitters-shape-pol
 import { loadEmittersShapeSquare } from "@tsparticles/plugin-emitters-shape-square";
 import { loadInteractivityPlugin } from "@tsparticles/plugin-interactivity";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 interface Coords {
   x: number;
@@ -121,8 +121,7 @@ describe("Emitter shapes", async () => {
   let featureContainer: Container | undefined;
 
   const getGenerator = (name: string): GeneratorLike => {
-    const manager = (tsParticles.pluginManager as unknown as { emitterShapeManager?: ShapeManagerLike })
-        .emitterShapeManager,
+    const manager = (engine.pluginManager as unknown as { emitterShapeManager?: ShapeManagerLike }).emitterShapeManager,
       generator = manager?.getShapeGenerator(name);
 
     if (!generator) {
@@ -136,15 +135,15 @@ describe("Emitter shapes", async () => {
     getGenerator(name).generate(featureContainer as Container, { ...position }, { ...size }, fill, options);
 
   beforeAll(async () => {
-    await loadInteractivityPlugin(tsParticles);
-    await loadEmittersPlugin(tsParticles);
-    await loadEmittersShapeSquare(tsParticles);
-    await loadEmittersShapeCircle(tsParticles);
-    await loadEmittersShapePolygon(tsParticles);
-    await loadEmittersShapePath(tsParticles);
-    await loadEmittersShapeCanvas(tsParticles);
+    await loadInteractivityPlugin(engine);
+    await loadEmittersPlugin(engine);
+    await loadEmittersShapeSquare(engine);
+    await loadEmittersShapeCircle(engine);
+    await loadEmittersShapePolygon(engine);
+    await loadEmittersShapePath(engine);
+    await loadEmittersShapeCanvas(engine);
 
-    const boot = await tsParticles.load({
+    const boot = await engine.load({
       id: nextId("emitter-shapes-boot"),
       options: {},
       autoPlay: false,
@@ -153,7 +152,7 @@ describe("Emitter shapes", async () => {
 
     boot?.destroy(false);
 
-    featureContainer = (await tsParticles.load({
+    featureContainer = (await engine.load({
       id: nextId("emitter-shapes-feature"),
       options: {
         particles: {

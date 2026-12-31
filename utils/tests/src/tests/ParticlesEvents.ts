@@ -16,7 +16,7 @@ import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 import { loadCircleShape } from "@tsparticles/shape-circle";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 const width = 1920,
   height = 1080;
@@ -30,7 +30,7 @@ const width = 1920,
  * @returns the loaded container
  */
 async function loadContainer(id: string, options: ISourceOptions): Promise<Container> {
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id,
     options,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-unsafe-assignment
@@ -66,7 +66,7 @@ describe("ParticleEvents", async () => {
       }
     };
 
-    tsParticles.addEventListener(EventType.particleAdded, onAdded);
+    engine.addEventListener(EventType.particleAdded, onAdded);
 
     try {
       const particle = fresh.particles.addParticle(undefined, undefined, "g1");
@@ -99,7 +99,7 @@ describe("ParticleEvents", async () => {
       expect(added.filter(t => t.group === "g1")).to.have.length(2);
       expect(added.filter(t => t.group === undefined)).to.have.length(3);
     } finally {
-      tsParticles.removeEventListener(EventType.particleAdded, onAdded);
+      engine.removeEventListener(EventType.particleAdded, onAdded);
       fresh.destroy(false);
     }
   });
@@ -130,8 +130,8 @@ describe("ParticleEvents", async () => {
       }
     };
 
-    tsParticles.addEventListener(EventType.particleRemoved, onRemoved);
-    tsParticles.addEventListener(EventType.particleDestroyed, onDestroyed);
+    engine.addEventListener(EventType.particleRemoved, onRemoved);
+    engine.addEventListener(EventType.particleDestroyed, onDestroyed);
 
     try {
       const all = fresh.particles.filter(() => true);
@@ -160,8 +160,8 @@ describe("ParticleEvents", async () => {
       expect(remaining[0]?.destroyed).to.be.true;
       expect(fresh.particles.count).to.equal(0);
     } finally {
-      tsParticles.removeEventListener(EventType.particleRemoved, onRemoved);
-      tsParticles.removeEventListener(EventType.particleDestroyed, onDestroyed);
+      engine.removeEventListener(EventType.particleRemoved, onRemoved);
+      engine.removeEventListener(EventType.particleDestroyed, onDestroyed);
       fresh.destroy(false);
     }
   });
@@ -180,7 +180,7 @@ describe("ParticleEvents", async () => {
         }
       };
 
-    tsParticles.addEventListener(EventType.particleAdded, onAdded);
+    engine.addEventListener(EventType.particleAdded, onAdded);
 
     try {
       const particle = fresh.particles.addParticle();
@@ -198,7 +198,7 @@ describe("ParticleEvents", async () => {
         expect(fresh.particles.count).toBe(1);
       }
     } finally {
-      tsParticles.removeEventListener(EventType.particleAdded, onAdded);
+      engine.removeEventListener(EventType.particleAdded, onAdded);
       fresh.destroy(false);
     }
   });
@@ -284,8 +284,8 @@ describe("ParticleEvents", async () => {
       }
     };
 
-    tsParticles.addEventListener(EventType.particleAdded, onAdded);
-    tsParticles.addEventListener(EventType.particleRemoved, onRemoved);
+    engine.addEventListener(EventType.particleAdded, onAdded);
+    engine.addEventListener(EventType.particleRemoved, onRemoved);
 
     try {
       fresh.particles.push(4);
@@ -309,8 +309,8 @@ describe("ParticleEvents", async () => {
         expect(particle.group).to.equal("g1");
       }
     } finally {
-      tsParticles.removeEventListener(EventType.particleAdded, onAdded);
-      tsParticles.removeEventListener(EventType.particleRemoved, onRemoved);
+      engine.removeEventListener(EventType.particleAdded, onAdded);
+      engine.removeEventListener(EventType.particleRemoved, onRemoved);
       fresh.destroy(false);
     }
   });
@@ -345,7 +345,7 @@ describe("ParticleEvents", async () => {
     };
 
     fresh.particleUpdaters.push(updater);
-    tsParticles.addEventListener(EventType.particleDestroyed, onDestroyed);
+    engine.addEventListener(EventType.particleDestroyed, onDestroyed);
 
     try {
       particle.destroy();
@@ -355,7 +355,7 @@ describe("ParticleEvents", async () => {
       expect(order).to.eql(["updater", "event"]);
     } finally {
       fresh.particleUpdaters.splice(fresh.particleUpdaters.indexOf(updater), 1);
-      tsParticles.removeEventListener(EventType.particleDestroyed, onDestroyed);
+      engine.removeEventListener(EventType.particleDestroyed, onDestroyed);
       fresh.destroy(false);
     }
   });

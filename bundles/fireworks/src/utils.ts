@@ -17,6 +17,7 @@ import {
 import { FireworkOptions } from "./FireworkOptions.js";
 import type { FireworksInstance } from "./FireworksInstance.js";
 import type { IFireworkOptions } from "./IFireworkOptions.js";
+import type { createSceneHost } from "@tsparticles/worker/host";
 
 const instances = new Map<string, FireworksInstance | Promise<FireworksInstance | undefined>>();
 
@@ -57,6 +58,7 @@ export function getOptions(options: IFireworkOptions, canvas?: HTMLCanvasElement
   const identity = 1;
 
   return {
+    worker: options.worker,
     detectRetina: true,
     background: {
       color: options.background,
@@ -236,6 +238,7 @@ export async function getFireworksInstance(
   id: string,
   sourceOptions: RecursivePartial<IFireworkOptions>,
   canvas?: HTMLCanvasElement,
+  workerHost?: ReturnType<typeof createSceneHost>,
 ): Promise<FireworksInstance | undefined> {
   /* Check if an instance or a loading promise already exists */
   const existing = instances.get(id);
@@ -260,12 +263,12 @@ export async function getFireworksInstance(
       options.load(sourceOptions);
 
       const particlesOptions = getOptions(options, canvas),
-        // Load the container
-        container = await engine.load({
+        loadParams = {
           id,
           element: canvas,
           options: particlesOptions,
-        });
+        },
+        container = options.worker && workerHost ? await workerHost.load(loadParams) : await engine.load(loadParams);
 
       if (!container) {
         instances.delete(id); // Clean up on failure

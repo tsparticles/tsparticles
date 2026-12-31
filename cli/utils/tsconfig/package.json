@@ -19,7 +19,7 @@
     "build:ci": "cpx \"./src/**.*\" ./dist/"
   },
   "peerDependencies": {
-    "typescript": "^6"
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
     "cpx2": "^9.0.3",

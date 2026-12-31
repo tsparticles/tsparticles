@@ -23,13 +23,13 @@
     "build:ci": "tsc"
   },
   "peerDependencies": {
-    "prettier": "^3"
+    "prettier": "^3.10.3"
   },
   "dependencies": {
     "prettier-plugin-multiline-arrays": "^4.1.11"
   },
   "devDependencies": {
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3"
   }
 }

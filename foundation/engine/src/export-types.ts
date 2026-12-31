@@ -12,6 +12,7 @@ export type * from "./Core/Interfaces/IDistance.js";
 export type * from "./Core/Interfaces/IDrawParticleParams.js";
 export type * from "./Core/Interfaces/IEffectDrawer.js";
 export type * from "./Core/Interfaces/ILoadParams.js";
+export type * from "./Core/Interfaces/ILoadRequest.js";
 export type * from "./Core/Interfaces/IPalette.js";
 export type * from "./Core/Interfaces/IParticleCanvasBounds.js";
 export type * from "./Core/Interfaces/IParticleColorStyle.js";

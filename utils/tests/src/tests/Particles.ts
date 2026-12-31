@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 /**
  * Loads a fresh container with the given options and a deterministic canvas size.
@@ -25,7 +25,7 @@ const tsParticles = createEngine();
  * @returns the loaded container
  */
 async function loadContainer(id: string, options: ISourceOptions): Promise<Container> {
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id,
     options,
 
@@ -42,7 +42,7 @@ async function loadContainer(id: string, options: ISourceOptions): Promise<Conta
 describe("Particles", async () => {
   globalThis.window = TestWindow;
 
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: "test-particles",
     options: {
       autoPlay: false,

@@ -83,7 +83,8 @@
   "prettier": "@tsparticles/prettier-config",
   "main": "web-particles.js",
   "peerDependencies": {
-    "@tsparticles/engine": "__VERSION__"
+    "@tsparticles/engine": "__VERSION__",
+    "@tsparticles/worker": "__VERSION__"
   },
   "publishConfig": {
     "access": "public"

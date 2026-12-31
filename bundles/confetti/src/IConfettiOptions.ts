@@ -47,6 +47,9 @@ export interface IConfettiOptions {
   /** Number of animation ticks */
   ticks: number;
 
+  /** Enables managed worker rendering when available */
+  worker?: boolean;
+
   /** Confetti z-index */
   zIndex: number;
 }

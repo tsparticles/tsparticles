@@ -36,6 +36,23 @@
     "title": "Uso",
     "description": "Incluye el script en la página si usas HTML/JS sin framework:"
   },
+  "workerDemo": {
+    "title": "Prueba el worker de confeti",
+    "description": "Inicia una escena de confeti en un worker dedicado. Si el navegador no lo admite, la demo usa el renderizado local.",
+    "workerSupport": "La API <code>confetti()</code> usa su worker incluido de forma predeterminada; establece <code>worker: false</code> para forzar el renderizado local. Si el navegador no admite workers, se usa el renderizado local. Consulta la <a href=\"https://particles.js.org/guide/worker-support\">guía de workers</a>.",
+    "start": "Iniciar demo worker",
+    "stop": "Detener demo",
+    "useWorker": "Usar worker",
+    "statusIdle": "Demo detenida.",
+    "statusStarting": "Iniciando escena worker…",
+    "statusWorker": "Ejecutándose en un worker dedicado.",
+    "statusLocal": "Renderizando localmente.",
+    "statusFallback": "Worker no disponible; se está ejecutando localmente.",
+    "statusUnavailable": "No se pudo iniciar la escena.",
+    "statusError": "Error en la demo:",
+    "statusStopped": "Demo detenida.",
+    "canvasLabel": "Lienzo de demo del worker de confeti"
+  },
   "run": "Ejecutar",
   "copied": "Copiado",
   "footer": {

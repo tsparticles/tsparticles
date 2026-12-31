@@ -16,7 +16,7 @@ export interface TrailContainer {
   canvas: {
     render: {
       paintBase(style: string): void;
-      paintImage(image: HTMLImageElement, opacity: number): void;
+      paintImage(image: HTMLImageElement | ImageBitmap, opacity: number): void;
     };
   };
   engine: { getLogger(): { error(error: unknown): void } };

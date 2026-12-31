@@ -254,10 +254,11 @@
         "@tsparticles/ribbons": "workspace:*",
         "@tsparticles/shape-ribbon": "workspace:*",
         "@tsparticles/slim": "workspace:*",
+        "@tsparticles/worker": "workspace:*",
         "tsparticles": "workspace:*"
     },
     "devDependencies": {
-        "prettier": "^3.10.1",
+        "prettier": "^3.10.3",
         "typedoc": "^0.28.20",
         "typedoc-plugin-clarity": "^1.6.0",
         "typedoc-plugin-coverage": "^4.0.3",

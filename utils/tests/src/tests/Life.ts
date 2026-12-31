@@ -7,7 +7,7 @@ import { LifeUpdater } from "../../../../updaters/life/src/LifeUpdater.js";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 interface LifeFixture {
   container: Container;
@@ -28,7 +28,7 @@ let id = 0;
  * @returns The container, particle, and life updater.
  */
 async function fixture(width = 800, height = 200, count = 2, duration = 0.001, delay = 0): Promise<LifeFixture> {
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: `life-respawn-${id++}`,
     element: createCustomCanvas(width, height) as unknown as HTMLCanvasElement,
     options: { autoPlay: false, particles: { number: { value: 0 } } },

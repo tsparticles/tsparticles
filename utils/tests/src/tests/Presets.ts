@@ -26,7 +26,7 @@ import { loadSquaresPreset } from "@tsparticles/preset-squares";
 import { loadStarsPreset } from "@tsparticles/preset-stars";
 import { loadTrianglesPreset } from "@tsparticles/preset-triangles";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 const presets: { key: string; load: (engine: Engine) => Promise<void> }[] = [
   { key: "ambient", load: loadAmbientPreset },
@@ -58,10 +58,10 @@ describe("Presets sweep", async () => {
 
   it("registers a preset for every published preset package", async () => {
     for (const { load } of presets) {
-      await load(tsParticles);
+      await load(engine);
     }
 
-    const boot = (await tsParticles.load({
+    const boot = (await engine.load({
       id: "preset-boot",
       options: {},
       autoPlay: false,
@@ -71,7 +71,7 @@ describe("Presets sweep", async () => {
     boot?.destroy(false);
 
     for (const { key } of presets) {
-      expect(tsParticles.pluginManager.presets.has(key), `preset ${key} not registered`).to.be.true;
+      expect(engine.pluginManager.presets.has(key), `preset ${key} not registered`).to.be.true;
     }
   }, 180000);
 
@@ -80,11 +80,11 @@ describe("Presets sweep", async () => {
       positives = 0;
 
     for (const { key } of presets) {
-      const options = tsParticles.pluginManager.presets.get(key);
+      const options = engine.pluginManager.presets.get(key);
 
       expect(options, `preset ${key} options missing`).to.not.be.undefined;
 
-      const container = (await tsParticles.load({
+      const container = (await engine.load({
         id: `preset-smoke-${String(index)}`,
         options: { preset: key },
         autoPlay: false,

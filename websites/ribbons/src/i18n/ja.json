@@ -69,6 +69,23 @@
     "intro": "1 分以内に Web サイトへリボンを追加できます。スクリプトを読み込み、関数を 1 つ呼び出します。",
     "outroHtml": "完了です！ページ上部のランダムな位置からリボンが落ちます。カスタマイズするには、下の例または<a href=\"/blog/customization-guide.html\">カスタマイズガイド</a>をご覧ください。"
   },
+  "workerDemo": {
+    "title": "リボンのWorkerを試す",
+    "description": "専用Workerでリボンシーンを開始します。ブラウザーが対応していない場合は、ローカル描画にフォールバックします。",
+    "workerSupport": "<code>ribbons()</code> APIはデフォルトで同梱Workerを使用します。ローカル描画を強制するには<code>worker: false</code>を指定してください。ブラウザーがWorkerに対応していない場合はローカル描画にフォールバックします。詳しくは<a href=\"https://particles.js.org/guide/worker-support\">Workerガイド</a>をご覧ください。",
+    "start": "Workerデモを開始",
+    "stop": "デモを停止",
+    "useWorker": "Workerを使用",
+    "statusIdle": "デモは停止中です。",
+    "statusStarting": "Workerシーンを開始しています…",
+    "statusWorker": "専用Workerで実行中です。",
+    "statusLocal": "ローカルで実行中です。",
+    "statusFallback": "Workerを利用できないため、ローカルで実行しています。",
+    "statusUnavailable": "シーンを開始できませんでした。",
+    "statusError": "デモエラー:",
+    "statusStopped": "デモを停止しました。",
+    "canvasLabel": "リボンWorkerデモのCanvas"
+  },
   "share": {
     "shareThisPage": "このページを共有",
     "share": "共有",

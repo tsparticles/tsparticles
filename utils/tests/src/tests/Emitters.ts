@@ -16,7 +16,7 @@ import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 import { loadEmittersShapeSquare } from "@tsparticles/plugin-emitters-shape-square";
 import { loadInteractivityPlugin } from "@tsparticles/plugin-interactivity";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 /**
  * Minimally overrides the abstract {@link EmitterShapeBase} members.
@@ -78,7 +78,7 @@ const defaultEmitterOptions = {
  * @returns the loaded container
  */
 async function loadEmitterContainer(id: string, options: ISourceOptions): Promise<EmitterContainer> {
-  const container = (await tsParticles.load({
+  const container = (await engine.load({
     id,
     options,
 
@@ -96,9 +96,9 @@ describe("Emitters tests", () => {
   globalThis.window = TestWindow;
 
   beforeAll(async () => {
-    await loadInteractivityPlugin(tsParticles);
-    await loadEmittersPlugin(tsParticles);
-    await loadEmittersShapeSquare(tsParticles);
+    await loadInteractivityPlugin(engine);
+    await loadEmittersPlugin(engine);
+    await loadEmittersShapeSquare(engine);
   });
 
   it("should load the emitter default draw and draggable options", async () => {
@@ -134,6 +134,36 @@ describe("Emitters tests", () => {
       expect(emitter).to.be.not.undefined;
       expect(emitter?.options.draw).to.be.false;
       expect(emitter?.options.draggable).to.be.true;
+    } finally {
+      container.destroy();
+    }
+  });
+
+  it("loads legacy emitter spawn hue animation on the hue channel", async () => {
+    const container = await loadEmitterContainer("emitters-legacy-spawn-color-animation", {
+      autoPlay: false,
+      emitters: {
+        ...defaultEmitterOptions,
+        spawn: {
+          fill: {
+            color: {
+              value: "#ff0000",
+              animation: {
+                enable: true,
+                speed: 10,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    try {
+      const emitter = container.getEmitter?.(),
+        animation = emitter?.options.spawn.fill?.color?.animation;
+
+      expect(animation?.h.enable).to.be.true;
+      expect(animation?.h.speed).to.equal(10);
     } finally {
       container.destroy();
     }

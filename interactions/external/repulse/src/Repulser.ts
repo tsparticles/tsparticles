@@ -369,6 +369,10 @@ export class Repulser extends ExternalInteractorBase<RepulseContainer, Interacti
   }
 
   #singleSelectorRepulse(interactivityData: IInteractivityData, selector: string, div: DivEvent): void {
+    if (typeof document === "undefined") {
+      return;
+    }
+
     const container = this.container,
       repulse = container.actualOptions.interactivity?.modes.repulse;
 

@@ -75,12 +75,14 @@ document.body.append(optionsElement);
 
 The `<web-particles>` custom element observes the following attributes for reactivity:
 
-| Attribute    | Type     | Description                                                                                                    |
-| ------------ | -------- | -------------------------------------------------------------------------------------------------------------- |
-| `id`         | `string` | The container id. Changing triggers a full reload.                                                             |
-| `options`    | `string` | JSON-serialized options object. Changing triggers a full reload.                                               |
-| `url`        | `string` | A remote URL to a JSON configuration file. Changing triggers a full reload.                                    |
-| `data-theme` | `string` | The theme name to apply. Applies via `loadTheme` without a full reload. Requires `@tsparticles/plugin-themes`. |
+| Attribute                | Type            | Description                                                                                                    |
+| ------------------------ | --------------- | -------------------------------------------------------------------------------------------------------------- |
+| `id`                     | `string`        | The container id. Changing triggers a full reload.                                                             |
+| `options`                | `string`        | JSON-serialized options object. Changing triggers a full reload.                                               |
+| `url`                    | `string`        | A remote URL to a JSON configuration file. Changing triggers a full reload.                                    |
+| `data-theme`             | `string`        | The theme name to apply. Applies via `loadTheme` without a full reload. Requires `@tsparticles/plugin-themes`. |
+| `worker` / `data-worker` | `boolean`       | Use managed dedicated-worker rendering.                                                                        |
+| `workerProfile`          | `WorkerProfile` | Application-owned worker profile/factory (JavaScript property).                                                |
 
 > **Note**: Theme support requires the optional `@tsparticles/plugin-themes` plugin. Without it, `data-theme` changes are silently ignored.
 
@@ -91,6 +93,7 @@ before connecting the element; it is not an observed HTML attribute.
 
 - Changing the `id` property or `data-id` attribute destroys the current container and creates a new one with the new id.
 - Changing `options` or `url` destroys the current container and reloads particles with the new configuration.
+- Changing `worker` or `workerProfile` destroys the current scene and reloads through the selected realm.
 - Changing `data-theme` applies the theme via `loadTheme` without a full reload (safe no-op if `@tsparticles/plugin-themes` is not loaded).
 
 ## Cleanup

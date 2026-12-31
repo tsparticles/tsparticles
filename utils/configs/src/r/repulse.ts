@@ -9,8 +9,13 @@ const options: ISourceOptions = {
         number: {
           value: 30,
         },
-        color: {
-          value: "#00ff00",
+        paint: {
+          fill: {
+            color: {
+              value: "#00ff00",
+            },
+            enable: true,
+          },
         },
         repulse: {
           enabled: true,
@@ -22,8 +27,13 @@ const options: ISourceOptions = {
         number: {
           value: 30,
         },
-        color: {
-          value: "#ffff00",
+        paint: {
+          fill: {
+            color: {
+              value: "#ffff00",
+            },
+            enable: true,
+          },
         },
         repulse: {
           enabled: false,
@@ -34,8 +44,13 @@ const options: ISourceOptions = {
         number: {
           value: 30,
         },
-        color: {
-          value: "#0000ff",
+        paint: {
+          fill: {
+            color: {
+              value: "#0000ff",
+            },
+            enable: true,
+          },
         },
         repulse: {
           enabled: true,
@@ -46,8 +61,13 @@ const options: ISourceOptions = {
         number: {
           value: 30,
         },
-        color: {
-          value: "#00ffff",
+        paint: {
+          fill: {
+            color: {
+              value: "#00ffff",
+            },
+            enable: true,
+          },
         },
         repulse: {
           enabled: false,

@@ -1,0 +1,32 @@
+{
+  "commit": "0b0cca6d92c54194a80fa743869e245d4f1b2e30",
+  "typescript": "6.0.3",
+  "packages": 360,
+  "manifests": 625,
+  "diagnostics": 311,
+  "hSites": 559,
+  "pSites": 266,
+  "controlsPassed": 30,
+  "profileRoots": [
+    "bundles/all",
+    "bundles/basic",
+    "bundles/full",
+    "bundles/slim"
+  ],
+  "graphPackages": 139,
+  "waiverGate": {
+    "inGraph": 1258,
+    "confirmed": 0,
+    "proposed": 1,
+    "unwaived": 1258,
+    "stale": 0,
+    "outsideGraph": 105
+  },
+  "invalidWaiverEvidence": [],
+  "reconciliation": {
+    "gitManifests": 625,
+    "pnpmProjects": 460,
+    "missing": 0,
+    "extra": 0
+  }
+}

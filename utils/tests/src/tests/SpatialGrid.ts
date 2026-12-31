@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 describe("SpatialGrid tests", () => {
   describe("Rectangle (0, 0, 50, 50) tests", () => {
@@ -74,7 +74,7 @@ describe("SpatialGrid nested queries", () => {
   globalThis.window = TestWindow;
   for (const shape of ["circle", "rectangle"] as const) {
     it(`preserves the outer ${shape} through repeated nested queries`, async () => {
-      const container = await tsParticles.load({
+      const container = await engine.load({
         id: `nested-grid-${shape}`,
         element: createCustomCanvas(100, 100) as unknown as HTMLCanvasElement,
         options: { autoPlay: false, particles: { number: { value: 0 } } },

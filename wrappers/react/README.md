@@ -324,14 +324,30 @@ const App = () => {
 
 ### Props
 
-| Prop            | Type     | Definition                                                                        |
-| --------------- | -------- | --------------------------------------------------------------------------------- |
-| id              | string   | The id of the element.                                                            |
-| options         | object   | The options of the particles instance.                                            |
-| url             | string   | The remote options url, called using an AJAX request                              |
-| style           | object   | The style of the canvas element.                                                  |
-| className       | string   | The class name of the canvas wrapper.                                             |
-| particlesLoaded | function | Callback invoked when the container is loaded, receives `(container?: Container)` |
+| Prop            | Type          | Definition                                                                               |
+| --------------- | ------------- | ---------------------------------------------------------------------------------------- |
+| id              | string        | The id of the element.                                                                   |
+| options         | object        | The options of the particles instance.                                                   |
+| url             | string        | The remote options url, called using an AJAX request                                     |
+| style           | object        | The style of the canvas element.                                                         |
+| className       | string        | The class name of the canvas wrapper.                                                    |
+| particlesLoaded | function      | Callback invoked when the scene is loaded, receives a `Container` or `WorkerSceneHandle` |
+| worker          | boolean       | Enables a managed dedicated-worker scene. Defaults to local DOM rendering.               |
+| workerProfile   | WorkerProfile | Optional application-owned worker factory and capability profile for `worker={true}`.    |
+
+### Managed worker
+
+Managed worker rendering uses a real `<canvas>` element and requires an application-owned module worker profile:
+
+```tsx
+import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
+
+const workerProfile = createBasicWorkerProfile(new URL("./particles.worker.ts", import.meta.url));
+
+<Particles id="tsparticles" worker workerProfile={workerProfile} options={{ worker: true }} />;
+```
+
+The `worker` prop routes only this component scene. DOM remains the default and worker fallback/local continuation behavior is owned by `createSceneHost`.
 
 #### particles.json
 

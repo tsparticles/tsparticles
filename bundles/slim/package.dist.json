@@ -102,11 +102,26 @@
       "require": "./cjs/index.lazy.js",
       "default": "./esm/index.lazy.js"
     },
+    "./worker-profile": {
+      "types": "./types/worker-profile.d.ts",
+      "browser": "./esm/worker-profile.js",
+      "import": "./esm/worker-profile.js",
+      "require": "./cjs/worker-profile.js",
+      "default": "./esm/worker-profile.js"
+    },
+    "./worker": {
+      "types": "./types/worker.d.ts",
+      "browser": "./esm/worker.js",
+      "import": "./esm/worker.js",
+      "require": "./cjs/worker.js",
+      "default": "./esm/worker.js"
+    },
     "./package.json": "./package.json"
   },
   "dependencies": {
     "@tsparticles/basic": "4.6.0",
     "@tsparticles/engine": "4.6.0",
+    "@tsparticles/worker": "4.6.0",
     "@tsparticles/interaction-external-attract": "4.6.0",
     "@tsparticles/interaction-external-bounce": "4.6.0",
     "@tsparticles/interaction-external-bubble": "4.6.0",

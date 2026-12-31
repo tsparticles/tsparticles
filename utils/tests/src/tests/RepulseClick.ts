@@ -9,7 +9,7 @@ import { Repulser } from "../../../../interactions/external/repulse/src/Repulser
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 type ClickRepulseContainer = RepulseContainer & Container;
 
@@ -38,7 +38,7 @@ async function fixture(
   interactor: Repulser;
   particle: Particle;
 }> {
-  const base = await tsParticles.load({
+  const base = await engine.load({
     id: `click-repulse-${nextId++}`,
     element: createCustomCanvas(300, 300) as unknown as HTMLCanvasElement,
     options: {
@@ -78,7 +78,7 @@ async function fixture(
     particle.initialVelocity.setTo(particle.velocity);
     container.particles.grid.insert(particle);
 
-    const interactor = new Repulser(tsParticles.pluginManager, container);
+    const interactor = new Repulser(engine.pluginManager, container);
 
     return { container, interactor, particle };
   } catch (error) {
@@ -89,8 +89,8 @@ async function fixture(
 
 describe("click repulse", () => {
   beforeAll(async () => {
-    await loadMovePlugin(tsParticles);
-    await loadInteractivityPlugin(tsParticles);
+    await loadMovePlugin(engine);
+    await loadInteractivityPlugin(engine);
   });
   it.each([0, 1, 10, -10])("keeps finite motion and restores initial velocity at distance %s", async distance => {
     const { container, interactor, particle } = await fixture(distance);

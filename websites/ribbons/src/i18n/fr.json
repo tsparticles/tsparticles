@@ -69,6 +69,23 @@
     "intro": "Ajoutez des rubans à n’importe quel site en moins d’une minute. Incluez le script et appelez une fonction :",
     "outroHtml": "C’est tout ! Les rubans tomberont depuis des positions aléatoires en haut de la page. Pour les personnaliser, consultez les exemples interactifs ou la <a href=\"/blog/customization-guide.html\">guide de personnalisation</a>."
   },
+  "workerDemo": {
+    "title": "Tester le worker des rubans",
+    "description": "Lancez une scène de rubans dans un worker dédié. Si le navigateur ne le prend pas en charge, le rendu local est utilisé.",
+    "workerSupport": "L’API <code>ribbons()</code> utilise son worker intégré par défaut ; définissez <code>worker: false</code> pour forcer le rendu local. Si le navigateur ne prend pas en charge les workers, le rendu local est utilisé. Consultez le <a href=\"https://particles.js.org/guide/worker-support\">guide des workers</a>.",
+    "start": "Démarrer la démo worker",
+    "stop": "Arrêter la démo",
+    "useWorker": "Utiliser le worker",
+    "statusIdle": "Démo arrêtée.",
+    "statusStarting": "Démarrage de la scène worker…",
+    "statusWorker": "Exécution dans un worker dédié.",
+    "statusLocal": "Rendu local.",
+    "statusFallback": "Worker indisponible ; rendu local actif.",
+    "statusUnavailable": "Impossible de démarrer la scène.",
+    "statusError": "Erreur de démo :",
+    "statusStopped": "Démo arrêtée.",
+    "canvasLabel": "Canvas de démo du worker des rubans"
+  },
   "share": {
     "shareThisPage": "Partager cette page",
     "share": "Partager",

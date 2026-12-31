@@ -14,6 +14,9 @@ declare const __VERSION__: string;
  */
 export async function loadInteractivityPlugin(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
+  const { registerInteractivityWorkerExtension } = await import("./worker.js");
+
+  registerInteractivityWorkerExtension(engine);
 
   await engine.pluginManager.register(async e => {
     const interactivityEngine = e as InteractivityEngine,

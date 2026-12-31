@@ -1,0 +1,1 @@
+import '@tsparticles/confetti/worker';

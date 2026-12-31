@@ -73,6 +73,8 @@ export class Options extends OptionLoader<IOptions> implements IOptions {
   smooth = false;
   /** The style options */
   style: RecursivePartial<CSSStyleDeclaration> = {};
+  /** The managed worker routing flag */
+  worker = false;
   /** The z-layers value */
   zLayers = 100;
 
@@ -154,6 +156,9 @@ export class Options extends OptionLoader<IOptions> implements IOptions {
     this.style = deepExtend(this.style, data.style) as RecursivePartial<CSSStyleDeclaration>;
 
     loadProperty(this, "smooth", data.smooth);
+    if (isBoolean(data.worker)) {
+      loadProperty(this, "worker", data.worker);
+    }
 
     this.#pluginManager.plugins.forEach(plugin => {
       plugin.loadOptions(this.#container, this, data);

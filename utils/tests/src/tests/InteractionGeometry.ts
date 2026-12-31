@@ -33,7 +33,7 @@ import { loadParticlesRepulseInteraction } from "@tsparticles/interaction-partic
 import { loadRgbColorPlugin } from "@tsparticles/plugin-rgb-color";
 import { loadSizeUpdater } from "@tsparticles/updater-size";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 globalThis.window = TestWindow;
 
@@ -107,7 +107,7 @@ async function loadContainer(
       },
       interactivity,
     } as ISourceOptions,
-    container = (await tsParticles.load({
+    container = (await engine.load({
       id,
       options,
       autoPlay: false,
@@ -161,8 +161,6 @@ function interactorByDistance(manager: TestInteractionManager, distance: number)
 
 describe("Interaction geometry tests", () => {
   beforeAll(async () => {
-    const engine = tsParticles;
-
     await loadInteractivityPlugin(engine);
     await loadMovePlugin(engine);
     await loadCircleShape(engine);
@@ -194,7 +192,7 @@ describe("Interaction geometry tests", () => {
     await loadParticlesLinksInteraction(engine);
     await loadParticlesRepulseInteraction(engine);
 
-    const boot = (await tsParticles.load({
+    const boot = (await engine.load({
       id: "interaction-geometry-boot",
       options: { autoPlay: false, detectRetina: false } as ISourceOptions,
       autoPlay: false,

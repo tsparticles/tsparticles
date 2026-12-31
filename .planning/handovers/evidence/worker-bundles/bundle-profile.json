@@ -1,0 +1,66 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "revision": "39a9f91d540e418dd759b62521659d55fea08205",
+  "traces": [
+    {
+      "name": "basic",
+      "bundleSha256": "c4c0d28ac468649341282efb22d0eb067925d5b8434f54eba4490a39f52abe16",
+      "rawBytes": 128358,
+      "result": {
+        "count": 5,
+        "red": 427,
+        "sha": "4bc79b362d0d8c66123b5a13208a7c9cc1d4b651f52259dbafa8d725ca9f08b2",
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "messages": 1,
+        "ownsCanvas": true
+      }
+    },
+    {
+      "name": "slim",
+      "bundleSha256": "6d0c29623fad5ecf4460f81111d9b92fde8c7cb1d16fe2fcbe51cad194437c17",
+      "rawBytes": 199063,
+      "result": {
+        "count": 5,
+        "red": 397,
+        "sha": "8c0043c6c2e7c4becf0133e74d8b9d3d8faeecceb35dbbafdf3a62b9b14c8b5d",
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "messages": 1,
+        "ownsCanvas": true
+      }
+    },
+    {
+      "name": "full",
+      "bundleSha256": "9218318d2654c7cfe638c02a5d8eb420774dbb8f2c847c7951ce2425d75dc6d8",
+      "rawBytes": 247345,
+      "result": {
+        "count": 5,
+        "red": 316,
+        "sha": "83b278197e98613cad442da2e94490a8141433d14f0c2b74a5e1e3709d99d1ba",
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "messages": 1,
+        "ownsCanvas": true
+      }
+    },
+    {
+      "name": "all",
+      "bundleSha256": "dc967cd475ecfd126b00b3e4815984f34757b698541436711c24d692a5308a7c",
+      "rawBytes": 483881,
+      "result": {
+        "count": 5,
+        "red": 316,
+        "sha": "83b278197e98613cad442da2e94490a8141433d14f0c2b74a5e1e3709d99d1ba",
+        "width": 96,
+        "height": 64,
+        "remaining": 0,
+        "messages": 1,
+        "ownsCanvas": true
+      }
+    }
+  ]
+}

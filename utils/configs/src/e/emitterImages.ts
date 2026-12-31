@@ -13,7 +13,7 @@ const options: ISourceOptions = {
       density: {
         enable: true,
       },
-      value: 80,
+      value: 0,
     },
     opacity: {
       value: 1,

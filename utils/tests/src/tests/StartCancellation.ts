@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 let id = 0;
 
@@ -18,7 +18,7 @@ async function loadStoppedContainer(): Promise<Container> {
     globalThis.window = TestWindow;
     id += 1;
 
-    const loading = tsParticles.load({
+    const loading = engine.load({
       id: `cancel-delayed-start-${id.toString()}`,
       element: createCustomCanvas(800, 600) as unknown as HTMLCanvasElement,
       options: { delay: 0.02, autoPlay: false, particles: { number: { value: 0 } } },
@@ -56,7 +56,7 @@ describe("delayed container start cancellation", () => {
       const container = await loadStoppedContainer(),
         started = vi.fn();
 
-      tsParticles.addEventListener(EventType.containerStarted, started);
+      engine.addEventListener(EventType.containerStarted, started);
       vi.useFakeTimers();
       try {
         let settled = false;
@@ -73,7 +73,7 @@ describe("delayed container start cancellation", () => {
         expect(container.started).toBe(false);
         await pending;
       } finally {
-        tsParticles.removeEventListener(EventType.containerStarted, started);
+        engine.removeEventListener(EventType.containerStarted, started);
         container.destroy();
         vi.useRealTimers();
       }
@@ -138,11 +138,45 @@ describe("delayed container start cancellation", () => {
     }
   });
 
+  it("honors playback requests made while refresh is restarting", async () => {
+    const container = await loadStoppedContainer();
+
+    vi.useFakeTimers();
+    try {
+      const firstStart = container.start(true);
+
+      await vi.advanceTimersByTimeAsync(20);
+      await firstStart;
+      container.play(true);
+      expect(container.animationStatus).toBe(true);
+
+      const pausedRefresh = container.refresh(true);
+
+      await vi.advanceTimersByTimeAsync(0);
+      container.pause();
+      expect(container.animationStatus).toBe(false);
+      await vi.advanceTimersByTimeAsync(20);
+      await pausedRefresh;
+      expect(container.animationStatus).toBe(false);
+
+      const resumedRefresh = container.refresh(true);
+
+      await vi.advanceTimersByTimeAsync(0);
+      container.play(true);
+      await vi.advanceTimersByTimeAsync(20);
+      await resumedRefresh;
+      expect(container.animationStatus).toBe(true);
+    } finally {
+      container.destroy();
+      vi.useRealTimers();
+    }
+  });
+
   it("waits for an uncancelled delay and emits one start event", async () => {
     const container = await loadStoppedContainer(),
       started = vi.fn();
 
-    tsParticles.addEventListener(EventType.containerStarted, started);
+    engine.addEventListener(EventType.containerStarted, started);
     vi.useFakeTimers();
     try {
       let settled = false;
@@ -160,7 +194,7 @@ describe("delayed container start cancellation", () => {
       container.stop();
       expect(started).toHaveBeenCalledTimes(1);
     } finally {
-      tsParticles.removeEventListener(EventType.containerStarted, started);
+      engine.removeEventListener(EventType.containerStarted, started);
       container.destroy();
       vi.useRealTimers();
     }

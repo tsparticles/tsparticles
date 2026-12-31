@@ -11,7 +11,7 @@ import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 import { loadInteractivityPlugin } from "@tsparticles/plugin-interactivity";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 globalThis.window = TestWindow;
 
@@ -35,7 +35,7 @@ async function loadMultiContainer(
   id: string,
   absorbers: RecursivePartial<ISourceOptions>["absorbers"],
 ): Promise<AbsorberContainer> {
-  const container = (await tsParticles.load({
+  const container = (await engine.load({
     id,
     options: {
       ...singleParticleOptions,
@@ -91,8 +91,8 @@ function placeAbsorbers(container: AbsorberContainer, positions: { x: number; y:
 
 describe("Absorbers multi-instance tests", () => {
   beforeAll(async () => {
-    await loadInteractivityPlugin(tsParticles);
-    await loadAbsorbersPlugin(tsParticles);
+    await loadInteractivityPlugin(engine);
+    await loadAbsorbersPlugin(engine);
   });
 
   describe("R9 absorber life management", () => {

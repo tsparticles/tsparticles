@@ -34,7 +34,7 @@ import { loadSquircleShape } from "@tsparticles/shape-squircle";
 import { loadStarShape } from "@tsparticles/shape-star";
 import { loadTextShape } from "@tsparticles/shape-text";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 let featureContainer: Container | undefined;
 
 type Call = [string, ...unknown[]];
@@ -175,34 +175,34 @@ describe("ShapeGeometry", async () => {
   globalThis.window = TestWindow;
 
   beforeAll(() => {
-    tsParticles.setRandom();
+    engine.setRandom();
   });
 
-  const registry = tsParticles.pluginManager.initializers.shapes;
+  const registry = engine.pluginManager.initializers.shapes;
 
-  await loadCircleShape(tsParticles);
-  await loadSquareShape(tsParticles);
-  await loadLineShape(tsParticles);
-  await loadArrowShape(tsParticles);
-  await loadStarShape(tsParticles);
-  await loadPolygonShape(tsParticles);
-  await loadRoundedPolygonShape(tsParticles);
-  await loadRoundedRectShape(tsParticles);
-  await loadSquircleShape(tsParticles);
-  await loadCogShape(tsParticles);
-  await loadInfinityShape(tsParticles);
-  await loadSpiralShape(tsParticles);
-  await loadRibbonShape(tsParticles);
-  await loadMatrixShape(tsParticles);
-  await loadCardsShape(tsParticles);
-  await loadPathShape(tsParticles);
-  await loadTextShape(tsParticles);
-  await loadEmojiShape(tsParticles);
-  await loadGifShape(tsParticles);
-  await loadImageShape(tsParticles);
-  await loadHeartShape(tsParticles);
+  await loadCircleShape(engine);
+  await loadSquareShape(engine);
+  await loadLineShape(engine);
+  await loadArrowShape(engine);
+  await loadStarShape(engine);
+  await loadPolygonShape(engine);
+  await loadRoundedPolygonShape(engine);
+  await loadRoundedRectShape(engine);
+  await loadSquircleShape(engine);
+  await loadCogShape(engine);
+  await loadInfinityShape(engine);
+  await loadSpiralShape(engine);
+  await loadRibbonShape(engine);
+  await loadMatrixShape(engine);
+  await loadCardsShape(engine);
+  await loadPathShape(engine);
+  await loadTextShape(engine);
+  await loadEmojiShape(engine);
+  await loadGifShape(engine);
+  await loadImageShape(engine);
+  await loadHeartShape(engine);
 
-  const boot = await tsParticles.load({
+  const boot = await engine.load({
     id: nextId("shape-geometry-boot"),
     options: {},
     autoPlay: false,
@@ -211,7 +211,7 @@ describe("ShapeGeometry", async () => {
 
   boot?.destroy(false);
 
-  featureContainer = (await tsParticles.load({
+  featureContainer = (await engine.load({
     id: nextId("shape-geometry-feature"),
     options: {
       particles: {
@@ -773,7 +773,7 @@ describe("ShapeGeometry", async () => {
           velocity: { angle: 0 },
         };
 
-      tsParticles.setRandom(() => 0.5);
+      engine.setRandom(() => 0.5);
 
       ribbonDrawer.draw(makeData(ctx, particle, 8));
 
@@ -804,11 +804,11 @@ describe("ShapeGeometry", async () => {
 
   describe("matrix", () => {
     afterEach(() => {
-      tsParticles.setRandom();
+      engine.setRandom();
     });
 
     it("records a bold font and the first matrix glyph at the origin", () => {
-      tsParticles.setRandom(() => 0);
+      engine.setRandom(() => 0);
 
       const { calls, ctx } = createRecorder();
 
@@ -823,7 +823,7 @@ describe("ShapeGeometry", async () => {
     });
 
     it("stroke-only data records strokeText instead of fillText", () => {
-      tsParticles.setRandom(() => 0);
+      engine.setRandom(() => 0);
 
       const { calls, ctx } = createRecorder();
 
@@ -1108,14 +1108,14 @@ describe("ShapeGeometry", async () => {
 
     it("handles rejected custom image loaders without an unhandled rejection", async () => {
       const container = featureContainer as Container,
-        engine = tsParticles as typeof tsParticles & {
+        imageEngine = engine as typeof engine & {
           getImages: (container: Container) => { name: string; source: string }[];
           loadImage?: (
             container: Container,
             data: { name: string; replaceColor: boolean; src: string },
           ) => Promise<void>;
         },
-        originalLoadImage = engine.loadImage,
+        originalLoadImage = imageEngine.loadImage,
         failure = new Error("custom image loader failed"),
         loggerError = vi.spyOn(container.engine.getLogger(), "error"),
         particle = {
@@ -1125,7 +1125,7 @@ describe("ShapeGeometry", async () => {
           shapeData: { height: 10, name: "failed-image", replaceColor: false, src: "failed-image.png", width: 10 },
         } as unknown as Particle;
 
-      engine.loadImage = vi.fn().mockRejectedValue(failure);
+      imageEngine.loadImage = vi.fn().mockRejectedValue(failure);
 
       try {
         image.loadShape?.(particle);
@@ -1133,21 +1133,21 @@ describe("ShapeGeometry", async () => {
 
         expect(loggerError).toHaveBeenCalledWith('Error loading image shape "failed-image.png"', failure);
       } finally {
-        engine.loadImage = originalLoadImage;
+        imageEngine.loadImage = originalLoadImage;
         loggerError.mockRestore();
       }
     });
 
     it("ignores a rejected image load after its particle has been reused", async () => {
       const container = featureContainer as Container,
-        engine = tsParticles as typeof tsParticles & {
+        imageEngine = engine as typeof engine & {
           getImages: (container: Container) => { name: string; source: string }[];
           loadImage?: (
             container: Container,
             data: { name: string; replaceColor: boolean; src: string },
           ) => Promise<void>;
         },
-        originalLoadImage = engine.loadImage,
+        originalLoadImage = imageEngine.loadImage,
         failure = new Error("stale custom image loader failed"),
         loggerError = vi.spyOn(container.engine.getLogger(), "error"),
         staleShapeData = {
@@ -1165,7 +1165,7 @@ describe("ShapeGeometry", async () => {
         } as unknown as Particle;
       let rejectLoad!: (reason: unknown) => void;
 
-      engine.loadImage = vi.fn(
+      imageEngine.loadImage = vi.fn(
         () =>
           new Promise<void>((_resolve, reject) => {
             rejectLoad = reject;
@@ -1183,22 +1183,22 @@ describe("ShapeGeometry", async () => {
 
         expect(loggerError).not.toHaveBeenCalled();
       } finally {
-        engine.loadImage = originalLoadImage;
+        imageEngine.loadImage = originalLoadImage;
         loggerError.mockRestore();
       }
     });
 
     it("does not resume an old image request against a reused particle", async () => {
       const container = featureContainer as Container,
-        engine = tsParticles as typeof tsParticles & {
+        imageEngine = engine as typeof engine & {
           getImages: (container: Container) => { name: string; source: string }[];
           loadImage?: (
             container: Container,
             data: { name: string; replaceColor: boolean; src: string },
           ) => Promise<void>;
         },
-        originalGetImages = engine.getImages,
-        originalLoadImage = engine.loadImage,
+        originalGetImages = imageEngine.getImages,
+        originalLoadImage = imageEngine.loadImage,
         images: { name: string; source: string }[] = [],
         loadImage = vi.fn(async (_container: Container, data: { name: string; src: string }): Promise<void> => {
           images.push({ name: data.name, source: data.src });
@@ -1210,8 +1210,8 @@ describe("ShapeGeometry", async () => {
           shapeData: { height: 10, name: "first-image", replaceColor: false, src: "first-image.png", width: 10 },
         } as unknown as Particle;
 
-      engine.getImages = () => images;
-      engine.loadImage = loadImage;
+      imageEngine.getImages = () => images;
+      imageEngine.loadImage = loadImage;
 
       try {
         image.loadShape?.(particle);
@@ -1228,8 +1228,8 @@ describe("ShapeGeometry", async () => {
         expect(loadImage).toHaveBeenCalledOnce();
         expect(images).toEqual([{ name: "first-image", source: "first-image.png" }]);
       } finally {
-        engine.getImages = originalGetImages;
-        engine.loadImage = originalLoadImage;
+        imageEngine.getImages = originalGetImages;
+        imageEngine.loadImage = originalLoadImage;
       }
     });
 
@@ -1266,7 +1266,7 @@ describe("ShapeGeometry", async () => {
       vi.stubGlobal("Image", DeferredImage as unknown as typeof Image);
 
       try {
-        const imageEngine = tsParticles as typeof tsParticles & {
+        const imageEngine = engine as typeof engine & {
             getImages: (container: Container) => {
               error: boolean;
               loading: boolean;

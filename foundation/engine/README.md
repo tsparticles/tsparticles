@@ -59,6 +59,56 @@ await tsParticles.load({
 });
 ```
 
+### Managed worker usage
+
+Direct `Engine.load(...)` calls remain on the main thread. To create a dedicated-worker scene, use the host facade and an application-owned worker profile:
+
+Install `@tsparticles/worker` in addition to the selected bundle:
+
+```shell
+npm install @tsparticles/worker
+```
+
+```javascript
+import { createEngine } from "@tsparticles/engine";
+import { createSceneHost } from "@tsparticles/worker/host";
+import { createBasicWorkerProfile } from "@tsparticles/basic/worker-profile";
+
+const engine = createEngine();
+const host = createSceneHost({
+  engine,
+  profile: createBasicWorkerProfile(new URL("./particles.worker.ts", import.meta.url)),
+});
+
+const scene = await host.load({
+  id: "tsparticles",
+  element: document.querySelector("canvas"),
+  options: {
+    worker: true,
+    particles: {
+      number: { value: 80 },
+    },
+  },
+});
+
+await scene?.pause();
+await scene?.destroy();
+```
+
+The worker entry must register its plugins inside the worker. For Basic, install `@tsparticles/basic` and use:
+
+```typescript
+// particles.worker.ts
+import { installWorkerRuntime } from "@tsparticles/worker/worker";
+import { loadBasic } from "@tsparticles/basic";
+
+installWorkerRuntime({
+  register: async engine => {
+    await loadBasic(engine);
+  },
+});
+```
+
 ## Features
 
 - **Lightweight**: Core engine without unnecessary dependencies

@@ -1,0 +1,66 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0",
+  "results": [
+    {
+      "kind": "svg",
+      "pass": false,
+      "width": null,
+      "height": null,
+      "rgba": null,
+      "alpha": null,
+      "error": "InvalidStateError",
+      "message": "The image could not be decoded"
+    },
+    {
+      "kind": "imageData",
+      "width": 2,
+      "height": 1,
+      "rgba": [
+        255,
+        0,
+        0,
+        255,
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha": [
+        255,
+        0
+      ],
+      "error": null,
+      "message": null,
+      "pass": true
+    },
+    {
+      "kind": "page",
+      "width": 2,
+      "height": 1,
+      "rgba": [
+        255,
+        0,
+        0,
+        255,
+        0,
+        0,
+        0,
+        0
+      ],
+      "alpha": [
+        255,
+        0
+      ],
+      "error": null,
+      "message": null,
+      "pass": true
+    }
+  ],
+  "browser": "firefox",
+  "version": "161.0",
+  "executed": true,
+  "os": "27.2.1",
+  "osBuild": "26B131",
+  "architecture": "arm64",
+  "runner": "branded Firefox headless, disposable profile"
+}

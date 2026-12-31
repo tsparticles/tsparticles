@@ -5,7 +5,7 @@ import type {
   UpdaterInitializer,
 } from "../../Types/EngineInitializers.js";
 import { ErrorCodes, getErrorMessage } from "../../Utils/ErrorUtils.js";
-import type { IEngine, IEnginePluginLoader, IPluginManager } from "@tsparticles/core";
+import type { IColorManager, IEngine, IEnginePluginLoader, IPluginManager } from "@tsparticles/core";
 import type { EasingFunction } from "../../Types/EasingFunction.js";
 import type { Engine } from "./Engine.js";
 import { EventType } from "../../Enums/Types/EventType.js";
@@ -243,6 +243,10 @@ export class PluginManager implements IPluginManager {
     }
   }
 
+  getColorManagers(): IterableIterator<IColorManager> {
+    return this.#engine.getColorManagers();
+  }
+
   /**
    * Gets an easing function by name.
    * @param name - Easing identifier.
@@ -277,6 +281,14 @@ export class PluginManager implements IPluginManager {
    */
   getPreset(preset: string): ISourceOptions | undefined {
     return this.presets.get(preset);
+  }
+
+  getRandom(): number {
+    return this.#engine.getRandom();
+  }
+
+  getRandomFn(): () => number {
+    return this.#engine.getRandomFn();
   }
 
   /**

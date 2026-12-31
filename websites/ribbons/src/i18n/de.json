@@ -69,6 +69,23 @@
     "intro": "Füge in weniger als einer Minute Bänder zu jeder Website hinzu. Binde das Skript ein und rufe eine Funktion auf:",
     "outroHtml": "Fertig! Die Bänder fallen von zufälligen Positionen am oberen Seitenrand. Beispiele zur Anpassung findest du unten oder in der <a href=\"/blog/customization-guide.html\">Anpassungsanleitung</a>."
   },
+  "workerDemo": {
+    "title": "Ribbons-Worker ausprobieren",
+    "description": "Starte eine Ribbon-Szene in einem eigenen Worker. Wenn der Browser dies nicht unterstützt, wird lokal gerendert.",
+    "workerSupport": "Die <code>ribbons()</code>-API verwendet standardmäßig den mitgelieferten Worker; mit <code>worker: false</code> wird lokal gerendert. Wenn Worker nicht verfügbar sind, wird ebenfalls lokal gerendert. Details zu <a href=\"https://particles.js.org/guide/worker-support\">Managed Workers</a>.",
+    "start": "Worker-Demo starten",
+    "stop": "Demo stoppen",
+    "useWorker": "Worker verwenden",
+    "statusIdle": "Demo gestoppt.",
+    "statusStarting": "Worker-Szene wird gestartet …",
+    "statusWorker": "Läuft in einem eigenen Worker.",
+    "statusLocal": "Lokale Darstellung.",
+    "statusFallback": "Worker nicht verfügbar; lokale Darstellung ist aktiv.",
+    "statusUnavailable": "Die Szene konnte nicht gestartet werden.",
+    "statusError": "Demo-Fehler:",
+    "statusStopped": "Demo gestoppt.",
+    "canvasLabel": "Ribbons-Worker-Demofläche"
+  },
   "share": {
     "shareThisPage": "Diese Seite teilen",
     "share": "Teilen",

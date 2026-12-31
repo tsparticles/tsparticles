@@ -98,6 +98,7 @@ const baseSidebar: DefaultTheme.Sidebar = {
       items: [
         { text: "Getting Started", link: "/guide/getting-started" },
         { text: "Installation", link: "/guide/installation" },
+        { text: "Managed Workers", link: "/guide/worker-support" },
 
         {
           text: "Bundles",
@@ -195,6 +196,7 @@ const baseSidebar: DefaultTheme.Sidebar = {
         { text: "Presets Catalog", link: "/demos/presets" },
         { text: "Palettes Catalog", link: "/demos/palettes" },
         { text: "Shapes Catalog", link: "/demos/shapes" },
+        { text: "Worker Demo", link: "/demos/worker" },
         { text: "Ambient", link: "/demos/recipes/ambient" },
         { text: "Big Circles", link: "/demos/recipes/big-circles" },
         { text: "Bubbles", link: "/demos/recipes/bubbles" },
@@ -372,7 +374,7 @@ const baseSidebar: DefaultTheme.Sidebar = {
 function prefixSidebarItems(items: DefaultTheme.SidebarItem[], prefix: string): DefaultTheme.SidebarItem[] {
   return items.map((item) => ({
     ...item,
-    link: item.link ? prefix + item.link : undefined,
+    link: item.link ? (item.link === "/guide/worker-support" ? item.link : prefix + item.link) : undefined,
     items: item.items ? prefixSidebarItems(item.items, prefix) : undefined,
   }));
 }
@@ -559,6 +561,9 @@ export default defineConfig({
   },
   vite: {
     envDir: "..",
+    worker: {
+      format: "es",
+    },
     build: {
       sourcemap: false,
     },

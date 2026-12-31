@@ -36,6 +36,23 @@
     "title": "Verwendung",
     "description": "Binde das Skript ein, wenn du HTML/JS ohne Framework verwendest:"
   },
+  "workerDemo": {
+    "title": "Konfetti-Worker ausprobieren",
+    "description": "Starte eine Konfetti-Szene in einem eigenen Worker. Wenn der Browser dies nicht unterstützt, wird lokal gerendert.",
+    "workerSupport": "Die <code>confetti()</code>-API verwendet standardmäßig den mitgelieferten Worker; mit <code>worker: false</code> wird lokal gerendert. Wenn Worker nicht verfügbar sind, wird ebenfalls lokal gerendert. Details zu <a href=\"https://particles.js.org/guide/worker-support\">Managed Workers</a>.",
+    "start": "Worker-Demo starten",
+    "stop": "Demo stoppen",
+    "useWorker": "Worker verwenden",
+    "statusIdle": "Demo gestoppt.",
+    "statusStarting": "Worker-Szene wird gestartet …",
+    "statusWorker": "Läuft in einem eigenen Worker.",
+    "statusLocal": "Lokale Darstellung.",
+    "statusFallback": "Worker nicht verfügbar; lokale Darstellung ist aktiv.",
+    "statusUnavailable": "Die Szene konnte nicht gestartet werden.",
+    "statusError": "Demo-Fehler:",
+    "statusStopped": "Demo gestoppt.",
+    "canvasLabel": "Konfetti-Worker-Demofläche"
+  },
   "run": "Starten",
   "copied": "Kopiert",
   "footer": {

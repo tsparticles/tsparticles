@@ -16,7 +16,7 @@
     "@tsparticles/jquery": "^4.4.0"
   },
   "devDependencies": {
-    "typescript": "~5.8.3",
+    "typescript": "^6.0.3",
     "@types/jquery": "^3.5.32"
   }
 }

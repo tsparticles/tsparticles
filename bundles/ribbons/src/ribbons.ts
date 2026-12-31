@@ -1,8 +1,9 @@
-import { type Container, type Engine, type RecursivePartial, isString } from "@tsparticles/engine";
-import type { RibbonsApi, RibbonsFirstParam, RibbonsFunc } from "./types.js";
-
+import { type Engine, type RecursivePartial, isString } from "@tsparticles/engine";
+import type { RibbonsApi, RibbonsFirstParam, RibbonsFunc, RibbonsScene } from "./types.js";
 import { getRibbonsId, setRibbons } from "./utils.js";
 import type { IRibbonsOptions } from "./IRibbonsOptions.js";
+import { createRibbonsWorkerProfile } from "./worker-profile.js";
+import { createSceneHost } from "@tsparticles/worker/host";
 import { loadBasic } from "@tsparticles/basic";
 import { loadEmittersPluginSimple } from "@tsparticles/plugin-emitters/plugin";
 import { loadEmittersShapeSquare } from "@tsparticles/plugin-emitters-shape-square";
@@ -13,11 +14,15 @@ import { loadRibbonShape } from "@tsparticles/shape-ribbon";
 declare const __VERSION__: string;
 
 /** Creates an animation API bound to the supplied engine.
- * @param tsParticles - the application-owned engine
+ * @param engine - the application-owned engine
  * @returns the animation API
  */
-export function createRibbons(tsParticles: Engine): RibbonsApi {
+export function createRibbons(engine: Engine): RibbonsApi {
   let initPromise: Promise<void> | null = null;
+  const workerHost = createSceneHost({
+    engine: engine,
+    profile: createRibbonsWorkerProfile(),
+  });
 
   /**
    * Initializes all required plugins for the ribbons bundle
@@ -73,8 +78,8 @@ export function createRibbons(tsParticles: Engine): RibbonsApi {
   async function ribbons(
     idOrOptions?: RibbonsFirstParam,
     ribbonsOptions?: RecursivePartial<IRibbonsOptions>,
-  ): Promise<Container | undefined> {
-    await initPlugins(tsParticles);
+  ): Promise<RibbonsScene | undefined> {
+    await initPlugins(engine);
 
     let options: RecursivePartial<IRibbonsOptions>, id: string;
 
@@ -86,10 +91,14 @@ export function createRibbons(tsParticles: Engine): RibbonsApi {
       options = idOrOptions ?? {};
     }
 
-    return setRibbons(tsParticles, {
-      id,
-      options,
-    });
+    return setRibbons(
+      engine,
+      {
+        id,
+        options,
+      },
+      workerHost,
+    );
   }
 
   /**
@@ -102,22 +111,26 @@ export function createRibbons(tsParticles: Engine): RibbonsApi {
     canvas?: HTMLCanvasElement | null,
     options: RecursivePartial<IRibbonsOptions> = {},
   ): Promise<RibbonsFunc> => {
-    await initPlugins(tsParticles);
+    await initPlugins(engine);
 
-    const id = getRibbonsId(tsParticles, canvas);
+    const id = getRibbonsId(engine, canvas);
 
     canvas?.setAttribute("id", id);
 
-    await setRibbons(tsParticles, {
-      id,
-      canvas: canvas ?? undefined,
-      options,
-    });
+    await setRibbons(
+      engine,
+      {
+        id,
+        canvas: canvas ?? undefined,
+        options,
+      },
+      workerHost,
+    );
 
     return async (
       idOrOptions?: RibbonsFirstParam,
       subRibbonsOptions?: RecursivePartial<IRibbonsOptions>,
-    ): Promise<Container | undefined> => {
+    ): Promise<RibbonsScene | undefined> => {
       let subOptions: RecursivePartial<IRibbonsOptions>, subId: string;
 
       if (isString(idOrOptions)) {
@@ -128,17 +141,21 @@ export function createRibbons(tsParticles: Engine): RibbonsApi {
         subOptions = idOrOptions ?? options;
       }
 
-      return setRibbons(tsParticles, {
-        id: subId,
-        canvas: canvas ?? undefined,
-        options: subOptions,
-      });
+      return setRibbons(
+        engine,
+        {
+          id: subId,
+          canvas: canvas ?? undefined,
+          options: subOptions,
+        },
+        workerHost,
+      );
     };
   };
 
   /** Initializes the ribbons plugins without creating an animation */
   ribbons.init = async (): Promise<void> => {
-    await initPlugins(tsParticles);
+    await initPlugins(engine);
   };
 
   /** The ribbons bundle version */

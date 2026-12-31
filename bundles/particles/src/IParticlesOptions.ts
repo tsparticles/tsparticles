@@ -22,4 +22,6 @@ export interface IParticlesOptions {
   shape?: SingleOrMultiple<string>;
   /** Particle speed */
   speed?: RangeValue;
+  /** Enables managed worker rendering when available */
+  worker?: boolean;
 }

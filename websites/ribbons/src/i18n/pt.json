@@ -69,6 +69,23 @@
     "intro": "Adicione fitas a qualquer site em menos de um minuto. Inclua o script e chame uma função:",
     "outroHtml": "Pronto! As fitas cairão de posições aleatórias no topo da página. Para personalizá-las, veja os exemplos interativos ou o <a href=\"/blog/customization-guide.html\">guia de personalização</a>."
   },
+  "workerDemo": {
+    "title": "Experimente o worker de fitas",
+    "description": "Inicie uma cena de fitas em um worker dedicado. Se o navegador não oferecer suporte, a demonstração usa a renderização local.",
+    "workerSupport": "A API <code>ribbons()</code> usa o worker incluído por padrão; defina <code>worker: false</code> para forçar a renderização local. Se o navegador não oferecer suporte a workers, a renderização local será usada. Consulte o <a href=\"https://particles.js.org/guide/worker-support\">guia de workers</a>.",
+    "start": "Iniciar demonstração worker",
+    "stop": "Parar demonstração",
+    "useWorker": "Usar worker",
+    "statusIdle": "Demonstração parada.",
+    "statusStarting": "Iniciando cena worker…",
+    "statusWorker": "Executando em um worker dedicado.",
+    "statusLocal": "Renderizando localmente.",
+    "statusFallback": "Worker indisponível; renderização local ativa.",
+    "statusUnavailable": "Não foi possível iniciar a cena.",
+    "statusError": "Erro na demonstração:",
+    "statusStopped": "Demonstração parada.",
+    "canvasLabel": "Canvas da demonstração worker de fitas"
+  },
   "share": {
     "shareThisPage": "Compartilhar esta página",
     "share": "Compartilhar",

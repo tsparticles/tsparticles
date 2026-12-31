@@ -14,7 +14,7 @@ const canvasSize = 200,
   testTimeout = 30000;
 
 let nextId = 0;
-const tsParticles = createEngine();
+const engine = createEngine();
 
 /**
  * Runs one trail emit step and returns the particle options passed to particles.push.
@@ -22,7 +22,7 @@ const tsParticles = createEngine();
  * @returns The options used for the emitted particles
  */
 async function emitWithWeights(weights: { x?: number; y?: number }): Promise<IParticlesOptions | undefined> {
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: `trail-coords-${nextId++}`,
     element: createCustomCanvas(canvasSize, canvasSize) as unknown as HTMLCanvasElement,
     options: {
@@ -47,7 +47,7 @@ async function emitWithWeights(weights: { x?: number; y?: number }): Promise<IPa
       return undefined;
     };
 
-    const maker = new TrailMaker(tsParticles.pluginManager, container),
+    const maker = new TrailMaker(engine.pluginManager, container),
       options = container.actualOptions as unknown as { interactivity?: { modes: unknown } },
       modes = options.interactivity?.modes;
 
@@ -70,7 +70,7 @@ async function emitWithWeights(weights: { x?: number; y?: number }): Promise<IPa
 
 describe("trail colorCoords weights", () => {
   beforeAll(async () => {
-    await loadInteractivityPlugin(tsParticles);
+    await loadInteractivityPlugin(engine);
   });
 
   it(

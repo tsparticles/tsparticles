@@ -7,7 +7,7 @@ import { TestWindow } from "../Fixture/Window.js";
 
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 type MoveOptions = NonNullable<NonNullable<ISourceOptions["particles"]>["move"]>;
 
@@ -43,7 +43,7 @@ async function simulateMove(
   frames: number,
   move: MoveOptions,
 ): Promise<{ distance: number; velocity: number }> {
-  const container = await tsParticles.load({
+  const container = await engine.load({
     autoPlay: false,
     element: createCustomCanvas(canvasWidth, canvasHeight) as unknown as HTMLCanvasElement,
     options: {
@@ -83,9 +83,9 @@ describe("Move timing", () => {
   globalThis.window = TestWindow;
 
   beforeAll(async () => {
-    await loadMovePlugin(tsParticles);
+    await loadMovePlugin(engine);
 
-    await tsParticles.pluginManager.register(current => {
+    await engine.pluginManager.register(current => {
       const moveEngine = current as MoveEngine,
         addPathGenerator = moveEngine.pluginManager.addPathGenerator;
 
@@ -168,7 +168,7 @@ describe("Move timing", () => {
   });
 
   it("clears move extension state when a pooled particle is reinitialized", async () => {
-    const container = await tsParticles.load({
+    const container = await engine.load({
       autoPlay: false,
       element: createCustomCanvas(canvasWidth, canvasHeight) as unknown as HTMLCanvasElement,
       options: { particles: { move: { enable: true }, number: { value: 0 } } },

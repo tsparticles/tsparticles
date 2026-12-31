@@ -23,6 +23,14 @@ export function getBundlesGuideResource(): string {
     "- **@tsparticles/ribbons**: Ribbon/trail effects. Use for flowing ribbon animations.",
     "- **@tsparticles/pjs**: particles.js compatibility layer. Migrate existing particles.js projects.",
     "",
+    "## Managed Workers",
+    "",
+    "Use `createSceneHost` with `@tsparticles/worker/host` and an application-owned profile.",
+    "Basic, Slim, Full and All publish `./worker-profile` and `./worker` subpaths.",
+    "The worker entry registers the matching bundle with `installWorkerRuntime`.",
+    "Direct `engine.load(...)` is local; `options.worker: true` requires a supplied profile to opt into managed transfer.",
+    "Unsupported preflight or missing providers fall back locally before canvas transfer.",
+    "",
     "## Bundle Hierarchy",
     "",
     "```",
@@ -71,16 +79,16 @@ export function getBundlesGuideResource(): string {
       "**Usage:**",
       "  ```typescript",
       `  import { createEngine } from "@tsparticles/engine";`,
-      `  const tsParticles = createEngine();`,
+      `  const engine = createEngine();`,
       `  ${imp}`,
       "",
     );
 
     if (bundle.loadFunction) {
       if (bundle.loadFunction.startsWith("create")) {
-        lines.push(`  const effect = ${bundle.loadFunction}(tsParticles);`, "  await effect({});");
+        lines.push(`  const effect = ${bundle.loadFunction}(engine);`, "  await effect({});");
       } else {
-        lines.push(`  await ${bundle.loadFunction}(tsParticles);`);
+        lines.push(`  await ${bundle.loadFunction}(engine);`);
       }
     }
 

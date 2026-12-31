@@ -12,6 +12,10 @@
 
 **API:** `confetti(options)` or `confetti(canvasId, options)`
 
+## 托管 Worker 场景
+
+简化选项包含 `worker?: boolean`（默认值：`true`）。软件包会自动使用内置 Worker；Worker 不可用时回退到本地渲染。设置 `worker: false` 可强制使用本地渲染。高级用法仍可使用 Worker 入口。详情请参阅 [Worker 指南](/guide/worker-support)。
+
 ## When to use
 
 - "Congratulations!" or "Happy Birthday!" button

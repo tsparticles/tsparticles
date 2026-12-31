@@ -379,6 +379,13 @@
         customize? Check out the interactive examples below, or read the
         <a href="/blog/customization-guide.html">customization guide</a>.
       </p>
+      <p data-i18n-html="workerDemo.workerSupport">
+        Managed worker scenes are available through
+        <a href="https://particles.js.org/guide/worker-support">@tsparticles/worker</a>. The
+        convenience <code>ribbons()</code> API uses its bundled worker by default; set
+        <code>worker: false</code> to force local rendering. If workers are unavailable, it falls
+        back locally.
+      </p>
     </div>
 
     <div class="share-menu-wrapper">
@@ -529,6 +536,41 @@
         </div>
       </details>
     </div>
+
+    <section class="worker-demo" aria-labelledby="workerDemoTitle">
+      <h2 id="workerDemoTitle" data-i18n="workerDemo.title">Try the ribbons worker</h2>
+      <p data-i18n="workerDemo.description">
+        Start a ribbons scene on a dedicated worker. If the browser cannot run it, the demo falls
+        back to local rendering.
+      </p>
+      <div class="worker-demo-controls">
+        <label class="worker-demo-toggle" for="workerDemoUseWorker">
+          <input id="workerDemoUseWorker" type="checkbox" checked />
+          <span data-i18n="workerDemo.useWorker">Use worker</span>
+        </label>
+        <button
+          id="workerDemoStart"
+          class="worker-demo-button"
+          type="button"
+          data-i18n="workerDemo.start"
+        >
+          Start worker demo
+        </button>
+        <button
+          id="workerDemoStop"
+          class="worker-demo-button"
+          type="button"
+          disabled
+          data-i18n="workerDemo.stop"
+        >
+          Stop demo
+        </button>
+      </div>
+      <div id="workerDemoCanvas"></div>
+      <p id="workerDemoStatus" role="status" aria-live="polite" data-i18n="workerDemo.statusIdle">
+        Demo stopped.
+      </p>
+    </section>
 
     <div id="ribbons-modes"></div>
 

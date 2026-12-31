@@ -37,10 +37,10 @@ import { loadHwbColorPlugin } from "@tsparticles/plugin-hwb-color";
 import { loadRgbColorPlugin } from "@tsparticles/plugin-rgb-color";
 import { sampledPixelToOklcha } from "../../../../plugins/emitters/src/PixelColorUtils.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 describe("ColorUtils", async () => {
-  const pluginManager = tsParticles.pluginManager;
+  const pluginManager = engine.pluginManager;
 
   await pluginManager.register(async engine => {
     await loadHexColorPlugin(engine);
@@ -50,7 +50,7 @@ describe("ColorUtils", async () => {
     await loadRgbColorPlugin(engine);
   });
 
-  await tsParticles.init();
+  await engine.init();
 
   const red: IRgb = {
     b: 0,
@@ -67,7 +67,7 @@ describe("ColorUtils", async () => {
           },
         },
       },
-      { paint } = tsParticles.loadParticlesOptions(undefined, source),
+      { paint } = engine.loadParticlesOptions(undefined, source),
       oklchRed = rgbToOklch(red);
 
     expect(paint).toMatchObject({
@@ -1059,7 +1059,7 @@ describe("ColorUtils", async () => {
         const samples = [0.25, 0.5, 0.75];
         let randomCalls = 0;
 
-        tsParticles.setRandom(() => samples[randomCalls++] ?? 0);
+        engine.setRandom(() => samples[randomCalls++] ?? 0);
 
         try {
           const resolved = rangeColorToOklch(pluginManager, ranged);
@@ -1067,7 +1067,7 @@ describe("ColorUtils", async () => {
           expect(randomCalls, `${name} RNG calls`).to.equal(3);
           expect(resolved, `${name} sampled result`).to.deep.equal(rangeColorToOklch(pluginManager, fixed));
         } finally {
-          tsParticles.setRandom();
+          engine.setRandom();
         }
       }
     });

@@ -9,9 +9,13 @@ export async function loadPolygonMaskPlugin(engine: PolygonMaskEngine): Promise<
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(async e => {
-    const { PolygonMaskPlugin } = await import("./PolygonMaskPlugin.js"),
+    const [{ PolygonMaskPlugin }, { registerPolygonMaskWorkerExtension }] = await Promise.all([
+        import("./PolygonMaskPlugin.js"),
+        import("./worker.js"),
+      ]),
       pluginManager = (e as PolygonMaskEngine).pluginManager;
 
+    registerPolygonMaskWorkerExtension(e);
     pluginManager.addPlugin(new PolygonMaskPlugin(pluginManager));
   });
 }

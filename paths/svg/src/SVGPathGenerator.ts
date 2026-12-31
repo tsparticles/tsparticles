@@ -47,6 +47,10 @@ export type SVGPathParticle = MoveParticle & {
 
 /** @internal */
 interface SVGPathOptions {
+  __workerSvgPaths?: {
+    length: number;
+    points: { x: number; y: number }[];
+  }[];
   path?: {
     data: string[];
     size: IDimension;
@@ -216,7 +220,55 @@ export class SVGPathGenerator implements IMovePathGenerator {
     this.#paths = [];
     this.#ready = false;
 
-    if (options.url && !options.path) {
+    if (options.__workerSvgPaths?.length) {
+      this.#paths = options.__workerSvgPaths.map(workerPath => {
+        const points = workerPath.points,
+          lengths: number[] = [0];
+
+        for (let i = 1; i < points.length; i++) {
+          const previous = points[i - 1],
+            current = points[i];
+
+          if (previous && current) {
+            const distance = Math.hypot(current.x - previous.x, current.y - previous.y);
+
+            lengths.push((lengths[i - 1] ?? 0) + distance);
+          } else {
+            lengths.push(lengths[i - 1] ?? 0);
+          }
+        }
+
+        const length = lengths[lengths.length - 1] ?? 0,
+          element = {
+            getPointAtLength(distance: number): { x: number; y: number } {
+              for (let i = 1; i < points.length; i++) {
+                if (distance <= (lengths[i] ?? 0)) {
+                  const previous = points[i - 1],
+                    current = points[i];
+
+                  if (previous && current) {
+                    const segmentStart = lengths[i - 1] ?? 0,
+                      segmentLength = (lengths[i] ?? 0) - segmentStart,
+                      ratio = segmentLength > 0 ? (distance - segmentStart) / segmentLength : 0;
+
+                    return {
+                      x: previous.x + (current.x - previous.x) * ratio,
+                      y: previous.y + (current.y - previous.y) * ratio,
+                    };
+                  }
+                }
+              }
+
+              return points[points.length - 1] ?? { x: 0, y: 0 };
+            },
+          } as SVGPathElement;
+
+        return { element, length };
+      });
+      this.#ready = this.#paths.some(path => path.length > 0);
+      this.#size.height = options.path?.size.height ?? 0;
+      this.#size.width = options.path?.size.width ?? 0;
+    } else if (options.url && !options.path) {
       const url = options.url;
 
       void (async (): Promise<void> => {

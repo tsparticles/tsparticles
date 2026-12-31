@@ -12,10 +12,14 @@ export async function loadSVGPath(engine: IEngine): Promise<void> {
   engine.checkVersion(__VERSION__);
 
   await engine.pluginManager.register(async e => {
-    const moveEngine = e as MoveEngine,
-      { ensureBaseMoverLoaded } = await import("@tsparticles/plugin-move/lazy");
+    const [moveUtils, workerUtils] = await Promise.all([
+        import("@tsparticles/plugin-move/lazy"),
+        import("./worker.js"),
+      ]),
+      moveEngine = e as MoveEngine;
 
-    ensureBaseMoverLoaded(moveEngine);
+    moveUtils.ensureBaseMoverLoaded(moveEngine);
+    workerUtils.registerSvgPathWorkerExtension(e);
 
     moveEngine.pluginManager.addPathGenerator?.(svgPathName, async container => {
       const { SVGPathGenerator } = await import("./SVGPathGenerator.js");

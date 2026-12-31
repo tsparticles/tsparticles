@@ -45,7 +45,7 @@ import { describe, expect, it } from "vitest";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine();
+const engine = createEngine();
 
 interface TestPropertyTarget {
   value?: unknown;
@@ -65,7 +65,7 @@ let containerId = 0;
 async function loadContainer(options: Record<string, unknown> = {}) {
   containerId += 1;
 
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id: `options-load-${containerId.toString()}`,
     options,
     autoPlay: false,

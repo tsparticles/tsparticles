@@ -2,6 +2,8 @@ import { type Engine, type RecursivePartial, isString } from "@tsparticles/engin
 import type { IParticlesOptions } from "./IParticlesOptions.js";
 import type { ParticlesApi } from "./types.js";
 import type { ParticlesInstance } from "./ParticlesInstance.js";
+import { createParticlesWorkerProfile } from "./worker-profile.js";
+import { createSceneHost } from "@tsparticles/worker/host";
 import { getParticlesInstance } from "./utils.js";
 import { loadBasic } from "@tsparticles/basic";
 import { loadInteractivityPlugin } from "@tsparticles/plugin-interactivity";
@@ -11,11 +13,15 @@ import { loadParticlesLinksInteraction } from "@tsparticles/interaction-particle
 declare const __VERSION__: string;
 
 /** Creates an animation API bound to the supplied engine.
- * @param tsParticles - the application-owned engine
+ * @param engine - the application-owned engine
  * @returns the animation API
  */
-export function createParticles(tsParticles: Engine): ParticlesApi {
+export function createParticles(engine: Engine): ParticlesApi {
   let initPromise: Promise<void> | null = null;
+  const workerHost = createSceneHost({
+    engine: engine,
+    profile: createParticlesWorkerProfile(),
+  });
 
   /**
    * Initializes all required plugins for the particles bundle
@@ -70,7 +76,7 @@ export function createParticles(tsParticles: Engine): ParticlesApi {
     idOrOptions?: string | RecursivePartial<IParticlesOptions>,
     sourceOptions?: RecursivePartial<IParticlesOptions>,
   ): Promise<ParticlesInstance | undefined> {
-    await initPlugins(tsParticles);
+    await initPlugins(engine);
 
     let id: string, options: RecursivePartial<IParticlesOptions>;
 
@@ -82,7 +88,7 @@ export function createParticles(tsParticles: Engine): ParticlesApi {
       options = idOrOptions ?? {};
     }
 
-    return getParticlesInstance(tsParticles, id, options);
+    return getParticlesInstance(engine, id, options, undefined, workerHost);
   }
 
   /**
@@ -95,16 +101,16 @@ export function createParticles(tsParticles: Engine): ParticlesApi {
     canvas?: HTMLCanvasElement | null,
     options?: RecursivePartial<IParticlesOptions>,
   ): Promise<ParticlesInstance | undefined> => {
-    await initPlugins(tsParticles);
+    await initPlugins(engine);
 
     const id = canvas?.id ?? "particles";
 
-    return getParticlesInstance(tsParticles, id, options ?? {}, canvas ?? undefined);
+    return getParticlesInstance(engine, id, options ?? {}, canvas ?? undefined, workerHost);
   };
 
   /** Initializes the particles plugins without creating an animation */
   particles.init = async (): Promise<void> => {
-    await initPlugins(tsParticles);
+    await initPlugins(engine);
   };
 
   /** The particles bundle version */

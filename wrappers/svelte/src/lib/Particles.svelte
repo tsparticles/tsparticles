@@ -3,6 +3,7 @@
 <script lang="ts">
 	import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 	import type { Engine, Container, ISourceOptions } from '@tsparticles/engine';
+	import type { WorkerProfile, WorkerSceneHandle } from '@tsparticles/worker/host';
 	import * as particlesEngineInitialization from './utils.js';
 
 	let cssClass = '';
@@ -16,27 +17,30 @@
 	export let url = '';
 	export let id = 'tsparticles';
 	export let theme: string | undefined = undefined;
+	export let worker = false;
+	export let workerProfile: WorkerProfile | undefined = undefined;
 
 	const dispatch = createEventDispatcher<{
-			particlesLoaded: { particles?: Container };
+			particlesLoaded: { particles?: Container | WorkerSceneHandle };
 		}>(),
 		particlesLoadedEvent = 'particlesLoaded';
 
-	let currentContainer: Container | undefined;
+	let currentContainer: Container | WorkerSceneHandle | undefined;
 	let loadGeneration = 0;
+	let canvasElement: HTMLCanvasElement | undefined;
 
-	$: if (mounted && engine && (id || url || options)) {
+	$: if (mounted && engine && (id || url || options || worker || workerProfile)) {
 		void loadParticles();
 	}
 
-	$: if (mounted && theme && currentContainer) {
+	$: if (mounted && theme && currentContainer && 'engine' in currentContainer) {
 		(currentContainer as unknown as { loadTheme?: (name?: string) => Promise<void> }).loadTheme?.(
 			theme
 		);
 	}
 
 	function destroyOldContainer() {
-		currentContainer?.destroy();
+		void currentContainer?.destroy();
 		currentContainer = undefined;
 	}
 
@@ -72,7 +76,7 @@
 			}
 
 			if (id) {
-				const cb = (container?: Container) => {
+				const cb = (container?: Container | WorkerSceneHandle) => {
 					if (generation !== loadGeneration) {
 						container?.destroy();
 						return;
@@ -83,11 +87,26 @@
 					});
 				};
 
-				const container = await engine.load({
-					id,
-					options,
-					url
-				});
+				let container: Container | WorkerSceneHandle | undefined;
+				if (worker && canvasElement) {
+					const { createSceneHost } = await import('@tsparticles/worker/host');
+
+					container = await createSceneHost({
+						engine,
+						...(workerProfile && { profile: workerProfile })
+					}).load({
+						id,
+						options: { ...options, worker: true },
+						url,
+						element: canvasElement
+					});
+				} else {
+					container = await engine.load({
+						id,
+						options,
+						url
+					});
+				}
 
 				if (generation !== loadGeneration) {
 					container?.destroy();
@@ -111,5 +130,9 @@
 </script>
 
 {#key id}
-	<div {id} class={cssClass} {style}></div>
+	{#if worker}
+		<canvas bind:this={canvasElement} {id} class={cssClass} {style}></canvas>
+	{:else}
+		<div {id} class={cssClass} {style}></div>
+	{/if}
 {/key}

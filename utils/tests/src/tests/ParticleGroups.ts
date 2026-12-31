@@ -4,7 +4,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
 
-const tsParticles = createEngine(),
+const engine = createEngine(),
   width = 1920,
   height = 1080;
 
@@ -17,7 +17,7 @@ const tsParticles = createEngine(),
  * @returns the loaded container
  */
 async function loadContainer(id: string, options: ISourceOptions): Promise<Container> {
-  const container = await tsParticles.load({
+  const container = await engine.load({
     id,
     options,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-unsafe-assignment

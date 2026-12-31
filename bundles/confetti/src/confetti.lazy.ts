@@ -1,18 +1,24 @@
-import type { ConfettiApi, ConfettiFirstParam, ConfettiFunc } from "./types.js";
+import type { ConfettiApi, ConfettiFirstParam, ConfettiFunc, ConfettiScene } from "./types.js";
 
-import { type Container, type Engine, type RecursivePartial, isString } from "@tsparticles/engine/lazy";
+import { type Engine, type RecursivePartial, isString } from "@tsparticles/engine/lazy";
 import type { EmittersEngine } from "@tsparticles/plugin-emitters/lazy";
 import type { IConfettiOptions } from "./IConfettiOptions.js";
+import { createConfettiWorkerProfile } from "./worker-profile.js";
+import { createSceneHost } from "@tsparticles/worker/host";
 import { setConfetti } from "./utils.js";
 
 declare const __VERSION__: string;
 
 /** Creates an animation API bound to the supplied engine.
- * @param tsParticles - the application-owned engine
+ * @param engine - the application-owned engine
  * @returns the animation API
  */
-export function createConfetti(tsParticles: Engine): ConfettiApi {
+export function createConfetti(engine: Engine): ConfettiApi {
   let initPromise: Promise<void> | null = null;
+  const workerHost = createSceneHost({
+    engine: engine,
+    profile: createConfettiWorkerProfile(),
+  });
 
   /**
    * Initializes all required plugins for the confetti bundle
@@ -112,8 +118,8 @@ export function createConfetti(tsParticles: Engine): ConfettiApi {
   async function confetti(
     idOrOptions: ConfettiFirstParam,
     confettiOptions?: RecursivePartial<IConfettiOptions>,
-  ): Promise<Container | undefined> {
-    await initPlugins(tsParticles);
+  ): Promise<ConfettiScene | undefined> {
+    await initPlugins(engine);
 
     let options: RecursivePartial<IConfettiOptions>, id: string;
 
@@ -125,10 +131,14 @@ export function createConfetti(tsParticles: Engine): ConfettiApi {
       options = idOrOptions;
     }
 
-    return setConfetti(tsParticles, {
-      id,
-      options,
-    });
+    return setConfetti(
+      engine,
+      {
+        id,
+        options,
+      },
+      workerHost,
+    );
   }
 
   /**
@@ -141,22 +151,26 @@ export function createConfetti(tsParticles: Engine): ConfettiApi {
     canvas?: HTMLCanvasElement | null,
     options: RecursivePartial<IConfettiOptions> = {},
   ): Promise<ConfettiFunc> => {
-    await initPlugins(tsParticles);
+    await initPlugins(engine);
 
     const id = canvas?.getAttribute("id") ?? "confetti";
 
     canvas?.setAttribute("id", id);
 
-    await setConfetti(tsParticles, {
-      id,
-      canvas: canvas ?? undefined,
-      options,
-    });
+    await setConfetti(
+      engine,
+      {
+        id,
+        canvas: canvas ?? undefined,
+        options,
+      },
+      workerHost,
+    );
 
     return async (
       idOrOptions: ConfettiFirstParam,
       confettiOptions?: RecursivePartial<IConfettiOptions>,
-    ): Promise<Container | undefined> => {
+    ): Promise<ConfettiScene | undefined> => {
       let subOptions: RecursivePartial<IConfettiOptions>, subId: string;
 
       if (isString(idOrOptions)) {
@@ -167,17 +181,21 @@ export function createConfetti(tsParticles: Engine): ConfettiApi {
         subOptions = idOrOptions;
       }
 
-      return setConfetti(tsParticles, {
-        id: subId,
-        canvas: canvas ?? undefined,
-        options: subOptions,
-      });
+      return setConfetti(
+        engine,
+        {
+          id: subId,
+          canvas: canvas ?? undefined,
+          options: subOptions,
+        },
+        workerHost,
+      );
     };
   };
 
   /** Initializes the confetti plugins without creating an animation */
   confetti.init = async (): Promise<void> => {
-    await initPlugins(tsParticles);
+    await initPlugins(engine);
   };
 
   /** The confetti bundle version */
