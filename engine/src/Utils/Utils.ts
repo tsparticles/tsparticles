@@ -24,15 +24,7 @@ import { PixelMode } from "../Enums/Modes/PixelMode.js";
 import type { SingleOrMultiple } from "../Types/SingleOrMultiple.js";
 import { Vector } from "../Core/Utils/Vectors.js";
 import { getLogger } from "./LogUtils.js";
-
-/**
- * Checks whether a key should be rejected during object traversal.
- * @param key - The key to validate.
- * @returns `true` if the key is forbidden.
- */
-function isForbiddenKey(key: string): boolean {
-  return key === "__proto__" || key === "constructor" || key === "prototype";
-}
+import { isForbiddenKey } from "./ForbiddenKeys.js";
 
 /**
  * @returns true if the environment supports matchMedia feature

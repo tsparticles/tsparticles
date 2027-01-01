@@ -17,6 +17,7 @@ import { Shape } from "./Shape/Shape.js";
 import type { SingleOrMultiple } from "../../../Types/SingleOrMultiple.js";
 import { ZIndex } from "./ZIndex/ZIndex.js";
 import { isArray } from "../../../Utils/TypeUtils.js";
+import { isForbiddenKey } from "../../../Utils/ForbiddenKeys.js";
 
 /**
  * [[include:Options/Particles.md]]
@@ -59,7 +60,7 @@ export class ParticlesOptions extends OptionLoader<IParticlesOptions> implements
 
     if (data.groups !== undefined) {
       for (const group of Object.keys(data.groups)) {
-        if (!(group in data.groups)) {
+        if (isForbiddenKey(group)) {
           continue;
         }
 

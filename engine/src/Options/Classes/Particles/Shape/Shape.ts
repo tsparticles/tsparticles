@@ -5,6 +5,7 @@ import type { RecursivePartial } from "../../../../Types/RecursivePartial.js";
 import type { ShapeData } from "../../../../Types/ShapeData.js";
 import type { SingleOrMultiple } from "../../../../Types/SingleOrMultiple.js";
 import { deepExtend } from "../../../../Utils/Utils.js";
+import { isForbiddenKey } from "../../../../Utils/ForbiddenKeys.js";
 import { loadProperty } from "../../../../Utils/OptionsUtils.js";
 
 /**
@@ -19,7 +20,11 @@ export class Shape extends OptionLoader<IShape> implements IShape {
     const options = data.options;
 
     if (options !== undefined) {
-      for (const shape in options) {
+      for (const shape of Object.keys(options)) {
+        if (isForbiddenKey(shape)) {
+          continue;
+        }
+
         const item = options[shape];
 
         if (item) {

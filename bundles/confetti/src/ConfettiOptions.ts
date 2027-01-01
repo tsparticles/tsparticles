@@ -179,7 +179,11 @@ export class ConfettiOptions implements IConfettiOptions, IOptionLoader<IConfett
     const options = data.shapeOptions;
 
     if (options !== undefined) {
-      for (const shape in options) {
+      for (const shape of Object.keys(options)) {
+        if (shape === "__proto__" || shape === "constructor" || shape === "prototype") {
+          continue;
+        }
+
         const item = options[shape];
 
         if (item) {
