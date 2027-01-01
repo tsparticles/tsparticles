@@ -60,7 +60,7 @@ const themes = {
   dark: 'ace/theme/monokai',
 };
 
-const getPreferedTheme = function () {
+const getPreferredTheme = function () {
   return prefersLightTheme ? (prefersLightTheme.matches ? 'light' : 'dark') : 'dark';
 };
 
@@ -184,7 +184,7 @@ const setTheme = function (isAuto, theme) {
   if (isAuto) {
     document.body.setAttribute('auto-theme', true);
 
-    activeTheme = getPreferedTheme();
+    activeTheme = getPreferredTheme();
   } else {
     document.body.removeAttribute('auto-theme');
 
@@ -715,7 +715,7 @@ const modes = [
   },
 
   {
-    id: 'customShapes',
+    id: 'custom-shapes',
     nameKey: 'modes.customShapes.name',
     description: [
       {
@@ -822,7 +822,7 @@ const modes = [
             spread: 70,
             origin: { x: Math.random(), y: 0 },
             gravity: 1.2,
-            ticks: 0,
+            ticks: 200,
             colors: ['#FFD700', '#FF69B4', '#00CED1', '#FF4500'],
           });
         }, 50);
