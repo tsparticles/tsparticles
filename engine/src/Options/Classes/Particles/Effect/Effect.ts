@@ -5,6 +5,7 @@ import type { RecursivePartial } from "../../../../Types/RecursivePartial.js";
 import type { ShapeData } from "../../../../Types/ShapeData.js";
 import type { SingleOrMultiple } from "../../../../Types/SingleOrMultiple.js";
 import { deepExtend } from "../../../../Utils/Utils.js";
+import { isForbiddenKey } from "../../../../Utils/ForbiddenKeys.js";
 import { loadProperty } from "../../../../Utils/OptionsUtils.js";
 
 /**
@@ -19,7 +20,11 @@ export class Effect extends OptionLoader<IEffect> implements IEffect {
     const options = data.options;
 
     if (options !== undefined) {
-      for (const effect in options) {
+      for (const effect of Object.keys(options)) {
+        if (isForbiddenKey(effect)) {
+          continue;
+        }
+
         const item = options[effect];
 
         if (item) {

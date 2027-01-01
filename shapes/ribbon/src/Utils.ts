@@ -366,7 +366,7 @@ export function updateRibbon(data: IShapeDrawData<RibbonParticle>): void {
       continue;
     }
 
-    const direction = previousPoint.position.sub(point.position).copy();
+    const direction = Vector.clone(previousPoint.position.sub(point.position));
 
     direction.normalize();
     direction.multTo(velocityFactor);
@@ -386,11 +386,11 @@ export function updateRibbon(data: IShapeDrawData<RibbonParticle>): void {
       continue;
     }
 
-    const normalized = point.position.sub(previousPoint.position).copy();
+    const normalized = Vector.clone(point.position.sub(previousPoint.position));
 
     normalized.normalize();
     normalized.multTo(particleDist);
-    point.position = previousPoint.position.add(normalized);
+    point.position = Vector.clone(previousPoint.position.add(normalized));
 
     if (
       !Number.isFinite(point.position.x) ||

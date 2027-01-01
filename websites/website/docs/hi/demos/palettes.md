@@ -39,7 +39,7 @@
 - `thermal-map`
 - `thunderstorm`
 
-### कंफ़ेद्दी (12 पैलेट)
+### कंफ़ेटी (12 पैलेट)
 
 - `confetti`
 - `confetti-gold`

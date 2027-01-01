@@ -42,10 +42,10 @@
     "test:ci": "vitest run --config vitest.config.ts"
   },
   "devDependencies": {
-    "@stencil/core": "^4.43.5",
+    "@stencil/core": "^4.45.8",
     "@tsparticles/engine": "workspace:*",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "public"

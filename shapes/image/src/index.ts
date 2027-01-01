@@ -41,7 +41,7 @@ function addLoadImageToEngine(engine: ImageEngine): void {
 
     const containerImages = engine.getImages(container);
 
-    if (containerImages.some((t: IImage) => t.name === data.name || t.source === data.src)) {
+    if (containerImages.some(t => t.name === data.name || t.source === data.src)) {
       return;
     }
 

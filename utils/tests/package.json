@@ -21,7 +21,7 @@
     "test:ci": "NODE_ENV=test vitest run --maxConcurrency=2"
   },
   "devDependencies": {
-    "@napi-rs/canvas": "^1.1.0",
+    "@napi-rs/canvas": "^1.2.1",
     "@tsparticles/all": "workspace:*",
     "@tsparticles/animation-utils": "workspace:*",
     "@tsparticles/basic": "workspace:*",
@@ -180,11 +180,11 @@
     "@tsparticles/updater-twinkle": "workspace:*",
     "@tsparticles/updater-wobble": "workspace:*",
     "@types/jsdom": "^30.0.0",
-    "@vitest/coverage-v8": "^5.1.0",
-    "@vitest/ui": "^5.1.0",
-    "jsdom": "^31.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "jsdom": "^31.3.0",
     "jsdom-global": "^3.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "type": "module"
 }

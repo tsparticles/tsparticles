@@ -7,7 +7,7 @@ import {
   double,
   getErrorMessage,
 } from "@tsparticles/engine";
-import { type IImage, type IParticleImage, type ImageParticle, replaceImageColor, shapeTypes } from "./Utils.js";
+import { type IParticleImage, type ImageParticle, replaceImageColor, shapeTypes } from "./Utils.js";
 import type { ImageContainer, ImageEngine } from "./types.js";
 import { ErrorCodes } from "./ErrorCodes.js";
 import type { IImageShape } from "./IImageShape.js";
@@ -99,7 +99,7 @@ export class ImageDrawer implements IShapeDrawer<ImageParticle> {
     }
 
     const images = this.#engine.getImages?.(container),
-      image = images?.find((t: IImage) => t.name === imageData.name || t.source === imageData.src);
+      image = images?.find(t => t.name === imageData.name || t.source === imageData.src);
 
     if (image) {
       return;
@@ -128,7 +128,7 @@ export class ImageDrawer implements IShapeDrawer<ImageParticle> {
     }
 
     const color = particle.getFillColor(),
-      image = images?.find((t: IImage) => t.name === imageData.name || t.source === imageData.src);
+      image = images?.find(t => t.name === imageData.name || t.source === imageData.src);
 
     if (!image) {
       return;

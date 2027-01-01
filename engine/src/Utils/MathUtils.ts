@@ -320,7 +320,7 @@ export function getParticleBaseVelocity(direction: number): Vector {
  * @param m2 - The m2
  * @returns the velocity after collision
  */
-export function collisionVelocity(v1: Vector, v2: Vector, m1: number, m2: number): Vector {
+export function collisionVelocity(v1: ICoordinates, v2: ICoordinates, m1: number, m2: number): Vector {
   return Vector.create((v1.x * (m1 - m2)) / (m1 + m2) + (v2.x * double * m2) / (m1 + m2), v1.y);
 }
 

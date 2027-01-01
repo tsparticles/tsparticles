@@ -9,7 +9,6 @@ import {
   rangeColorToRgb,
 } from "@tsparticles/engine";
 import type {
-  SVGPathSeg,
   SVGPathSegLinetoHorizontalAbs,
   SVGPathSegLinetoHorizontalRel,
   SVGPathSegLinetoVerticalAbs,
@@ -128,7 +127,7 @@ export function parsePaths(paths: ISvgPath[], scale: number, offset: ICoordinate
       };
 
     for (let i = 0; i < len; i++) {
-      const segment: SVGPathSeg | undefined = segments?.getItem(i),
+      const segment = segments?.getItem(i),
         svgPathSeg = globalThis.SVGPathSeg;
 
       switch (segment?.pathSegType) {

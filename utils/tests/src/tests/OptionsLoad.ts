@@ -610,6 +610,28 @@ describe("Options load tests", () => {
     container.destroy(false);
   });
 
+  it("does not allow forbidden option keys to pollute Object.prototype", async () => {
+    const container = await loadContainer(),
+      particles = container.options.particles,
+      prototype = Object.prototype as Record<string, unknown>;
+
+    try {
+      particles.load(JSON.parse('{"groups":{"__proto__":{"groupsPollution":"owned"}}}'));
+      expect(prototype.groupsPollution).toBeUndefined();
+
+      particles.load(JSON.parse('{"effect":{"options":{"__proto__":{"effectPollution":"owned"}}}}'));
+      expect(prototype.effectPollution).toBeUndefined();
+
+      particles.load(JSON.parse('{"shape":{"options":{"__proto__":{"shapePollution":"owned"}}}}'));
+      expect(prototype.shapePollution).toBeUndefined();
+    } finally {
+      delete prototype.groupsPollution;
+      delete prototype.effectPollution;
+      delete prototype.shapePollution;
+      container.destroy(false);
+    }
+  });
+
   it("unknown option keys are tolerated without throwing", async () => {
     const container = await loadContainer({ autoPlay: false, unknownFlag: true, particles: { unknown: 1 } });
 

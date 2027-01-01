@@ -16,4 +16,18 @@ describe("confetti bundle", async () => {
     container?.stop();
     container?.destroy(false);
   }, 120000);
+
+  it("does not allow forbidden shape option keys to pollute Object.prototype", async () => {
+    const prototype = Object.prototype as Record<string, unknown>;
+    let container: Container | undefined;
+
+    try {
+      container = await confetti(JSON.parse('{"shapeOptions":{"__proto__":{"confettiPollution":"owned"}}}'));
+
+      expect(prototype.confettiPollution).toBeUndefined();
+    } finally {
+      delete prototype.confettiPollution;
+      container?.destroy(false);
+    }
+  });
 });

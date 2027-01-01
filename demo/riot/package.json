@@ -21,31 +21,31 @@
   "author": "Matteo Bruni <matteo.bruni@me.com>",
   "license": "MIT",
   "devDependencies": {
-    "@riotjs/compiler": "^10.0.4",
+    "@riotjs/compiler": "^10.0.5",
     "@riotjs/register": "^10.0.0",
     "@riotjs/webpack-loader": "^10.0.0",
-    "chai": "^6.2.2",
-    "css-loader": "^7.1.4",
+    "chai": "^6.3.0",
+    "css-loader": "^7.1.5",
     "esm": "^3.2.25",
     "html-webpack-plugin": "^5.6.8",
-    "jsdom": "^31.0.0",
+    "jsdom": "^31.3.0",
     "jsdom-global": "^3.0.2",
     "mini-css-extract-plugin": "^2.10.2",
-    "mocha": "^11.8.0",
+    "mocha": "^11.8.2",
     "nyc": "^18.0.0",
-    "webpack": "^5.112.2",
-    "webpack-cli": "^7.3.1",
-    "webpack-dev-server": "^6.0.0"
+    "webpack": "^5.114.5",
+    "webpack-cli": "^8.0.0",
+    "webpack-dev-server": "^6.5.0"
   },
   "dependencies": {
-    "@riotjs/hot-reload": "^10.0.0",
+    "@riotjs/hot-reload": "^10.0.1",
     "@riotjs/lazy": "^10.0.0",
     "@riotjs/route": "^10.0.0",
     "@tsparticles/configs": "workspace:*",
     "@tsparticles/engine": "workspace:*",
     "@tsparticles/riot": "workspace:*",
     "path": "^0.12.7",
-    "riot": "^10.1.6",
+    "riot": "^10.1.7",
     "tsparticles": "workspace:*"
   }
 }

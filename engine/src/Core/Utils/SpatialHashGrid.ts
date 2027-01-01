@@ -16,8 +16,8 @@ const sparseQueryCellRatio = 16,
 /**
  * SpatialHashGrid for fast particle lookup
  */
-export class SpatialHashGrid {
-  readonly #cells = new Map<string, Particle[]>();
+export class SpatialHashGrid<TParticle extends Pick<Particle, "getPosition"> = Particle> {
+  readonly #cells = new Map<string, TParticle[]>();
   #cellSize: number;
   readonly #circlePool: Circle[] = [];
   #circlePoolIdx;
@@ -63,7 +63,7 @@ export class SpatialHashGrid {
    * Adds a particle to the appropriate cell
    * @param particle - the particle to insert
    */
-  insert(particle: Particle): void {
+  insert(particle: TParticle): void {
     const { x, y } = particle.getPosition(),
       key = this.#cellKeyFromCoords(x, y);
 
@@ -81,7 +81,7 @@ export class SpatialHashGrid {
    * @param out - optional output array to fill with results
    * @returns the array of particles within the range
    */
-  query(range: BaseRange, check?: (particle: Particle) => boolean, out: Particle[] = []): Particle[] {
+  query(range: BaseRange, check?: (particle: TParticle) => boolean, out: TParticle[] = []): TParticle[] {
     const bounds = this.#getRangeBounds(range);
 
     if (!bounds || !this.#cells.size) {
@@ -152,9 +152,9 @@ export class SpatialHashGrid {
   queryCircle(
     position: ICoordinates,
     radius: number,
-    check?: (particle: Particle) => boolean,
-    out: Particle[] = [],
-  ): Particle[] {
+    check?: (particle: TParticle) => boolean,
+    out: TParticle[] = [],
+  ): TParticle[] {
     const circle = this.#acquireCircle(position.x, position.y, radius);
 
     try {
@@ -175,9 +175,9 @@ export class SpatialHashGrid {
   queryRectangle(
     position: ICoordinates,
     size: IDimension,
-    check?: (particle: Particle) => boolean,
-    out: Particle[] = [],
-  ): Particle[] {
+    check?: (particle: TParticle) => boolean,
+    out: TParticle[] = [],
+  ): TParticle[] {
     const rect = this.#acquireRectangle(position.x, position.y, size.width, size.height);
 
     try {
@@ -265,8 +265,8 @@ export class SpatialHashGrid {
     cx: number,
     cy: number,
     range: BaseRange,
-    check: ((particle: Particle) => boolean) | undefined,
-    out: Particle[],
+    check: ((particle: TParticle) => boolean) | undefined,
+    out: TParticle[],
   ): void {
     const cellParticles = this.#cells.get(`${cx}_${cy}`);
 

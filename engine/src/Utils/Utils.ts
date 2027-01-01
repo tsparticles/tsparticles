@@ -24,15 +24,7 @@ import { PixelMode } from "../Enums/Modes/PixelMode.js";
 import type { SingleOrMultiple } from "../Types/SingleOrMultiple.js";
 import { Vector } from "../Core/Utils/Vectors.js";
 import { getLogger } from "./LogUtils.js";
-
-/**
- * Checks whether a key should be rejected during object traversal.
- * @param key - The key to validate.
- * @returns `true` if the key is forbidden.
- */
-function isForbiddenKey(key: string): boolean {
-  return key === "__proto__" || key === "constructor" || key === "prototype";
-}
+import { isForbiddenKey } from "./ForbiddenKeys.js";
 
 /**
  * @returns true if the environment supports matchMedia feature
@@ -128,25 +120,27 @@ export function areBoundsInside(
   offset: ICoordinates,
   direction?: OutModeDirection,
 ): boolean {
-  let inside = true;
-
-  if (!direction || direction === OutModeDirection.bottom) {
-    inside = bounds.top < size.height + offset.x;
+  if (!direction) {
+    return (
+      bounds.top < size.height + offset.y &&
+      bounds.right > offset.x &&
+      bounds.left < size.width + offset.x &&
+      bounds.bottom > offset.y
+    );
   }
 
-  if (inside && (!direction || direction === OutModeDirection.left)) {
-    inside = bounds.right > offset.x;
+  switch (direction) {
+    case OutModeDirection.bottom:
+      return bounds.top < size.height + offset.y;
+    case OutModeDirection.left:
+      return bounds.right > offset.x;
+    case OutModeDirection.right:
+      return bounds.left < size.width + offset.x;
+    case OutModeDirection.top:
+      return bounds.bottom > offset.y;
+    default:
+      return true;
   }
-
-  if (inside && (!direction || direction === OutModeDirection.right)) {
-    inside = bounds.left < size.width + offset.y;
-  }
-
-  if (inside && (!direction || direction === OutModeDirection.top)) {
-    inside = bounds.bottom > offset.y;
-  }
-
-  return inside;
 }
 
 /**
@@ -365,7 +359,7 @@ export function getPosition(position: ICoordinatesWithMode, canvasSize: IDimensi
  * @returns the cloned style
  */
 export function cloneStyle(style: Partial<CSSStyleDeclaration>): CSSStyleDeclaration {
-  const clonedStyle: CSSStyleDeclaration = safeDocument().createElement("div").style;
+  const clonedStyle = safeDocument().createElement("div").style;
 
   for (const key in style) {
     const styleKey = style[key];
@@ -537,7 +531,7 @@ export async function getDataFromUrl(
  */
 function isSourceOptionsValue(value: unknown): value is SingleOrMultiple<Readonly<ISourceOptions>> {
   if (isArray(value)) {
-    return value.every((entry: unknown) => isObject(entry) && !isArray(entry));
+    return value.every(entry => isObject(entry) && !isArray(entry));
   }
 
   return isObject(value) && !isArray(value);

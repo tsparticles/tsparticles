@@ -16,7 +16,7 @@ export class RoundedRectDrawer implements IShapeDrawer<RoundedParticle> {
       fixedDiameter = fixedRadius * double,
       borderRadius = particle.borderRadius ?? defaultRadius;
 
-    if ("roundRect" in context) {
+    if (Reflect.has(context, "roundRect")) {
       context.roundRect(-fixedRadius, -fixedRadius, fixedDiameter, fixedDiameter, borderRadius);
     } else {
       drawRoundedRect(context, fixedRadius, fixedDiameter, borderRadius);

@@ -2,17 +2,19 @@ import { describe, expect, it } from "vitest";
 import type { Particle } from "../../../../engine/src/Core/Particle.js";
 import { SpatialHashGrid } from "../../../../engine/src/Core/Utils/SpatialHashGrid.js";
 
+type TestParticle = Pick<Particle, "getPosition">;
+
 const cellSize = 64,
   sparseRadius = 10_000,
   outerRadius = 1_000;
 
-function particleAt({ x, y }: { x: number; y: number }): Particle {
-  return { getPosition: () => ({ x, y, z: 0 }) } as Particle;
+function particleAt({ x, y }: { x: number; y: number }): TestParticle {
+  return { getPosition: () => ({ x, y, z: 0 }) };
 }
 
 describe("SpatialHashGrid", () => {
   it("preserves cell order, insertion order, and the output prefix for sparse queries", () => {
-    const grid = new SpatialHashGrid(cellSize),
+    const grid = new SpatialHashGrid<TestParticle>(cellSize),
       prefix = particleAt({ x: 1, y: 1 }),
       first = particleAt({ x: -130, y: 70 }),
       second = particleAt({ x: -1, y: -70 }),
@@ -39,7 +41,7 @@ describe("SpatialHashGrid", () => {
   });
 
   it("keeps predicate traversal live and supports nested queries", () => {
-    const grid = new SpatialHashGrid(cellSize),
+    const grid = new SpatialHashGrid<TestParticle>(cellSize),
       first = particleAt({ x: 0, y: 0 }),
       added = particleAt({ x: 640, y: 0 }),
       visited: Particle[] = [];
@@ -62,7 +64,7 @@ describe("SpatialHashGrid", () => {
   });
 
   it("leaves the output intact for nonfinite and unsafe cell bounds", () => {
-    const grid = new SpatialHashGrid(1),
+    const grid = new SpatialHashGrid<TestParticle>(1),
       particle = particleAt({ x: 0, y: 0 }),
       out = [particle];
 

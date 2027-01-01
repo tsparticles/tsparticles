@@ -795,7 +795,7 @@ export class Particle {
 
     /* animation - velocity for speed */
     this.initialVelocity = this.#calculateVelocity();
-    this.velocity = this.initialVelocity.copy();
+    this.velocity = Vector.clone(this.initialVelocity);
 
     // Scale z-index factor
     this.zIndexFactor = this.position.z / container.zLayers;
@@ -962,7 +962,7 @@ export class Particle {
   #calculateVelocity(): Vector {
     const moveOptions = this.options.move,
       baseVelocity = getParticleBaseVelocity(this.direction),
-      res = baseVelocity.copy();
+      res = Vector.clone(baseVelocity);
 
     if (moveOptions.direction === MoveDirection.inside || moveOptions.direction === MoveDirection.outside) {
       return res;
@@ -1151,7 +1151,7 @@ export class Particle {
     }
 
     this.position = initialPosition;
-    this.initialPosition = this.position.copy();
+    this.initialPosition = Vector.clone(this.position);
 
     const canvasSize = container.canvas.size;
 

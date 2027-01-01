@@ -197,7 +197,7 @@ export class Engine {
         items.push(newItem);
       }
 
-      const sourceCanvas: HTMLCanvasElement | OffscreenCanvas =
+      const sourceCanvas =
         typeof OffscreenCanvas !== "undefined" && params.element instanceof OffscreenCanvas
           ? params.element
           : getCanvasFromContainer(getDomContainer(id, domSourceElement));

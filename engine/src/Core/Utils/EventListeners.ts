@@ -136,7 +136,7 @@ export class EventListeners {
 
       this.#resizeObserver = undefined;
     } else if (!this.#resizeObserver && add && canvasEl) {
-      this.#resizeObserver = new ResizeObserver((entries: ResizeObserverEntry[]): void => {
+      this.#resizeObserver = new ResizeObserver((entries): void => {
         const res = entries.some(e => e.target === canvasEl);
 
         if (!res) {

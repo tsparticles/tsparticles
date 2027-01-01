@@ -1,5 +1,4 @@
 import {
-  type Container,
   type ICoordinates,
   type IDelta,
   type IRgb,
@@ -20,6 +19,7 @@ import {
   rangeColorToRgb,
 } from "@tsparticles/engine";
 import { Absorber } from "./Options/Classes/Absorber.js";
+import type { AbsorberContainer } from "./AbsorberContainer.js";
 import type { IAbsorber } from "./Options/Interfaces/IAbsorber.js";
 import type { IAbsorberSizeLimit } from "./Options/Interfaces/IAbsorberSizeLimit.js";
 
@@ -129,7 +129,7 @@ export class AbsorberInstance {
    */
   constructor(
     pluginManager: PluginManager,
-    container: Container,
+    container: AbsorberContainer,
     options: RecursivePartial<IAbsorber>,
     position?: ICoordinates,
   ) {
@@ -170,7 +170,7 @@ export class AbsorberInstance {
       r: 0,
     };
 
-    this.position = this.#initialPosition?.copy() ?? this.#calcPosition();
+    this.position = this.#initialPosition ? Vector.clone(this.#initialPosition) : this.#calcPosition();
 
     this.#firstSpawn = !this.options.life.wait;
     this.#lifeCount = this.options.life.count ?? defaultLifeCount;

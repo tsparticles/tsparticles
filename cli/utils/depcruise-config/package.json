@@ -45,15 +45,15 @@
     "@stylistic/eslint-plugin": "^5.10.0",
     "@tsparticles/eslint-config": "workspace:*",
     "@tsparticles/prettier-config": "workspace:*",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "dependency-cruiser": "^18.7.0",
-    "eslint": "^10.14.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.3.0",
     "eslint-plugin-tsdoc": "^0.5.4",
-    "prettier": "^3.10.1",
-    "prettier-plugin-multiline-arrays": "^4.1.11",
+    "prettier": "^3.10.3",
+    "prettier-plugin-multiline-arrays": "^4.1.12",
     "tsdown": "^0.23.3",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.2"
+    "typescript-eslint": "^8.79.0"
   }
 }

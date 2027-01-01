@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers,@typescript-eslint/no-unused-expressions */
-import { Circle, type Particle, Rectangle, tsParticles } from "@tsparticles/engine";
+import { Circle, Rectangle, tsParticles } from "@tsparticles/engine";
 import { describe, expect, it } from "vitest";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
@@ -51,8 +51,16 @@ describe("SpatialGrid tests", () => {
   describe("Circle (776, 352, 200)", () => {
     const circle1 = new Circle(776, 352, 200);
 
-    it("should intersect with a (-634, -190, 1143, 3807) rectangle", () => {
+    it("should not intersect a (-634, -190, 1143, 3807) rectangle ending before its left edge", () => {
       const rect2 = new Rectangle(-634, -190, 1143, 3807);
+
+      // The rectangle ends at x=509; the circle starts at x=576.
+      expect(circle1.intersects(rect2)).to.be.false;
+      expect(rect2.intersects(circle1)).to.be.false;
+    });
+
+    it("should intersect when the rectangle extends into its radius", () => {
+      const rect2 = new Rectangle(-634, -190, 1243, 3807);
 
       expect(circle1.intersects(rect2)).to.be.true;
       expect(rect2.intersects(circle1)).to.be.true;
@@ -76,7 +84,15 @@ describe("SpatialGrid nested queries", () => {
 
       try {
         const grid = container.particles.grid,
-          particles = [0, 1, 2].map(x => ({ getPosition: () => ({ x, y: 0 }) }) as Particle);
+          particles = [0, 1, 2].map(x => {
+            const particle = container.particles.addParticle({ x, y: 0 });
+
+            if (!particle) {
+              throw new Error("Test particle could not be added");
+            }
+
+            return particle;
+          });
 
         for (const particle of particles) {
           grid.insert(particle);

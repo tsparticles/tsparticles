@@ -15,14 +15,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@builder.io/qwik": "^1.20.0",
+    "@builder.io/qwik": "^1.20.5",
     "@tsparticles/engine": "workspace:*",
     "tsparticles": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "typescript": "^6.0.3",
-    "vite": "^7.3.6",
+    "vite": "^7.3.8",
     "vite-tsconfig-paths": "^6.1.1"
   }
 }

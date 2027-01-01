@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers,@typescript-eslint/no-unused-expressions */
 import {
-  type ICoordinates,
   type IEffectDrawer,
   type IShapeDrawer,
   OutMode,
@@ -242,7 +241,7 @@ describe("Particle", async () => {
     });
 
     it("should always return the position when specified", () => {
-      const position: ICoordinates = calcExactPositionOrRandomFromSize({
+      const position = calcExactPositionOrRandomFromSize({
           size: { width, height },
         }),
         particle = container.particles.addParticle(position);

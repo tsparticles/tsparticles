@@ -21,7 +21,7 @@
     "@tsparticles/stencil": "workspace:*"
   },
   "devDependencies": {
-    "@stencil/core": "^4.43.5",
+    "@stencil/core": "^4.45.8",
     "typescript": "^6.0.3"
   }
 }

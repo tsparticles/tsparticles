@@ -365,7 +365,7 @@ export class Container {
 
     let refreshTime = force;
 
-    this.#drawAnimationFrame = animate((timestamp: number): void => {
+    this.#drawAnimationFrame = animate((timestamp): void => {
       this.#drawAnimationFrame = undefined;
 
       if (refreshTime) {
