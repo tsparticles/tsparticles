@@ -24,13 +24,13 @@ describe("areBoundsInside edge cases", () => {
     const offset = { x: 10, y: 20 },
       insideAll = {
         bottom: offset.y + 1,
-        top: dimension.height + offset.x - 1,
-        left: dimension.width + offset.y - 1,
+        top: dimension.height + offset.y - 1,
+        left: dimension.width + offset.x - 1,
         right: offset.x + 1,
       },
-      outsideBottom = { ...insideAll, top: dimension.height + offset.x },
+      outsideBottom = { ...insideAll, top: dimension.height + offset.y },
       outsideLeft = { ...insideAll, right: offset.x },
-      outsideRight = { ...insideAll, left: dimension.width + offset.y },
+      outsideRight = { ...insideAll, left: dimension.width + offset.x },
       outsideTop = { ...insideAll, bottom: offset.y };
 
     expect(areBoundsInside(insideAll, dimension, offset)).toBe(true);

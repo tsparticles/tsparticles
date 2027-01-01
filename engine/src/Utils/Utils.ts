@@ -122,20 +122,20 @@ export function areBoundsInside(
 ): boolean {
   if (!direction) {
     return (
-      bounds.top < size.height + offset.x &&
+      bounds.top < size.height + offset.y &&
       bounds.right > offset.x &&
-      bounds.left < size.width + offset.y &&
+      bounds.left < size.width + offset.x &&
       bounds.bottom > offset.y
     );
   }
 
   switch (direction) {
     case OutModeDirection.bottom:
-      return bounds.top < size.height + offset.x;
+      return bounds.top < size.height + offset.y;
     case OutModeDirection.left:
       return bounds.right > offset.x;
     case OutModeDirection.right:
-      return bounds.left < size.width + offset.y;
+      return bounds.left < size.width + offset.x;
     case OutModeDirection.top:
       return bounds.bottom > offset.y;
     default:
