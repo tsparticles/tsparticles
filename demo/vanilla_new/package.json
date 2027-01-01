@@ -27,7 +27,7 @@
   "devDependencies": {
     "@swc/core": "^1.16.32",
     "minify": "^15.3.1",
-    "sass": "^1.107.1"
+    "sass": "^1.109.0"
   },
   "dependencies": {
     "@tsparticles/all": "workspace:*",

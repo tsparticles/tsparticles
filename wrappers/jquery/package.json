@@ -115,25 +115,25 @@
     "jquery": "^3 || ^4"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.0",
-    "@babel/preset-env": "^8.0.2",
-    "@rollup/plugin-babel": "^7.1.0",
+    "@babel/core": "^8.1.9",
+    "@babel/preset-env": "^8.1.5",
+    "@rollup/plugin-babel": "^7.2.1",
     "@tsparticles/engine": "workspace:*",
     "@tsparticles/prettier-config": "workspace:*",
     "@types/jquery": "^4.0.1",
     "@types/node": "^26.6.12",
     "@types/webpack-env": "^1.18.8",
-    "@typescript-eslint/eslint-plugin": "^8.72.1",
-    "@typescript-eslint/parser": "^8.72.1",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
+    "@typescript-eslint/parser": "^8.79.0",
     "babel-preset-env": "^1.7.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.3.0",
-    "jquery": "^4.0.0",
-    "jsdom": "^31.0.0",
+    "jquery": "^4.1.0",
+    "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
-    "rollup": "^4.67.4",
+    "rollup": "^4.71.1",
     "typescript": "^6.0.3",
     "uglify-js": "^3.19.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }

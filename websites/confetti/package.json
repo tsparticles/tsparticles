@@ -33,8 +33,8 @@
     "@tsparticles/confetti": "workspace:*",
     "@tsparticles/ribbons": "workspace:*",
     "ace-builds": "^1.45.2",
-    "dompurify": "^3.4.17",
-    "js-beautify": "^2.0.3"
+    "dompurify": "^3.5.3",
+    "js-beautify": "^2.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -42,9 +42,9 @@
     "eslint-config-prettier": "^10.3.0",
     "eslint-plugin-prettier": "^5.5.7",
     "gh-pages": "^6.3.0",
-    "globals": "^17.13.0",
+    "globals": "^17.15.1",
     "prettier": "^3.10.3",
-    "vite": "^8.3.5"
+    "vite": "^8.4.6"
   },
   "nx": {
     "implicitDependencies": [
