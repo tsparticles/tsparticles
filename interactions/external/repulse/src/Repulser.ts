@@ -428,7 +428,7 @@ export class Repulser extends ExternalInteractorBase<RepulseContainer> {
 
     if (!restoreData) {
       restoreData = {
-        target: particle.position.copy(),
+        target: Vector.clone(particle.position),
         lastInteractionTime: now,
       };
 

@@ -62,7 +62,7 @@ const transferredCanvases = new WeakMap<HTMLCanvasElement, OffscreenCanvas>(),
       getContextAttributes?(): CanvasRenderingContext2DSettings;
     };
 
-    return colorInfo.getContextAttributes?.().colorSpace ?? undefined;
+    return colorInfo.getContextAttributes?.().colorSpace;
   };
 
 /**
@@ -289,10 +289,10 @@ export class CanvasManager {
       elementStyle.backgroundColor = "";
     }
 
-    elementStyle.backgroundImage = background.image || "";
-    elementStyle.backgroundPosition = background.position || "";
-    elementStyle.backgroundRepeat = background.repeat || "";
-    elementStyle.backgroundSize = background.size || "";
+    elementStyle.backgroundImage = background.image;
+    elementStyle.backgroundPosition = background.position;
+    elementStyle.backgroundRepeat = background.repeat;
+    elementStyle.backgroundSize = background.size;
   }
 
   /**

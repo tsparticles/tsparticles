@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers,@typescript-eslint/no-unused-expressions */
-import { Circle, type Particle, Rectangle, tsParticles } from "@tsparticles/engine";
+import { Circle, Rectangle, tsParticles } from "@tsparticles/engine";
 import { describe, expect, it } from "vitest";
 import { TestWindow } from "../Fixture/Window.js";
 import { createCustomCanvas } from "../Fixture/CustomCanvas.js";
@@ -84,7 +84,15 @@ describe("SpatialGrid nested queries", () => {
 
       try {
         const grid = container.particles.grid,
-          particles = [0, 1, 2].map(x => ({ getPosition: () => ({ x, y: 0 }) }) as Particle);
+          particles = [0, 1, 2].map(x => {
+            const particle = container.particles.addParticle({ x, y: 0 });
+
+            if (!particle) {
+              throw new Error("Test particle could not be added");
+            }
+
+            return particle;
+          });
 
         for (const particle of particles) {
           grid.insert(particle);

@@ -2,7 +2,11 @@ import { type DOMWindow, JSDOM } from "jsdom";
 
 import { TestOffscreenCanvas, installTransferControlToOffscreen } from "./OffscreenCanvas.js";
 
-const testWindow: DOMWindow = new JSDOM("").window;
+const testWindow: DOMWindow & { toString(): string } = Object.assign(new JSDOM("").window, {
+  toString(): string {
+    return "[object Window]";
+  },
+});
 
 Object.defineProperty(testWindow, "OffscreenCanvas", {
   configurable: true,

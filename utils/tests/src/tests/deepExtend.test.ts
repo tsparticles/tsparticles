@@ -20,9 +20,12 @@ describe("deepExtend", () => {
 
     // attempt to carry dangerous keys as plain properties
     src.__proto__ = { polluted: true };
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
-    src.constructor = { evil: true };
+    Object.defineProperty(src, "constructor", {
+      configurable: true,
+      enumerable: true,
+      value: { evil: true },
+      writable: true,
+    });
 
     const res = deepExtend({}, src) as { constructor?: { evil: boolean }; polluted: boolean };
 

@@ -359,7 +359,7 @@ export function getPosition(position: ICoordinatesWithMode, canvasSize: IDimensi
  * @returns the cloned style
  */
 export function cloneStyle(style: Partial<CSSStyleDeclaration>): CSSStyleDeclaration {
-  const clonedStyle: CSSStyleDeclaration = safeDocument().createElement("div").style;
+  const clonedStyle = safeDocument().createElement("div").style;
 
   for (const key in style) {
     const styleKey = style[key];
@@ -531,7 +531,7 @@ export async function getDataFromUrl(
  */
 function isSourceOptionsValue(value: unknown): value is SingleOrMultiple<Readonly<ISourceOptions>> {
   if (isArray(value)) {
-    return value.every((entry: unknown) => isObject(entry) && !isArray(entry));
+    return value.every(entry => isObject(entry) && !isArray(entry));
   }
 
   return isObject(value) && !isArray(value);

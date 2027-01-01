@@ -91,14 +91,25 @@ export class Circle extends BaseRange {
       dx = pos2.x - pos1.x,
       dy = pos2.y - pos1.y;
 
-    if (range instanceof Circle || range.type === (RangeType.circle as string)) {
-      const circleRange = range as Circle,
-        rSum = r + circleRange.radius;
+    if (
+      (range instanceof Circle || range.type === (RangeType.circle as string)) &&
+      "radius" in range &&
+      typeof range.radius === "number"
+    ) {
+      const rSum = r + range.radius;
 
       return rSum > 0 && dx * dx + dy * dy < rSum * rSum;
-    } else if (range instanceof Rectangle || range.type === (RangeType.rectangle as string)) {
-      const rectRange = range as Rectangle,
-        { width, height } = rectRange.size,
+    } else if (
+      (range instanceof Rectangle || range.type === (RangeType.rectangle as string)) &&
+      "size" in range &&
+      typeof range.size === "object" &&
+      range.size !== null &&
+      "width" in range.size &&
+      "height" in range.size &&
+      typeof range.size.width === "number" &&
+      typeof range.size.height === "number"
+    ) {
+      const { width, height } = range.size,
         nearestX = Math.max(pos2.x, Math.min(pos1.x, pos2.x + width)),
         nearestY = Math.max(pos2.y, Math.min(pos1.y, pos2.y + height)),
         distanceX = pos1.x - nearestX,

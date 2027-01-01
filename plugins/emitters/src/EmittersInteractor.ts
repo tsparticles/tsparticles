@@ -65,35 +65,31 @@ export class EmittersInteractor extends ExternalInteractorBase<EmitterContainer>
 
       let emittersModeOptions: SingleOrMultiple<IEmitter> | undefined;
 
-      if (isArray(modeEmitters.value)) {
-        const minLength = 0,
-          modeEmittersCount = modeEmitters.value.length;
+      const minLength = 0,
+        modeEmittersCount = modeEmitters.value.length;
 
-        if (modeEmittersCount > minLength && modeEmitters.random.enable) {
-          emittersModeOptions = [];
+      if (modeEmittersCount > minLength && modeEmitters.random.enable) {
+        emittersModeOptions = [];
 
-          const usedIndexes = new Set<number>();
+        const usedIndexes = new Set<number>();
 
-          for (let i = 0; i < modeEmitters.random.count; i++) {
-            const idx = Math.floor(getRandom() * modeEmitters.value.length);
+        for (let i = 0; i < modeEmitters.random.count; i++) {
+          const idx = Math.floor(getRandom() * modeEmitters.value.length);
 
-            if (usedIndexes.has(idx) && usedIndexes.size < modeEmittersCount) {
-              i--;
-              continue;
-            }
-
-            usedIndexes.add(idx);
-
-            const selectedOptions = itemFromArray(modeEmitters.value, idx);
-
-            if (!selectedOptions) {
-              continue;
-            }
-
-            emittersModeOptions.push(selectedOptions);
+          if (usedIndexes.has(idx) && usedIndexes.size < modeEmittersCount) {
+            i--;
+            continue;
           }
-        } else {
-          emittersModeOptions = modeEmitters.value;
+
+          usedIndexes.add(idx);
+
+          const selectedOptions = itemFromArray(modeEmitters.value, idx);
+
+          if (!selectedOptions) {
+            continue;
+          }
+
+          emittersModeOptions.push(selectedOptions);
         }
       } else {
         emittersModeOptions = modeEmitters.value;

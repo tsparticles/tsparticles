@@ -800,6 +800,8 @@ describe("ColorTransitionsUpdater", () => {
 
 describe("ColorTransitions standalone integration", () => {
   it("works through a fresh engine without loading the life updater", async () => {
+    // The ESM runtime and type declarations are separate outputs of the same Engine class.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
     const engine = new Engine() as EngineType;
 
     await loadBasic(engine);

@@ -166,7 +166,7 @@ export function getTextData(
     totalHeight = 0;
 
   for (const line of lines) {
-    context.font = `${font.style || ""} ${font.variant || ""} ${font.weight || ""} ${fontSize} ${font.family}`;
+    context.font = `${font.style} ${font.variant} ${font.weight} ${fontSize} ${font.family}`;
 
     const measure = context.measureText(line),
       lineData = {
@@ -188,7 +188,7 @@ export function getTextData(
   let currentHeight = 0;
 
   for (const line of linesData) {
-    context.font = `${font.style || ""} ${font.variant || ""} ${font.weight || ""} ${fontSize} ${font.family}`;
+    context.font = `${font.style} ${font.variant} ${font.weight} ${fontSize} ${font.family}`;
 
     if (fill) {
       context.fillStyle = color;

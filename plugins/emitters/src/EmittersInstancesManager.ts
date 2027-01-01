@@ -39,7 +39,7 @@ export class EmittersInstancesManager {
       const emitter = new EmitterInstance(
         this.#pluginManager,
         container,
-        (emitter: EmitterInstance) => {
+        emitter => {
           this.removeEmitter(container, emitter);
         },
         emitterOptions,

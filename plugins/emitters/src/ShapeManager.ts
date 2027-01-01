@@ -1,6 +1,6 @@
 import type { IEmitterShapeGenerator } from "./IEmitterShapeGenerator.js";
 
-const shapeGenerators: Map<string, IEmitterShapeGenerator> = new Map<string, IEmitterShapeGenerator>();
+const shapeGenerators = new Map<string, IEmitterShapeGenerator>();
 
 export class ShapeManager {
   addShapeGenerator(name: string, generator: IEmitterShapeGenerator): void {

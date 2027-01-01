@@ -104,7 +104,7 @@ export function clickAttract(
       mousePos,
       attractRadius,
       new Circle(mousePos.x, mousePos.y, attractRadius),
-      (p: Particle) => enabledCb(p),
+      p => enabledCb(p),
       onAttractParticle,
     );
   } else if (attract.clicking === false) {
@@ -140,7 +140,7 @@ export function hoverAttract(
     mousePos,
     attractRadius,
     new Circle(mousePos.x, mousePos.y, attractRadius),
-    (p: Particle) => enabledCb(p),
+    p => enabledCb(p),
     onAttractParticle,
   );
 }

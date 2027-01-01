@@ -26,10 +26,10 @@
     "prettier": "^3"
   },
   "dependencies": {
-    "prettier-plugin-multiline-arrays": "^4.1.11"
+    "prettier-plugin-multiline-arrays": "^4.1.12"
   },
   "devDependencies": {
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3"
   }
 }
